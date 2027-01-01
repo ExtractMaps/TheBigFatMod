@@ -21,7 +21,7 @@ A separate mod for now. It will be merged into The Big Fat Mod at the end. It ru
 - Backpacks: 18, 27 and 45 slots, opened with B or a right click, and seen on the back of players who wear one. An upgrade keeps the items
 - Gravestone: keeps the items of a player who died, each with its old slot. Only that player can open it. Experience drops as usual
 - Waystones: travel between the ones you have found, for 1 to 5 levels. A name tag renames one
-- Settings screen: one switch for each of these that only changes what a player sees, behind the gear button in the pause menu and the options
+- Settings screen: a General tab with one switch for each of these that only changes what a player sees, behind the gear button in the pause menu and the options
 
 The settings are kept in `config/bigfatmod-quality-of-life.properties`. What happens in the world is a game rule instead: `bigfatmod:xp_clusters`, `bigfatmod:easy_harvest`, `bigfatmod:vein_mining` and `bigfatmod:gravestones`.
 
@@ -50,6 +50,7 @@ Add `-PwithRei` to test with Roughly Enough Items, whose item list gets our fram
 - `src/client/java/.../client/Setting.java`: add a line here (and its two texts) for a new switch
 - `src/main/java/.../trinket`: the extra slots. An item of another mod fits in one if it is in the item tag `bigfatmod:trinket/ring`, `necklace`, `belt` or `back`
 - `src/main/java/.../item/QolItems.java`: all items, with what the trinkets do
+- `src/client/java/.../client/OtherSettings.java`: how the other parts add their own tab to the settings screen, through the entry point `bigfatmod:settings`
 - `tools/items.py`: draws the items and blocks and writes their models, recipes, loot tables, tags and names. Edit that and not the files it writes
 - `tools/tooltips.py`: draws the frames, the letters of the tags, the small buttons and the icon
 

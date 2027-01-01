@@ -5,6 +5,9 @@
   "name": "The Big Fat Mod: Quality of Life tests",
   "environment": "*",
   "entrypoints": {
+    "bigfatmod:settings": [
+      "com.extractmaps.bigfatmod.qol.test.TestSettings"
+    ],
     "fabric-gametest": [
       "com.extractmaps.bigfatmod.qol.test.TooltipTests",
       "com.extractmaps.bigfatmod.qol.test.FeatureTests",

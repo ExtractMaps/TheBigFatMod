@@ -205,6 +205,35 @@ public class FeatureClientTest implements FabricClientGameTest {
 		context.setScreen(() -> null);
 	}
 
+	/** The second tab, with the settings of {@link TestSettings} or, next to the technology mod, its own. */
+	private static void technologySettings(ClientGameTestContext context) {
+		click(context, context.computeOnClient(client -> client.getWindow().getGuiScaledWidth() / 2 + 60), 12);
+		picture(context, "settings_technology");
+		if (!FabricLoader.getInstance().isModLoaded("bigfatmod")) {
+			int middle = context.computeOnClient(client -> client.getWindow().getGuiScaledWidth() / 2);
+			click(context, middle - 80, 24 + 32);
+			click(context, middle + 80, 24 + 32);
+			click(context, middle - 8, 24 + 57);
+			picture(context, "settings_technology_changed");
+			if (!TestSettings.drawDistance.equals(2.0) || !TestSettings.machineSounds.equals(false) || !TestSettings.pipeDetail.equals("high")) {
+				throw new AssertionError("The settings of the other mod did not change: " + TestSettings.machineSounds + ", " + TestSettings.pipeDetail + ", " + TestSettings.drawDistance);
+			}
+		}
+		context.getInput().resizeWindow(1280, 720);
+		context.waitTicks(3);
+		picture(context, "settings_technology_large");
+		context.getInput().resizeWindow(854, 480);
+		context.waitTicks(3);
+	}
+
+	private static void click(ClientGameTestContext context, int x, int y) {
+		double scale = context.computeOnClient(client -> (double)client.getWindow().getGuiScale());
+		context.getInput().setCursorPos(x * scale, y * scale);
+		context.waitTicks(2);
+		context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+		context.waitTicks(3);
+	}
+
 	private static void settings(ClientGameTestContext context) {
 		context.setScreen(() -> new PauseScreen(true));
 		context.waitTicks(3);
@@ -219,6 +248,7 @@ public class FeatureClientTest implements FabricClientGameTest {
 		context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
 		context.waitTicks(3);
 		picture(context, "settings_screen");
+		technologySettings(context);
 
 		context.runOnClient(client -> {
 			for (Setting setting : Setting.values()) {

@@ -124,5 +124,8 @@
   "dimension.minecraft.the_nether": "The Nether",
   "dimension.minecraft.the_end": "The End",
   "gamerule.bigfatmod.gravestones": "Gravestones",
-  "gamerule.bigfatmod.gravestones.description": "The items of players who die are kept in a gravestone"
+  "gamerule.bigfatmod.gravestones.description": "The items of players who die are kept in a gravestone",
+  "options.bigfatmod.tab.general": "General",
+  "options.bigfatmod.tab.technology": "Technology",
+  "options.bigfatmod.tab.empty": "Nothing to set here yet"
 }

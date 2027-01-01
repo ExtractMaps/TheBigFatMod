@@ -1,32 +1,135 @@
 package com.extractmaps.bigfatmod.qol.client;
 
+import com.extractmaps.bigfatmod.qol.QualityOfLife;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Consumer;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.CycleButton;
+import net.minecraft.client.gui.components.OptionsList;
 import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.components.tabs.GridLayoutTab;
+import net.minecraft.client.gui.components.tabs.MenuTabBar;
+import net.minecraft.client.gui.components.tabs.TabManager;
+import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.options.OptionsScreen;
 import net.minecraft.client.gui.screens.options.OptionsSubScreen;
+import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
+import org.jspecify.annotations.Nullable;
 
-/** One switch for every feature. A gear button in the pause menu and in the options opens it. */
+/** One switch for every feature, and a tab for each other part of The Big Fat Mod. A gear button in the pause menu and in the options opens it. */
 public class SettingsScreen extends OptionsSubScreen {
 	public static final Component TITLE = Component.translatable("options.bigfatmod.title");
+
+	private final TabManager tabs = new TabManager(this::addRenderableWidget, this::removeWidget, tab -> this.remember(), tab -> {});
+	@Nullable
+	private MenuTabBar bar;
+	/** Kept when the window changes its size, which makes all tabs again. */
+	private int selected;
 
 	public SettingsScreen(Screen lastScreen) {
 		super(lastScreen, Minecraft.getInstance().options, TITLE);
 	}
 
+	/** The tabs take the place of the title. */
+	@Override
+	protected void addTitle() {
+	}
+
+	@Override
+	protected void addContents() {
+		MenuTabBar.Builder builder = MenuTabBar.builder(this.tabs, this.width);
+		OptionsList general = new OptionsList(this.minecraft, this.width, this);
+		for (Setting.Group group : Setting.Group.values()) {
+			general.addHeader(group.label());
+			general.addSmall(Arrays.stream(Setting.values()).filter(setting -> setting.group() == group).map(SettingsScreen::createSwitch).toList());
+		}
+		builder.addTab(tabTitle("general"), new ListTab(general));
+
+		Map<String, Map<String, List<AbstractWidget>>> others = OtherSettings.create();
+		if (FabricLoader.getInstance().isModLoaded(QualityOfLife.NAMESPACE)) {
+			others.putIfAbsent("technology", Map.of());
+		}
+		others.forEach((tab, groups) -> {
+			OptionsList list = new OptionsList(this.minecraft, this.width, this);
+			groups.forEach((group, buttons) -> {
+				list.addHeader(Component.translatable(group));
+				list.addSmall(buttons);
+			});
+			if (groups.isEmpty()) {
+				list.addHeader(Component.translatable("options.bigfatmod.tab.empty"));
+			}
+			builder.addTab(tabTitle(tab), new ListTab(list));
+		});
+		this.bar = this.addRenderableWidget(builder.build());
+		this.bar.selectTab(this.selected, false);
+	}
+
+	/** Every tab makes its own list. */
 	@Override
 	protected void addOptions() {
-		for (Setting.Group group : Setting.Group.values()) {
-			this.list.addHeader(group.label());
-			this.list.addSmall(Arrays.stream(Setting.values()).filter(setting -> setting.group() == group).map(SettingsScreen::createSwitch).toList());
+	}
+
+	private void remember() {
+		if (this.bar != null && this.bar.getTabs().contains(this.tabs.getCurrentTab())) {
+			this.selected = this.bar.getTabs().indexOf(this.tabs.getCurrentTab());
+		}
+	}
+
+	private static Component tabTitle(String tab) {
+		return Component.translatable("options.bigfatmod.tab." + tab);
+	}
+
+	@Override
+	protected void repositionElements() {
+		if (this.bar != null) {
+			this.bar.arrangeElements(this.width);
+			int top = this.bar.getRectangle().bottom();
+			this.layout.setHeaderHeight(top);
+			this.layout.arrangeElements();
+			this.tabs.setTabArea(new ScreenRectangle(0, top, this.width, this.height - this.layout.getFooterHeight() - top));
+		}
+	}
+
+	/** Control and a number or Tab changes the tab. */
+	@Override
+	public boolean keyPressed(KeyEvent event) {
+		return this.bar != null && this.bar.keyPressed(event) || super.keyPressed(event);
+	}
+
+	@Override
+	protected void extractMenuBackground(GuiGraphicsExtractor graphics) {
+		graphics.blit(GuiPipeline.TEXTURED, CreateWorldScreen.TAB_HEADER_BACKGROUND, 0, 0, 0, 0, this.width, this.layout.getHeaderHeight(), 16, 16);
+		this.extractMenuBackground(graphics, 0, this.layout.getHeaderHeight(), this.width, this.height);
+	}
+
+	/** A tab that is filled by one list. */
+	private static class ListTab extends GridLayoutTab {
+		private final OptionsList list;
+
+		ListTab(OptionsList list) {
+			this.list = list;
+		}
+
+		@Override
+		public void visitChildren(Consumer<AbstractWidget> consumer) {
+			consumer.accept(this.list);
+		}
+
+		@Override
+		public void doLayout(ScreenRectangle area) {
+			this.list.updateSizeAndPosition(area.width(), area.height(), area.top());
 		}
 	}
 
