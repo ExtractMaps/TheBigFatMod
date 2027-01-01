@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "bigfatmod:block/rubberwood_slab"
+    },
+    "type=double": {
+      "model": "bigfatmod:block/rubberwood_planks"
+    },
+    "type=top": {
+      "model": "bigfatmod:block/rubberwood_slab_top"
+    }
+  }
+}

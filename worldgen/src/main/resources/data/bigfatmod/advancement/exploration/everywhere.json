@@ -1,0 +1,804 @@
+{
+  "parent": "bigfatmod:exploration/root",
+  "criteria": {
+    "hedgerow_vale": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "bigfatmod:hedgerow_vale"
+            }
+          }
+        }
+      }
+    },
+    "old_orchard": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "bigfatmod:old_orchard"
+            }
+          }
+        }
+      }
+    },
+    "bluebell_wood": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "bigfatmod:bluebell_wood"
+            }
+          }
+        }
+      }
+    },
+    "willowmere": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "bigfatmod:willowmere"
+            }
+          }
+        }
+      }
+    },
+    "thatch_downs": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "bigfatmod:thatch_downs"
+            }
+          }
+        }
+      }
+    },
+    "copperleaf_forest": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "bigfatmod:copperleaf_forest"
+            }
+          }
+        }
+      }
+    },
+    "larch_slopes": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "bigfatmod:larch_slopes"
+            }
+          }
+        }
+      }
+    },
+    "cranberry_bog": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "bigfatmod:cranberry_bog"
+            }
+          }
+        }
+      }
+    },
+    "smoky_hollow": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "bigfatmod:smoky_hollow"
+            }
+          }
+        }
+      }
+    },
+    "heather_moor": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "bigfatmod:heather_moor"
+            }
+          }
+        }
+      }
+    },
+    "terrace_falls": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "bigfatmod:terrace_falls"
+            }
+          }
+        }
+      }
+    },
+    "cloudrest_meadows": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "bigfatmod:cloudrest_meadows"
+            }
+          }
+        }
+      }
+    },
+    "greywall_peaks": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "bigfatmod:greywall_peaks"
+            }
+          }
+        }
+      }
+    },
+    "hoarfrost_wood": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "bigfatmod:hoarfrost_wood"
+            }
+          }
+        }
+      }
+    },
+    "snowbound_pines": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "bigfatmod:snowbound_pines"
+            }
+          }
+        }
+      }
+    },
+    "stillwater_tarns": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "bigfatmod:stillwater_tarns"
+            }
+          }
+        }
+      }
+    },
+    "frostfern_glade": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "bigfatmod:frostfern_glade"
+            }
+          }
+        }
+      }
+    },
+    "pebble_cove": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "bigfatmod:pebble_cove"
+            }
+          }
+        }
+      }
+    },
+    "chalk_headland": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "bigfatmod:chalk_headland"
+            }
+          }
+        }
+      }
+    },
+    "tidepool_shore": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "bigfatmod:tidepool_shore"
+            }
+          }
+        }
+      }
+    },
+    "sea_stack_coast": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "bigfatmod:sea_stack_coast"
+            }
+          }
+        }
+      }
+    },
+    "steam_vent_basin": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "bigfatmod:steam_vent_basin"
+            }
+          }
+        }
+      }
+    },
+    "cinder_ridge": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "bigfatmod:cinder_ridge"
+            }
+          }
+        }
+      }
+    },
+    "ochre_steps": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "bigfatmod:ochre_steps"
+            }
+          }
+        }
+      }
+    },
+    "juniper_scrub": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "bigfatmod:juniper_scrub"
+            }
+          }
+        }
+      }
+    },
+    "dune_sea": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "bigfatmod:dune_sea"
+            }
+          }
+        }
+      }
+    },
+    "hidden_spring": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "bigfatmod:hidden_spring"
+            }
+          }
+        }
+      }
+    },
+    "saltglass_flats": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "bigfatmod:saltglass_flats"
+            }
+          }
+        }
+      }
+    },
+    "bottletree_savanna": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "bigfatmod:bottletree_savanna"
+            }
+          }
+        }
+      }
+    },
+    "rubberwood_jungle": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "bigfatmod:rubberwood_jungle"
+            }
+          }
+        }
+      }
+    },
+    "fern_gorge": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "bigfatmod:fern_gorge"
+            }
+          }
+        }
+      }
+    },
+    "mistfall_basin": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "bigfatmod:mistfall_basin"
+            }
+          }
+        }
+      }
+    },
+    "lotus_delta": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "bigfatmod:lotus_delta"
+            }
+          }
+        }
+      }
+    },
+    "glowcap_hollow": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "bigfatmod:glowcap_hollow"
+            }
+          }
+        }
+      }
+    },
+    "wisteria_court": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "bigfatmod:wisteria_court"
+            }
+          }
+        }
+      }
+    },
+    "drifting_isles": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "bigfatmod:drifting_isles"
+            }
+          }
+        }
+      }
+    },
+    "starfall_crater": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "bigfatmod:starfall_crater"
+            }
+          }
+        }
+      }
+    },
+    "meteor_fields": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "bigfatmod:meteor_fields"
+            }
+          }
+        }
+      }
+    },
+    "wreckfall_barrens": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "bigfatmod:wreckfall_barrens"
+            }
+          }
+        }
+      }
+    },
+    "lumen_thicket": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "bigfatmod:lumen_thicket"
+            }
+          }
+        }
+      }
+    },
+    "crystal_shelf": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "bigfatmod:crystal_shelf"
+            }
+          }
+        }
+      }
+    },
+    "root_cellars": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "bigfatmod:root_cellars"
+            }
+          }
+        }
+      }
+    },
+    "glimmer_lakes": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "bigfatmod:glimmer_lakes"
+            }
+          }
+        }
+      }
+    },
+    "tinstone_galleries": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "bigfatmod:tinstone_galleries"
+            }
+          }
+        }
+      }
+    },
+    "boiler_deeps": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "bigfatmod:boiler_deeps"
+            }
+          }
+        }
+      }
+    },
+    "pale_hollows": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "bigfatmod:pale_hollows"
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "hedgerow_vale"
+    ],
+    [
+      "old_orchard"
+    ],
+    [
+      "bluebell_wood"
+    ],
+    [
+      "willowmere"
+    ],
+    [
+      "thatch_downs"
+    ],
+    [
+      "copperleaf_forest"
+    ],
+    [
+      "larch_slopes"
+    ],
+    [
+      "cranberry_bog"
+    ],
+    [
+      "smoky_hollow"
+    ],
+    [
+      "heather_moor"
+    ],
+    [
+      "terrace_falls"
+    ],
+    [
+      "cloudrest_meadows"
+    ],
+    [
+      "greywall_peaks"
+    ],
+    [
+      "hoarfrost_wood"
+    ],
+    [
+      "snowbound_pines"
+    ],
+    [
+      "stillwater_tarns"
+    ],
+    [
+      "frostfern_glade"
+    ],
+    [
+      "pebble_cove"
+    ],
+    [
+      "chalk_headland"
+    ],
+    [
+      "tidepool_shore"
+    ],
+    [
+      "sea_stack_coast"
+    ],
+    [
+      "steam_vent_basin"
+    ],
+    [
+      "cinder_ridge"
+    ],
+    [
+      "ochre_steps"
+    ],
+    [
+      "juniper_scrub"
+    ],
+    [
+      "dune_sea"
+    ],
+    [
+      "hidden_spring"
+    ],
+    [
+      "saltglass_flats"
+    ],
+    [
+      "bottletree_savanna"
+    ],
+    [
+      "rubberwood_jungle"
+    ],
+    [
+      "fern_gorge"
+    ],
+    [
+      "mistfall_basin"
+    ],
+    [
+      "lotus_delta"
+    ],
+    [
+      "glowcap_hollow"
+    ],
+    [
+      "wisteria_court"
+    ],
+    [
+      "drifting_isles"
+    ],
+    [
+      "starfall_crater"
+    ],
+    [
+      "meteor_fields"
+    ],
+    [
+      "wreckfall_barrens"
+    ],
+    [
+      "lumen_thicket"
+    ],
+    [
+      "crystal_shelf"
+    ],
+    [
+      "root_cellars"
+    ],
+    [
+      "glimmer_lakes"
+    ],
+    [
+      "tinstone_galleries"
+    ],
+    [
+      "boiler_deeps"
+    ],
+    [
+      "pale_hollows"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "minecraft:filled_map"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.exploration.everywhere.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.exploration.everywhere.description"
+    },
+    "frame": "challenge"
+  },
+  "rewards": {
+    "experience": 1000
+  }
+}

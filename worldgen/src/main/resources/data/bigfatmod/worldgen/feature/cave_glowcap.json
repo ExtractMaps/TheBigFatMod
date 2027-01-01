@@ -1,0 +1,19 @@
+{
+  "type": "bigfatmod:giant_cap",
+  "height": {
+    "type": "minecraft:uniform",
+    "min_inclusive": 3,
+    "max_inclusive": 7
+  },
+  "radius": {
+    "type": "minecraft:uniform",
+    "min_inclusive": 1,
+    "max_inclusive": 3
+  },
+  "stem": {
+    "id": "bigfatmod:glowcap_stem"
+  },
+  "cap": {
+    "id": "bigfatmod:glowcap_block"
+  }
+}

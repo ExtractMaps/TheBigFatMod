@@ -1,0 +1,14 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 314159265,
+    "spacing": 18,
+    "separation": 6
+  },
+  "structures": [
+    {
+      "structure": "bigfatmod:standing_stones",
+      "weight": 1
+    }
+  ]
+}

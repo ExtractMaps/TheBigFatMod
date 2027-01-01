@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "bigfatmod:block/thatch_slab"
+    },
+    "type=double": {
+      "model": "bigfatmod:block/thatch"
+    },
+    "type=top": {
+      "model": "bigfatmod:block/thatch_slab_top"
+    }
+  }
+}

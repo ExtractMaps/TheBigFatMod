@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wooden_button",
+  "ingredients": [
+    "bigfatmod:wisteria_planks"
+  ],
+  "result": {
+    "id": "bigfatmod:wisteria_button"
+  }
+}

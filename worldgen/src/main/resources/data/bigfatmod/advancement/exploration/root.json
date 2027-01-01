@@ -1,0 +1,26 @@
+{
+  "criteria": {
+    "joined": {
+      "trigger": "minecraft:tick"
+    }
+  },
+  "requirements": [
+    [
+      "joined"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "bigfatmod:bluebells"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.exploration.root.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.exploration.root.description"
+    },
+    "background": "bigfatmod:gui/advancements/backgrounds/exploration",
+    "show_toast": false,
+    "announce_to_chat": false
+  }
+}

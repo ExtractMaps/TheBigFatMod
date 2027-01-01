@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "bigfatmod:block/wisteria_log",
+    "side": "bigfatmod:block/wisteria_log"
+  }
+}

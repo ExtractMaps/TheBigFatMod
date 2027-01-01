@@ -1,0 +1,41 @@
+{
+  "parent": "bigfatmod:exploration/root",
+  "criteria": {
+    "here": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": [
+                "bigfatmod:steam_vent_basin",
+                "bigfatmod:cinder_ridge",
+                "bigfatmod:ochre_steps",
+                "bigfatmod:juniper_scrub"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "here"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "bigfatmod:cinder_rock"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.exploration.emberlands.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.exploration.emberlands.description"
+    },
+    "announce_to_chat": false
+  }
+}

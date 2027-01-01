@@ -1,0 +1,37 @@
+{
+  "parent": "bigfatmod:exploration/willowmere",
+  "criteria": {
+    "here": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "bigfatmod:thatch_downs"
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "here"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "bigfatmod:thatch_grass"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.exploration.thatch_downs.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.exploration.thatch_downs.description"
+    },
+    "show_toast": false,
+    "announce_to_chat": false
+  }
+}

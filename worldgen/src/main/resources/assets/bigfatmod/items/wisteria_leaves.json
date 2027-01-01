@@ -1,0 +1,12 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "bigfatmod:block/wisteria_leaves",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -4944672
+      }
+    ]
+  }
+}

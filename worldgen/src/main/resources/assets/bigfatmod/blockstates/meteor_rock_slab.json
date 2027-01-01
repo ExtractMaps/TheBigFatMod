@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "bigfatmod:block/meteor_rock_slab"
+    },
+    "type=double": {
+      "model": "bigfatmod:block/meteor_rock"
+    },
+    "type=top": {
+      "model": "bigfatmod:block/meteor_rock_slab_top"
+    }
+  }
+}

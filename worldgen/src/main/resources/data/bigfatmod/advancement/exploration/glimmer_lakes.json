@@ -1,0 +1,37 @@
+{
+  "parent": "bigfatmod:exploration/root_cellars",
+  "criteria": {
+    "here": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "bigfatmod:glimmer_lakes"
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "here"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "bigfatmod:glimmer_lily"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.exploration.glimmer_lakes.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.exploration.glimmer_lakes.description"
+    },
+    "show_toast": false,
+    "announce_to_chat": false
+  }
+}

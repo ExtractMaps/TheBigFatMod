@@ -1,0 +1,37 @@
+{
+  "parent": "bigfatmod:exploration/rubberwood_jungle",
+  "criteria": {
+    "here": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "bigfatmod:fern_gorge"
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "here"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "bigfatmod:giant_fern"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.exploration.fern_gorge.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.exploration.fern_gorge.description"
+    },
+    "show_toast": false,
+    "announce_to_chat": false
+  }
+}

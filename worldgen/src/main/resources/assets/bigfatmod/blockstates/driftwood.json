@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "bigfatmod:block/driftwood"
+    },
+    "axis=x": {
+      "model": "bigfatmod:block/driftwood",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z": {
+      "model": "bigfatmod:block/driftwood",
+      "x": 90
+    }
+  }
+}

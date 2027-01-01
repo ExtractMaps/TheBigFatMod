@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:cache",
+  "input": {
+    "type": "minecraft:add",
+    "left": -5.0,
+    "right": {
+      "type": "minecraft:mul",
+      "left": "bigfatmod:overworld/highlands",
+      "right": {
+        "type": "minecraft:add",
+        "left": 19.0,
+        "right": {
+          "type": "minecraft:mul",
+          "left": -48.0,
+          "right": {
+            "type": "minecraft:abs",
+            "input": {
+              "type": "minecraft:noise",
+              "noise": "bigfatmod:galleries",
+              "xz_scale": 1.0,
+              "y_scale": 0.0
+            }
+          }
+        }
+      }
+    }
+  }
+}

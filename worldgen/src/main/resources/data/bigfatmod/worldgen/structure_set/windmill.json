@@ -1,0 +1,14 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 161803398,
+    "spacing": 24,
+    "separation": 8
+  },
+  "structures": [
+    {
+      "structure": "bigfatmod:windmill",
+      "weight": 1
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "parent": "bigfatmod:exploration/skyfall",
+  "criteria": {
+    "here": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "bigfatmod:meteor_fields"
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "here"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "bigfatmod:novium_ore"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.exploration.meteor_fields.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.exploration.meteor_fields.description"
+    },
+    "show_toast": false,
+    "announce_to_chat": false
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "parent": "bigfatmod:exploration/lighthouse",
+  "criteria": {
+    "here": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": [
+                "bigfatmod:standing_stones"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "here"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "minecraft:chiseled_stone_bricks"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.exploration.standing_stones.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.exploration.standing_stones.description"
+    }
+  }
+}

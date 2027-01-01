@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "bigfatmod:ochre_stone",
+  "result": {
+    "id": "bigfatmod:ochre_stone_wall"
+  }
+}

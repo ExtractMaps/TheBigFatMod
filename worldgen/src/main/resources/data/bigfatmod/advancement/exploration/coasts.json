@@ -1,0 +1,41 @@
+{
+  "parent": "bigfatmod:exploration/root",
+  "criteria": {
+    "here": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": [
+                "bigfatmod:pebble_cove",
+                "bigfatmod:chalk_headland",
+                "bigfatmod:tidepool_shore",
+                "bigfatmod:sea_stack_coast"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "here"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "bigfatmod:chalk"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.exploration.coasts.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.exploration.coasts.description"
+    },
+    "announce_to_chat": false
+  }
+}

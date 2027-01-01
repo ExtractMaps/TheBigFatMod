@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "bigfatmod:block/stripped_larch_log",
+    "side": "bigfatmod:block/stripped_larch_log"
+  }
+}

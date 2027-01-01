@@ -1,0 +1,56 @@
+{
+  "type": "bigfatmod:bridge",
+  "land": "bigfatmod:has_bridges",
+  "longest": 28,
+  "stone": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": "minecraft:stone_bricks",
+        "weight": 5
+      },
+      {
+        "data": "minecraft:mossy_stone_bricks",
+        "weight": 3
+      },
+      {
+        "data": "minecraft:cobblestone",
+        "weight": 1
+      }
+    ]
+  },
+  "slab": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": "minecraft:stone_brick_slab",
+        "weight": 5
+      },
+      {
+        "data": "minecraft:mossy_stone_brick_slab",
+        "weight": 3
+      },
+      {
+        "data": "minecraft:cobblestone_slab",
+        "weight": 1
+      }
+    ]
+  },
+  "rail": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": "minecraft:stone_brick_wall",
+        "weight": 5
+      },
+      {
+        "data": "minecraft:mossy_stone_brick_wall",
+        "weight": 3
+      },
+      {
+        "data": "minecraft:cobblestone_wall",
+        "weight": 1
+      }
+    ]
+  }
+}

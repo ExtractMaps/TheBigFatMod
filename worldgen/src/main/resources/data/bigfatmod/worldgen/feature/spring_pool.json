@@ -1,0 +1,46 @@
+{
+  "type": "bigfatmod:pool",
+  "radius": {
+    "type": "minecraft:uniform",
+    "min_inclusive": 6,
+    "max_inclusive": 9
+  },
+  "depth": 4,
+  "roughness": 5,
+  "floor": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": "minecraft:sand",
+        "weight": 3
+      },
+      {
+        "data": "minecraft:clay",
+        "weight": 1
+      }
+    ]
+  },
+  "rim": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": "minecraft:grass_block",
+        "weight": 3
+      },
+      {
+        "data": "minecraft:smooth_sandstone",
+        "weight": 1
+      }
+    ]
+  },
+  "content": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": "minecraft:seagrass",
+        "weight": 1
+      }
+    ]
+  },
+  "chance": 0.25
+}

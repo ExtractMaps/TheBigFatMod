@@ -1,0 +1,102 @@
+{
+  "ambient.breeze": {
+    "sounds": [
+      {
+        "name": "bigfatmod:ambient/breeze",
+        "stream": true
+      }
+    ]
+  },
+  "ambient.leaves": {
+    "sounds": [
+      {
+        "name": "bigfatmod:ambient/leaves",
+        "stream": true
+      }
+    ]
+  },
+  "ambient.cold_wind": {
+    "sounds": [
+      {
+        "name": "bigfatmod:ambient/cold_wind",
+        "stream": true
+      }
+    ]
+  },
+  "ambient.dry_wind": {
+    "sounds": [
+      {
+        "name": "bigfatmod:ambient/dry_wind",
+        "stream": true
+      }
+    ]
+  },
+  "ambient.jungle": {
+    "sounds": [
+      {
+        "name": "bigfatmod:ambient/jungle",
+        "stream": true
+      }
+    ]
+  },
+  "ambient.surf": {
+    "sounds": [
+      {
+        "name": "bigfatmod:ambient/surf",
+        "stream": true
+      }
+    ]
+  },
+  "ambient.alien": {
+    "sounds": [
+      {
+        "name": "bigfatmod:ambient/alien",
+        "stream": true
+      }
+    ]
+  },
+  "ambient.songbird": {
+    "sounds": [
+      "bigfatmod:ambient/songbird_1",
+      "bigfatmod:ambient/songbird_2",
+      "bigfatmod:ambient/songbird_3",
+      "bigfatmod:ambient/songbird_4",
+      "bigfatmod:ambient/songbird_5"
+    ]
+  },
+  "ambient.cricket": {
+    "sounds": [
+      "bigfatmod:ambient/cricket_1",
+      "bigfatmod:ambient/cricket_2",
+      "bigfatmod:ambient/cricket_3"
+    ]
+  },
+  "ambient.gull": {
+    "sounds": [
+      "bigfatmod:ambient/gull_1",
+      "bigfatmod:ambient/gull_2",
+      "bigfatmod:ambient/gull_3"
+    ]
+  },
+  "ambient.frog": {
+    "sounds": [
+      "bigfatmod:ambient/frog_1",
+      "bigfatmod:ambient/frog_2",
+      "bigfatmod:ambient/frog_3"
+    ]
+  },
+  "ambient.owl": {
+    "sounds": [
+      "bigfatmod:ambient/owl_1",
+      "bigfatmod:ambient/owl_2"
+    ]
+  },
+  "ambient.chime": {
+    "sounds": [
+      "bigfatmod:ambient/chime_1",
+      "bigfatmod:ambient/chime_2",
+      "bigfatmod:ambient/chime_3",
+      "bigfatmod:ambient/chime_4"
+    ]
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 173205080,
+    "spacing": 20,
+    "separation": 7
+  },
+  "structures": [
+    {
+      "structure": "bigfatmod:workshop",
+      "weight": 1
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "type": "bigfatmod:pool",
+  "radius": {
+    "type": "minecraft:uniform",
+    "min_inclusive": 3,
+    "max_inclusive": 8
+  },
+  "depth": 3,
+  "roughness": 3,
+  "floor": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": "bigfatmod:hot_spring_stone",
+        "weight": 2
+      },
+      {
+        "data": "minecraft:light_blue_terracotta",
+        "weight": 1
+      },
+      {
+        "data": "minecraft:calcite",
+        "weight": 2
+      }
+    ]
+  },
+  "rim": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": "minecraft:yellow_terracotta",
+        "weight": 2
+      },
+      {
+        "data": "minecraft:orange_terracotta",
+        "weight": 2
+      },
+      {
+        "data": "bigfatmod:ochre_stone",
+        "weight": 3
+      },
+      {
+        "data": "minecraft:white_terracotta",
+        "weight": 1
+      }
+    ]
+  }
+}

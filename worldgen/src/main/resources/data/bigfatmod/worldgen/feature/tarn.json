@@ -1,0 +1,40 @@
+{
+  "type": "bigfatmod:pool",
+  "radius": {
+    "type": "minecraft:uniform",
+    "min_inclusive": 4,
+    "max_inclusive": 8
+  },
+  "depth": 4,
+  "roughness": 4,
+  "floor": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": "minecraft:gravel",
+        "weight": 2
+      },
+      {
+        "data": "minecraft:stone",
+        "weight": 1
+      }
+    ]
+  },
+  "rim": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": "minecraft:stone",
+        "weight": 3
+      },
+      {
+        "data": "minecraft:snow_block",
+        "weight": 3
+      },
+      {
+        "data": "minecraft:andesite",
+        "weight": 1
+      }
+    ]
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:random_selector",
+  "default": {
+    "feature": "bigfatmod:palm_tree",
+    "placement": []
+  },
+  "features": [
+    {
+      "chance": 0.4,
+      "feature": {
+        "feature": "bigfatmod:leaning_palm_tree",
+        "placement": []
+      }
+    }
+  ]
+}

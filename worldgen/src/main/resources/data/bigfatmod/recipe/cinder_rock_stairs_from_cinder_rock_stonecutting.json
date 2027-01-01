@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "bigfatmod:cinder_rock",
+  "result": {
+    "id": "bigfatmod:cinder_rock_stairs"
+  }
+}

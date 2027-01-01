@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "bigfatmod:block/chalk_brick_slab"
+    },
+    "type=double": {
+      "model": "bigfatmod:block/chalk_bricks"
+    },
+    "type=top": {
+      "model": "bigfatmod:block/chalk_brick_slab_top"
+    }
+  }
+}

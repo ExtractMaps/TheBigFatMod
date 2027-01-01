@@ -1,0 +1,41 @@
+{
+  "parent": "bigfatmod:exploration/root",
+  "criteria": {
+    "here": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": [
+                "bigfatmod:meteor_fields",
+                "bigfatmod:wreckfall_barrens",
+                "bigfatmod:lumen_thicket",
+                "bigfatmod:crystal_shelf"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "here"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "bigfatmod:sky_shards"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.exploration.skyfall.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.exploration.skyfall.description"
+    },
+    "announce_to_chat": false
+  }
+}

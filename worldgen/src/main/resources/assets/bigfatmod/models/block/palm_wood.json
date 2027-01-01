@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "bigfatmod:block/palm_log",
+    "side": "bigfatmod:block/palm_log"
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "parent": "bigfatmod:exploration/fern_gorge",
+  "criteria": {
+    "here": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "bigfatmod:mistfall_basin"
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "here"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "minecraft:moss_block"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.exploration.mistfall_basin.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.exploration.mistfall_basin.description"
+    },
+    "show_toast": false,
+    "announce_to_chat": false
+  }
+}

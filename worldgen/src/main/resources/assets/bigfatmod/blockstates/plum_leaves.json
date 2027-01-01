@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "age=0": {
+      "model": "bigfatmod:block/plum_leaves"
+    },
+    "age=1": {
+      "model": "bigfatmod:block/plum_leaves_blossom"
+    },
+    "age=2": {
+      "model": "bigfatmod:block/plum_leaves_ripe"
+    }
+  }
+}

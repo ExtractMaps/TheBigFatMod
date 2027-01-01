@@ -1,0 +1,41 @@
+{
+  "parent": "bigfatmod:exploration/root",
+  "criteria": {
+    "here": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": [
+                "bigfatmod:heather_moor",
+                "bigfatmod:terrace_falls",
+                "bigfatmod:cloudrest_meadows",
+                "bigfatmod:greywall_peaks"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "here"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "minecraft:stone"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.exploration.highcrown.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.exploration.highcrown.description"
+    },
+    "announce_to_chat": false
+  }
+}

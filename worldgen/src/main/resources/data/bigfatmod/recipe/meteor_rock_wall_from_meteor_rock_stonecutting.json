@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "bigfatmod:meteor_rock",
+  "result": {
+    "id": "bigfatmod:meteor_rock_wall"
+  }
+}

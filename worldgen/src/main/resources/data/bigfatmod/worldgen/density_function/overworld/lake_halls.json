@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:cache",
+  "input": {
+    "type": "minecraft:add",
+    "left": -5.0,
+    "right": {
+      "type": "minecraft:mul",
+      "left": "bigfatmod:overworld/lakes",
+      "right": {
+        "type": "minecraft:add",
+        "left": 15.0,
+        "right": {
+          "type": "minecraft:mul",
+          "left": 16.0,
+          "right": {
+            "type": "minecraft:noise",
+            "noise": "bigfatmod:lake_halls",
+            "xz_scale": 1.0,
+            "y_scale": 0.0
+          }
+        }
+      }
+    }
+  }
+}

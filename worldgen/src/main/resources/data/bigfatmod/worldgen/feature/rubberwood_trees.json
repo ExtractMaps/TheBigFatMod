@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:random_selector",
+  "default": {
+    "feature": "bigfatmod:tall_rubberwood_tree",
+    "placement": []
+  },
+  "features": [
+    {
+      "chance": 0.3,
+      "feature": {
+        "feature": "bigfatmod:rubberwood_tree",
+        "placement": []
+      }
+    },
+    {
+      "chance": 0.25,
+      "feature": {
+        "feature": "minecraft:jungle_bush",
+        "placement": []
+      }
+    }
+  ]
+}

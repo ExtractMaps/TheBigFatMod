@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "tip=false": {
+      "model": "bigfatmod:block/wisteria_strands"
+    },
+    "tip=true": {
+      "model": "bigfatmod:block/wisteria_strands_tip"
+    }
+  }
+}

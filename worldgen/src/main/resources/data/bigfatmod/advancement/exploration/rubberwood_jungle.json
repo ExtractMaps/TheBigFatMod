@@ -1,0 +1,37 @@
+{
+  "parent": "bigfatmod:exploration/greendeep",
+  "criteria": {
+    "here": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "bigfatmod:rubberwood_jungle"
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "here"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "bigfatmod:rubberwood_log"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.exploration.rubberwood_jungle.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.exploration.rubberwood_jungle.description"
+    },
+    "show_toast": false,
+    "announce_to_chat": false
+  }
+}

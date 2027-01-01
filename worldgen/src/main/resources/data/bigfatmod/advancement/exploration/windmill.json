@@ -1,0 +1,37 @@
+{
+  "parent": "bigfatmod:exploration/cottage",
+  "criteria": {
+    "here": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": [
+                "bigfatmod:windmill"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "here"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "minecraft:white_wool"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.exploration.windmill.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.exploration.windmill.description"
+    }
+  }
+}

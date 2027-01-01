@@ -1,0 +1,12 @@
+{
+  "values": [
+    "bigfatmod:chalk_wall",
+    "bigfatmod:chalk_brick_wall",
+    "bigfatmod:ochre_stone_wall",
+    "bigfatmod:ochre_stone_brick_wall",
+    "bigfatmod:cinder_rock_wall",
+    "bigfatmod:cinder_rock_brick_wall",
+    "bigfatmod:meteor_rock_wall",
+    "bigfatmod:meteor_rock_brick_wall"
+  ]
+}

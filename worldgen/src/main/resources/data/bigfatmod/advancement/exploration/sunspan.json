@@ -1,0 +1,41 @@
+{
+  "parent": "bigfatmod:exploration/root",
+  "criteria": {
+    "here": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": [
+                "bigfatmod:dune_sea",
+                "bigfatmod:hidden_spring",
+                "bigfatmod:saltglass_flats",
+                "bigfatmod:bottletree_savanna"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "here"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "bigfatmod:palm_sapling"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.exploration.sunspan.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.exploration.sunspan.description"
+    },
+    "announce_to_chat": false
+  }
+}

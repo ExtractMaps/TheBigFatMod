@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:cache",
+  "input": {
+    "type": "minecraft:add",
+    "left": {
+      "type": "minecraft:mul",
+      "left": "bigfatmod:overworld/isle_sky",
+      "right": {
+        "type": "minecraft:add",
+        "left": {
+          "type": "minecraft:noise",
+          "noise": "bigfatmod:high_isles",
+          "xz_scale": 1.0,
+          "y_scale": 0.0
+        },
+        "right": 1.0
+      }
+    },
+    "right": -1.3599999999999999
+  }
+}

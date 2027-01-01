@@ -1,0 +1,14 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 141421356,
+    "spacing": 14,
+    "separation": 5
+  },
+  "structures": [
+    {
+      "structure": "bigfatmod:lighthouse",
+      "weight": 1
+    }
+  ]
+}

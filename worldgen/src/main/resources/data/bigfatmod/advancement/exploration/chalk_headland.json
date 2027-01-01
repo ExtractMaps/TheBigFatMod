@@ -1,0 +1,37 @@
+{
+  "parent": "bigfatmod:exploration/pebble_cove",
+  "criteria": {
+    "here": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "bigfatmod:chalk_headland"
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "here"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "bigfatmod:chalk_bricks"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.exploration.chalk_headland.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.exploration.chalk_headland.description"
+    },
+    "show_toast": false,
+    "announce_to_chat": false
+  }
+}

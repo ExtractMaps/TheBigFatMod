@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "bigfatmod:cinder_rock",
+  "result": {
+    "count": 1,
+    "id": "bigfatmod:cinder_rock_bricks"
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "parent": "bigfatmod:exploration/chalk_headland",
+  "criteria": {
+    "here": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "bigfatmod:tidepool_shore"
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "here"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "bigfatmod:starfish"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.exploration.tidepool_shore.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.exploration.tidepool_shore.description"
+    },
+    "show_toast": false,
+    "announce_to_chat": false
+  }
+}

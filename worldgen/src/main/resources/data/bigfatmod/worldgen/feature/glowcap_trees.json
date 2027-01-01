@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:random_selector",
+  "default": {
+    "feature": "bigfatmod:giant_glowcap",
+    "placement": []
+  },
+  "features": [
+    {
+      "chance": 0.35,
+      "feature": {
+        "feature": "bigfatmod:small_glowcap",
+        "placement": []
+      }
+    }
+  ]
+}

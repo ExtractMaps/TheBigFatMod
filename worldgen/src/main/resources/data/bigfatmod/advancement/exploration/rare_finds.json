@@ -1,0 +1,41 @@
+{
+  "parent": "bigfatmod:exploration/root",
+  "criteria": {
+    "here": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": [
+                "bigfatmod:glowcap_hollow",
+                "bigfatmod:wisteria_court",
+                "bigfatmod:drifting_isles",
+                "bigfatmod:starfall_crater"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "here"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "bigfatmod:wisteria_strands"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.exploration.rare_finds.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.exploration.rare_finds.description"
+    },
+    "announce_to_chat": false
+  }
+}

@@ -1,0 +1,192 @@
+{
+  "type": "bigfatmod:fields",
+  "crop_density": 0.62,
+  "crops": [
+    {
+      "type": "minecraft:weighted",
+      "entries": [
+        {
+          "data": {
+            "id": "bigfatmod:clover",
+            "properties": {
+              "facing": "north",
+              "flower_amount": "2"
+            }
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "id": "bigfatmod:clover",
+            "properties": {
+              "facing": "north",
+              "flower_amount": "3"
+            }
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "id": "bigfatmod:clover",
+            "properties": {
+              "facing": "north",
+              "flower_amount": "4"
+            }
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "id": "bigfatmod:clover",
+            "properties": {
+              "facing": "east",
+              "flower_amount": "2"
+            }
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "id": "bigfatmod:clover",
+            "properties": {
+              "facing": "east",
+              "flower_amount": "3"
+            }
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "id": "bigfatmod:clover",
+            "properties": {
+              "facing": "east",
+              "flower_amount": "4"
+            }
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "id": "bigfatmod:clover",
+            "properties": {
+              "facing": "south",
+              "flower_amount": "2"
+            }
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "id": "bigfatmod:clover",
+            "properties": {
+              "facing": "south",
+              "flower_amount": "3"
+            }
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "id": "bigfatmod:clover",
+            "properties": {
+              "facing": "south",
+              "flower_amount": "4"
+            }
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "id": "bigfatmod:clover",
+            "properties": {
+              "facing": "west",
+              "flower_amount": "2"
+            }
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "id": "bigfatmod:clover",
+            "properties": {
+              "facing": "west",
+              "flower_amount": "3"
+            }
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "id": "bigfatmod:clover",
+            "properties": {
+              "facing": "west",
+              "flower_amount": "4"
+            }
+          },
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "type": "minecraft:weighted",
+      "entries": [
+        {
+          "data": "bigfatmod:thatch_grass",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "type": "minecraft:weighted",
+      "entries": [
+        {
+          "data": "minecraft:poppy",
+          "weight": 3
+        },
+        {
+          "data": "minecraft:short_grass",
+          "weight": 2
+        },
+        {
+          "data": "minecraft:cornflower",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "type": "minecraft:weighted",
+      "entries": [
+        {
+          "data": "minecraft:oxeye_daisy",
+          "weight": 2
+        },
+        {
+          "data": "minecraft:short_grass",
+          "weight": 3
+        },
+        {
+          "data": "minecraft:dandelion",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "type": "minecraft:weighted",
+      "entries": [
+        {
+          "data": "minecraft:allium",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "type": "minecraft:weighted",
+      "entries": [
+        {
+          "data": "minecraft:short_grass",
+          "weight": 1
+        }
+      ]
+    }
+  ]
+}

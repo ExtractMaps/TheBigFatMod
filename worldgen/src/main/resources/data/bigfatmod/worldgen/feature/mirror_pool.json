@@ -1,0 +1,19 @@
+{
+  "type": "bigfatmod:pool",
+  "radius": {
+    "type": "minecraft:uniform",
+    "min_inclusive": 4,
+    "max_inclusive": 9
+  },
+  "depth": 1,
+  "roughness": 1,
+  "floor": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": "bigfatmod:salt_crust",
+        "weight": 1
+      }
+    ]
+  }
+}

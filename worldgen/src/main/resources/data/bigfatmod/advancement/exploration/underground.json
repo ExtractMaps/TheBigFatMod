@@ -1,0 +1,42 @@
+{
+  "parent": "bigfatmod:exploration/root",
+  "criteria": {
+    "here": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": [
+                "bigfatmod:root_cellars",
+                "bigfatmod:glimmer_lakes",
+                "bigfatmod:tinstone_galleries",
+                "bigfatmod:boiler_deeps",
+                "bigfatmod:pale_hollows"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "here"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "bigfatmod:hollow_stone"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.exploration.underground.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.exploration.underground.description"
+    },
+    "announce_to_chat": false
+  }
+}

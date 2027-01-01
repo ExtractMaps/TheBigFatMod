@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "bigfatmod:block/glimmer_lily"
+      },
+      {
+        "model": "bigfatmod:block/glimmer_lily",
+        "y": 90
+      },
+      {
+        "model": "bigfatmod:block/glimmer_lily",
+        "y": 180
+      },
+      {
+        "model": "bigfatmod:block/glimmer_lily",
+        "y": 270
+      }
+    ]
+  }
+}

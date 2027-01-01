@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "bigfatmod:block/maple_slab"
+    },
+    "type=double": {
+      "model": "bigfatmod:block/maple_planks"
+    },
+    "type=top": {
+      "model": "bigfatmod:block/maple_slab_top"
+    }
+  }
+}

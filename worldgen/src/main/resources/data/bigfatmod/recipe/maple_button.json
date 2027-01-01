@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wooden_button",
+  "ingredients": [
+    "bigfatmod:maple_planks"
+  ],
+  "result": {
+    "id": "bigfatmod:maple_button"
+  }
+}

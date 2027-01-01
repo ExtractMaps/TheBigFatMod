@@ -1,0 +1,33 @@
+{
+  "type": "bigfatmod:pool",
+  "radius": {
+    "type": "minecraft:uniform",
+    "min_inclusive": 2,
+    "max_inclusive": 5
+  },
+  "depth": 2,
+  "roughness": 3,
+  "floor": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": "minecraft:clay",
+        "weight": 1
+      },
+      {
+        "data": "minecraft:moss_block",
+        "weight": 2
+      }
+    ]
+  },
+  "content": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": "minecraft:seagrass",
+        "weight": 1
+      }
+    ]
+  },
+  "chance": 0.3
+}

@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:random_selector",
+  "default": {
+    "feature": "bigfatmod:wild_orange_maple_tree",
+    "placement": []
+  },
+  "features": [
+    {
+      "chance": 0.02,
+      "feature": {
+        "feature": "bigfatmod:fallen_maple_tree",
+        "placement": []
+      }
+    },
+    {
+      "chance": 0.5,
+      "feature": {
+        "feature": "bigfatmod:wild_red_maple_tree",
+        "placement": []
+      }
+    },
+    {
+      "chance": 0.12,
+      "feature": {
+        "feature": "minecraft:birch_leaf_litter",
+        "placement": []
+      }
+    }
+  ]
+}

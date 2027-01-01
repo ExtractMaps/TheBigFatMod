@@ -1,0 +1,12 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "bigfatmod:block/rubberwood_leaves",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -12615624
+      }
+    ]
+  }
+}

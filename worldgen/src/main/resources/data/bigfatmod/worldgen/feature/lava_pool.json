@@ -1,0 +1,35 @@
+{
+  "type": "bigfatmod:pool",
+  "radius": {
+    "type": "minecraft:uniform",
+    "min_inclusive": 3,
+    "max_inclusive": 6
+  },
+  "depth": 2,
+  "roughness": 3,
+  "floor": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": "minecraft:magma_block",
+        "weight": 1
+      }
+    ]
+  },
+  "rim": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": "bigfatmod:cinder_rock",
+        "weight": 3
+      },
+      {
+        "data": "minecraft:magma_block",
+        "weight": 1
+      }
+    ]
+  },
+  "fluid": {
+    "id": "minecraft:lava"
+  }
+}

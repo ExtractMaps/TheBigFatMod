@@ -1,0 +1,12 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "bigfatmod:block/lumen_leaves",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -10848016
+      }
+    ]
+  }
+}

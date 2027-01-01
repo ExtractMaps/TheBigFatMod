@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "powered=false": {
+      "model": "bigfatmod:block/maple_pressure_plate"
+    },
+    "powered=true": {
+      "model": "bigfatmod:block/maple_pressure_plate_down"
+    }
+  }
+}
