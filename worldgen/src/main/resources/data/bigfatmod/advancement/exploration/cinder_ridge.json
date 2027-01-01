@@ -1,0 +1,37 @@
+{
+  "parent": "bigfatmod:exploration/steam_vent_basin",
+  "criteria": {
+    "here": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "bigfatmod:cinder_ridge"
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "here"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "minecraft:magma_block"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.exploration.cinder_ridge.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.exploration.cinder_ridge.description"
+    },
+    "show_toast": false,
+    "announce_to_chat": false
+  }
+}

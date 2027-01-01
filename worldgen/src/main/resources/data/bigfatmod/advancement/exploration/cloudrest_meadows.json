@@ -1,0 +1,37 @@
+{
+  "parent": "bigfatmod:exploration/terrace_falls",
+  "criteria": {
+    "here": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "bigfatmod:cloudrest_meadows"
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "here"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "minecraft:cornflower"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.exploration.cloudrest_meadows.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.exploration.cloudrest_meadows.description"
+    },
+    "show_toast": false,
+    "announce_to_chat": false
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "parent": "bigfatmod:exploration/hearthlands",
+  "criteria": {
+    "here": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "bigfatmod:hedgerow_vale"
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "here"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "bigfatmod:flowering_hedge"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.exploration.hedgerow_vale.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.exploration.hedgerow_vale.description"
+    },
+    "show_toast": false,
+    "announce_to_chat": false
+  }
+}

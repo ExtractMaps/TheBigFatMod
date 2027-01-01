@@ -1,0 +1,37 @@
+{
+  "parent": "bigfatmod:exploration/hedgerow_vale",
+  "criteria": {
+    "here": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "bigfatmod:old_orchard"
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "here"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "bigfatmod:pear"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.exploration.old_orchard.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.exploration.old_orchard.description"
+    },
+    "show_toast": false,
+    "announce_to_chat": false
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "parent": "bigfatmod:exploration/root",
+  "criteria": {
+    "here": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": [
+                "bigfatmod:rubberwood_jungle",
+                "bigfatmod:fern_gorge",
+                "bigfatmod:mistfall_basin",
+                "bigfatmod:lotus_delta"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "here"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "bigfatmod:rubberwood_leaves"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.exploration.greendeep.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.exploration.greendeep.description"
+    },
+    "announce_to_chat": false
+  }
+}

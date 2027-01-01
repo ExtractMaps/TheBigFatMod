@@ -464,6 +464,12 @@ def underground():
     for x in (4, 7, 10):
         put(img, x, 2, c[2]), put(img, x + 1, 14, c[2])
     save(img, "item/strange_circuit")
+    tile = rock("ash", 401, 3)
+    for y in range(16):
+        for x in range(16):
+            r, g, b, _ = tile.getpixel((x, y))
+            put(tile, x, y, (r * 5 // 8, g * 7 // 8, b * 9 // 16, 255))
+    save(tile, "gui/advancements/backgrounds/exploration")
     for part, ramp, source in (("pad", "glowpad", "stem"), ("flower", "glimmer", "lotus")):
         img = Image.open(OUT / f"block/lotus_{part}.png").convert("RGBA")
         swap = dict(zip(RAMPS[source], RAMPS[ramp]))

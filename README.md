@@ -60,3 +60,4 @@ The technology part is `build/libs/thebigfatmod-<version>.jar` and the world par
 - `worldgen/src/main/java/.../gen/OverworldLayout.java`: which biome goes where
 - `worldgen/tools/data.py`: writes all models, recipes, biomes and terrain files of the world part. Change it and run it again rather than editing the files it writes
 - `worldgen/tools/cottage.py`, `worldgen/tools/places.py` and `worldgen/tools/textures.py`: the buildings and the textures of the world part
+- `worldgen/tools/sounds.py` and `worldgen/tools/guide.py`: the ambient sounds, and the Exploration tab of advancements

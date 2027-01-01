@@ -4,6 +4,7 @@ import com.extractmaps.bigfatmod.world.WorldBlocks;
 import java.util.List;
 import java.util.Map;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.BlockColorRegistry;
 import net.minecraft.client.color.block.BlockTintSources;
 import net.minecraft.world.level.block.Block;
@@ -26,6 +27,7 @@ public class BigFatWorldClient implements ClientModInitializer {
 
 	@Override
 	public void onInitializeClient() {
+		ClientTickEvents.END_CLIENT_TICK.register(Ambience::tick);
 		LEAF_COLORS.forEach((block, color) -> BlockColorRegistry.register(List.of(BlockTintSources.constant(color)), block));
 		BlockColorRegistry.register(
 			List.of(BlockTintSources.foliage()),

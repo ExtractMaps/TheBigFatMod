@@ -1,0 +1,37 @@
+{
+  "parent": "bigfatmod:exploration/dune_sea",
+  "criteria": {
+    "here": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "bigfatmod:hidden_spring"
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "here"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "bigfatmod:palm_log"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.exploration.hidden_spring.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.exploration.hidden_spring.description"
+    },
+    "show_toast": false,
+    "announce_to_chat": false
+  }
+}

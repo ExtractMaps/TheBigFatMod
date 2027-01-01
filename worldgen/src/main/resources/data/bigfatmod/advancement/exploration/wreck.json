@@ -1,0 +1,38 @@
+{
+  "parent": "bigfatmod:exploration/standing_stones",
+  "criteria": {
+    "here": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": [
+                "bigfatmod:wreck",
+                "bigfatmod:lone_wreck"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "here"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "bigfatmod:hull_plating"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.exploration.wreck.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.exploration.wreck.description"
+    }
+  }
+}

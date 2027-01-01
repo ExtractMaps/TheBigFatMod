@@ -1,0 +1,31 @@
+{
+  "parent": "bigfatmod:exploration/get_raw_novium",
+  "criteria": {
+    "got": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:strange_circuit"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "got"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "bigfatmod:strange_circuit"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.exploration.get_strange_circuit.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.exploration.get_strange_circuit.description"
+    }
+  }
+}

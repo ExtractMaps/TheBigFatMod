@@ -1,0 +1,37 @@
+{
+  "parent": "bigfatmod:exploration/underground",
+  "criteria": {
+    "here": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "bigfatmod:root_cellars"
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "here"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "minecraft:hanging_roots"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.exploration.root_cellars.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.exploration.root_cellars.description"
+    },
+    "show_toast": false,
+    "announce_to_chat": false
+  }
+}

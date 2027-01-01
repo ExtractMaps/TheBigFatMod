@@ -1,0 +1,37 @@
+{
+  "parent": "bigfatmod:exploration/boiler_deeps",
+  "criteria": {
+    "here": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "bigfatmod:pale_hollows"
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "here"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "bigfatmod:pale_sprout"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.exploration.pale_hollows.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.exploration.pale_hollows.description"
+    },
+    "show_toast": false,
+    "announce_to_chat": false
+  }
+}

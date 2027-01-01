@@ -1,0 +1,37 @@
+{
+  "parent": "bigfatmod:exploration/saltglass_flats",
+  "criteria": {
+    "here": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "bigfatmod:bottletree_savanna"
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "here"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "minecraft:acacia_sapling"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.exploration.bottletree_savanna.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.exploration.bottletree_savanna.description"
+    },
+    "show_toast": false,
+    "announce_to_chat": false
+  }
+}

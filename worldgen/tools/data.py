@@ -9,6 +9,7 @@ import shutil
 import sys
 from pathlib import Path
 
+import guide
 from cottage import write_cottage, write_structure
 from places import hot_spring_bath, lighthouse, standing_stones, engine, windmill, workshop, wreck
 
@@ -308,6 +309,10 @@ def language():
         names[f"block.bigfatmod.{name}"] = name.replace("_", " ").title()
     for name in (*BIOMES, *CAVES):
         names[f"biome.bigfatmod.{name}"] = name.replace("_", " ").title()
+    steps, texts = guide.advancements(mod, (*BIOMES, *CAVES))
+    names |= texts
+    for name, step in steps.items():
+        write(DATA / f"advancement/exploration/{name}.json", step)
     write(ASSETS / "lang/en_us.json", dict(sorted(names.items())))
 
 
@@ -486,6 +491,11 @@ def curve(coordinate, *points):
     return {"type": "minecraft:spline", "spline": {"coordinate": coordinate, "points": [{"derivative": 0.0, "location": x, "value": y} for x, y in points]}}
 
 
+def where(value, low, high, then, otherwise=0.0):
+    """Only works out the land of a region where the climate fits. The game checks this for a whole chunk at once."""
+    return {"type": "minecraft:range_choice", "input": value, "min_inclusive": low, "max_exclusive": high, "when_in_range": then, "when_out_of_range": otherwise}
+
+
 def stairs():
     """Turns a height into the height of the terrace it is on. Each terrace is flat for most of its height and then climbs steeply."""
     level = lambda y: (y - 128) / 128
@@ -508,6 +518,9 @@ def land_shape():
         if name == "temperature":
             # The game has five times as much frozen land as desert. This evens it out a little.
             function = add(mul(1.1, function), 0.04)
+        if name in ("temperature", "vegetation"):
+            # The game reads these once, but the land shape below needs them many times.
+            function = {"type": "minecraft:cache", "input": function}
         write(overworld / f"{name}.json", function)
 
     write(DATA / "worldgen/noise/hills.json", {"base_amplitude": 1.1, "base_octave": -7, "octave_count": 2})
@@ -548,16 +561,16 @@ def land_shape():
     gorge = swap(mul(mul(warm, curve(rain, (0.1, 0.0), (0.14, 1.0), (0.27, 1.0), (0.3, 0.0))), curve(erosion, (-0.02, 1.0), (0.05, 0.0))),
                  add(add(level(98), mul(0.08, noise("hills_small", -6))), curve(noise("gorges", -8, 1.4), (-0.13, 0.0), (-0.05, -0.29), (0.05, -0.29), (0.13, 0.0))))
     salt = mul(mul(hot, curve(rain, (-0.37, 1.0), (-0.35, 0.0))), mul(curve(erosion, (0.05, 0.0), (0.075, 1.0)), curve("minecraft:overworld/ridges", (-0.06, 1.0), (0.0, 0.0))))
-    write(DATA / "worldgen/density_function/overworld/salt.json", {"type": "minecraft:cache", "input": salt})
+    write(DATA / "worldgen/density_function/overworld/salt.json", {"type": "minecraft:cache", "input": where(heat, 0.55, 9.0, salt)})
     flats = swap(mod("overworld/salt"), level(66.5))
     # Islands of reeds with water all around them.
     marsh = mul(mul(warm, curve(rain, (0.1, 0.0), (0.14, 1.0))), mul(curve(erosion, (0.05, 0.0), (0.09, 1.0)), curve("minecraft:overworld/ridges", (-0.27, 0.0), (-0.22, 1.0), (0.22, 1.0), (0.27, 0.0))))
-    write(DATA / "worldgen/density_function/overworld/marsh.json", {"type": "minecraft:cache", "input": marsh})
+    write(DATA / "worldgen/density_function/overworld/marsh.json", {"type": "minecraft:cache", "input": where(heat, 0.2, 0.55, marsh)})
     delta = swap(mod("overworld/marsh"), add(level(62.3), mul(0.035, noise("hills_small", -6))))
     # Dunes rise slowly on one side and fall steeply on the other.
     dunes = mul(mul(mul(hot, dry), add(1.0, mul(-1.0, mod("overworld/salt")))), mul(0.17, curve(noise("dunes", -6), (-0.6, 0.0), (0.0, 1.0), (0.12, 0.3), (0.6, 0.0))))
     ochre = mul(mul(warm, dry), curve(erosion, (-0.37, 0.0), (-0.31, 1.0), (-0.02, 1.0), (0.05, 0.0)))
-    write(DATA / "worldgen/density_function/overworld/ochre.json", {"type": "minecraft:cache", "input": ochre})
+    write(DATA / "worldgen/density_function/overworld/ochre.json", {"type": "minecraft:cache", "input": where(heat, 0.2, 0.55, ochre)})
     mesas = mul(mod("overworld/ochre"), curve({"type": "minecraft:noise", "noise": mod("hills"), "xz_scale": 0.9, "y_scale": 0.0}, (-0.3, 0.02), (0.0, 0.14), (0.4, 0.42)))
     # Skyfall lies between the dry and the wet land. Its shelves climb in high steps.
     fallen = mul(warm, curve(rain, (-0.1, 0.0), (-0.07, 1.0), (0.07, 1.0), (0.1, 0.0)))
@@ -565,16 +578,22 @@ def land_shape():
                    add(level(84), curve(noise("shelves", -7), (-0.45, 0.0), (-0.4, 0.14), (-0.1, 0.17), (-0.05, 0.32), (0.22, 0.34), (0.27, 0.5))))
     # The meteor fields and the barrens are open and nearly level, so that craters and wreckage show from far away.
     plains = mul(fallen, curve(erosion, (0.05, 0.0), (0.09, 1.0)))
-    write(DATA / "worldgen/density_function/overworld/ash_plains.json", {"type": "minecraft:cache", "input": plains})
+    write(DATA / "worldgen/density_function/overworld/ash_plains.json", {"type": "minecraft:cache", "input": where(heat, 0.2, 0.55, plains)})
     ashes = swap(mod("overworld/ash_plains"), add(level(74), mul(0.045, noise("hills_small", -6))))
     # The driest spots of the mild land are round. One big meteorite made each of them.
     bowl_mask = mul(mul(mild, inland), mul(curve(rain, (-0.5, 1.0), (-0.44, 0.0)), curve(erosion, (-0.28, 0.0), (-0.2, 1.0))))
-    write(DATA / "worldgen/density_function/overworld/crater.json", {"type": "minecraft:cache", "input": bowl_mask})
+    write(DATA / "worldgen/density_function/overworld/crater.json", {"type": "minecraft:cache", "input": where(heat, -0.2, 0.25, bowl_mask)})
     crater = swap(mod("overworld/crater"),
                   curve(rain, (-0.68, level(65)), (-0.575, level(68)), (-0.53, level(84)), (-0.5, level(104)), (-0.48, level(100)), (-0.44, level(76))))
     height = mod("overworld/land")
-    for change in (volcano, bowl, gorge, flats, delta, dunes, mesas, shelves, ashes, crater):
-        height = add(height, change)
+    def total(first, *rest):
+        for other in rest:
+            first = add(first, other)
+        return first
+
+    warm_land = where(rain, -9.0, -0.1, total(volcano, mesas), where(rain, -0.1, 0.1, total(shelves, ashes), total(bowl, gorge, delta)))
+    height = add(height, where(heat, 0.2, 0.55, warm_land, where(heat, 0.55, 9.0, total(flats, dunes))))
+    height = add(height, where(heat, -0.2, 0.25, crater))
     write(DATA / "worldgen/density_function/overworld/rolling.json", {"type": "minecraft:cache", "input": height})
     terraced = add(mod("overworld/ochre"), mul(mul(mild, inland), curve("minecraft:overworld/erosion", (-0.36, 1.0), (-0.28, 0.0))))
     write(DATA / "worldgen/density_function/overworld/offset.json", {
@@ -628,27 +647,28 @@ def hollowed(density, noise, least):
     jungle = mul(mul(balmy, inland), curve(rain, (0.1, 0.0), (0.15, 1.0), (0.65, 1.0), (0.7, 0.0)))
     shore = mul(mul(curve(heat, (-0.15, 0.0), (-0.11, 1.0), (0.16, 1.0), (0.2, 0.0)), curve(folds, (0.0, 0.0), (0.06, 1.0))), curve(continents, (-0.19, 0.0), (-0.17, 1.0), (-0.13, 1.0), (-0.11, 0.0)))
     lakes = keep("lakes", add(jungle, shore))
-    density = least(density, hall(-16, keep("lake_halls", add(-5.0, mul(lakes, add(15.0, mul(16.0, noise("lake_halls", -6))))))))
-    highlands = mul(mul(gentle, curve(continents, (0.03, 0.0), (0.07, 1.0))), curve(erosion, (-0.5, 1.0), (-0.45, 0.0)))
+    only = lambda mask, value, otherwise=5.0: where(mask, 1.0e-6, 99.0, value, otherwise)
+    density = least(density, only(lakes, hall(-16, keep("lake_halls", add(-5.0, mul(lakes, add(15.0, mul(16.0, noise("lake_halls", -6)))))))))
+    highlands = keep("highlands", mul(mul(gentle, curve(continents, (0.03, 0.0), (0.07, 1.0))), curve(erosion, (-0.5, 1.0), (-0.45, 0.0))))
     galleries = keep("galleries", add(-5.0, mul(highlands, add(19.0, mul(-48.0, size(noise("galleries", -7)))))))
-    density = least(density, most(hall(44, galleries), mul(1.6, add(noise("gallery_pillars", -4), -0.42))))
-    hot = mul(mul(balmy, inland), curve(rain, (-0.14, 1.0), (-0.1, 0.0)))
-    density = least(density, hall(-45, keep("boilers", add(-5.0, mul(hot, add(15.0, mul(18.0, noise("boilers", -6))))))))
+    density = least(density, only(highlands, most(hall(44, galleries), mul(1.6, add(noise("gallery_pillars", -4), -0.42)))))
+    hot = keep("hot_rock", mul(mul(balmy, inland), curve(rain, (-0.14, 1.0), (-0.1, 0.0))))
+    density = least(density, only(hot, hall(-45, keep("boilers", add(-5.0, mul(hot, add(15.0, mul(18.0, noise("boilers", -6)))))))))
     # Round rooms not far below the grass.
     homely = keep("cellars", mul(mul(gentle, inland), mul(curve(erosion, (-0.22, 0.0), (-0.18, 1.0), (0.5, 1.0), (0.55, 0.0)), curve(folds, (-0.27, 1.0), (-0.2, 0.0)))))
     room = {"type": "minecraft:noise", "noise": mod("cellars"), "xz_scale": 1.0, "y_scale": 1.3}
     noise("cellars", -5)
-    density = least(density, add(add(0.5, mul(-1.0, room)), add(mul(3.5, size(add("minecraft:overworld/depth", -0.27))), mul(2.0, add(1.0, mul(-1.0, homely))))))
+    density = least(density, only(homely, add(add(0.5, mul(-1.0, room)), add(mul(3.5, size(add("minecraft:overworld/depth", -0.27))), mul(2.0, add(1.0, mul(-1.0, homely)))))))
 
     # Floating islands: flat on top and pointed below.
-    sky = mul(mul(curve(heat, (-0.15, 0.0), (-0.12, 1.0), (0.17, 1.0), (0.2, 0.0)), curve(rain, (0.1, 0.0), (0.14, 1.0))),
-              mul(mul(curve(erosion, (-0.8, 0.0), (-0.72, 1.0), (-0.3, 1.0), (-0.22, 0.0)), curve(folds, (-0.1, 1.0), (0.0, 0.0))), curve(continents, (0.03, 0.0), (0.1, 1.0))))
+    sky = keep("isle_sky", mul(mul(curve(heat, (-0.15, 0.0), (-0.12, 1.0), (0.17, 1.0), (0.2, 0.0)), curve(rain, (0.1, 0.0), (0.14, 1.0))),
+              mul(mul(curve(erosion, (-0.8, 0.0), (-0.72, 1.0), (-0.3, 1.0), (-0.22, 0.0)), curve(folds, (-0.1, 1.0), (0.0, 0.0))), curve(continents, (0.03, 0.0), (0.1, 1.0)))))
     for name, middle, octave, rare in (("low_isles", 176, -6, 0.2), ("high_isles", 212, -5, 0.36)):
         wide = keep(name, add(mul(sky, add(noise(name, octave), 1.0)), -1.0 - rare))
         top = {"type": "minecraft:gradient", "axis": "y", "from_coordinate": middle - 128, "from_value": 128.0, "to_coordinate": middle + 128, "to_value": -128.0}
         lift = mul(9.0, noise("isle_heights", -7))
         over = add(top, lift)
-        density = most(density, least(mul(2.0, wide), mul(0.05, least(over, add(mul(55.0, wide), mul(-1.0, over))))))
+        density = most(density, only(sky, least(mul(2.0, wide), mul(0.05, least(over, add(mul(55.0, wide), mul(-1.0, over))))), -5.0))
     return density
 
 
@@ -676,13 +696,24 @@ def ground():
     def below(y):
         return {"type": "minecraft:not", "invert": above(y)}
 
+    def by_biome(*rules):
+        """Joins rules that each start with a biome, so that the game looks the biome up once."""
+        found = {}
+        for rule in rules:
+            for name in rule["if_true"]["biome_is"]:
+                found.setdefault(name, []).append(rule["then_run"])
+        return {"type": "bigfatmod:by_biome", "rules": [
+            {"biome_is": [name], "then_run": then[0] if len(then) == 1 else {"type": "minecraft:sequence", "sequence": then}} for name, then in found.items()
+        ]}
+
     swamp = "minecraft:surface_swamp"
     patches = when({"type": "minecraft:above_preliminary_surface"}, when(
         "minecraft:on_floor",
+        by_biome(
         when(biome("willowmere"), when(above(62), when({"type": "minecraft:not", "invert": above(63)}, when(noise(0.0, name=swamp), block("water"))))),
         when(biome("lotus_delta"), when(above(62), when(below(63), when(noise(-0.05, name=swamp), block("water"))))),
         when(biome("cranberry_bog"), when(above(62), when(below(63), when(noise(-0.12, name=swamp), block("water"))))),
-        when("minecraft:not_underwater",
+        ), when("minecraft:not_underwater", by_biome(
             when(biome("willowmere"), when(noise(0.45), when({"type": "minecraft:not", "invert": above(66)}, block("mud")))),
             when(biome("thatch_downs"), when(noise(0.5), block("coarse_dirt"))),
             when(biome("old_orchard"), when(noise(0.62), block("coarse_dirt"))),
@@ -710,9 +741,9 @@ def ground():
             when(biome("sea_stack_coast"), when(STEEP, block("stone")), when(below(64), block("gravel")), when(noise(0.5), block("stone"))),
             when(biome("chalk_headland"), when(STEEP, own("chalk")), when(below(64), own("chalk"))),
             when(biome("terrace_falls"), when(STEEP, block("stone")), when(noise(0.6), block("moss_block"))),
-        ),
+        )),
     ), when(
-        "minecraft:under_floor",
+        "minecraft:under_floor", by_biome(
         when(biome("pebble_cove"), when(below(68), when(noise(0.35), block("sand")), when(noise(-1.0e9, -0.6), block("stone")), block("gravel"))),
         when(biome("tidepool_shore"), when(below(67),
              when("minecraft:on_floor", when(above(62), when(below(63), when(noise(0.1, name=swamp), block("water"))))),
@@ -729,12 +760,12 @@ def ground():
         when(biome("greywall_peaks"),
              when("minecraft:on_floor", when({"type": "minecraft:not", "invert": STEEP}, when(above(178), when(noise(-0.35), block("snow_block"))))),
              when(noise(0.35), block("andesite")), when(noise(-1.0e9, -0.5), block("calcite")), block("stone")),
-    ))
+    )))
     # The whole headland is chalk, so every cliff is white from top to bottom.
     bands = ("ochre_stone", "ochre_stone", "ochre_stone", "orange_terracotta", "ochre_stone", "yellow_terracotta", "ochre_stone", "brown_terracotta", "red_sandstone", "ochre_stone", "ochre_stone", "orange_terracotta", "white_terracotta")
     color = lambda name: own(name) if name == "ochre_stone" else block(name)
     banded = [when(above(y), color(bands[y % len(bands)])) for y in range(190, 58, -1) if bands[y % len(bands)] != bands[(y - 1) % len(bands)] or y == 59]
-    ochre = when(biome("ochre_steps"), when("minecraft:on_floor", when(noise(0.35), when({"type": "minecraft:not", "invert": STEEP}, block("red_sand")))), *banded)
+    ochre = when(biome("ochre_steps"), when("minecraft:on_floor", when(noise(0.35), when({"type": "minecraft:not", "invert": STEEP}, block("red_sand")))), when(above(59), *banded))
     cinder = when(biome("cinder_ridge"), when("minecraft:on_floor", when(noise(0.55), block("gravel")), when(noise(-0.02, 0.008), block("magma_block")), when(noise(-1.0e9, -0.5), block("smooth_basalt"))), when(above(40), own("cinder_rock")))
     dunes = when(biome("dune_sea"), when("minecraft:very_deep_under_floor", when({"type": "minecraft:not", "invert": "minecraft:under_floor"}, block("sandstone"))))
     caves = [
@@ -751,7 +782,7 @@ def ground():
     ]
     isles = when(biome("drifting_isles"), when("minecraft:on_ceiling", when(above(130), when(noise(0.2), block("moss_block")))))
     chalk = when(biome("chalk_headland"), when(above(36), when({"type": "minecraft:not", "invert": "minecraft:under_floor"}, own("chalk"))))
-    return {"type": "minecraft:sequence", "sequence": [patches, chalk, ochre, cinder, dunes, isles, *skyfall, *caves, "minecraft:overworld"]}
+    return {"type": "minecraft:sequence", "sequence": [patches, by_biome(chalk, ochre, cinder, dunes, isles, *skyfall, *caves), "minecraft:overworld"]}
 
 
 # ---------------------------------------------------------------- what grows where
@@ -987,6 +1018,8 @@ def features():
     feature("ore_rich_tin", {"type": "minecraft:ore", "discard_chance_on_air_exposure": 0.0, "size": 9, "targets": stone_target(mod("rich_tin_ore"))})
     feature("deep_lava_fall", {"type": "minecraft:spring_feature", "state": {"id": "minecraft:lava", "properties": {"level": "8", "source": "true"}}, "valid_blocks": [mod("cinder_rock"), "minecraft:smooth_basalt", "minecraft:magma_block", "minecraft:deepslate", "minecraft:stone"]})
 
+    brick = lambda kind: mix((f"minecraft:stone_brick{kind}", 5), (f"minecraft:mossy_stone_brick{kind}", 3), (f"minecraft:cobblestone{'' if kind == 's' else kind}", 1))
+    feature("stone_bridge", {"type": "bigfatmod:bridge", "land": mod("has_bridges"), "longest": 28, "stone": brick("s"), "slab": brick("_slab"), "rail": brick("_wall")})
     feature("lumen_tree", tree(
         mod("lumen_leaves"), mod("lumen_log"), {"type": "minecraft:bending_trunk_placer", "base_height": 8, "bend_length": between(2, 3), "height_rand_a": 5, "height_rand_b": 0, "min_height_for_leaves": 7}, ball(between(2, 3), 2.2),
         [{"type": "bigfatmod:hanging_strands", "block": mod("lumen_strands"), "probability": 0.35, "max_length": 7}],
@@ -1081,6 +1114,7 @@ def features():
     placed("wisteria_trees", mod("wisteria_tree"), trees(sometimes((2, 1), (3, 2)), mod("wisteria_sapling")))
     placed("glowcap_trees", mod("glowcap_trees"), [sometimes((5, 2), (7, 1)), *on_land])
     placed("glowcaps", mod("glowcap"), patches(4, 30, 7, 2))
+    placed("stone_bridges", mod("stone_bridge"), [rarity(10), SQUARE, height("OCEAN_FLOOR"), IN_BIOME])
     placed("lumen_trees", mod("lumen_tree"), [sometimes((7, 2), (9, 1)), *on_land])
     placed("lumen_plants", mod("lumen_plants"), patches(9, 50, 7, 3))
     placed("lumen_plants_sparse", mod("lumen_plants"), patches([rarity(2)], 24, 6, 3))
@@ -1314,6 +1348,7 @@ def biomes():
     for name, members in groups.items():
         tag(f"worldgen/biome/{name}", *members)
     tag("worldgen/biome/has_structure/cottage", vale, orchard, wood, downs, copper, larch, namespace="bigfatmod")
+    tag("worldgen/biome/has_bridges", *HEARTHLANDS, *AMBERWOOD, "minecraft:plains", "minecraft:forest", "minecraft:flower_forest", "minecraft:birch_forest", "minecraft:old_growth_birch_forest", "minecraft:dark_forest", namespace="bigfatmod")
     tag("worldgen/biome/has_structure/engine", barrens, namespace="bigfatmod")
     tag("worldgen/biome/has_structure/wreck", barrens, namespace="bigfatmod")
     dry_land = [b for b in BIOMES if b not in (*COASTS, barrens, mere, bog, delta, gorge, basin, greywall, terraces, cinder, isles, starfall)]

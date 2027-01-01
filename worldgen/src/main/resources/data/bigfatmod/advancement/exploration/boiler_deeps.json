@@ -1,0 +1,37 @@
+{
+  "parent": "bigfatmod:exploration/tinstone_galleries",
+  "criteria": {
+    "here": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "bigfatmod:boiler_deeps"
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "here"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "minecraft:lava_bucket"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.exploration.boiler_deeps.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.exploration.boiler_deeps.description"
+    },
+    "show_toast": false,
+    "announce_to_chat": false
+  }
+}

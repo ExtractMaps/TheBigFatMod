@@ -1,0 +1,41 @@
+{
+  "parent": "bigfatmod:exploration/root",
+  "criteria": {
+    "here": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": [
+                "bigfatmod:hoarfrost_wood",
+                "bigfatmod:snowbound_pines",
+                "bigfatmod:stillwater_tarns",
+                "bigfatmod:frostfern_glade"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "here"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "bigfatmod:hoarfrost_leaves"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.exploration.northreach.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.exploration.northreach.description"
+    },
+    "announce_to_chat": false
+  }
+}

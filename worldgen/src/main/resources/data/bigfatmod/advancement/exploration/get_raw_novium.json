@@ -1,0 +1,31 @@
+{
+  "parent": "bigfatmod:exploration/wreck",
+  "criteria": {
+    "got": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:raw_novium"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "got"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "bigfatmod:raw_novium"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.exploration.get_raw_novium.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.exploration.get_raw_novium.description"
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "parent": "bigfatmod:exploration/highcrown",
+  "criteria": {
+    "here": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "bigfatmod:heather_moor"
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "here"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "bigfatmod:heather"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.exploration.heather_moor.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.exploration.heather_moor.description"
+    },
+    "show_toast": false,
+    "announce_to_chat": false
+  }
+}

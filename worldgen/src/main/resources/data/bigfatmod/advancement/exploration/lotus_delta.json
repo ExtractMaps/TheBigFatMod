@@ -1,0 +1,37 @@
+{
+  "parent": "bigfatmod:exploration/mistfall_basin",
+  "criteria": {
+    "here": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "bigfatmod:lotus_delta"
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "here"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "bigfatmod:lotus"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.exploration.lotus_delta.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.exploration.lotus_delta.description"
+    },
+    "show_toast": false,
+    "announce_to_chat": false
+  }
+}

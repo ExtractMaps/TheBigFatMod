@@ -11,6 +11,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.advancements.AdvancementsScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -21,6 +22,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
@@ -58,6 +60,11 @@ public class WorldTourTest implements FabricClientGameTest {
 				client.options.broadcastOptions();
 				client.gui.hud.toggle();
 			});
+			context.runOnClient(client -> client.getSoundManager().addListener((net.minecraft.client.sounds.SoundEventListener)(sound, events, range, last) -> {
+				if (sound.getIdentifier().getNamespace().equals(BigFatWorld.NAMESPACE)) {
+					BigFatWorld.LOGGER.info("plays {}", sound.getIdentifier());
+				}
+			}));
 			for (ResourceKey<Biome> biome : OverworldLayout.ALL) {
 				String name = biome.identifier().getPath();
 				if (wanted(name)) {
@@ -103,6 +110,25 @@ public class WorldTourTest implements FabricClientGameTest {
 						shoot(context, world, pos.offset(24, 12, -10), 65, 22, "wreck_other_side");
 					}
 				}
+			}
+			if (wanted("guide")) {
+				server.runCommand("advancement grant @a from bigfatmod:exploration/root");
+				context.waitTicks(20);
+				context.setScreen(() -> new AdvancementsScreen(Minecraft.getInstance().player.connection.getAdvancements()));
+				context.runOnClient(client -> {
+					client.gui.toastManager().clear();
+					var advancements = client.player.connection.getAdvancements();
+					advancements.setSelectedTab(advancements.get(BigFatWorld.id("exploration/root")), true);
+				});
+				context.getInput().setCursorPos(1, 1);
+				context.waitTicks(3);
+				context.takeScreenshot("guide");
+				context.setScreen(() -> null);
+			}
+			if (wanted("bridge")) {
+				BlockPos pos = server.computeOnServer(s -> bridge(s.overworld()));
+				shoot(context, world, pos.offset(-4, 9, 22), 190, 20, "stone_bridge");
+				shoot(context, world, pos.offset(24, 7, 4), 100, 15, "stone_bridge_other_side");
 			}
 			if (wanted("waterfall")) {
 				BlockPos pos = server.computeOnServer(s -> waterfall(s.overworld(), inside(s.overworld(), OverworldLayout.TERRACE_FALLS)));
@@ -323,6 +349,28 @@ public class WorldTourTest implements FabricClientGameTest {
 			}
 		}
 		throw new AssertionError(place + " at " + start + " has no " + middle);
+	}
+
+	private static BlockPos bridge(ServerLevel level) {
+		int looked = 0;
+		for (int ring = 0; ring < 90; ring++) {
+			for (int cx = -ring; cx <= ring; cx++) {
+				for (int cz = -ring; cz <= ring; cz += Math.abs(cx) == ring ? 1 : Math.max(1, 2 * ring)) {
+					if (!level.getUncachedBiome(cx * 16 + 8, 62, cz * 16 + 8).is(Biomes.RIVER)) {
+						continue;
+					}
+					looked++;
+					var chunk = level.getChunk(cx, cz);
+					for (BlockPos pos : BlockPos.betweenClosed(cx * 16, 62, cz * 16, cx * 16 + 15, 90, cz * 16 + 15)) {
+						if (chunk.getBlockState(pos).is(Blocks.STONE_BRICK_WALL)) {
+							BigFatWorld.LOGGER.info("bridge at {} after {} river chunks", pos, looked);
+							return pos.immutable();
+						}
+					}
+				}
+			}
+		}
+		throw new AssertionError("no bridge in " + looked + " river chunks");
 	}
 
 	/** Returns the door of the nearest cottage. */

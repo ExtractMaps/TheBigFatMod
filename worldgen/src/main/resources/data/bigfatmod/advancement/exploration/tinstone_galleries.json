@@ -1,0 +1,37 @@
+{
+  "parent": "bigfatmod:exploration/glimmer_lakes",
+  "criteria": {
+    "here": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "bigfatmod:tinstone_galleries"
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "here"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "bigfatmod:rich_tin_ore"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.exploration.tinstone_galleries.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.exploration.tinstone_galleries.description"
+    },
+    "show_toast": false,
+    "announce_to_chat": false
+  }
+}

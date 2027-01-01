@@ -3,6 +3,8 @@ package com.extractmaps.bigfatmod.world;
 import com.extractmaps.bigfatmod.world.gen.BoardwalkFeature;
 import com.extractmaps.bigfatmod.world.gen.BottleTrunkPlacer;
 import com.extractmaps.bigfatmod.world.gen.ButtressDecorator;
+import com.extractmaps.bigfatmod.world.gen.BridgeFeature;
+import com.extractmaps.bigfatmod.world.gen.ByBiomeRule;
 import com.extractmaps.bigfatmod.world.gen.CliffCondition;
 import com.extractmaps.bigfatmod.world.gen.CraterFeature;
 import com.extractmaps.bigfatmod.world.gen.CrystalFeature;
@@ -58,8 +60,10 @@ public final class WorldGenTypes {
 		Registry.register(BuiltInRegistries.FEATURE_TYPE, BigFatWorld.id("sea_stack"), SeaStackFeature.CODEC);
 		Registry.register(BuiltInRegistries.FEATURE_TYPE, BigFatWorld.id("giant_cap"), GiantCapFeature.CODEC);
 		Registry.register(BuiltInRegistries.FEATURE_TYPE, BigFatWorld.id("root_pillar"), RootPillarFeature.CODEC);
+		Registry.register(BuiltInRegistries.FEATURE_TYPE, BigFatWorld.id("bridge"), BridgeFeature.CODEC);
 		Registry.register(BuiltInRegistries.FEATURE_TYPE, BigFatWorld.id("crater"), CraterFeature.CODEC);
 		Registry.register(BuiltInRegistries.FEATURE_TYPE, BigFatWorld.id("crystal"), CrystalFeature.CODEC);
+		Registry.register(BuiltInRegistries.MATERIAL_RULE_TYPE, BigFatWorld.id("by_biome"), ByBiomeRule.CODEC);
 		Registry.register(BuiltInRegistries.MATERIAL_CONDITION_TYPE, BigFatWorld.id("cliff"), CliffCondition.CODEC);
 		Registry.register(BuiltInRegistries.PLACEMENT_MODIFIER_TYPE, BigFatWorld.id("rows"), RowsPlacement.CODEC);
 	}

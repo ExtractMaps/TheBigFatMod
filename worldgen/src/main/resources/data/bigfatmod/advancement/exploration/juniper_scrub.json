@@ -1,0 +1,37 @@
+{
+  "parent": "bigfatmod:exploration/ochre_steps",
+  "criteria": {
+    "here": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "bigfatmod:juniper_scrub"
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "here"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "bigfatmod:juniper_leaves"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.exploration.juniper_scrub.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.exploration.juniper_scrub.description"
+    },
+    "show_toast": false,
+    "announce_to_chat": false
+  }
+}

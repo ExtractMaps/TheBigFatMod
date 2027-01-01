@@ -1,0 +1,37 @@
+{
+  "parent": "bigfatmod:exploration/cloudrest_meadows",
+  "criteria": {
+    "here": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "bigfatmod:greywall_peaks"
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "here"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "minecraft:snow_block"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.exploration.greywall_peaks.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.exploration.greywall_peaks.description"
+    },
+    "show_toast": false,
+    "announce_to_chat": false
+  }
+}

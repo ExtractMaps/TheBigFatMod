@@ -1,0 +1,37 @@
+{
+  "parent": "bigfatmod:exploration/lumen_thicket",
+  "criteria": {
+    "here": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "bigfatmod:crystal_shelf"
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "here"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "bigfatmod:sky_crystal"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.exploration.crystal_shelf.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.exploration.crystal_shelf.description"
+    },
+    "show_toast": false,
+    "announce_to_chat": false
+  }
+}

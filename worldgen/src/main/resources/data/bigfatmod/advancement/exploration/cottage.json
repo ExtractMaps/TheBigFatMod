@@ -1,0 +1,37 @@
+{
+  "parent": "bigfatmod:exploration/root",
+  "criteria": {
+    "here": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": [
+                "bigfatmod:cottage"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "here"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "bigfatmod:willow_door"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.exploration.cottage.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.exploration.cottage.description"
+    }
+  }
+}
