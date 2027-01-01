@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/door_bottom_left",
+  "textures": {
+    "bottom": "bigfatmod:block/wisteria_door_bottom",
+    "top": "bigfatmod:block/wisteria_door_top"
+  }
+}

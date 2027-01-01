@@ -15,11 +15,13 @@ from places import hot_spring_bath, lighthouse, standing_stones, windmill, works
 VANILLA_DATA, VANILLA_ASSETS = Path(sys.argv[1]), Path(sys.argv[2])
 ROOT = Path("src/main/resources")
 ASSETS, DATA = ROOT / "assets/bigfatmod", ROOT / "data/bigfatmod"
-WOODS = ("willow", "maple", "larch", "palm", "rubberwood")
+WOODS = ("willow", "maple", "larch", "palm", "rubberwood", "wisteria")
 LEAVES = {"willow_leaves": 0x9DB858, "red_maple_leaves": 0xD0432B, "orange_maple_leaves": 0xEE8A2C, "larch_leaves": 0xE3B23A, "hoarfrost_leaves": 0xE4F1F7,
-          "palm_leaves": 0x9BBF4A, "rubberwood_leaves": 0x3F8038, "juniper_leaves": 0x8AA878}
+          "palm_leaves": 0x9BBF4A, "rubberwood_leaves": 0x3F8038, "juniper_leaves": 0x8AA878, "wisteria_leaves": 0xB48CE0}
 # Full cubes with the same picture on every side, and trees that grow from our sapling but use wood of the game.
-CUBES = ("salt_crust", "hot_spring_stone")
+CUBES = ("salt_crust", "hot_spring_stone", "glowcap_block", "glowcap_stem", "hollow_stone", "rich_tin_ore")
+SPROUTS = ("glowcap", "pale_sprout")
+WATER_FLOWERS = ("lotus", "glimmer_lily")
 SMALL_TREES = ("juniper",)
 STONES = ("chalk", "ochre_stone", "cinder_rock")
 # Small things that lie on the ground in any direction.
@@ -34,7 +36,9 @@ NORTHREACH = ("hoarfrost_wood", "snowbound_pines", "stillwater_tarns", "frostfer
 EMBERLANDS = ("steam_vent_basin", "cinder_ridge", "ochre_steps", "juniper_scrub")
 SUNSPAN = ("dune_sea", "hidden_spring", "saltglass_flats", "bottletree_savanna")
 GREENDEEP = ("rubberwood_jungle", "fern_gorge", "mistfall_basin", "lotus_delta")
-BIOMES = (*HEARTHLANDS, *AMBERWOOD, *HIGHCROWN, *COASTS, *NORTHREACH, *EMBERLANDS, *SUNSPAN, *GREENDEEP)
+RARE_FINDS = ("glowcap_hollow", "wisteria_court", "drifting_isles")
+CAVES = ("root_cellars", "glimmer_lakes", "tinstone_galleries", "boiler_deeps", "pale_hollows")
+BIOMES = (*HEARTHLANDS, *AMBERWOOD, *HIGHCROWN, *COASTS, *NORTHREACH, *EMBERLANDS, *SUNSPAN, *GREENDEEP, *RARE_FINDS)
 # The lowest block of every terrace on the mild mountains, and how far it is to the next one.
 TERRACES, TERRACE = range(88, 270, 13), 13
 
@@ -155,6 +159,14 @@ def models():
     blockstate("willow_strands", {"tip=false": {"model": mod("block/willow_strands")}, "tip=true": {"model": mod("block/willow_strands_tip")}})
     for name in ("willow_strands", "willow_strands_tip"):
         model(f"block/{name}", "block/tinted_cross", cross=name)
+    blockstate("wisteria_strands", {"tip=false": {"model": mod("block/wisteria_strands")}, "tip=true": {"model": mod("block/wisteria_strands_tip")}})
+    for name in ("wisteria_strands", "wisteria_strands_tip"):
+        model(f"block/{name}", "block/cross", cross=name)
+    flat_item("wisteria_strands", "block/wisteria_strands_tip")
+    for name in SPROUTS:
+        blockstate(name, {"": {"model": mod(f"block/{name}")}})
+        model(f"block/{name}", "block/cross", cross=name)
+        flat_item(name, f"block/{name}")
     flat_item("willow_strands", "block/willow_strands_tip", LEAVES["willow_leaves"] - 0x1000000)
 
     for fruit in FRUITS:
@@ -182,9 +194,10 @@ def models():
     flat_item("giant_fern", "block/giant_fern")
     layer = lambda y, a, b, texture: {"from": [a, y, a], "to": [b, y, b], "faces": {"up": {"uv": [0, 0, 16, 16], "texture": texture}, "down": {"uv": [0, 16, 16, 0], "texture": texture}}}
     petals = [{"from": [3, 0.5, 8], "to": [13, 8.5, 8], "rotation": {"origin": [8, 0, 8], "axis": "y", "angle": a, "rescale": False}, "shade": False, "faces": {s: {"uv": [0, 0, 16, 16], "texture": "#flower"} for s in ("north", "south")}} for a in (45, -45)]
-    write(ASSETS / "models/block/lotus.json", {"ambientocclusion": False, "textures": {"particle": "#pad", "pad": mod("block/lotus_pad"), "flower": mod("block/lotus_flower")}, "elements": [layer(0.25, 0, 16, "#pad"), *petals]})
-    blockstate("lotus", {"": [{"model": mod("block/lotus"), **({"y": turn} if turn else {})} for turn in (0, 90, 180, 270)]})
-    flat_item("lotus", "block/lotus_flower")
+    for name in WATER_FLOWERS:
+        write(ASSETS / f"models/block/{name}.json", {"ambientocclusion": False, "textures": {"particle": "#pad", "pad": mod(f"block/{name}_pad"), "flower": mod(f"block/{name}_flower")}, "elements": [layer(0.25, 0, 16, "#pad"), *petals]})
+        blockstate(name, {"": [{"model": mod(f"block/{name}"), **({"y": turn} if turn else {})} for turn in (0, 90, 180, 270)]})
+        flat_item(name, f"block/{name}_flower")
     for name in DETAILS:
         blockstate(name, {"": [{"model": mod(f"block/{name}"), **({"y": turn} if turn else {})} for turn in (0, 90, 180, 270)]})
     flat = {"from": [0, 0.3, 0], "to": [16, 0.3, 16], "faces": {"up": {"uv": [0, 0, 16, 16], "texture": "#all"}, "down": {"uv": [0, 16, 16, 0], "texture": "#all"}}}
@@ -279,14 +292,14 @@ def language():
         "planks log wood sapling stairs slab fence fence_gate door trapdoor pressure_plate button sign hanging_sign shelf"
     ).split()]
     blocks += [f"stripped_{w}_{p}" for w in WOODS for p in ("log", "wood")]
-    blocks += [*LEAVES, "willow_strands", "heather", "cranberry_mat", "frostfern", "driftwood", *DETAILS, *CUBES, "steam_vent", "giant_fern", "lotus", *(f"{t}_sapling" for t in SMALL_TREES)]
+    blocks += [*LEAVES, "willow_strands", "heather", "cranberry_mat", "frostfern", "driftwood", *DETAILS, *CUBES, "steam_vent", "giant_fern", *WATER_FLOWERS, *SPROUTS, "wisteria_strands", *(f"{t}_sapling" for t in SMALL_TREES)]
     blocks += [n for full, single in stone_shapes() for n in (full, *(f"{single}_{shape}" for shape in ("stairs", "slab", "wall")))]
     blocks += [f"{f}_{p}" for f in FRUITS for p in ("leaves", "sapling")]
     blocks += ["hedge", "flowering_hedge", "low_stone_wall", "bluebells", "clover", "reeds", "thatch_grass", "thatch", "thatch_stairs", "thatch_slab"]
     blocks += [f"potted_{p}" for p in (*(f"{t}_sapling" for t in (*WOODS, *FRUITS, *SMALL_TREES)), "bluebells", "heather", "frostfern")]
     for name in blocks:
         names[f"block.bigfatmod.{name}"] = name.replace("_", " ").title()
-    for name in BIOMES:
+    for name in (*BIOMES, *CAVES):
         names[f"biome.bigfatmod.{name}"] = name.replace("_", " ").title()
     write(ASSETS / "lang/en_us.json", dict(sorted(names.items())))
 
@@ -310,10 +323,18 @@ def when_block(name, **state):
 
 
 def drop_tables():
-    for name in ("low_stone_wall", "bluebells", "heather", "frostfern", "driftwood", *DETAILS, *CUBES, "steam_vent", "giant_fern", "lotus", *(f"{t}_sapling" for t in SMALL_TREES), "thatch", "thatch_stairs", "hedge", "flowering_hedge", "apple_sapling", "pear_sapling", "plum_sapling"):
+    for name in ("low_stone_wall", "bluebells", "heather", "frostfern", "driftwood", *DETAILS, *(c for c in CUBES if c not in ("glowcap_block", "rich_tin_ore")), "steam_vent", "giant_fern", *WATER_FLOWERS, *SPROUTS, *(f"{t}_sapling" for t in SMALL_TREES), "thatch", "thatch_stairs", "hedge", "flowering_hedge", "apple_sapling", "pear_sapling", "plum_sapling"):
         loot(name, drops(mod(name)))
-    for name in ("willow_strands", "thatch_grass"):
-        loot(name, drops(mod(name), SHEARS if name == "willow_strands" else SURVIVES))
+    for name in ("willow_strands", "wisteria_strands", "thatch_grass"):
+        loot(name, drops(mod(name), SHEARS if name.endswith("strands") else SURVIVES))
+    either = lambda whole, part: {"rolls": 1, "entries": [{"type": "minecraft:alternatives", "children": [{"type": "minecraft:item", "condition": "minecraft:tool/can_silk_touch", "name": mod(whole)}, part]}]}
+    amount = lambda low, high: {"type": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": low, "max": high}}
+    loot("glowcap_block", either("glowcap_block", {"type": "minecraft:item", "name": mod("glowcap"), "modifier": amount(0, 2)}))
+    # Raw tin belongs to the technology part. Without it the game leaves this table out.
+    ore = {"type": "minecraft:item", "name": mod("raw_tin"), "modifier": [amount(2, 4), {"type": "minecraft:apply_bonus", "enchantment": "minecraft:fortune", "formula": "minecraft:ore_drops"}, {"type": "minecraft:explosion_decay"}]}
+    loot("rich_tin_ore", either("rich_tin_ore", ore))
+    table = DATA / "loot_table/blocks/rich_tin_ore.json"
+    write(table, {"fabric:load_conditions": [{"condition": "fabric:all_mods_loaded", "values": ["bigfatmod"]}], **json.loads(table.read_text())})
     loot("reeds", drops(mod("reeds"), {"type": "minecraft:all_of", "terms": [SURVIVES, when_block("reeds", half="lower")]}))
     for plant in ("apple_sapling", "pear_sapling", "plum_sapling", *(f"{t}_sapling" for t in SMALL_TREES), "bluebells", "heather", "frostfern"):
         loot(f"potted_{plant}", drops("minecraft:flower_pot"), drops(mod(plant)))
@@ -327,7 +348,7 @@ def drop_tables():
     write(DATA / "loot_table/blocks/thatch_slab.json", json.loads(slab.replace("willow_slab", "thatch_slab")))
 
     leaves = (VANILLA_DATA / "loot_table/blocks/yellow_poplar_leaves.json").read_text()
-    for block, tree in {"willow_leaves": "willow", "red_maple_leaves": "maple", "orange_maple_leaves": "maple", "larch_leaves": "larch", "hoarfrost_leaves": "spruce", "palm_leaves": "palm", "rubberwood_leaves": "rubberwood", "juniper_leaves": "juniper", **{f"{f}_leaves": f for f in FRUITS}}.items():
+    for block, tree in {"willow_leaves": "willow", "red_maple_leaves": "maple", "orange_maple_leaves": "maple", "larch_leaves": "larch", "hoarfrost_leaves": "spruce", "palm_leaves": "palm", "rubberwood_leaves": "rubberwood", "juniper_leaves": "juniper", "wisteria_leaves": "wisteria", **{f"{f}_leaves": f for f in FRUITS}}.items():
         table = json.loads(leaves.replace("minecraft:blocks/yellow_poplar_leaves", mod(f"blocks/{block}")).replace("minecraft:yellow_poplar_leaves", mod(block)).replace("minecraft:poplar_sapling", "minecraft:spruce_sapling" if tree == "spruce" else mod(f"{tree}_sapling")))
         if tree in FRUITS:
             fruit = "minecraft:apple" if tree == "apple" else mod(tree)
@@ -411,11 +432,14 @@ def tags():
                 "replaceable": ["thatch_grass"],
                 "replaceable_by_trees": ["thatch_grass", "reeds", "giant_fern"],
                 "sword_efficient": ["hedge", "flowering_hedge", "willow_strands"],
-                "mineable/pickaxe": [*members["mineable/pickaxe"], "low_stone_wall", "pebbles", "salt_crust", "steam_vent", "hot_spring_stone"],
+                "mineable/pickaxe": [*members["mineable/pickaxe"], "low_stone_wall", "pebbles", "salt_crust", "steam_vent", "hot_spring_stone", "hollow_stone", "rich_tin_ore"],
+                "needs_stone_tool": ["rich_tin_ore"],
+                # Ores and other things of the underground go into our stone as well.
+                "stone_ore_replaceables": ["chalk", "ochre_stone", "cinder_rock", "hollow_stone"],
                 "mineable/hoe": ["hedge", "flowering_hedge", "thatch", "thatch_stairs", "thatch_slab"],
             }
-            members["mineable/axe"] = [*members.get("mineable/axe", []), "driftwood"]
-            members["blocks_motion_no_leaves"] += ["low_stone_wall", "hedge", "flowering_hedge", "thatch", "thatch_stairs", "thatch_slab", "driftwood", "salt_crust", "steam_vent", "hot_spring_stone"]
+            members["mineable/axe"] = [*members.get("mineable/axe", []), "driftwood", "glowcap_block", "glowcap_stem"]
+            members["blocks_motion_no_leaves"] += ["low_stone_wall", "hedge", "flowering_hedge", "thatch", "thatch_stairs", "thatch_slab", "driftwood", "salt_crust", "steam_vent", "hot_spring_stone", "glowcap_block", "glowcap_stem", "hollow_stone", "rich_tin_ore"]
         members["stairs"] += ["thatch_stairs"]
         members["slabs"] += ["thatch_slab"]
         for name, values in members.items():
@@ -528,6 +552,8 @@ def land_shape():
     least = lambda left, right: {"type": "minecraft:min", "left": left, "right": right}
     lid = least(least("minecraft:overworld/depth", add(steady, -0.5)), {"type": "minecraft:gradient", "axis": "y", "from_coordinate": 42, "from_value": -1.0, "to_coordinate": 46, "to_value": 1.0})
     final = vanilla("worldgen/density_function/overworld/final_density")
+    inside = final["left"]["left"]["input"]["input"]["left"]
+    inside["input"] = hollowed(inside["input"], noise, least)
     final["left"] = {"type": "minecraft:max", "left": final["left"], "right": lid}
     write(overworld / "final_density.json", final)
     for name in ("depth", "preliminary_surface_level"):
@@ -538,8 +564,57 @@ def land_shape():
     settings["material_rule"] = "bigfatmod:overworld"
     for target in settings["spawn_target"]:
         target["minecraft:overworld/temperature"] = [-0.15, 0.2]
+    # Under the wet lands the caves hold water up to one level, so the lakes are still. The game sets its levels in steps of 40 blocks: this one is -20.
+    wet = mul(mod("overworld/lakes"), mul({"type": "minecraft:gradient", "axis": "y", "from_coordinate": -6, "from_value": 1.0, "to_coordinate": -2, "to_value": 0.0},
+                                          {"type": "minecraft:gradient", "axis": "y", "from_coordinate": -42, "from_value": 0.0, "to_coordinate": -40, "to_value": 1.0}))
+    aquifers = settings["aquifers"]
+    dry = add(1.0, mul(-1.0, mod("overworld/lakes")))
+    aquifers["fluid_level_floodedness"] = add(mul(dry, aquifers["fluid_level_floodedness"]), add(mul(0.62, wet), mul(-1.0, add(mod("overworld/lakes"), mul(-1.0, wet)))))
+    # The game reads these two by cell and not by place: the height of a level in a cell, and lava in place of water.
+    # So they change everywhere: levels no longer differ between neighbours, and only the lowest cell keeps its lava.
+    aquifers["fluid_level_spread"] = 0.0
+    aquifers["lava"] = mul({"type": "minecraft:gradient", "axis": "y", "from_coordinate": -2, "from_value": 1.0, "to_coordinate": -1, "to_value": 0.0}, aquifers["lava"])
     write(ROOT / "data/minecraft/worldgen/noise_settings/overworld.json", settings)
     write(DATA / "worldgen/material_rule/overworld.json", ground())
+
+
+def hollowed(density, noise, least):
+    """Adds the big caves of our own cave biomes and the floating islands. Positive is rock and negative is air."""
+    heat, rain, continents, erosion, folds = (f"minecraft:overworld/{n}" for n in ("temperature", "vegetation", "continents", "erosion", "ridges"))
+    most = lambda left, right: {"type": "minecraft:max", "left": left, "right": right}
+    size = lambda value: {"type": "minecraft:abs", "input": value}
+    height = lambda middle: size({"type": "minecraft:gradient", "axis": "y", "from_coordinate": middle - 256, "from_value": -256.0, "to_coordinate": middle + 256, "to_value": 256.0})
+    keep = lambda name, value: (write(DATA / f"worldgen/density_function/overworld/{name}.json", {"type": "minecraft:cache", "input": value}), mod(f"overworld/{name}"))[1]
+    hall = lambda middle, half: mul(0.04, add(height(middle), mul(-1.0, half)))
+
+    balmy = curve(heat, (0.2, 0.0), (0.24, 1.0), (0.51, 1.0), (0.55, 0.0))
+    gentle = curve(heat, (-0.45, 0.0), (-0.41, 1.0), (0.16, 1.0), (0.2, 0.0))
+    inland = curve(continents, (-0.11, 0.0), (-0.07, 1.0))
+    jungle = mul(mul(balmy, inland), curve(rain, (0.1, 0.0), (0.15, 1.0), (0.65, 1.0), (0.7, 0.0)))
+    shore = mul(mul(curve(heat, (-0.15, 0.0), (-0.11, 1.0), (0.16, 1.0), (0.2, 0.0)), curve(folds, (0.0, 0.0), (0.06, 1.0))), curve(continents, (-0.19, 0.0), (-0.17, 1.0), (-0.13, 1.0), (-0.11, 0.0)))
+    lakes = keep("lakes", add(jungle, shore))
+    density = least(density, hall(-16, keep("lake_halls", add(-5.0, mul(lakes, add(15.0, mul(16.0, noise("lake_halls", -6))))))))
+    highlands = mul(mul(gentle, curve(continents, (0.03, 0.0), (0.07, 1.0))), curve(erosion, (-0.5, 1.0), (-0.45, 0.0)))
+    galleries = keep("galleries", add(-5.0, mul(highlands, add(19.0, mul(-48.0, size(noise("galleries", -7)))))))
+    density = least(density, most(hall(44, galleries), mul(1.6, add(noise("gallery_pillars", -4), -0.42))))
+    hot = mul(mul(balmy, inland), curve(rain, (-0.14, 1.0), (-0.1, 0.0)))
+    density = least(density, hall(-45, keep("boilers", add(-5.0, mul(hot, add(15.0, mul(18.0, noise("boilers", -6))))))))
+    # Round rooms not far below the grass.
+    homely = keep("cellars", mul(mul(gentle, inland), mul(curve(erosion, (-0.22, 0.0), (-0.18, 1.0), (0.5, 1.0), (0.55, 0.0)), curve(folds, (-0.27, 1.0), (-0.2, 0.0)))))
+    room = {"type": "minecraft:noise", "noise": mod("cellars"), "xz_scale": 1.0, "y_scale": 1.3}
+    noise("cellars", -5)
+    density = least(density, add(add(0.5, mul(-1.0, room)), add(mul(3.5, size(add("minecraft:overworld/depth", -0.27))), mul(2.0, add(1.0, mul(-1.0, homely))))))
+
+    # Floating islands: flat on top and pointed below.
+    sky = mul(mul(curve(heat, (-0.15, 0.0), (-0.12, 1.0), (0.17, 1.0), (0.2, 0.0)), curve(rain, (0.1, 0.0), (0.14, 1.0))),
+              mul(mul(curve(erosion, (-0.8, 0.0), (-0.72, 1.0), (-0.3, 1.0), (-0.22, 0.0)), curve(folds, (-0.1, 1.0), (0.0, 0.0))), curve(continents, (0.03, 0.0), (0.1, 1.0))))
+    for name, middle, octave, rare in (("low_isles", 176, -6, 0.2), ("high_isles", 212, -5, 0.36)):
+        wide = keep(name, add(mul(sky, add(noise(name, octave), 1.0)), -1.0 - rare))
+        top = {"type": "minecraft:gradient", "axis": "y", "from_coordinate": middle - 128, "from_value": 128.0, "to_coordinate": middle + 128, "to_value": -128.0}
+        lift = mul(9.0, noise("isle_heights", -7))
+        over = add(top, lift)
+        density = most(density, least(mul(2.0, wide), mul(0.05, least(over, add(mul(55.0, wide), mul(-1.0, over))))))
+    return density
 
 
 def ground():
@@ -595,6 +670,8 @@ def ground():
             when(biome("fern_gorge"), when(STEEP, block("stone")), when(noise(0.2), block("moss_block")), when(noise(-1.0e9, -0.5), block("podzol"))),
             when(biome("mistfall_basin"), when(STEEP, block("stone")), when(noise(0.3), block("moss_block"))),
             when(biome("lotus_delta"), when(below(65), when(noise(0.3), block("mud")))),
+            when(biome("glowcap_hollow"), when(noise(0.1), block("podzol")), when(noise(-1.0e9, -0.25), block("moss_block"))),
+            when(biome("wisteria_court"), when(noise(0.5), block("moss_block"))),
             when(biome("sea_stack_coast"), when(STEEP, block("stone")), when(below(64), block("gravel")), when(noise(0.5), block("stone"))),
             when(biome("chalk_headland"), when(STEEP, own("chalk")), when(below(64), own("chalk"))),
             when(biome("terrace_falls"), when(STEEP, block("stone")), when(noise(0.6), block("moss_block"))),
@@ -625,8 +702,14 @@ def ground():
     ochre = when(biome("ochre_steps"), when("minecraft:on_floor", when(noise(0.35), when({"type": "minecraft:not", "invert": STEEP}, block("red_sand")))), *banded)
     cinder = when(biome("cinder_ridge"), when("minecraft:on_floor", when(noise(0.55), block("gravel")), when(noise(-0.02, 0.008), block("magma_block")), when(noise(-1.0e9, -0.5), block("smooth_basalt"))), when(above(40), own("cinder_rock")))
     dunes = when(biome("dune_sea"), when("minecraft:very_deep_under_floor", when({"type": "minecraft:not", "invert": "minecraft:under_floor"}, block("sandstone"))))
+    caves = [
+        when(biome("boiler_deeps"), when("minecraft:on_floor", when(noise(0.35), block("magma_block"))), when(noise(-0.035, 0.035), block("magma_block")), when(noise(-1.0e9, -0.5), block("smooth_basalt")), own("cinder_rock")),
+        when(biome("tinstone_galleries"), when(noise(-0.05, 0.05), block("calcite")), when(noise(0.5), block("andesite")), block("tuff")),
+        when(biome("pale_hollows"), when(noise(0.0), own("hollow_stone"))),
+    ]
+    isles = when(biome("drifting_isles"), when("minecraft:on_ceiling", when(above(130), when(noise(0.2), block("moss_block")))))
     chalk = when(biome("chalk_headland"), when(above(36), when({"type": "minecraft:not", "invert": "minecraft:under_floor"}, own("chalk"))))
-    return {"type": "minecraft:sequence", "sequence": [patches, chalk, ochre, cinder, dunes, "minecraft:overworld"]}
+    return {"type": "minecraft:sequence", "sequence": [patches, chalk, ochre, cinder, dunes, isles, *caves, "minecraft:overworld"]}
 
 
 # ---------------------------------------------------------------- what grows where
@@ -837,6 +920,31 @@ def features():
     feature("spring_rocks", {"type": "minecraft:block_blob", "can_place_on": {"type": "minecraft:solid"}, "state": "minecraft:smooth_sandstone"})
     feature("cinder_spire", {"type": "minecraft:block_blob", "can_place_on": {"type": "minecraft:solid"}, "state": mod("cinder_rock")})
 
+    feature("wisteria_tree", tree(
+        mod("wisteria_leaves"), mod("wisteria_log"), crown(6, 2, between(2, 3)), ball(between(3, 4), 1.9),
+        [{"type": "bigfatmod:hanging_strands", "block": mod("wisteria_strands"), "probability": 0.6, "max_length": 6}],
+    ))
+    giant = lambda *size: {"type": "bigfatmod:giant_cap", "height": between(*size[:2]), "radius": between(*size[2:]), "stem": {"id": mod("glowcap_stem")}, "cap": {"id": mod("glowcap_block")}}
+    feature("giant_glowcap", giant(8, 15, 3, 5)), feature("small_glowcap", giant(3, 6, 2, 3)), feature("cave_glowcap", giant(3, 7, 1, 3))
+    feature("glowcap_trees", one_of(mod("giant_glowcap"), (0.35, mod("small_glowcap"))))
+    feature("glowcap", simple(mod("glowcap")))
+    feature("pale_sprout", simple(mod("pale_sprout")))
+    feature("glimmer_lily", simple(mod("glimmer_lily")))
+    feature("root_pillar", {"type": "bigfatmod:root_pillar", "root": {"id": "minecraft:oak_wood", "properties": {"axis": "y"}}, "max_height": 14})
+    hang = lambda name: {"feature": {"type": "minecraft:simple_block", "to_place": {"id": name}}, "placement": []}
+    patch = lambda surface, ground, chance, plant, depth=1, reach=5: {
+        "type": "minecraft:vegetation_patch", "depth": depth, "extra_bottom_block_chance": 0.0, "extra_edge_column_chance": 0.3, "ground_state": ground, "replaceable": "#minecraft:lush_ground_replaceable",
+        "surface": surface, "vegetation_chance": chance, "vegetation_feature": plant, "vertical_range": reach, "xz_radius": between(3, 6),
+    }
+    growing = lambda *options: {"feature": simple(mix(*options)), "placement": []}
+    feature("cellar_floor", patch("floor", mix(("minecraft:rooted_dirt", 3), ("minecraft:coarse_dirt", 2), ("minecraft:moss_block", 2)), 0.22, growing(("minecraft:brown_mushroom", 4), ("minecraft:red_mushroom", 2), ("minecraft:moss_carpet", 4), (mod("glowcap"), 2))))
+    feature("cellar_roof", patch("ceiling", mix(("minecraft:rooted_dirt", 1)), 0.3, hang("minecraft:hanging_roots")))
+    feature("cellar_clay", patch("floor", mix(("minecraft:clay", 1)), 0.0, growing(("minecraft:moss_carpet", 1)), 2))
+    feature("lake_shore", patch("floor", mix(("minecraft:moss_block", 3), ("minecraft:clay", 1)), 0.3, growing((mod("glowcap"), 3), ("minecraft:moss_carpet", 3), ("minecraft:azalea", 1), ("minecraft:short_grass", 2))))
+    stone_target = lambda *states: [{"state": state, "target": {"predicate_type": "minecraft:tag_match", "tag": f"minecraft:{rock}_ore_replaceables"}} for state in states for rock in ("stone", "deepslate", "height_specific")]
+    feature("ore_rich_tin", {"type": "minecraft:ore", "discard_chance_on_air_exposure": 0.0, "size": 9, "targets": stone_target(mod("rich_tin_ore"))})
+    feature("deep_lava_fall", {"type": "minecraft:spring_feature", "state": {"id": "minecraft:lava", "properties": {"level": "8", "source": "true"}}, "valid_blocks": [mod("cinder_rock"), "minecraft:smooth_basalt", "minecraft:magma_block", "minecraft:deepslate", "minecraft:stone"]})
+
     pond = vanilla("worldgen/feature/lake_lava")
     # Without a rim block the pond keeps the soil around it.
     pond["barrier"], pond["fluid"]["id"] = {"id": "minecraft:air"}, "minecraft:water"
@@ -911,6 +1019,32 @@ def features():
     placed("spring_pools", mod("spring_pool"), [rarity(2), *surface])
     placed("spring_rocks", mod("spring_rocks"), [rarity(2), *on_land])
     placed("cinder_spires", mod("cinder_spire"), [rarity(3), *on_land])
+    placed("wisteria_trees", mod("wisteria_tree"), trees(sometimes((2, 1), (3, 2)), mod("wisteria_sapling")))
+    placed("glowcap_trees", mod("glowcap_trees"), [sometimes((5, 2), (7, 1)), *on_land])
+    placed("glowcaps", mod("glowcap"), patches(4, 30, 7, 2))
+    placed("isle_trees", "minecraft:fancy_oak_bees_0002_leaf_litter", trees(sometimes((0, 1), (1, 2), (2, 1))))
+
+    def in_cave(amount, low, high, direction="down", steps=12):
+        """Somewhere on the floor or under the roof of a cave."""
+        solid = {"type": "minecraft:solid"} if direction == "down" else {"type": "minecraft:has_sturdy_face", "direction": "down"}
+        return [count(amount), SQUARE, {"type": "minecraft:height_range", "height": {"type": "minecraft:uniform", "min_inclusive": {"absolute": low}, "max_inclusive": {"absolute": high}}},
+                {"type": "minecraft:environment_scan", "allowed_search_condition": AIR, "direction_of_search": direction, "max_steps": steps, "target_condition": solid},
+                {"type": "minecraft:offset", "x": 0, "y": 1 if direction == "down" else -1, "z": 0}, IN_BIOME]
+
+    placed("isle_vines", "minecraft:cave_vine", in_cave(60, 130, 215, "up", 24))
+    placed("cellar_floor", mod("cellar_floor"), in_cave(60, 0, 100))
+    placed("cellar_roof", mod("cellar_roof"), in_cave(60, 0, 100, "up"))
+    placed("cellar_clay", mod("cellar_clay"), in_cave(6, 0, 100))
+    placed("root_pillars", mod("root_pillar"), in_cave(40, 0, 100, "up"))
+    placed("lake_shore", mod("lake_shore"), in_cave(40, -24, 30))
+    placed("lake_vines", "minecraft:cave_vine", in_cave(70, -20, 30, "up", 32))
+    on_lake = {"type": "minecraft:all_of", "predicates": [AIR, {"type": "minecraft:matching_fluids", "fluids": "minecraft:water", "offset": [0, -1, 0]}]}
+    placed("glimmer_lilies", mod("glimmer_lily"), [count(5), SQUARE, {"type": "minecraft:height_range", "height": {"type": "minecraft:constant", "value": {"absolute": -20}}}, IN_BIOME, count(14), {"type": "minecraft:offset", "x": around(6)["x"], "y": 0, "z": around(6)["z"]}, only_if(on_lake)])
+    placed("ore_rich_tin", mod("ore_rich_tin"), [count(26), SQUARE, {"type": "minecraft:height_range", "height": {"type": "minecraft:uniform", "min_inclusive": {"absolute": 15}, "max_inclusive": {"absolute": 75}}}, IN_BIOME])
+    placed("cave_vents", mod("steam_vent"), [*in_cave(40, -60, 30), {"type": "minecraft:offset", "x": 0, "y": -1, "z": 0}])
+    placed("deep_lava_falls", mod("deep_lava_fall"), [count(30), SQUARE, {"type": "minecraft:height_range", "height": {"type": "minecraft:uniform", "min_inclusive": {"absolute": -50}, "max_inclusive": {"absolute": 10}}}, IN_BIOME])
+    placed("pale_sprouts", mod("pale_sprout"), [*in_cave(30, -62, 0), count(8), around(4, 1), only_if(AIR), only_if(survives(mod("pale_sprout")))])
+    placed("cave_glowcaps", mod("cave_glowcap"), in_cave(8, -24, 60))
     placed("jungle_grass", "minecraft:grass_jungle", patches(12, 32))
 
     def water(x, y, z):
@@ -947,7 +1081,8 @@ GROWTH = (
     "tarns glade_pools tidepools hoarfrost_trees snowbound_trees glade_trees frostfern_dense frostfern_sparse snow_heaps "
     "pebbles starfish driftwood sea_stacks chalk_stacks "
     "mineral_pools lava_pools mirror_pools spring_pools steam_vents spring_rocks cinder_spires palm_trees rubberwood_trees gorge_trees delta_trees juniper_trees ochre_trees bottletrees "
-    "giant_ferns giant_ferns_sparse lotus dune_grass dry_grass jungle_grass"
+    "giant_ferns giant_ferns_sparse lotus dune_grass dry_grass jungle_grass "
+    "wisteria_trees glowcap_trees glowcaps isle_trees isle_vines"
 ).split()
 
 
@@ -970,6 +1105,19 @@ def biome(name, base, growth, creatures, temperature, downfall, sky, music=None,
     # Ponds take the place of the lava lakes on the surface.
     value["features"][1] = ["minecraft:lake_lava_underground", mod("ponds" if name in ("willowmere", "cranberry_bog") else "ponds_rare")]
     value["features"][3] = [f for f in value["features"][3] if "fossil" not in f]
+    write(DATA / f"worldgen/biome/{name}.json", value)
+
+
+def cave(name, growth, music="dripstone_caves", ores=(), **effects):
+    """A biome that is only found underground. Its own things come in the step that the game keeps for caves."""
+    value = vanilla("worldgen/biome/dripstone_caves")
+    spawns = value["attributes"]["minecraft:gameplay/natural_mob_spawns"]["argument"]["spawns_by_category"]
+    spawns["creature"] = []
+    value["attributes"]["minecraft:audio/background_music"]["default"]["sound"] = f"minecraft:music.overworld.{music}"
+    value["effects"] = {"water_color": "#3f76e4", **effects}
+    value["features"][2] = [f for f in value["features"][2] if "dripstone" not in f]
+    value["features"][6] = ["minecraft:ore_copper" if f == "minecraft:ore_copper_large" else f for f in value["features"][6]] + [mod(o) for o in ores]
+    value["features"][7] = [mod(g) for g in growth]
     write(DATA / f"worldgen/biome/{name}.json", value)
 
 
@@ -1047,6 +1195,19 @@ def biomes():
     biome("lotus_delta", "mangrove_swamp", ["reeds_dense", "delta_trees", "giant_ferns_sparse", "lotus", "jungle_grass"], [spawn("frog", 12, 2, 5), *jungle], 0.9, 0.9, "#8cc0e4", "jungle",
           water_color="#3aa08c", grass_color="#6cb04a", foliage_color="#569c3c")
 
+    biome("glowcap_hollow", "dark_forest", ["glowcap_trees", "glowcaps", "hollow_mushrooms", "ferns", "large_ferns"], [rabbit, fox, pig], 0.6, 0.9, "#5f7f96", "old_growth_taiga", fog="#5d7f8c", fog_end=130.0,
+          water_color="#2f8fa0", grass_color="#4f8f6a", foliage_color="#3f7f5c")
+    biome("wisteria_court", "flower_forest", ["glade_pools", "wisteria_trees", "clover", "orchard_flowers", "grass_light"], [sheep, rabbit], 0.7, 0.8, "#a9b4ff", "cherry_grove",
+          water_color="#5f8fe0", grass_color="#8cc07a", foliage_color="#7cb069")
+    biome("drifting_isles", "meadow", ["waterfalls", "isle_trees", "isle_vines", "cloud_flowers", "grass_thick"], [sheep, rabbit, goat], 0.5, 0.8, "#8fc4ff", "meadow",
+          water_color="#4fc0e8", grass_color="#74c46a", foliage_color="#62b058")
+
+    cave("root_cellars", ["cellar_clay", "cellar_floor", "cellar_roof", "root_pillars"], "lush_caves")
+    cave("glimmer_lakes", ["lake_shore", "lake_vines", "glimmer_lilies", "cave_glowcaps"], "lush_caves", water_color="#2fb8c8")
+    cave("tinstone_galleries", [], ores=["ore_rich_tin"])
+    cave("boiler_deeps", ["deep_lava_falls", "cave_vents"], "deep_dark")
+    cave("pale_hollows", ["pale_sprouts"], "deep_dark", water_color="#7fb88a")
+
     vale, orchard, wood, mere, downs = HEARTHLANDS
     copper, larch, bog, hollow = AMBERWOOD
     moor, terraces, cloudrest, greywall = HIGHCROWN
@@ -1055,16 +1216,17 @@ def biomes():
     vents, cinder, ochre, juniper = EMBERLANDS
     dunes, spring, salt, bottletrees = SUNSPAN
     rubber, gorge, basin, delta = GREENDEEP
+    glowcaps, wisteria, isles = RARE_FINDS
     snowy = (hoarfrost, pines, tarns)
     groups = {
-        "is_overworld": BIOMES, "is_forest": (wood, copper, larch, hollow, hoarfrost, pines), "is_beach": (cove, tidepool), "is_taiga": (pines,), "is_jungle": GREENDEEP, "is_savanna": (bottletrees, juniper), "spawns_warm_variant_farm_animals": (*EMBERLANDS, *SUNSPAN, *GREENDEEP), "spawns_warm_variant_frogs": (*SUNSPAN, *GREENDEEP),
+        "is_overworld": (*BIOMES, *CAVES), "is_forest": (wood, copper, larch, hollow, hoarfrost, pines), "is_beach": (cove, tidepool), "is_taiga": (pines,), "is_jungle": GREENDEEP, "is_savanna": (bottletrees, juniper), "spawns_warm_variant_farm_animals": (*EMBERLANDS, *SUNSPAN, *GREENDEEP), "spawns_warm_variant_frogs": (*SUNSPAN, *GREENDEEP),
         "spawns_gold_rabbits": (*EMBERLANDS, *SUNSPAN), "has_structure/village_desert": (dunes, salt), "has_structure/desert_pyramid": (dunes,), "has_structure/village_savanna": (bottletrees,), "has_structure/jungle_temple": (rubber,),
         "has_structure/ruined_portal_desert": SUNSPAN, "has_structure/ruined_portal_jungle": GREENDEEP,
-        "is_mountain": (moor, terraces, cloudrest, greywall, cinder),
+        "is_mountain": (moor, terraces, cloudrest, greywall, cinder, isles),
         "stronghold_biased_to": (vale, orchard, wood, downs, copper, larch, hollow, *HIGHCROWN, chalk, *NORTHREACH, juniper, bottletrees, rubber), "spawns_cold_variant_farm_animals": (larch, moor, greywall, stacks, *NORTHREACH),
         "spawns_snow_foxes": snowy, "spawns_white_rabbits": snowy, "spawns_cold_variant_frogs": NORTHREACH, "has_structure/igloo": snowy, "has_structure/village_snowy": (tarns,),
         "allows_surface_slime_spawns": (mere, bog, delta), "water_on_map_outlines": (mere, bog, delta),
-        "has_structure/mineshaft": BIOMES, "has_structure/trial_chambers": BIOMES,
+        "has_structure/mineshaft": (*BIOMES, *CAVES), "has_structure/trial_chambers": (*BIOMES, *CAVES),
         "has_structure/village_plains": (vale, orchard, downs, cloudrest), "has_structure/pillager_outpost": (downs, *HIGHCROWN, tarns), "has_structure/village_taiga": (copper,),
         "has_structure/ruined_portal_standard": (vale, orchard, downs), "has_structure/ruined_portal_swamp": (mere, bog), "has_structure/ruined_portal_mountain": HIGHCROWN,
         "has_structure/swamp_hut": (mere, bog), "has_structure/abandoned_camp_snowy_taiga": (hoarfrost, pines), "has_structure/abandoned_camp_forest": (wood, copper),

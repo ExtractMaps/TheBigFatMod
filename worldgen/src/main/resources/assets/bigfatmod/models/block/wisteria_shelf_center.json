@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/template_shelf_center",
+  "textures": {
+    "all": "bigfatmod:block/wisteria_shelf",
+    "particle": "bigfatmod:block/stripped_wisteria_log"
+  }
+}

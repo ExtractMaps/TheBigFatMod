@@ -28,6 +28,8 @@
     "bigfatmod:pebbles",
     "bigfatmod:salt_crust",
     "bigfatmod:steam_vent",
-    "bigfatmod:hot_spring_stone"
+    "bigfatmod:hot_spring_stone",
+    "bigfatmod:hollow_stone",
+    "bigfatmod:rich_tin_ore"
   ]
 }

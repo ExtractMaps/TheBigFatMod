@@ -1,0 +1,10 @@
+{
+  "type": "bigfatmod:root_pillar",
+  "root": {
+    "id": "minecraft:oak_wood",
+    "properties": {
+      "axis": "y"
+    }
+  },
+  "max_height": 14
+}

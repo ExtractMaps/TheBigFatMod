@@ -44,6 +44,17 @@ RAMPS = {
     "driftwood": "6a645a 847d71 9c958a b2aca0 c6c1b6 d8d4cb",
     "frostfern": "4f8f95 74b3b5 9fd3d1 cdeeea",
     "starfish": "a8431c d8622a f08a45 f9b878",
+    "wisteria": "7a5a6a 9a7686 b28e9c c5a4b0 d6bac4 e8d2da",
+    "wisteria_bark": "3b3438 50474c 675c61 7d7176 93868b a99ca1",
+    "blossom": "6a45a8 8b64c8 a985e0 c7abf2 e6d6fd",
+    "glowcap": "0f5f78 1a86a0 2fb0c4 62d6dc b4f5f0",
+    "glowstem": "8a93a0 a5aeb8 bec6cc d3d9dc e4e8e9 f4f6f5",
+    "hollow": "2c332e 3a423b 49524a 566057 647064 748072",
+    "pale": "3f8a4a 62b85c 96e07c d2ffb0",
+    "stone_grey": "5c5c5c 686868 747474 7f7f7f 888888 8f8f8f",
+    "glowpad": "123f4a 1b5a64 2a7a80 49a8a4",
+    "tin": "6f7f86 93a5ac b6c6cb d9e6e9 f4fafa",
+    "glimmer": "2a8fb0 52c8d8 9cf0ee e6ffff",
     "cattail": "4a2c16 6b4222 8a5a31",
 }
 RAMPS = {k: [tuple(bytes.fromhex(c)) + (255,) for c in v.split()] for k, v in RAMPS.items()}
@@ -250,6 +261,78 @@ def coast():
                     put(fern, x - w, y - w // 2, c[min(3, 1 + w)]), put(fern, x + w, y - w // 2, c[min(3, w)])
         put(fern, 7.5 + lean * (15 - top) * 0.55, top, c[3])
     save(fern, "block/frostfern")
+
+
+def underground():
+    """What grows and lies in the caves, and the blossom of the wisteria."""
+    save(leaves(301, 0.95, droop=True), "block/wisteria_leaves")
+    c = RAMPS["blossom"]
+    for name, tip in (("wisteria_strands", False), ("wisteria_strands_tip", True)):
+        rng, img = random.Random(302), image()
+        for i, x0 in enumerate((2, 7, 12)):
+            end = (11, 15, 9)[i] if tip else 16
+            for y in range(end):
+                # Bunches are wide on top and end in one petal.
+                wide = max(0, min(2, (end - y) // 3)) if tip else 2 - (y + i) % 2
+                for x in range(x0 - wide, x0 + wide + 1):
+                    if rng.random() < 0.82 or x == x0:
+                        put(img, x, y, c[max(0, min(4, rng.choice((1, 2, 2, 3)) + (x < x0) + (tip and y > end - 4)))])
+        save(img, f"block/{name}")
+    cap, c = image(), RAMPS["glowcap"]
+    rng = random.Random(304)
+    for y in range(16):
+        for x in range(16):
+            put(cap, x, y, c[rng.choice((1, 1, 2, 2, 2))])
+    for cx, cy, size in ((3, 4, 2.3), (11, 2, 1.6), (9, 10, 2.7), (2, 12, 1.5), (14, 13, 1.7)):
+        for y in range(16):
+            for x in range(16):
+                far = math.hypot(x - cx, y - cy)
+                if far < size:
+                    put(cap, x, y, c[4 if far < size - 1 else 3])
+                elif far < size + 0.8:
+                    put(cap, x, y, c[1])
+    save(cap, "block/glowcap_block")
+    save(log_side("glowstem", 305, rough=False), "block/glowcap_stem")
+    img, stem = image(), RAMPS["glowstem"]
+    for cx, top, wide in ((5, 4, 3), (11, 8, 2), (9, 11, 1)):
+        for y in range(top + 2, 16):
+            put(img, cx, y, stem[4 if y % 3 else 2])
+        for y in range(3):
+            for x in range(cx - wide + (y == 0), cx + wide + 1 - (y == 0)):
+                put(img, x, top + y, c[4 if (x + y) % 3 == 0 and y < 2 else 3 if y == 0 else 2 if y == 1 else 1])
+    save(img, "block/glowcap")
+    stone, c = rock("hollow", 306), RAMPS["pale"]
+    rng = random.Random(307)
+    for _ in range(4):
+        x, y = rng.randrange(16), rng.randrange(16)
+        for i in range(rng.randint(3, 6)):
+            put(stone, x % 16, y % 16, c[2 if i in (1, 2) else 1 if i else 0])
+            x, y = x + rng.choice((0, 1, 1)), y + rng.choice((0, 1, -1))
+    save(stone, "block/hollow_stone")
+    img = image()
+    for x0, top, bend in ((4, 7, -1), (8, 2, 1), (11, 6, 1), (6, 10, -1)):
+        for y in range(top, 16):
+            x = x0 + (bend if y < top + 3 else 0)
+            put(img, x, y, c[0 if y > 12 else 1])
+        put(img, x0 + bend, top - 1, c[3]), put(img, x0 + bend, top, c[2]), put(img, x0 + 2 * bend, top, c[2]), put(img, x0 + 2 * bend, top + 1, c[1])
+    save(img, "block/pale_sprout")
+    ore, c = rock("stone_grey", 308), RAMPS["tin"]
+    for cx, cy, size in ((3, 3, 2.1), (11, 4, 2.6), (6, 10, 2.6), (13, 12, 2.0), (1, 13, 1.4)):
+        for y in range(16):
+            for x in range(16):
+                far = abs(x - cx) * 0.9 + abs(y - cy)
+                if far < size:
+                    put(ore, x, y, c[4 if x - cx + y - cy < -1 else 3 if x - cx + y - cy < 1 else 2])
+                elif far < size + 1.1:
+                    put(ore, x, y, c[0] if x - cx + y - cy > 0 else c[1])
+    save(ore, "block/rich_tin_ore")
+    for part, ramp, source in (("pad", "glowpad", "stem"), ("flower", "glimmer", "lotus")):
+        img = Image.open(OUT / f"block/lotus_{part}.png").convert("RGBA")
+        swap = dict(zip(RAMPS[source], RAMPS[ramp]))
+        for y in range(16):
+            for x in range(16):
+                img.putpixel((x, y), swap.get(img.getpixel((x, y)), img.getpixel((x, y))))
+        save(img, f"block/glimmer_lily_{part}")
 
 
 def panel(img, x0, y0, x1, y1, ramp):
@@ -462,7 +545,7 @@ def fruit_items():
 
 def saplings():
     rng = random.Random(61)
-    for name, colors in (("willow", "9db858 86a047 b6cf72"), ("apple", "5b9a36 48802a 75b64c"), ("pear", "6fa53c 588a2e 8cc254"), ("plum", "6a8a45 557136 86a75e"), ("maple", "d0432b ee8a2c b03020"), ("larch", "e3b23a c4922a f2cc62"), ("palm", "9bbf4a 7fa23a b6d664"), ("rubberwood", "3f8038 2f6a2c 58994a"), ("juniper", "8aa878 6f8d60 a4bd92")):
+    for name, colors in (("willow", "9db858 86a047 b6cf72"), ("apple", "5b9a36 48802a 75b64c"), ("pear", "6fa53c 588a2e 8cc254"), ("plum", "6a8a45 557136 86a75e"), ("maple", "d0432b ee8a2c b03020"), ("larch", "e3b23a c4922a f2cc62"), ("palm", "9bbf4a 7fa23a b6d664"), ("rubberwood", "3f8038 2f6a2c 58994a"), ("juniper", "8aa878 6f8d60 a4bd92"), ("wisteria", "b48ce0 9468c8 d8bcf6")):
         tint = [tuple(bytes.fromhex(c)) + (255,) for c in colors.split()]
         img = image()
         for y in range(8, 16):
@@ -478,7 +561,7 @@ def saplings():
             for x in (2, 4, 11, 13):
                 for y in range(6, rng.randint(11, 14)):
                     put(img, x, y, rng.choice(tint))
-        elif name in RAMPS and name not in ("maple", "larch", "palm", "rubberwood"):
+        elif name in RAMPS and name not in ("maple", "larch", "palm", "rubberwood", "wisteria"):
             for x, y in ((4, 3), (9, 2), (11, 6), (6, 7)):
                 put(img, x, y, RAMPS[name][2])
                 put(img, x + 1, y, RAMPS[name][1])
@@ -684,7 +767,7 @@ def icon():
 
 
 def main():
-    for wood in ("willow", "maple", "larch", "palm", "rubberwood"):
+    for wood in ("willow", "maple", "larch", "palm", "rubberwood", "wisteria"):
         save(planks(wood), f"block/{wood}_planks")
         save(log_side(f"{wood}_bark", 3, cracks=wood not in ("maple", "rubberwood")), f"block/{wood}_log")
         save(log_top(wood, f"{wood}_bark"), f"block/{wood}_log_top")
@@ -695,7 +778,7 @@ def main():
     save(leaves(35, 0.9), "block/orange_maple_leaves")
     save(needles(36), "block/larch_leaves")
     save(leaves(33, 0.72, droop=True), "block/willow_leaves")
-    fruit_leaves(), fruit_items(), saplings(), strands(), hedge(), low_wall(), plants(), coast(), icon()
+    fruit_leaves(), fruit_items(), saplings(), strands(), hedge(), low_wall(), plants(), coast(), underground(), icon()
     if len(sys.argv) > 1:
         files = sorted(OUT.rglob("*.png"))
         sheet = Image.new("RGBA", (10 * 150, (len(files) // 10 + 1) * 150), (120, 150, 190, 255))

@@ -1,5 +1,7 @@
 {
   "values": [
-    "bigfatmod:driftwood"
+    "bigfatmod:driftwood",
+    "bigfatmod:glowcap_block",
+    "bigfatmod:glowcap_stem"
   ]
 }

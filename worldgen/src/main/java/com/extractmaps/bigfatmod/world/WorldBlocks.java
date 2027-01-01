@@ -1,5 +1,6 @@
 package com.extractmaps.bigfatmod.world;
 
+import com.extractmaps.bigfatmod.world.block.CaveSproutBlock;
 import com.extractmaps.bigfatmod.world.block.CranberryBlock;
 import com.extractmaps.bigfatmod.world.block.FruitLeavesBlock;
 import com.extractmaps.bigfatmod.world.block.GroundDetailBlock;
@@ -46,7 +47,8 @@ public final class WorldBlocks {
 	public static final WoodSet LARCH = new WoodSet("larch", MapColor.TERRACOTTA_PINK, MapColor.COLOR_BROWN);
 	public static final WoodSet PALM = new WoodSet("palm", MapColor.SAND, MapColor.TERRACOTTA_YELLOW);
 	public static final WoodSet RUBBERWOOD = new WoodSet("rubberwood", MapColor.TERRACOTTA_WHITE, MapColor.COLOR_LIGHT_GRAY);
-	public static final List<WoodSet> WOODS = List.of(WILLOW, MAPLE, LARCH, PALM, RUBBERWOOD);
+	public static final WoodSet WISTERIA = new WoodSet("wisteria", MapColor.TERRACOTTA_MAGENTA, MapColor.COLOR_GRAY);
+	public static final List<WoodSet> WOODS = List.of(WILLOW, MAPLE, LARCH, PALM, RUBBERWOOD, WISTERIA);
 
 	public static final StoneSet CHALK = new StoneSet("chalk", MapColor.QUARTZ, 1.0F);
 	public static final StoneSet OCHRE_STONE = new StoneSet("ochre_stone", MapColor.COLOR_YELLOW, 1.2F);
@@ -92,6 +94,35 @@ public final class WorldBlocks {
 	public static final Block JUNIPER_LEAVES = autumnLeaves("juniper_leaves", MapColor.TERRACOTTA_LIGHT_GREEN, 0.01F);
 	public static final Block JUNIPER_SAPLING = sapling("juniper");
 	public static final Block POTTED_JUNIPER_SAPLING = potted("juniper_sapling", JUNIPER_SAPLING);
+
+	public static final Block WISTERIA_LEAVES = autumnLeaves("wisteria_leaves", MapColor.COLOR_PURPLE, 0.03F);
+	public static final Block WISTERIA_STRANDS = register(
+		"wisteria_strands", HangingMossBlock::new, plant().mapColor(MapColor.COLOR_PURPLE).sound(BlockSoundSets.GRASS).ignitedByLava()
+	);
+	public static final Block WISTERIA_SAPLING = sapling("wisteria");
+	public static final Block POTTED_WISTERIA_SAPLING = potted("wisteria_sapling", WISTERIA_SAPLING);
+
+	public static final Block GLOWCAP_BLOCK = register(
+		"glowcap_block", Block::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_CYAN).strength(0.3F).sound(BlockSoundSets.SHROOMLIGHT).lightLevel(state -> 11)
+	);
+	public static final Block GLOWCAP_STEM = register(
+		"glowcap_stem", Block::new, BlockBehaviour.Properties.of().mapColor(MapColor.WOOL).strength(0.4F).sound(BlockSoundSets.WOOD)
+	);
+	public static final Block GLOWCAP = register("glowcap", CaveSproutBlock::new, glowing(MapColor.COLOR_CYAN, 7));
+	public static final Block PALE_SPROUT = register("pale_sprout", CaveSproutBlock::new, glowing(MapColor.COLOR_LIGHT_GREEN, 6));
+	public static final Block GLIMMER_LILY = register(
+		"glimmer_lily", LilyPadBlock::new,
+		BlockBehaviour.Properties.of().mapColor(MapColor.DIAMOND).instabreak().sound(BlockSoundSets.LILY_PAD).noOcclusion().pushReaction(PushReaction.POPPED).lightLevel(state -> 10)
+	);
+	public static final Block HOLLOW_STONE = register(
+		"hollow_stone", Block::new,
+		BlockBehaviour.Properties.of().mapColor(MapColor.GLOW_LICHEN).instrument(NoteBlockInstrument.BASEDRUM).requiresCorrectToolForDrops().strength(2.0F, 6.0F)
+			.sound(BlockSoundSets.DEEPSLATE).lightLevel(state -> 3)
+	);
+	public static final Block RICH_TIN_ORE = register(
+		"rich_tin_ore", Block::new,
+		BlockBehaviour.Properties.of().mapColor(MapColor.STONE).instrument(NoteBlockInstrument.BASEDRUM).requiresCorrectToolForDrops().strength(3.0F, 3.0F)
+	);
 
 	public static final Block APPLE_LEAVES = fruitLeaves("apple_leaves", p -> new FruitLeavesBlock(() -> Items.APPLE, p));
 	public static final Block PEAR_LEAVES = fruitLeaves("pear_leaves", p -> new FruitLeavesBlock(() -> WorldItems.PEAR, p));
@@ -160,6 +191,10 @@ public final class WorldBlocks {
 
 	private static BlockBehaviour.Properties detail(MapColor color) {
 		return BlockBehaviour.Properties.of().mapColor(color).noCollision().instabreak().pushReaction(PushReaction.POPPED);
+	}
+
+	private static BlockBehaviour.Properties glowing(MapColor color, int light) {
+		return plant().mapColor(color).instabreak().lightLevel(state -> light);
 	}
 
 	private static BlockBehaviour.Properties hedge() {

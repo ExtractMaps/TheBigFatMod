@@ -62,7 +62,7 @@ public class WorldTourTest implements FabricClientGameTest {
 				String name = biome.identifier().getPath();
 				if (wanted(name)) {
 					BlockPos pos = server.computeOnServer(s -> inside(s.overworld(), biome));
-					shoot(context, world, pos.atY(ground(world, pos) + 26), 0, 24, name + "_above");
+					shoot(context, world, pos.atY(biome == OverworldLayout.DRIFTING_ISLES ? 205 : ground(world, pos) + 26), 0, 24, name + "_above");
 					int reeds = server.computeOnServer(s -> {
 						int found = 0;
 						for (BlockPos at : BlockPos.betweenClosed(pos.offset(-64, -10, -64), pos.offset(64, 20, 64))) {
@@ -73,6 +73,17 @@ public class WorldTourTest implements FabricClientGameTest {
 					BigFatWorld.LOGGER.info("{} reeds near {}", reeds, name);
 					BlockPos open = server.computeOnServer(s -> openSpot(s.overworld(), pos, biome));
 					shoot(context, world, open, 0, 4, name + "_ground");
+				}
+			}
+			for (ResourceKey<Biome> cave : OverworldLayout.CAVES) {
+				String name = cave.identifier().getPath();
+				if (wanted(name)) {
+					server.runCommand("effect give @a minecraft:night_vision infinite 0 true");
+					CaveView view = server.computeOnServer(s -> caveView(s.overworld(), cave));
+					BigFatWorld.LOGGER.info("{} seen from {}", name, view);
+					shoot(context, world, view.eye(), view.yaw(), 8, name);
+					server.runCommand("effect clear @a");
+					shoot(context, world, view.eye(), view.yaw(), 8, name + "_dark");
 				}
 			}
 			if (wanted("cottage")) {
@@ -145,14 +156,14 @@ public class WorldTourTest implements FabricClientGameTest {
 		int most = 0;
 		for (int x = -5000; x <= 5000; x += 160) {
 			for (int z = -5000; z <= 5000; z += 160) {
-				if (!level.getUncachedBiome(x, 70, z).is(biome)) {
+				if (!level.getUncachedBiome(x, 200, z).is(biome)) {
 					continue;
 				}
 
 				int same = 0;
 				for (int dx = -96; dx <= 96; dx += 32) {
 					for (int dz = -32; dz <= 160; dz += 32) {
-						same += level.getUncachedBiome(x + dx, 70, z + dz).is(biome) ? 1 : 0;
+						same += level.getUncachedBiome(x + dx, 200, z + dz).is(biome) ? 1 : 0;
 					}
 				}
 				if (same > most) {
@@ -164,8 +175,63 @@ public class WorldTourTest implements FabricClientGameTest {
 		if (best == null) {
 			throw new AssertionError(biome + " is not in this world");
 		}
-		BigFatWorld.LOGGER.info("{} at {}, {} of 49", biome.identifier(), best, most);
+		BigFatWorld.LOGGER.info("{} at {}, {} of 49,{}", biome.identifier(), best, most, climate(level, best));
 		return best;
+	}
+
+	private record CaveView(BlockPos eye, int yaw, int open) {
+	}
+
+	/** Finds the widest open view in a few caves of this kind. */
+	private static CaveView caveView(ServerLevel level, ResourceKey<Biome> cave) {
+		CaveView best = new CaveView(BlockPos.ZERO, 0, 0);
+		int visited = 0;
+		for (int i = 0; i < 20000 && visited < 24; i++) {
+			// A walk over the world that soon leaves the starting area in every direction.
+			int x = (i * 1237) % 8000 - 4000;
+			int z = (i * 2741) % 8000 - 4000;
+			int y = new int[] {45, 30, -14, -40, -56}[i % 5];
+			if (!level.getUncachedBiome(x, y, z).is(cave) || !level.getUncachedBiome(x + 24, y, z + 24).is(cave) || !level.getUncachedBiome(x - 24, y, z - 24).is(cave)) {
+				continue;
+			}
+			visited++;
+			for (BlockPos pos : BlockPos.betweenClosed(x - 20, y - 12, z - 20, x + 20, y + 12, z + 20)) {
+				if ((pos.getX() + pos.getZ()) % 4 != 0 || !level.getBlockState(pos).isAir() || !level.getBlockState(pos.above()).isAir() || !level.getBiome(pos).is(cave)) {
+					continue;
+				}
+				for (Direction side : Direction.Plane.HORIZONTAL) {
+					int open = 0;
+					while (open < 48 && level.getBlockState(pos.relative(side, open + 1)).isAir() && level.getBlockState(pos.relative(side, open + 1).above()).isAir()) {
+						open++;
+					}
+					int room = Math.min(open, 40);
+					// The lakes are seen from just above the water.
+					if (cave == OverworldLayout.GLIMMER_LAKES && level.getFluidState(pos.below(2)).isEmpty()) {
+						continue;
+					}
+					for (int up = 1; up < 10 && level.getBlockState(pos.relative(side, open / 2).above(up)).isAir(); up++) {
+						room++;
+					}
+					if (room > best.open) {
+						best = new CaveView(pos.immutable(), (int)side.toYRot(), room);
+					}
+				}
+			}
+		}
+		if (best.open == 0) {
+			throw new AssertionError(cave + " has no open cave");
+		}
+		return best;
+	}
+
+	/** Says how the climate here is, to compare it with the layout. */
+	private static String climate(ServerLevel level, BlockPos pos) {
+		StringBuilder text = new StringBuilder();
+		for (String name : List.of("temperature", "vegetation", "continents", "erosion", "ridges", "depth")) {
+			var function = level.registryAccess().lookupOrThrow(Registries.DENSITY_FUNCTION).getValue(net.minecraft.resources.Identifier.withDefaultNamespace("overworld/" + name));
+			text.append(" %s %.2f".formatted(name, level.getChunkSource().randomState().sampleBlockValueUncached(function, pos.getX(), pos.getY(), pos.getZ())));
+		}
+		return text.toString();
 	}
 
 	/** Returns a spot at sea and a spot on the coast it looks at, where the coast is as wide as possible. */

@@ -46,6 +46,9 @@ public final class WorldItems {
 		plant("rubberwood_sapling", WorldBlocks.RUBBERWOOD_SAPLING);
 		plant("juniper_leaves", WorldBlocks.JUNIPER_LEAVES);
 		plant("juniper_sapling", WorldBlocks.JUNIPER_SAPLING);
+		plant("wisteria_leaves", WorldBlocks.WISTERIA_LEAVES);
+		plant("wisteria_strands", WorldBlocks.WISTERIA_STRANDS);
+		plant("wisteria_sapling", WorldBlocks.WISTERIA_SAPLING);
 		plant("apple_leaves", WorldBlocks.APPLE_LEAVES);
 		plant("pear_leaves", WorldBlocks.PEAR_LEAVES);
 		plant("plum_leaves", WorldBlocks.PLUM_LEAVES);
@@ -73,6 +76,13 @@ public final class WorldItems {
 		plant("frostfern", WorldBlocks.FROSTFERN);
 		plant("giant_fern", WorldBlocks.GIANT_FERN);
 		block("lotus", WorldBlocks.LOTUS, PlaceOnFluidBlockItem::new, new Item.Properties().compostable(ContextIntProviders.COMPOSTABLE_MEDIUM));
+		block("glimmer_lily", WorldBlocks.GLIMMER_LILY, PlaceOnFluidBlockItem::new, new Item.Properties().compostable(ContextIntProviders.COMPOSTABLE_MEDIUM));
+		plant("glowcap", WorldBlocks.GLOWCAP);
+		plant("glowcap_block", WorldBlocks.GLOWCAP_BLOCK);
+		plant("glowcap_stem", WorldBlocks.GLOWCAP_STEM);
+		plant("pale_sprout", WorldBlocks.PALE_SPROUT);
+		block("hollow_stone", WorldBlocks.HOLLOW_STONE);
+		block("rich_tin_ore", WorldBlocks.RICH_TIN_ORE);
 		block("salt_crust", WorldBlocks.SALT_CRUST);
 		block("steam_vent", WorldBlocks.STEAM_VENT);
 		block("hot_spring_stone", WorldBlocks.HOT_SPRING_STONE);

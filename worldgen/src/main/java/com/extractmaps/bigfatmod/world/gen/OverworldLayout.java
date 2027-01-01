@@ -59,8 +59,19 @@ public final class OverworldLayout {
 	public static final ResourceKey<Biome> MISTFALL_BASIN = key("mistfall_basin");
 	public static final ResourceKey<Biome> LOTUS_DELTA = key("lotus_delta");
 	public static final List<ResourceKey<Biome>> GREENDEEP = List.of(RUBBERWOOD_JUNGLE, FERN_GORGE, MISTFALL_BASIN, LOTUS_DELTA);
+	public static final ResourceKey<Biome> GLOWCAP_HOLLOW = key("glowcap_hollow");
+	public static final ResourceKey<Biome> WISTERIA_COURT = key("wisteria_court");
+	public static final ResourceKey<Biome> DRIFTING_ISLES = key("drifting_isles");
+	public static final List<ResourceKey<Biome>> RARE_FINDS = List.of(GLOWCAP_HOLLOW, WISTERIA_COURT, DRIFTING_ISLES);
+	public static final ResourceKey<Biome> ROOT_CELLARS = key("root_cellars");
+	public static final ResourceKey<Biome> GLIMMER_LAKES = key("glimmer_lakes");
+	public static final ResourceKey<Biome> TINSTONE_GALLERIES = key("tinstone_galleries");
+	public static final ResourceKey<Biome> BOILER_DEEPS = key("boiler_deeps");
+	public static final ResourceKey<Biome> PALE_HOLLOWS = key("pale_hollows");
+	public static final List<ResourceKey<Biome>> CAVES = List.of(ROOT_CELLARS, GLIMMER_LAKES, TINSTONE_GALLERIES, BOILER_DEEPS, PALE_HOLLOWS);
+	/** Every biome on the surface. */
 	public static final List<ResourceKey<Biome>> ALL = Stream.of(
-		HEARTHLANDS, AMBERWOOD, HIGHCROWN, COASTS, NORTHREACH, EMBERLANDS, SUNSPAN, GREENDEEP
+		HEARTHLANDS, AMBERWOOD, HIGHCROWN, COASTS, NORTHREACH, EMBERLANDS, SUNSPAN, GREENDEEP, RARE_FINDS
 	).flatMap(List::stream).toList();
 
 	private static final Climate.Parameter FROZEN = Climate.Parameter.span(-1.0F, -0.45F);
@@ -77,6 +88,7 @@ public final class OverworldLayout {
 	private static final Climate.Parameter SHORE = Climate.Parameter.span(-0.19F, -0.11F);
 	private static final long CLIFFS = Climate.quantizeCoord(-0.22F);
 	private static final long MID_INLAND = Climate.quantizeCoord(0.03F);
+	private static final long SOAKED = Climate.quantizeCoord(0.5F);
 	private static final long FLAT = Climate.quantizeCoord(0.05F);
 	private static final long LOWLAND = Climate.quantizeCoord(0.27F);
 	private static final Climate.Parameter DRY = Climate.Parameter.span(-1.0F, -0.1F);
@@ -99,7 +111,15 @@ public final class OverworldLayout {
 		return entry -> {
 			Climate.ParameterPoint point = entry.getFirst();
 			ResourceKey<Biome> biome = entry.getSecond();
-			if (biome == Biomes.SWAMP) {
+			if (biome == Biomes.DEEP_DARK) {
+				// The game lists its caves here, each once.
+				output.accept(entry);
+				caves(output);
+			} else if (biome == Biomes.DARK_FOREST && point.temperature().equals(MILD) && nearSide(point)) {
+				// The wettest corner of the dark forest.
+				output.accept(Pair.of(with(point, MILD, new Climate.Parameter(point.humidity().min(), SOAKED)), biome));
+				output.accept(Pair.of(with(point, MILD, new Climate.Parameter(SOAKED, point.humidity().max())), GLOWCAP_HOLLOW));
+			} else if (biome == Biomes.SWAMP) {
 				// One entry covers cool and mild land, dry and wet, so it is split between the swamp and our two wetlands.
 				output.accept(Pair.of(with(point, COOL, DRY), biome));
 				output.accept(Pair.of(with(point, COOL, WET), CRANBERRY_BOG));
@@ -135,6 +155,27 @@ public final class OverworldLayout {
 				output.accept(entry);
 			}
 		};
+	}
+
+	private static void caves(Consumer<Pair<Climate.ParameterPoint, ResourceKey<Biome>>> output) {
+		Climate.Parameter any = Climate.Parameter.span(-1.0F, 1.0F);
+		Climate.Parameter notLush = Climate.Parameter.span(-1.0F, 0.7F);
+		Climate.Parameter land = Climate.Parameter.span(-0.11F, 1.0F);
+		Climate.Parameter gentle = new Climate.Parameter(COOL.min(), MILD.max());
+		cave(output, ROOT_CELLARS, gentle, notLush, land, Climate.Parameter.span(-0.22F, 0.55F), Climate.Parameter.span(0.15F, 0.45F), Climate.Parameter.span(-1.0F, -0.2F));
+		cave(output, TINSTONE_GALLERIES, gentle, notLush, Climate.Parameter.span(0.03F, 1.0F), Climate.Parameter.span(-1.0F, -0.45F), Climate.Parameter.span(0.35F, 1.0F), any);
+		cave(output, BOILER_DEEPS, BALMY, DRY, land, any, Climate.Parameter.span(0.45F, 1.0F), any);
+		cave(output, GLIMMER_LAKES, BALMY, Climate.Parameter.span(0.1F, 0.7F), land, any, Climate.Parameter.span(0.35F, 0.95F), any);
+		cave(output, GLIMMER_LAKES, MILD, notLush, SHORE, any, Climate.Parameter.span(0.35F, 0.85F), Climate.Parameter.span(0.0F, 1.0F));
+		cave(output, PALE_HOLLOWS, any, any, land, Climate.Parameter.span(0.05F, 1.0F), Climate.Parameter.span(0.98F, 1.5F), Climate.Parameter.span(0.1F, 1.0F));
+	}
+
+	/** The last number makes a cave lose against the land above and below it once its climate no longer fits, which keeps caves from spreading far. */
+	private static void cave(
+		Consumer<Pair<Climate.ParameterPoint, ResourceKey<Biome>>> output, ResourceKey<Biome> biome, Climate.Parameter temperature, Climate.Parameter humidity,
+		Climate.Parameter continentalness, Climate.Parameter erosion, Climate.Parameter depth, Climate.Parameter weirdness
+	) {
+		output.accept(Pair.of(Climate.parameters(temperature, humidity, continentalness, erosion, depth, weirdness, 0.22F), biome));
 	}
 
 	private static ResourceKey<Biome> warm(Climate.ParameterPoint point, ResourceKey<Biome> vanilla) {
@@ -200,7 +241,7 @@ public final class OverworldLayout {
 		if (REPLACED.contains(vanilla)) {
 			return hearthland(point, vanilla);
 		} else if (vanilla == Biomes.MEADOW) {
-			return nearSide(point) && humidity(point) > Climate.quantizeCoord(0.1F) ? vanilla : CLOUDREST_MEADOWS;
+			return nearSide(point) && humidity(point) > Climate.quantizeCoord(0.1F) ? DRIFTING_ISLES : CLOUDREST_MEADOWS;
 		} else if (SLOPES.contains(vanilla)) {
 			return TERRACE_FALLS;
 		} else {
@@ -248,7 +289,7 @@ public final class OverworldLayout {
 		} else if (humidity < Climate.quantizeCoord(0.1F)) {
 			return nearSide ? OLD_ORCHARD : Biomes.FOREST;
 		} else if (humidity < Climate.quantizeCoord(0.3F)) {
-			return nearSide ? BLUEBELL_WOOD : flat ? Biomes.BIRCH_FOREST : Biomes.OLD_GROWTH_BIRCH_FOREST;
+			return nearSide ? BLUEBELL_WOOD : flat ? WISTERIA_COURT : Biomes.OLD_GROWTH_BIRCH_FOREST;
 		} else {
 			return nearSide ? vanilla : BLUEBELL_WOOD;
 		}

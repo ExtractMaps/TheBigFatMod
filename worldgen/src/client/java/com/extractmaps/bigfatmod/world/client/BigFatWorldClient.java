@@ -10,11 +10,17 @@ import net.minecraft.world.level.block.Block;
 
 public class BigFatWorldClient implements ClientModInitializer {
 	/** Keep in step with the item tints in tools/data.py. */
-	private static final Map<Block, Integer> LEAF_COLORS = Map.of(
-		WorldBlocks.WILLOW_LEAVES, 0xFF9DB858, WorldBlocks.WILLOW_STRANDS, 0xFF9DB858,
-		WorldBlocks.RED_MAPLE_LEAVES, 0xFFD0432B, WorldBlocks.ORANGE_MAPLE_LEAVES, 0xFFEE8A2C, WorldBlocks.LARCH_LEAVES, 0xFFE3B23A,
-		WorldBlocks.HOARFROST_LEAVES, 0xFFE4F1F7, WorldBlocks.PALM_LEAVES, 0xFF9BBF4A,
-		WorldBlocks.RUBBERWOOD_LEAVES, 0xFF3F8038, WorldBlocks.JUNIPER_LEAVES, 0xFF8AA878
+	private static final Map<Block, Integer> LEAF_COLORS = Map.ofEntries(
+		Map.entry(WorldBlocks.WILLOW_LEAVES, 0xFF9DB858),
+		Map.entry(WorldBlocks.WILLOW_STRANDS, 0xFF9DB858),
+		Map.entry(WorldBlocks.RED_MAPLE_LEAVES, 0xFFD0432B),
+		Map.entry(WorldBlocks.ORANGE_MAPLE_LEAVES, 0xFFEE8A2C),
+		Map.entry(WorldBlocks.LARCH_LEAVES, 0xFFE3B23A),
+		Map.entry(WorldBlocks.HOARFROST_LEAVES, 0xFFE4F1F7),
+		Map.entry(WorldBlocks.PALM_LEAVES, 0xFF9BBF4A),
+		Map.entry(WorldBlocks.RUBBERWOOD_LEAVES, 0xFF3F8038),
+		Map.entry(WorldBlocks.JUNIPER_LEAVES, 0xFF8AA878),
+		Map.entry(WorldBlocks.WISTERIA_LEAVES, 0xFFB48CE0)
 	);
 
 	@Override

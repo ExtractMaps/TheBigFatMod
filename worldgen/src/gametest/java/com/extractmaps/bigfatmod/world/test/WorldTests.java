@@ -61,10 +61,32 @@ public class WorldTests {
 			var biomes = source.createUncachedResolver(random);
 			for (int x = -6000; x <= 6000; x += 100) {
 				for (int z = -6000; z <= 6000; z += 100) {
-					counts.merge(biomes.getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(70), QuartPos.fromBlock(z)), 1, Integer::sum);
+					counts.merge(biomes.getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(200), QuartPos.fromBlock(z)), 1, Integer::sum);
 					samples++;
 				}
 			}
+		}
+
+		for (ResourceKey<Biome> cave : OverworldLayout.CAVES) {
+			helper.assertTrue(registries.lookupOrThrow(Registries.BIOME).getOrThrow(cave).is(BiomeTags.IS_OVERWORLD), cave + " is not tagged as an Overworld biome");
+			int found = 0;
+			RandomState random = RandomState.createForTesting(
+				registries.lookupOrThrow(Registries.NOISE), 1, registries.lookupOrThrow(Registries.NOISE_SETTINGS).getOrThrow(NoiseGeneratorSettings.OVERWORLD).value()
+			);
+			var biomes = source.createUncachedResolver(random);
+			StringBuilder levels = new StringBuilder();
+			for (int y : new int[] {60, 40, 20, 0, -20, -40, -58}) {
+				int here = 0;
+				for (int x = -6000; x <= 6000; x += 150) {
+					for (int z = -6000; z <= 6000; z += 150) {
+						here += biomes.getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(y), QuartPos.fromBlock(z)).is(cave) ? 1 : 0;
+					}
+				}
+				found += here;
+				levels.append(" %d:%.1f%%".formatted(y, here / 65.61));
+			}
+			BigFatWorld.LOGGER.info("Cave {}{}", cave.identifier().getPath(), levels);
+			helper.assertTrue(found > 60, cave + " is too rare: " + found);
 		}
 
 		StringBuilder report = new StringBuilder("Biomes:");
@@ -93,7 +115,7 @@ public class WorldTests {
 	public void everySaplingGrowsIntoItsTree(GameTestHelper helper) {
 		Map<Block, Block> trees = new HashMap<>(Map.of(
 			WorldBlocks.PALM_SAPLING, WorldBlocks.PALM_LEAVES, WorldBlocks.RUBBERWOOD_SAPLING, WorldBlocks.RUBBERWOOD_LEAVES,
-			WorldBlocks.JUNIPER_SAPLING, WorldBlocks.JUNIPER_LEAVES
+			WorldBlocks.JUNIPER_SAPLING, WorldBlocks.JUNIPER_LEAVES, WorldBlocks.WISTERIA_SAPLING, WorldBlocks.WISTERIA_LEAVES
 		));
 		trees.putAll(Map.of(
 			WorldBlocks.WILLOW_SAPLING, WorldBlocks.WILLOW_LEAVES, WorldBlocks.APPLE_SAPLING, WorldBlocks.APPLE_LEAVES,
@@ -151,7 +173,8 @@ public class WorldTests {
 		for (Block block : BuiltInRegistries.BLOCK) {
 			if (BuiltInRegistries.BLOCK.getKey(block).getNamespace().equals("bigfatmod")) {
 				var table = block.getLootTable().map(key -> helper.getLevel().getServer().reloadableRegistries().getLootTable(key)).orElse(LootTable.EMPTY);
-				if (table == LootTable.EMPTY) {
+				if (table == LootTable.EMPTY && block != WorldBlocks.RICH_TIN_ORE) {
+					// Raw tin is an item of the technology part, which is not here.
 					missing.add(block.toString());
 				}
 			}
