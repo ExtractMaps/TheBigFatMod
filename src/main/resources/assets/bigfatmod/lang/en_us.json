@@ -284,7 +284,7 @@
   "gui.bigfatmod.eject.on": "Pushes items into chests beside it",
   "gui.bigfatmod.eject.off": "Keeps its items",
   "gui.bigfatmod.squeezed": "%s of %s",
-  "gui.bigfatmod.template_is_kept": "Template is kept",
+  "gui.bigfatmod.template_is_kept": "Template kept",
   "gui.bigfatmod.not_used_up": "Not used up",
   "gui.bigfatmod.choice": "Makes: %s. Click for the next one",
   "gui.bigfatmod.water_mixing": "Dropped in Water",

@@ -21,6 +21,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.DispenserBlock;
+import net.minecraft.world.level.block.HopperBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
@@ -99,11 +101,22 @@ public abstract class DeviceBlockEntity extends BlockEntity implements WorldlyCo
 				return;
 			}
 
+			if (this.isFedFrom(level, side)) {
+				continue;
+			}
+
 			var target = ItemStorage.SIDED.find(level, this.worldPosition.relative(side), side.getOpposite());
 			if (target != null) {
 				StorageUtil.move(ContainerStorage.of(this, side), target, item -> true, Long.MAX_VALUE, null);
 			}
 		}
+	}
+
+	/** Whether a hopper or dropper on that side points at this. Finished items in there would only block the line. */
+	private boolean isFedFrom(ServerLevel level, Direction side) {
+		BlockState state = level.getBlockState(this.worldPosition.relative(side));
+		return state.getBlock() instanceof HopperBlock && state.getValue(HopperBlock.FACING) == side.getOpposite()
+			|| state.getBlock() instanceof DispenserBlock && state.getValue(DispenserBlock.FACING) == side.getOpposite();
 	}
 
 	boolean pressButton(int button) {

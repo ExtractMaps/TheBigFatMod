@@ -210,6 +210,23 @@ public class PowerTests {
 		});
 	}
 
+	/** A hopper that feeds the machine must not get its finished items, or they block the line. */
+	@GameTest(maxTicks = 400)
+	public void ejectButtonLeavesTheFeedingHopperAlone(GameTestHelper helper) {
+		powered(helper, ModBlocks.CRUSHER, ItemStack.EMPTY);
+		helper.setBlock(POS.above(), Blocks.HOPPER);
+		helper.getBlockEntity(POS.above(), HopperBlockEntity.class).setItem(0, new ItemStack(Items.COAL, 2));
+		helper.setBlock(POS.east(), Blocks.HOPPER.defaultBlockState().setValue(HopperBlock.FACING, Direction.EAST));
+		press(helper, POS, DeviceMenu.BUTTON_EJECT);
+		helper.onEachTick(() -> helper.assertTrue(
+			helper.getBlockEntity(POS.above(), HopperBlockEntity.class).countItem(ModItems.COAL_DUST) == 0, "the dust went back into the hopper that feeds the crusher"
+		));
+		helper.runAtTickTime(300, () -> {
+			helper.assertTrue(helper.getBlockEntity(POS.east(), HopperBlockEntity.class).countItem(ModItems.COAL_DUST) == 2, "a hopper that leads away should get the dust");
+			helper.succeed();
+		});
+	}
+
 	@GameTest
 	public void screensHaveTheRightSlotsAndShiftClickFindsThem(GameTestHelper helper) {
 		for (Device device : Device.values()) {

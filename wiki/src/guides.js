@@ -100,7 +100,7 @@ const GUIDES = [
 <li><b>A hopper under the machine.</b> It only takes finished items, never what is still waiting. This always works.</li>
 <li><b>The chest button</b> on the left of the screen. The machine then pushes finished items into any chest, barrel or machine that touches it.</li>
 </ul>
-<div class="note"><p><b>Watch out with the chest button:</b> it also pushes into a hopper that feeds the machine, and that blocks the line. If a hopper feeds the machine, take items out with a hopper underneath instead.</p></div>
+<p>A hopper or dropper that points into the machine is left alone, so finished items never go back into the line that feeds it.</p>
 <h2>Machines side by side</h2>
 <p>With the chest button on, a [[crusher]] right beside an [[electric_furnace]] hands its dust straight over. You don’t need anything in between, as long as you fill the crusher by hand.</p>
 <h2>Turn it on and off</h2>

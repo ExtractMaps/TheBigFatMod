@@ -220,8 +220,7 @@ public class DeviceScreen extends AbstractContainerScreen<DeviceMenu> {
 		}
 
 		int width = this.font.width(text);
-		// Three inputs reach down beside it.
-		int x = (this.imageWidth - width) / 2 + (this.device.inputsPerLane() == 3 ? 14 : 0);
+		int x = (this.imageWidth - width) / 2;
 		int y = this.imageHeight - 104;
 		graphics.text(this.font, text, x, y, status.isProblem() ? ScreenParts.WARNING_COLOR : ScreenParts.TEXT_COLOR, false);
 		if (status.isProblem() && ScreenParts.isOver(mouseX, mouseY, x, y, width, this.font.lineHeight)) {
