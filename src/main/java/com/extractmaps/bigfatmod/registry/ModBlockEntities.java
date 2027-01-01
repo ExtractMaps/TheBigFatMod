@@ -25,10 +25,21 @@ import com.extractmaps.bigfatmod.network.TransferPortBlockEntity;
 import com.extractmaps.bigfatmod.storage.CellWorkbenchBlockEntity;
 import com.extractmaps.bigfatmod.storage.HullChestBlockEntity;
 import com.extractmaps.bigfatmod.terminal.CellChestBlockEntity;
+import com.extractmaps.bigfatmod.terminal.MachineTerminalBlockEntity;
 import com.extractmaps.bigfatmod.terminal.TerminalBlockEntity;
+import com.extractmaps.bigfatmod.crafting.DispatcherBlockEntity;
+import com.extractmaps.bigfatmod.crafting.FabricatorBlockEntity;
+import com.extractmaps.bigfatmod.crafting.MainframeBlockEntity;
+import com.extractmaps.bigfatmod.logistics.BreakerBlockEntity;
+import com.extractmaps.bigfatmod.logistics.InterfaceBlockEntity;
+import com.extractmaps.bigfatmod.logistics.LevelSensorBlockEntity;
+import com.extractmaps.bigfatmod.logistics.MoverBlockEntity;
+import com.extractmaps.bigfatmod.logistics.PlacerBlockEntity;
+import com.extractmaps.bigfatmod.logistics.StorageLinkBlockEntity;
 import java.util.Set;
 import java.util.stream.Stream;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage;
+import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.Block;
@@ -61,7 +72,7 @@ public final class ModBlockEntities {
 	public static final BlockEntityType<CableBlockEntity> CABLE = register(
 		"cable",
 		CableBlockEntity::new,
-		Stream.concat(Stream.of(ModBlocks.NETWORK_CABLE, ModBlocks.SMART_CABLE, ModBlocks.DENSE_CABLE, ModBlocks.POWER_LINK), ModBlocks.COLORED_CABLES.values().stream())
+		Stream.concat(Stream.of(ModBlocks.NETWORK_CABLE, ModBlocks.SMART_CABLE, ModBlocks.DENSE_CABLE, ModBlocks.POWER_LINK, ModBlocks.SWITCH_CABLE), ModBlocks.COLORED_CABLES.values().stream())
 			.toArray(Block[]::new)
 	);
 	public static final BlockEntityType<PowerInletBlockEntity> POWER_INLET = register("power_inlet", PowerInletBlockEntity::new, ModBlocks.POWER_INLET);
@@ -70,16 +81,36 @@ public final class ModBlockEntities {
 	public static final BlockEntityType<TransferPortBlockEntity> TRANSFER_PORT = register("transfer_port", TransferPortBlockEntity::new, ModBlocks.TRANSFER_PORT);
 	public static final BlockEntityType<CellWorkbenchBlockEntity> CELL_WORKBENCH = register("cell_workbench", CellWorkbenchBlockEntity::new, ModBlocks.CELL_WORKBENCH);
 	public static final BlockEntityType<TerminalBlockEntity> TERMINAL = register(
-		"terminal", TerminalBlockEntity::new, ModBlocks.NEXUS_TERMINAL, ModBlocks.CRAFTING_TERMINAL
+		"terminal", TerminalBlockEntity::new, ModBlocks.NEXUS_TERMINAL, ModBlocks.CRAFTING_TERMINAL, ModBlocks.BLUEPRINT_TERMINAL
 	);
 	public static final BlockEntityType<StockDisplayBlockEntity> STOCK_DISPLAY = register("stock_display", StockDisplayBlockEntity::new, ModBlocks.STOCK_DISPLAY);
 	public static final BlockEntityType<LightPanelBlockEntity> LIGHT_PANEL = register("light_panel", LightPanelBlockEntity::new, ModBlocks.LIGHT_PANEL);
 	public static final BlockEntityType<HullChestBlockEntity> HULL_CHEST = register("hull_chest", HullChestBlockEntity::new, ModBlocks.HULL_CHEST);
 
+	public static final BlockEntityType<MoverBlockEntity> MOVER = register("mover", MoverBlockEntity::new, ModBlocks.IMPORTER, ModBlocks.EXPORTER);
+	public static final BlockEntityType<StorageLinkBlockEntity> STORAGE_LINK = register("storage_link", StorageLinkBlockEntity::new, ModBlocks.STORAGE_LINK);
+	public static final BlockEntityType<InterfaceBlockEntity> INTERFACE = register("interface", InterfaceBlockEntity::new, ModBlocks.INTERFACE, ModBlocks.INTERFACE_PANEL);
+	public static final BlockEntityType<BreakerBlockEntity> BREAKER_PANEL = register("breaker_panel", BreakerBlockEntity::new, ModBlocks.BREAKER_PANEL);
+	public static final BlockEntityType<PlacerBlockEntity> PLACER_PANEL = register("placer_panel", PlacerBlockEntity::new, ModBlocks.PLACER_PANEL);
+	public static final BlockEntityType<LevelSensorBlockEntity> LEVEL_SENSOR = register("level_sensor", LevelSensorBlockEntity::new, ModBlocks.LEVEL_SENSOR);
+	public static final BlockEntityType<DispatcherBlockEntity> DISPATCHER = register("dispatcher", DispatcherBlockEntity::new, ModBlocks.DISPATCHER);
+	public static final BlockEntityType<FabricatorBlockEntity> FABRICATOR = register("fabricator", FabricatorBlockEntity::new, ModBlocks.FABRICATOR);
+	public static final BlockEntityType<MainframeBlockEntity> MAINFRAME = register(
+		"mainframe",
+		MainframeBlockEntity::new,
+		Stream.concat(Stream.of(ModBlocks.MAINFRAME_UNIT, ModBlocks.MAINFRAME_PROCESSOR, ModBlocks.MAINFRAME_MONITOR), ModBlocks.MAINFRAME_MEMORIES.values().stream())
+			.toArray(Block[]::new)
+	);
+	public static final BlockEntityType<MachineTerminalBlockEntity> MACHINE_TERMINAL = register("machine_terminal", MachineTerminalBlockEntity::new, ModBlocks.MACHINE_TERMINAL);
+
 	private ModBlockEntities() {
 	}
 
 	public static void init() {
+		ItemStorage.SIDED.registerForBlockEntity(InterfaceBlockEntity::items, INTERFACE);
+		FluidStorage.SIDED.registerForBlockEntity(InterfaceBlockEntity::fluids, INTERFACE);
+		ItemStorage.SIDED.registerForBlockEntity(DispatcherBlockEntity::items, DISPATCHER);
+		FluidStorage.SIDED.registerForBlockEntity(DispatcherBlockEntity::fluids, DISPATCHER);
 		FluidStorage.SIDED.registerForBlockEntity((tank, side) -> tank.column(), TANK);
 		FluidStorage.SIDED.registerForBlockEntity((turbine, side) -> turbine.steam(), STEAM_TURBINE);
 		EnergyStorage.SIDED.registerForBlockEntity((inlet, side) -> inlet.otherMods(), POWER_INLET);

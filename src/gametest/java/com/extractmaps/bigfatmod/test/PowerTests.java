@@ -233,7 +233,7 @@ public class PowerTests {
 			helper.setBlock(POS, device.block());
 			Player player = helper.makeMockPlayer(GameType.SURVIVAL);
 			var menu = device(helper, POS).createMenu(1, player.getInventory(), player);
-			helper.assertTrue(menu.slots.size() == device.slots() + 36, device + " has " + menu.slots.size() + " slots");
+			helper.assertTrue(menu.slots.size() == device.slots() + 36 + ((DeviceMenu)menu).cardSlots(), device + " has " + menu.slots.size() + " slots");
 			if (device.inputs() > 0) {
 				Item item = switch (device) {
 					case ELECTRIC_FURNACE -> Items.SAND;

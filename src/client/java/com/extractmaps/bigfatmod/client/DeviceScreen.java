@@ -57,6 +57,7 @@ public class DeviceScreen extends AbstractContainerScreen<DeviceMenu> {
 	/** Picks what an etcher makes. Only there while its items are enough for several things. */
 	private Button choiceButton;
 	/** Whether a laser drill takes only ores. */
+	public static final int CARDS_WIDTH = 26;
 	private Button whatButton;
 	private List<MachineRecipe> recipes = List.of();
 
@@ -107,6 +108,15 @@ public class DeviceScreen extends AbstractContainerScreen<DeviceMenu> {
 		}
 
 		return this.choiceButton != null && this.choiceButton.isVisible() ? 3 : this.device.hasOutput() ? 2 : 1;
+	}
+
+	/** How far the slots for cards reach down. */
+	public int cardsBottom() {
+		return this.menu.cardSlots() > 0 ? this.menu.cardSlots() * 18 + 11 : 0;
+	}
+
+	public int right() {
+		return this.leftPos + this.imageWidth;
 	}
 
 	public int left() {
@@ -175,6 +185,14 @@ public class DeviceScreen extends AbstractContainerScreen<DeviceMenu> {
 		for (int i = 0; i < this.device.slots(); i++) {
 			var slot = this.menu.getSlot(i);
 			ScreenParts.drawSlot(graphics, x + slot.x, y + slot.y, i >= this.device.inputs() && this.device.lanes() == 1);
+		}
+
+		if (this.menu.cardSlots() > 0) {
+			ScreenParts.drawPanel(graphics, x + this.imageWidth, y + 3, CARDS_WIDTH, this.menu.cardSlots() * 18 + 8);
+			for (int i = this.menu.slots.size() - this.menu.cardSlots(); i < this.menu.slots.size(); i++) {
+				var slot = this.menu.getSlot(i);
+				ScreenParts.drawSlot(graphics, x + slot.x, y + slot.y, false);
+			}
 		}
 
 		ScreenParts.drawIcon(graphics, this.device.block(), this.isDrill() ? x + DRILL_MIDDLE : center, y + (this.isDrill() ? 19 : tall ? 14 : 17));

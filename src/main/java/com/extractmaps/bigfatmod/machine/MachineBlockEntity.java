@@ -5,6 +5,7 @@ import com.extractmaps.bigfatmod.registry.ModComponents;
 import com.extractmaps.bigfatmod.registry.ModItems;
 import com.extractmaps.bigfatmod.terminal.PortableCellItem;
 import java.util.List;
+import com.extractmaps.bigfatmod.card.Card;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
@@ -72,14 +73,15 @@ public class MachineBlockEntity extends DeviceBlockEntity {
 			} else if (!this.hasRoomFor(lane, job.result)) {
 				full = true;
 				continue;
-			} else if (this.power < this.device.rate()) {
+			} else if (this.power < this.rate()) {
 				noPower = true;
 				continue;
 			}
 
-			this.power -= this.device.rate();
+			this.power -= this.rate();
 			this.lanesAtWork++;
-			if (++this.progress[lane] >= job.time) {
+			this.progress[lane] += this.steps();
+			if (this.progress[lane] >= job.time) {
 				this.progress[lane] = 0;
 				this.finish(lane, job);
 			}
@@ -91,6 +93,16 @@ public class MachineBlockEntity extends DeviceBlockEntity {
 		}
 
 		return noPower ? DeviceStatus.NO_POWER : full ? DeviceStatus.OUTPUT_FULL : DeviceStatus.IDLE;
+	}
+
+	private int steps() {
+		return 1 + this.cards.count(Card.SPEED);
+	}
+
+	/** NV a tick for one lane. Working faster costs more for the same item, and a power card takes a fifth off. */
+	private long rate() {
+		int speed = this.cards.count(Card.SPEED);
+		return Math.max(1, this.device.rate() * this.steps() * (4 + speed) * (5 - this.cards.count(Card.POWER)) / 20);
 	}
 
 	private void finish(int lane, Job job) {
@@ -186,7 +198,7 @@ public class MachineBlockEntity extends DeviceBlockEntity {
 	@Override
 	protected long value(Value value) {
 		return switch (value) {
-			case IN -> this.lanesAtWork * this.device.rate();
+			case IN -> this.lanesAtWork * this.rate();
 			case CHOICE -> this.choice;
 			default -> super.value(value);
 		};

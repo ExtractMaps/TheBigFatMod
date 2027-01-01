@@ -1,0 +1,28 @@
+{
+  "parent": "bigfatmod:autocrafting/fabricator",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:mainframe_unit"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.autocrafting.mainframe.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.autocrafting.mainframe.description",
+      "extra": [
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.bigfatmod.autocrafting.mainframe.tip",
+          "color": "gold"
+        }
+      ]
+    }
+  }
+}

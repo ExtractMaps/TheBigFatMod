@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "bigfatmod:block/fabricator"
+    },
+    "lit=true": {
+      "model": "bigfatmod:block/fabricator_on"
+    }
+  }
+}

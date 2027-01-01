@@ -1,0 +1,38 @@
+{
+  "parent": "bigfatmod:network/exporter",
+  "criteria": {
+    "any": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "bigfatmod:interface",
+              "bigfatmod:interface_panel"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:interface"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.network.interface.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.network.interface.description",
+      "extra": [
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.bigfatmod.network.interface.tip",
+          "color": "gold"
+        }
+      ]
+    }
+  }
+}

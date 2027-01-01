@@ -1,0 +1,29 @@
+{
+  "parent": "bigfatmod:autocrafting/order",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:mainframe_monitor"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.autocrafting.large_order.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.autocrafting.large_order.description",
+      "extra": [
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.bigfatmod.autocrafting.large_order.tip",
+          "color": "gold"
+        }
+      ]
+    },
+    "frame": "challenge"
+  }
+}

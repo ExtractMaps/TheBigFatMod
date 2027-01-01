@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "bigfatmod:block/mainframe_monitor_joined_on",
+    "side": "bigfatmod:block/mainframe_unit_joined_on",
+    "top": "bigfatmod:block/mainframe_unit_joined_on"
+  }
+}

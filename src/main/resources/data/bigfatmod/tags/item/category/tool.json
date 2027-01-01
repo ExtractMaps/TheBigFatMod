@@ -15,6 +15,7 @@
     "bigfatmod:portable_cell_16k",
     "bigfatmod:portable_cell_64k",
     "bigfatmod:portable_cell_256k",
+    "bigfatmod:settings_card",
     "bigfatmod:meteor_compass"
   ]
 }

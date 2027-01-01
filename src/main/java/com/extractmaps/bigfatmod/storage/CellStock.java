@@ -1,5 +1,6 @@
 package com.extractmaps.bigfatmod.storage;
 
+import com.extractmaps.bigfatmod.card.Card;
 import com.extractmaps.bigfatmod.registry.ModComponents;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -29,6 +30,7 @@ public class CellStock extends SnapshotParticipant<Map<TransferVariant<?>, Long>
 	private final ItemStack stack;
 	private final CellItem cell;
 	private final CellFilter filter;
+	private final List<Card> cards;
 	private final List<Consumer<TransferVariant<?>>> watchers = new ArrayList<>();
 	private final Set<TransferVariant<?>> touched = new HashSet<>();
 	private Map<TransferVariant<?>, Long> amounts = new LinkedHashMap<>();
@@ -39,6 +41,7 @@ public class CellStock extends SnapshotParticipant<Map<TransferVariant<?>, Long>
 		this.stack = stack;
 		this.cell = cell;
 		this.filter = stack.getOrDefault(ModComponents.CELL_FILTER, CellFilter.NONE);
+		this.cards = stack.getOrDefault(ModComponents.CARDS, List.of());
 		for (CellContents.Entry entry : stack.getOrDefault(ModComponents.CELL_CONTENTS, CellContents.EMPTY).entries()) {
 			this.amounts.merge(entry.key(), entry.amount(), Long::sum);
 			this.total += entry.amount();
@@ -83,12 +86,18 @@ public class CellStock extends SnapshotParticipant<Map<TransferVariant<?>, Long>
 	}
 
 	/** Whether the cell already holds the key or is set to hold it. */
-	boolean prefers(TransferVariant<?> key) {
-		return this.amounts.containsKey(key) || this.filter.wants(key);
+	@Override
+	public boolean prefers(TransferVariant<?> key) {
+		return this.amounts.containsKey(key) || this.filter.wants(key, this.cards.contains(Card.MATCH_ANY));
+	}
+
+	@Override
+	public boolean deletes(TransferVariant<?> key) {
+		return this.cards.contains(Card.OVERFLOW) && this.prefers(key) && this.takes(key);
 	}
 
 	private boolean takes(TransferVariant<?> key) {
-		if (!(this.cell.isForFluids() ? key instanceof FluidVariant : key instanceof ItemVariant) || !this.filter.allows(key)) {
+		if (!(this.cell.isForFluids() ? key instanceof FluidVariant : key instanceof ItemVariant) || !this.filter.allows(key, this.cards.contains(Card.MATCH_ANY))) {
 			return false;
 		}
 
@@ -101,6 +110,11 @@ public class CellStock extends SnapshotParticipant<Map<TransferVariant<?>, Long>
 		StoragePreconditions.notBlankNotNegative(key, amount);
 		boolean known = this.amounts.containsKey(key);
 		long moved = Math.min(amount, this.capacity() - this.total);
+		if (this.cards.contains(Card.EVEN_SPLIT)) {
+			int kinds = this.filter.keys().isEmpty() || this.filter.except() ? MAX_KINDS : this.filter.keys().size();
+			moved = Math.min(moved, this.capacity() / kinds - this.amounts.getOrDefault(key, 0L));
+		}
+
 		if (moved <= 0 || !this.takes(key) || !known && this.amounts.size() >= MAX_KINDS) {
 			return 0;
 		}

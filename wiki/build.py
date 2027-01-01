@@ -23,10 +23,13 @@ def one(i):
     i = i.get('item') or '#' + i['tag'] if isinstance(i, dict) else i
     return content.TAGS[i[1:]] if i.startswith('#') else i
 
-# Half the width of the picture of a panel, and its buttons: how far down, and how wide.
+# Half the width of the picture of a panel, its buttons (how far down, and how wide) and the card slots on its right.
 NETWORK_SCREENS = {
     'terminal': (194, [(6, 20), (28, 20)]), 'crafting': (194, [(6, 20), (28, 20), (50, 20)]), 'cell_chest': (194, [(4, 20), (30, 20), (52, 20)]),
     'drive': (176, [(6, 26), (28, 20), (50, 20), (72, 26)]), 'port': (176, [(6, 20)]), 'workbench': (176, [(6, 20), (28, 20), (50, 20)]), 'network': (176, []),
+    'importer': (176, [(6, 20)], 4), 'storage_link': (176, [(6, 20)], 4), 'interface': (176, [], 1), 'placer': (176, [(6, 20)], 3), 'sensor': (176, [(6, 20)], 1), 'machine_cards': (176, [(6, 20), (28, 20)], 3),
+    'blueprints': (194, [(y, 20) for y in (6, 28, 50, 72, 94)], 1), 'dispatcher': (176, [(6, 20), (28, 20)]), 'fabricator': (176, [], 5), 'mainframe': (176, []), 'machine_terminal': (194, []),
+    'plan': (248, []), 'amount': (176, []), 'jobs': (210, []),
 }
 
 RATE = {'crushing': ('crusher', 20), 'pressing': ('plate_press', 20), 'alloying': ('alloy_smelter', 30), 'charging': ('charger', 50), 'etching': ('etcher', 30), 'water_mixing': (None, 0)}
@@ -89,6 +92,8 @@ for name, d in json.loads((ROOT / 'src/gametest/resources/wiki_layouts.json').re
             more = {'plugs': '.'.join(x for x in sides if not near[x].endswith('_cable')), 'kinds': '.'.join(x for x in sides if near[x].endswith('_cable') and ('dense' in near[x]) != ('dense' in state))}
         elif state.startswith('bigfatmod:drive_bay['):
             more = {'beside': '.'.join(x for x in near if near[x] == 'bigfatmod:drive_bay'), 'cells': cells.get(tuple(at), 0)}
+        elif state.startswith('bigfatmod:mainframe_') and 'formed=true' in state:
+            more = {'joins': '.'.join(x for x in near if near[x].startswith('bigfatmod:mainframe_'))}
         elif state.startswith('bigfatmod:nexus_core[') and 'complete=true' in state:
             cores = [k for k, v in final.items() if v == 'bigfatmod:nexus_core']
             low, high = ([f(c[i] for c in cores) for i in range(3)] for f in (min, max))
@@ -166,7 +171,7 @@ assert not missing, f'no page for {missing}'
 
 # Progression
 tabs = []
-for tab in ('power', 'crystals', 'network'):
+for tab in ('power', 'crystals', 'network', 'autocrafting'):
     found = {f.stem: json.loads(f.read_text()) for f in (DATA / 'advancement' / tab).glob('*.json')}
     order = []
     def walk(name):
@@ -182,16 +187,20 @@ SITE.mkdir(exist_ok=True)
 sheet.save(SITE / 'img/items.png', optimize=True)
 atlas.save(SITE / 'img/blocks.png', optimize=True)
 if SHOTS:
-    for shot in set(filter(None, content.SCREENS.values())):
+    for shot in set(filter(None, [*content.SCREENS.values(), *content.MORE_SCREENS])):
         im = Image.open(next(SHOTS.glob(f'*_screen_{shot}.png'))).convert('RGB')
         if shot in NETWORK_SCREENS:
-            width, buttons = NETWORK_SCREENS[shot]
+            width, buttons, *cards = NETWORK_SCREENS[shot]
             left = 427 - width
             rows = [y for y in range(480) if min(im.getpixel((left + 12, y))) > 190]
             top, bottom = min(rows) - 2, max(rows) + 4
-            side = 58
-            out = Image.new('RGB', (side + width * 2, bottom - top), '#eceff3')
+            side = 58 if buttons else 0
+            right = 52 if cards else 0
+            out = Image.new('RGB', (side + width * 2 + right, bottom - top), '#eceff3')
             out.paste(im.crop((left, top, left + width * 2, bottom)), (side, 0))
+            if cards:
+                x = left + width * 2
+                out.paste(im.crop((x, top, x + 48, min(bottom, top + cards[0] * 36 + 18))), (side + width * 2, 0))
             for y, wide in buttons:
                 box = (left - 4 - wide * 2, top + y * 2, left - 4, top + y * 2 + 40)
                 out.paste(im.crop(box), (side - 4 - wide * 2, y * 2))

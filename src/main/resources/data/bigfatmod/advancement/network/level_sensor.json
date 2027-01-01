@@ -1,0 +1,35 @@
+{
+  "parent": "bigfatmod:network/nexus_terminal",
+  "criteria": {
+    "level_sensor": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:level_sensor"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:level_sensor"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.network.level_sensor.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.network.level_sensor.description",
+      "extra": [
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.bigfatmod.network.level_sensor.tip",
+          "color": "gold"
+        }
+      ]
+    }
+  }
+}

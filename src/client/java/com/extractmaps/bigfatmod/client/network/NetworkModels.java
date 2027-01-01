@@ -1,6 +1,7 @@
 package com.extractmaps.bigfatmod.client.network;
 
 import com.extractmaps.bigfatmod.BigFatMod;
+import com.extractmaps.bigfatmod.crafting.MainframeBlock;
 import com.extractmaps.bigfatmod.network.CableBlock;
 import com.extractmaps.bigfatmod.network.CableBlockEntity;
 import com.extractmaps.bigfatmod.network.DriveBayBlockEntity;
@@ -38,9 +39,11 @@ public final class NetworkModels {
 		ModelLoadingPlugin.register(plugin -> plugin.modifyBlockModelAfterBake().register((model, context) -> {
 			BlockState state = context.state();
 			if (state.getBlock() instanceof CableBlock cable) {
-				return new CableModel(model, cable, context);
+				return new CableModel(model, cable, context, state);
 			} else if (state.is(ModBlocks.DRIVE_BAY)) {
 				return new DriveModel(model, context);
+			} else if (state.getBlock() instanceof MainframeBlock && state.getValue(MainframeBlock.FORMED)) {
+				return new MainframeModel(model, context);
 			} else if (state.is(ModBlocks.NEXUS_CORE) && state.getValue(NexusCoreBlock.COMPLETE)) {
 				return new CoreModel(model, context, state.getValue(NexusCoreBlock.LIT));
 			}
@@ -149,6 +152,48 @@ public final class NetworkModels {
 		}
 	}
 
+	/** A finished mainframe has one edge around all of its blocks. */
+	private static class MainframeModel extends Joined {
+		private final Material.Baked edge;
+
+		MainframeModel(BlockStateModel model, ModelModifier.AfterBakeBlock.Context context) {
+			super(model);
+			this.edge = material(context, "mainframe_edge");
+		}
+
+		private static boolean continues(BlockAndTintGetter level, BlockPos pos) {
+			BlockState state = level.getBlockState(pos);
+			return state.getBlock() instanceof MainframeBlock && state.getValue(MainframeBlock.FORMED);
+		}
+
+		@Override
+		public void emitQuads(QuadEmitter emitter, BlockAndTintGetter level, BlockPos pos, BlockState state, RandomSource random, Predicate<@Nullable Direction> cull) {
+			super.emitQuads(emitter, level, pos, state, random, cull);
+			float front = -0.01F;
+			for (Direction face : Direction.values()) {
+				if (cull.test(face)) {
+					continue;
+				}
+
+				if (!continues(level, pos.relative(topOf(face)))) {
+					rect(emitter, this.edge, face, 0, 0, PIXELS, 1, front, 0, 0, PIXELS).emit();
+				}
+
+				if (!continues(level, pos.relative(topOf(face).getOpposite()))) {
+					rect(emitter, this.edge, face, 0, PIXELS - 1, PIXELS, PIXELS, front, 0, PIXELS - 1, PIXELS).emit();
+				}
+
+				if (!continues(level, pos.relative(leftOf(face)))) {
+					rect(emitter, this.edge, face, 0, 0, 1, PIXELS, front * 2, 0, 0, PIXELS).emit();
+				}
+
+				if (!continues(level, pos.relative(leftOf(face).getOpposite()))) {
+					rect(emitter, this.edge, face, PIXELS - 1, 0, PIXELS, PIXELS, front * 2, PIXELS - 1, 0, PIXELS).emit();
+				}
+			}
+		}
+	}
+
 	/** Drives side by side share one frame, and show a light for every cell. */
 	private static class DriveModel extends Joined {
 		private static final int CELL_WIDTH = 6;
@@ -221,11 +266,11 @@ public final class NetworkModels {
 		private final Material.Baked plug;
 		private final Material.Baked lights;
 
-		CableModel(BlockStateModel model, CableBlock cable, ModelModifier.AfterBakeBlock.Context context) {
+		CableModel(BlockStateModel model, CableBlock cable, ModelModifier.AfterBakeBlock.Context context, BlockState state) {
 			super(model);
 			this.cable = cable;
 			this.low = cable.kind() == CableBlock.Kind.DENSE ? 3 : 5;
-			this.sheet = material(context, BuiltInRegistries.BLOCK.getKey(cable).getPath());
+			this.sheet = material(context, BuiltInRegistries.BLOCK.getKey(cable).getPath() + (state.hasProperty(CableBlock.Switch.ON) && state.getValue(CableBlock.Switch.ON) ? "_on" : ""));
 			this.plug = material(context, "cable_plug");
 			this.lights = material(context, "cable_lights");
 		}

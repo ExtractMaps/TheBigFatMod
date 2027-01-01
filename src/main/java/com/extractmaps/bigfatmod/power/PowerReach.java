@@ -89,7 +89,7 @@ public final class PowerReach {
 
 	/** A cable only gives power to what it joins, and other blocks to everything they touch. */
 	private static boolean isOpen(BlockState state, Direction side) {
-		return !(state.getBlock() instanceof CableBlock) || state.getValue(CableBlock.SIDES.get(side));
+		return !(state.getBlock() instanceof CableBlock cable) || cable.isOn(state) && state.getValue(CableBlock.SIDES.get(side));
 	}
 
 	private Group search(ServerLevel level, Map<BlockPos, Group> groups, long now) {

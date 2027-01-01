@@ -8,6 +8,7 @@ import json
 import sys
 from pathlib import Path
 
+import logistics
 import network
 import spacecraft
 
@@ -807,6 +808,7 @@ def main():
     pipes()
     progression()
     network.resources(sys.modules[__name__])
+    logistics.resources(sys.modules[__name__])
     categories()
     texts()
     for path, values in TAGS.items():

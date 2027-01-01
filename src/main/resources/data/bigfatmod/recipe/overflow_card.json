@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "bigfatmod:blank_card",
+    "minecraft:lava_bucket"
+  ],
+  "result": {
+    "id": "bigfatmod:overflow_card"
+  }
+}

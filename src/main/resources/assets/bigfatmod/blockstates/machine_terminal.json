@@ -1,0 +1,50 @@
+{
+  "variants": {
+    "facing=north,lit=false": {
+      "model": "bigfatmod:block/machine_terminal"
+    },
+    "facing=east,lit=false": {
+      "model": "bigfatmod:block/machine_terminal",
+      "y": 90
+    },
+    "facing=south,lit=false": {
+      "model": "bigfatmod:block/machine_terminal",
+      "y": 180
+    },
+    "facing=west,lit=false": {
+      "model": "bigfatmod:block/machine_terminal",
+      "y": 270
+    },
+    "facing=up,lit=false": {
+      "model": "bigfatmod:block/machine_terminal",
+      "x": 270
+    },
+    "facing=down,lit=false": {
+      "model": "bigfatmod:block/machine_terminal",
+      "x": 90
+    },
+    "facing=north,lit=true": {
+      "model": "bigfatmod:block/machine_terminal_on"
+    },
+    "facing=east,lit=true": {
+      "model": "bigfatmod:block/machine_terminal_on",
+      "y": 90
+    },
+    "facing=south,lit=true": {
+      "model": "bigfatmod:block/machine_terminal_on",
+      "y": 180
+    },
+    "facing=west,lit=true": {
+      "model": "bigfatmod:block/machine_terminal_on",
+      "y": 270
+    },
+    "facing=up,lit=true": {
+      "model": "bigfatmod:block/machine_terminal_on",
+      "x": 270
+    },
+    "facing=down,lit=true": {
+      "model": "bigfatmod:block/machine_terminal_on",
+      "x": 90
+    }
+  }
+}

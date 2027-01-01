@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "bigfatmod:crafting_terminal",
+    "bigfatmod:quantum_chip"
+  ],
+  "result": {
+    "id": "bigfatmod:blueprint_terminal"
+  }
+}

@@ -146,6 +146,16 @@ class Shapes:
             out.append(self.rect(self.part(name, row(self.LEFT[face]) * 16, row(self.TOP.get(face, 'up')) * 16), face, 0, 0, 16, 16, 0))
         return out
 
+    def mainframe(self, have):
+        """The frame around the whole box."""
+        edge, joins, out = self.tile('bigfatmod:block/mainframe_edge'), have.get('joins', '').split('.'), []
+        for face in self.SIDES:
+            left, top = self.LEFT[face], self.TOP.get(face, 'up')
+            for side, box, depth in ((top, (0, 0, 16, 1), -.05), (self.OTHER[top], (0, 15, 16, 16), -.05), (left, (0, 0, 1, 16), -.1), (self.OTHER[left], (15, 0, 16, 16), -.1)):
+                if face not in joins and side not in joins:
+                    out.append(self.rect(edge, face, *box, depth, box[0], box[1]))
+        return out
+
     def drive(self, have):
         face, out = have['facing'], []
         frame, cells = self.tile('bigfatmod:block/drive_bay_frame'), self.tile('bigfatmod:block/drive_bay_cells')
@@ -235,6 +245,8 @@ class Shapes:
                 raise ValueError(f'no model for {text}')
             if name == 'bigfatmod:drive_bay':
                 out += self.drive(have)
+            if 'joins' in have or have.get('formed') == 'true':
+                out += self.mainframe(have)
             if name == 'bigfatmod:tank':
                 out += self.box(self.tile('minecraft:block/water_still', water), (2, 1, 2), (14, 15, 14))
         self.done[text] = out

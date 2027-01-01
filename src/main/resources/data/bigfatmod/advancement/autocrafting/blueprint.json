@@ -1,0 +1,28 @@
+{
+  "parent": "bigfatmod:autocrafting/blueprint_terminal",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:blueprint"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.autocrafting.blueprint.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.autocrafting.blueprint.description",
+      "extra": [
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.bigfatmod.autocrafting.blueprint.tip",
+          "color": "gold"
+        }
+      ]
+    }
+  }
+}

@@ -21,6 +21,16 @@ public interface Stock {
 
 	void unwatch(Consumer<TransferVariant<?>> watcher);
 
+	/** Whether the key should go here before it goes to others of the same priority. */
+	default boolean prefers(TransferVariant<?> key) {
+		return this.amounts().containsKey(key);
+	}
+
+	/** Whether the rest of this is deleted once there is no more room for it. */
+	default boolean deletes(TransferVariant<?> key) {
+		return false;
+	}
+
 	default long amount(TransferVariant<?> key) {
 		return this.amounts().getOrDefault(key, 0L);
 	}

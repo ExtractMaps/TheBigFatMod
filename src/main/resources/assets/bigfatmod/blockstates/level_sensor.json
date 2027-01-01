@@ -1,0 +1,96 @@
+{
+  "variants": {
+    "facing=north,lit=false,powered=false": {
+      "model": "bigfatmod:block/level_sensor"
+    },
+    "facing=east,lit=false,powered=false": {
+      "model": "bigfatmod:block/level_sensor",
+      "y": 90
+    },
+    "facing=south,lit=false,powered=false": {
+      "model": "bigfatmod:block/level_sensor",
+      "y": 180
+    },
+    "facing=west,lit=false,powered=false": {
+      "model": "bigfatmod:block/level_sensor",
+      "y": 270
+    },
+    "facing=up,lit=false,powered=false": {
+      "model": "bigfatmod:block/level_sensor",
+      "x": 270
+    },
+    "facing=down,lit=false,powered=false": {
+      "model": "bigfatmod:block/level_sensor",
+      "x": 90
+    },
+    "facing=north,lit=false,powered=true": {
+      "model": "bigfatmod:block/level_sensor_powered"
+    },
+    "facing=east,lit=false,powered=true": {
+      "model": "bigfatmod:block/level_sensor_powered",
+      "y": 90
+    },
+    "facing=south,lit=false,powered=true": {
+      "model": "bigfatmod:block/level_sensor_powered",
+      "y": 180
+    },
+    "facing=west,lit=false,powered=true": {
+      "model": "bigfatmod:block/level_sensor_powered",
+      "y": 270
+    },
+    "facing=up,lit=false,powered=true": {
+      "model": "bigfatmod:block/level_sensor_powered",
+      "x": 270
+    },
+    "facing=down,lit=false,powered=true": {
+      "model": "bigfatmod:block/level_sensor_powered",
+      "x": 90
+    },
+    "facing=north,lit=true,powered=false": {
+      "model": "bigfatmod:block/level_sensor_on"
+    },
+    "facing=east,lit=true,powered=false": {
+      "model": "bigfatmod:block/level_sensor_on",
+      "y": 90
+    },
+    "facing=south,lit=true,powered=false": {
+      "model": "bigfatmod:block/level_sensor_on",
+      "y": 180
+    },
+    "facing=west,lit=true,powered=false": {
+      "model": "bigfatmod:block/level_sensor_on",
+      "y": 270
+    },
+    "facing=up,lit=true,powered=false": {
+      "model": "bigfatmod:block/level_sensor_on",
+      "x": 270
+    },
+    "facing=down,lit=true,powered=false": {
+      "model": "bigfatmod:block/level_sensor_on",
+      "x": 90
+    },
+    "facing=north,lit=true,powered=true": {
+      "model": "bigfatmod:block/level_sensor_on_powered"
+    },
+    "facing=east,lit=true,powered=true": {
+      "model": "bigfatmod:block/level_sensor_on_powered",
+      "y": 90
+    },
+    "facing=south,lit=true,powered=true": {
+      "model": "bigfatmod:block/level_sensor_on_powered",
+      "y": 180
+    },
+    "facing=west,lit=true,powered=true": {
+      "model": "bigfatmod:block/level_sensor_on_powered",
+      "y": 270
+    },
+    "facing=up,lit=true,powered=true": {
+      "model": "bigfatmod:block/level_sensor_on_powered",
+      "x": 270
+    },
+    "facing=down,lit=true,powered=true": {
+      "model": "bigfatmod:block/level_sensor_on_powered",
+      "x": 90
+    }
+  }
+}

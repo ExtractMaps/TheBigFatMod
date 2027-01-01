@@ -16,7 +16,12 @@ import com.extractmaps.bigfatmod.registry.ModFluids;
 import com.extractmaps.bigfatmod.registry.ModItems;
 import com.extractmaps.bigfatmod.registry.ModMenus;
 import com.extractmaps.bigfatmod.registry.ModRecipes;
+import com.extractmaps.bigfatmod.terminal.MachineTerminalMenu;
+import com.extractmaps.bigfatmod.terminal.Orders;
 import com.extractmaps.bigfatmod.terminal.TerminalMenu;
+import com.extractmaps.bigfatmod.crafting.MainframeMenu;
+import com.extractmaps.bigfatmod.logistics.Ghosts;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -55,6 +60,42 @@ public class BigFatMod implements ModInitializer {
 		PayloadTypeRegistry.clientboundPlay().register(TerminalMenu.Update.TYPE, TerminalMenu.Update.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(TerminalMenu.Click.TYPE, TerminalMenu.Click.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(TerminalMenu.FillGrid.TYPE, TerminalMenu.FillGrid.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(Orders.Craftable.TYPE, Orders.Craftable.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(Orders.Plan.TYPE, Orders.Plan.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(MainframeMenu.Jobs.TYPE, MainframeMenu.Jobs.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(MachineTerminalMenu.Lines.TYPE, MachineTerminalMenu.Lines.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(Orders.Order.TYPE, Orders.Order.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(TerminalMenu.FillDesk.TYPE, TerminalMenu.FillDesk.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(MachineTerminalMenu.Swap.TYPE, MachineTerminalMenu.Swap.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(Ghosts.SetGhost.TYPE, Ghosts.SetGhost.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(Ghosts.SetNumber.TYPE, Ghosts.SetNumber.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(Orders.Order.TYPE, (order, context) -> {
+			if (context.player().containerMenu instanceof TerminalMenu menu && menu.containerId == order.menu()) {
+				menu.handle(order);
+			}
+		});
+		ServerPlayNetworking.registerGlobalReceiver(TerminalMenu.FillDesk.TYPE, (fill, context) -> {
+			if (context.player().containerMenu instanceof TerminalMenu menu && menu.containerId == fill.menu()) {
+				menu.handle(fill);
+			}
+		});
+		ServerPlayNetworking.registerGlobalReceiver(MachineTerminalMenu.Swap.TYPE, (swap, context) -> {
+			if (context.player().containerMenu instanceof MachineTerminalMenu menu && menu.containerId == swap.menu()) {
+				menu.handle(swap);
+			}
+		});
+		ServerPlayNetworking.registerGlobalReceiver(Ghosts.SetGhost.TYPE, (ghost, context) -> {
+			AbstractContainerMenu menu = context.player().containerMenu;
+			if (menu instanceof Ghosts.Menu ghosts && menu.containerId == ghost.menu() && menu.stillValid(context.player())) {
+				ghosts.setGhost(ghost.slot(), ghost.key().filter(key -> !key.isBlank()).orElse(null));
+			}
+		});
+		ServerPlayNetworking.registerGlobalReceiver(Ghosts.SetNumber.TYPE, (number, context) -> {
+			AbstractContainerMenu menu = context.player().containerMenu;
+			if (menu instanceof Ghosts.Menu ghosts && menu.containerId == number.menu() && menu.stillValid(context.player())) {
+				ghosts.setNumber(number.what(), number.number());
+			}
+		});
 		ServerPlayNetworking.registerGlobalReceiver(TerminalMenu.Click.TYPE, (click, context) -> {
 			if (context.player().containerMenu instanceof TerminalMenu menu && menu.containerId == click.menu()) {
 				menu.handle(click);

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SMS",
+    "CHC"
+  ],
+  "key": {
+    "S": "bigfatmod:signal_chip",
+    "M": "bigfatmod:memory_chip",
+    "C": "#bigfatmod:network_cables",
+    "H": "bigfatmod:machine_hull"
+  },
+  "result": {
+    "id": "bigfatmod:mainframe_unit"
+  }
+}

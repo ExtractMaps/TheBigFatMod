@@ -5,6 +5,7 @@ import com.extractmaps.bigfatmod.registry.ModComponents;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
+import com.extractmaps.bigfatmod.card.Card;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidConstants;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -62,6 +63,11 @@ public class CellItem extends Item {
 		}
 
 		if (!level.isClientSide()) {
+			List<Card> cards = stack.getOrDefault(ModComponents.CARDS, List.of());
+			for (Card card : cards) {
+				player.getInventory().placeItemBackInInventory(new ItemStack(card.item()), Prediction.SERVER_ONLY);
+			}
+
 			stack.shrink(1);
 			for (Supplier<Item> part : this.parts) {
 				player.getInventory().placeItemBackInInventory(new ItemStack(part.get()), Prediction.SERVER_ONLY);

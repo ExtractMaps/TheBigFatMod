@@ -1,7 +1,7 @@
 """What the wiki says about each block and item. Recipes, uses, names and pictures come from the mod itself."""
 
 # Sections of the list on the left, and of the overview.
-GROUPS = ['Power', 'Machines', 'Network', 'Storage', 'Terminals', 'Steam and fluids', 'Frames and hull', 'Crystals', 'Templates and circuits', 'Chips and cores', 'Dense matter', 'Metals and plates', 'Dusts', 'Parts', 'Sap and food', 'Found in the world']
+GROUPS = ['Power', 'Machines', 'Network', 'Storage', 'Terminals', 'Moving items', 'Autocrafting', 'Upgrade cards', 'Steam and fluids', 'Frames and hull', 'Crystals', 'Templates and circuits', 'Chips and cores', 'Dense matter', 'Metals and plates', 'Dusts', 'Parts', 'Sap and food', 'Found in the world']
 
 # id: (group, what it is in one line, paragraphs, facts, layouts, guides)
 P = {}
@@ -147,13 +147,13 @@ for kind, use, material in (('signal', 'everyday devices', 'gold plates'), ('mem
     add('Templates and circuits', kind + '_circuit', f'Half of a {kind} chip.', ['Join it to a silicon wafer with redstone in an etcher.'], [], ['chip-line'] if kind == 'signal' else [], ['chips'])
     add('Chips and cores', kind + '_chip', f'The chip for {use}.',
         {'signal': ['You need it for drive bays, terminals, stock displays and most other network devices, and for sender and receiver cores.'],
-         'memory': ['You need it for storage cores, which go into cells, and for the crafting terminal.'],
-         'quantum': ['You need one for each Nexus core, for the two largest storage cores and for the transfer port, and 2 for a laser drill. Later it is also for wormholes and the pocket realm.']}[kind], [], ['chip-line'] if kind == 'signal' else [], ['chips'])
+         'memory': ['You need it for storage cores, which go into cells, for the crafting terminal, and for upgrade cards, level sensors and the mainframe.'],
+         'quantum': ['You need one for each Nexus core, for the two largest storage cores, the transfer port, the blueprint and machine terminals and mainframe processors, and 2 for a laser drill. Later it is also for wormholes and the pocket realm.']}[kind], [], ['chip-line'] if kind == 'signal' else [], ['chips'])
 add('Templates and circuits', 'wafer_template', 'Cuts silicon into wafers. It is never used up.', ['You need this one first, because every chip starts with a wafer.'], [], [], ['chips'])
 add('Chips and cores', 'silicon', 'Smelted from novium dust or nether quartz dust.', ['Quartz is the easy way if you have been to the Nether.'], [], [], ['chips'])
 add('Chips and cores', 'silicon_wafer', 'The base of every chip.', ['One silicon makes one wafer, and every chip takes one.'], [], ['chip-line'], ['chips'])
-add('Chips and cores', 'sender_core', 'Sends things out of the network.', ['Each terminal takes one. Later, exporters will too.'], [], [], ['chips'])
-add('Chips and cores', 'receiver_core', 'Brings things into the network.', ['Each terminal takes one. Later, importers will too.'], [], [], ['chips'])
+add('Chips and cores', 'sender_core', 'Sends things out of the network.', ['Each terminal, exporter, interface and fabricator takes one.'], [], [], ['chips'])
+add('Chips and cores', 'receiver_core', 'Brings things into the network.', ['Each terminal, importer, interface and fabricator takes one.'], [], [], ['chips'])
 
 add('Dense matter', 'dense_matter', 'What is left of 256 items.', ['Collect 64 of them for a singularity.'], [('Costs', '256 items and 2,560 NV')], [], ['dense-matter-guide'])
 add('Dense matter', 'singularity', 'Everything you threw away, in one point.', ['Two of them and a nexite pearl make a linked pair.'], [('Costs', '16,384 items in all')], [], ['dense-matter-guide'])
@@ -267,9 +267,77 @@ add('Terminals', 'crafting_terminal', 'A terminal with a crafting grid that refi
 add('Terminals', 'stock_display', 'Shows how much you have of one thing, on the wall.',
     ['Use an item on it to choose what it shows. Then use it with an empty hand to take one, or hit it with a stack in your hand to store that.'], [('Uses', '1 NV/t'), ('Channel', 'Uses one')], [], ['storage-guide'])
 
+# ---- moving items
+ARM = 'It sits on a cable and works on the block in front of it.'
+add('Moving items', 'importer', 'Takes things out of a chest or machine, into the network.',
+    [ARM + ' From a machine it only takes what is finished.', 'With an empty list it takes everything. Put things in the list, and it takes only those. An invert card turns that around.', 'It moves fluids too, when it faces a tank.'],
+    [('Speed', '16 items a second'), ('With 4 speed cards', '256 a second'), ('Uses', '2 NV/t'), ('Channel', 'Uses one'), ('Cards', '4')], ['furnace-loop'], ['moving-items'])
+add('Moving items', 'exporter', 'Puts things from the network into a chest or machine.',
+    [ARM + ' It only sends what is in its list, so an empty list does nothing.', 'With a crafting card, it also orders what you have run out of.'],
+    [('Speed', '16 items a second'), ('With 4 speed cards', '256 a second'), ('Uses', '2 NV/t'), ('Channel', 'Uses one'), ('Cards', '4')], ['furnace-loop'], ['moving-items'])
+add('Moving items', 'storage_link', 'Makes a chest or tank part of the network.',
+    [ARM + ' What is in that chest shows up in every terminal, without moving.', 'The button chooses whether the network may store and take, only take, or only store. With a higher priority, the chest fills up before your drives do.'],
+    [('Uses', '2 NV/t'), ('Channel', 'Uses one'), ('Cards', '4')], [], ['moving-items'])
+add('Moving items', 'interface', 'A block that keeps a small stock for everything around it.',
+    ['Put what you want in the upper row, and the network keeps the lower row filled with it. Hoppers and pipes can take it from there.', 'It works the other way too: whatever a hopper puts in goes into the network. Put it in a crafting grid to make it flat, and again to make it a block.'],
+    [('Holds', '9 stacks'), ('Uses', '3 NV/t'), ('Channel', 'Uses one'), ('Cards', '1')], [], ['moving-items'])
+add('Moving items', 'interface_panel', 'The interface as a flat panel for the side of a cable.', ['It does the same, but only for the block in front of it.'],
+    [('Holds', '9 stacks'), ('Uses', '3 NV/t'), ('Channel', 'Uses one')], [], ['moving-items'])
+add('Moving items', 'breaker_panel', 'Breaks the block in front of it and keeps what drops.',
+    ['Point it at a growing crystal or a cobblestone generator, and the drops go straight into the network. With a list, it breaks only those blocks.'],
+    [('Uses', '2 NV/t, and 50 NV for each block'), ('Channel', 'Uses one'), ('Cards', '3')], [], ['moving-items'])
+add('Moving items', 'placer_panel', 'Places blocks from the network in front of it.',
+    ['List what it may place. The button lets it drop items on the ground instead, for mixing in water.'],
+    [('Uses', '2 NV/t, and 20 NV for each block'), ('Channel', 'Uses one'), ('Cards', '3')], [], ['moving-items'])
+add('Moving items', 'level_sensor', 'A redstone torch that watches how much you have.',
+    ['Choose an item and an amount. It gives a signal when you have at least that much, or less than that. It can also watch stored power.', 'With a crafting card, it orders what is missing by itself, so you always have that amount.'],
+    [('Uses', '1 NV/t'), ('Channel', 'Uses one'), ('Cards', '1')], [], ['moving-items', 'autocrafting'])
+add('Moving items', 'switch_cable', 'A cable that redstone opens and closes.',
+    ['Without a signal it joins. With a signal it is cut, and everything behind it is off. Use an empty hand on it to swap the two.', 'Use it to switch off a part of your base that you don’t need all the time.'], [('Channels', '8')], [], ['moving-items', 'network'])
+
+# ---- autocrafting
+add('Autocrafting', 'blueprint', 'One recipe, written down for the network.',
+    ['Write it in a blueprint terminal, and put it in a dispatcher. Point at it to see what it makes and needs.', 'Sneak and use a written one to wipe it.'], [('One recipe', '2 blueprints')], ['first-crafting'], ['autocrafting'])
+add('Autocrafting', 'blueprint_terminal', 'A crafting terminal where you write blueprints.',
+    ['Choose the kind of recipe at the top: crafting, machine, smithing or stonecutting. Click items into the grid, which doesn’t use them up, and press Write.', 'With Roughly Enough Items, the plus button on a recipe fills it in for you. For a machine recipe, middle-click an item to change the amount.'],
+    [('Uses', '2 NV/t'), ('Channel', 'Uses one')], ['first-crafting'], ['autocrafting'])
+add('Autocrafting', 'dispatcher', 'Holds blueprints, and hands out the ingredients.',
+    ['It sends them to the fabricators and machines that touch it, and takes their results back. Put fabricators on all its free sides to work faster.', 'The first button decides when it sends the next ones: when the inputs are empty, when the results are back, or right away.'],
+    [('Holds', '9 blueprints'), ('Uses', '3 NV/t'), ('Channel', 'Uses one')], ['first-crafting', 'machine-crafting'], ['autocrafting'])
+add('Autocrafting', 'fabricator', 'Puts things together like a crafting table.',
+    ['It gets its work from a dispatcher, and you can watch it through the glass. It gets its power from the network, and uses no channel.', 'You can also give it one blueprint of its own and fill it with hoppers. Then it works without any network jobs.'],
+    [('One craft', '1 second, or 1 tick with 5 speed cards'), ('Uses', '100 NV for each craft'), ('Cards', '5')], ['first-crafting'], ['autocrafting'])
+add('Autocrafting', 'mainframe_unit', 'The plain block of a mainframe.',
+    ['It has no memory, so use it to fill up the box. All other mainframe blocks are made from it.'], [('Uses', '2 NV/t')], ['large-mainframe'], ['autocrafting'])
+for size in SIZES:
+    add('Autocrafting', f'mainframe_memory_{size}k', f'Lets a mainframe take jobs of up to {size * 1024:,} items.',
+        ['Everything in a job counts: what goes in, what is made on the way and what comes out. Memory blocks in one mainframe add up.'] + (['One of these alone is already a mainframe.'] if size == 1 else []),
+        [('Memory', f'{size * 1024:,} items'), ('Uses', '2 NV/t')], ['first-crafting', 'machine-crafting'] if size == 1 else ['large-mainframe'], ['autocrafting'])
+add('Autocrafting', 'mainframe_processor', 'Lets a mainframe send out more at the same time.',
+    ['Each one adds one more send. It only helps when you also have more fabricators or machines.'], [('Uses', '2 NV/t')], ['large-mainframe'], ['autocrafting'])
+add('Autocrafting', 'mainframe_monitor', 'Shows what the mainframe is making, and how far it is.', ['Put it in the front of the box.'], [('Uses', '2 NV/t')], ['large-mainframe'], ['autocrafting'])
+add('Autocrafting', 'machine_terminal', 'Shows every dispatcher in the network, with its blueprints.',
+    ['Put new blueprints in from here, and you never have to crawl behind your machines. Type to search for a recipe.'], [('Uses', '2 NV/t'), ('Channel', 'Uses one')], [], ['autocrafting'])
+
+# ---- cards
+add('Upgrade cards', 'blank_card', 'Every card starts as this one.', ['Craft it together with one more thing to get the card you want.'], [('One recipe', '2 cards')], [], ['cards'])
+for name, line, text, fits in (
+    ('redstone_card', 'Lets redstone switch a device.', 'After that, a button in the screen chooses between always, with a signal and without one.', 'Importer, exporter, breaker, placer'),
+    ('filter_size_card', 'Adds a row of 9 to a list.', 'A device takes up to two of them, for 27 places in all.', 'Importer, exporter, storage link, breaker, placer'),
+    ('speed_card', 'Makes things work faster.', 'In an importer or exporter, each one doubles the speed. In a machine, each one adds the speed of one more machine, and uses more power for each item.', 'Machines, fabricator, importer, exporter, breaker, placer'),
+    ('power_card', 'Makes a machine use less power.', 'In a machine, each one saves a fifth of its power.', 'Machines, fabricator'),
+    ('match_any_card', 'Ignores damage, enchantments and names.', 'Put one iron sword in the list, and it stands for every iron sword.', 'Importer, exporter, storage link, level sensor, cells'),
+    ('invert_card', 'Turns a list around.', 'The device then takes everything except what is in the list.', 'Importer, storage link, breaker'),
+    ('crafting_card', 'Orders what has run out.', 'The network has to know a blueprint for it, and needs a free mainframe.', 'Exporter, interface, placer, level sensor'),
+    ('even_split_card', 'Gives every kind in a cell the same room.', 'So one kind, such as cobblestone, can’t fill the whole cell. Put it in with a cell workbench.', 'Cells'),
+    ('overflow_card', 'Deletes what no longer fits in a cell.', 'Give the cell a list first. Only the kinds that are in it are deleted, so a farm never stops. Put it in with a cell workbench.', 'Cells, storage link')):
+    add('Upgrade cards', name, line, [text], [('Fits in', fits)], [], ['cards'])
+add('Upgrade cards', 'terminal_filter_card', 'Shows only some things in a terminal.', ['Choose what is on it in a cell workbench, as you would for a cell. Then put it in the slot beside a terminal.'], [('Fits in', 'Terminals')], [], ['cards'])
+add('Upgrade cards', 'settings_card', 'Copies the settings of one device to others.', ['Sneak and use it on a device to copy its list and buttons. Use it on others of the same kind to paste them.'], [], [], ['cards'])
+
 # Minecraft's own things that stand for a whole group in our recipes.
 TAGS = {
-    'bigfatmod:network_cables': 'bigfatmod:network_cable', 'c:chests/wooden': 'minecraft:chest',
+    'bigfatmod:network_cables': 'bigfatmod:network_cable', 'minecraft:wool': 'minecraft:white_wool', 'c:player_workstations/crafting_tables': 'minecraft:crafting_table', 'c:chests/wooden': 'minecraft:chest',
     'c:ingots/iron': 'minecraft:iron_ingot', 'c:ingots/copper': 'minecraft:copper_ingot', 'c:ingots/gold': 'minecraft:gold_ingot', 'c:gems/diamond': 'minecraft:diamond',
     'c:silicon': 'bigfatmod:silicon', 'c:storage_blocks/steel': 'bigfatmod:steel_block',
     'c:raw_materials/iron': 'minecraft:raw_iron', 'c:raw_materials/copper': 'minecraft:raw_copper', 'c:raw_materials/gold': 'minecraft:raw_gold',
@@ -301,4 +369,8 @@ FOUND = {
 SCREENS = {'fuel_generator': 'generator', 'crusher': 'crusher', 'alloy_smelter': 'smelter', 'electric_furnace': 'furnace', 'steam_turbine': 'turbine', 'large_battery': 'battery', 'small_battery': None,
            'boiler_casing': 'boiler', 'firebox': 'firebox', 'charger': 'charger', 'matter_compactor': 'compactor', 'etcher': 'etcher',
            'solar_panel': 'solar', 'resonance_generator': 'resonance', 'growth_accelerator': 'accelerator', 'laser_drill': 'drill',
-           'nexus_terminal': 'terminal', 'crafting_terminal': 'crafting', 'cell_chest': 'cell_chest', 'drive_bay': 'drive', 'transfer_port': 'port', 'cell_workbench': 'workbench', 'power_inlet': 'network'}
+           'nexus_terminal': 'terminal', 'crafting_terminal': 'crafting', 'cell_chest': 'cell_chest', 'drive_bay': 'drive', 'transfer_port': 'port', 'cell_workbench': 'workbench', 'power_inlet': 'network',
+           'importer': 'importer', 'storage_link': 'storage_link', 'interface': 'interface', 'placer_panel': 'placer', 'level_sensor': 'sensor', 'blueprint_terminal': 'blueprints',
+           'dispatcher': 'dispatcher', 'fabricator': 'fabricator', 'mainframe_unit': 'mainframe', 'machine_terminal': 'machine_terminal'}
+# Screens that only the guides show.
+MORE_SCREENS = ['plan', 'amount', 'jobs', 'machine_cards']

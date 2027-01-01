@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "NNN",
+    "ICI"
+  ],
+  "key": {
+    "N": "bigfatmod:nexite_crystal",
+    "I": "#c:ingots/iron",
+    "C": "bigfatmod:receiver_core"
+  },
+  "result": {
+    "id": "bigfatmod:breaker_panel"
+  }
+}

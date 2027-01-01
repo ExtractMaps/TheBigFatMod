@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "bigfatmod:blank_card",
+    "minecraft:paper"
+  ],
+  "result": {
+    "id": "bigfatmod:filter_size_card"
+  }
+}

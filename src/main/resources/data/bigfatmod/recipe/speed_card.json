@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "bigfatmod:blank_card",
+    "bigfatmod:novium_crystal"
+  ],
+  "result": {
+    "id": "bigfatmod:speed_card"
+  }
+}

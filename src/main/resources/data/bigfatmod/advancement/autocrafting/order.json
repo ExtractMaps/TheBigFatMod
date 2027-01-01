@@ -1,0 +1,29 @@
+{
+  "parent": "bigfatmod:autocrafting/mainframe",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:nexus_terminal"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.autocrafting.order.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.autocrafting.order.description",
+      "extra": [
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.bigfatmod.autocrafting.order.tip",
+          "color": "gold"
+        }
+      ]
+    },
+    "frame": "goal"
+  }
+}

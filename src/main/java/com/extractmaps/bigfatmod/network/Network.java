@@ -1,6 +1,8 @@
 package com.extractmaps.bigfatmod.network;
 
-import com.extractmaps.bigfatmod.BigFatMod;
+import com.extractmaps.bigfatmod.crafting.Crafting;
+import com.extractmaps.bigfatmod.crafting.MainframeBlockEntity;
+import com.extractmaps.bigfatmod.progression.Steps;
 import com.extractmaps.bigfatmod.storage.NetworkStock;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -10,10 +12,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
@@ -41,13 +41,12 @@ public final class Network {
 	private final Map<BlockPos, Integer> load = new HashMap<>();
 	private final Set<NetworkDevice> withoutChannel = new HashSet<>();
 	private NetworkState problem = NetworkState.ONLINE;
-	private static final Identifier FINISHED_CORE = BigFatMod.id("network/large_core");
-
 	private boolean complete;
 	private int channelsUsed;
 	private boolean powered;
 	private int powerUse;
 	private long powerIn;
+	private final Crafting crafting = new Crafting(this);
 	private @Nullable NetworkStock stock;
 	private boolean closed;
 
@@ -68,7 +67,7 @@ public final class Network {
 
 	private static boolean goesThrough(BlockState state, Direction side) {
 		return switch (state.getBlock()) {
-			case CableBlock cable -> cable.kind() != CableBlock.Kind.LINK && state.getValue(CableBlock.SIDES.get(side));
+			case CableBlock cable -> cable.kind() != CableBlock.Kind.LINK && cable.isOn(state) && state.getValue(CableBlock.SIDES.get(side));
 			case NetworkPart part -> part.joinsNetwork(state, side);
 			default -> false;
 		};
@@ -123,6 +122,7 @@ public final class Network {
 		}
 
 		this.checkCore();
+		MainframeBlockEntity.form(this.level, this.devices);
 		this.giveChannels();
 		this.countPowerUse();
 		this.powered = this.storedPower() >= this.powerUse;
@@ -229,18 +229,11 @@ public final class Network {
 		}
 
 		if (finished != null) {
-			this.praise(finished);
+			Steps.finishNear(this.level, finished, "network/large_core");
 		}
 
 		this.cellsChanged();
-	}
-
-	/** A step of Progression for everyone who stands near a core that was just finished. */
-	private void praise(BlockPos core) {
-		AdvancementHolder step = this.level.getServer().getAdvancements().get(FINISHED_CORE);
-		if (step != null) {
-			this.level.players().stream().filter(player -> player.blockPosition().closerThan(core, 32)).forEach(player -> player.getAdvancements().award(step, "built"));
-		}
+		this.crafting.blueprintsChanged();
 	}
 
 	void tick() {
@@ -294,6 +287,10 @@ public final class Network {
 		}
 
 		return this.stock;
+	}
+
+	public Crafting crafting() {
+		return this.crafting;
 	}
 
 	void cellsChanged() {

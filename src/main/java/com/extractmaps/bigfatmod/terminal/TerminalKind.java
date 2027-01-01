@@ -7,6 +7,8 @@ import net.minecraft.world.inventory.MenuType;
 public enum TerminalKind {
 	TERMINAL,
 	CRAFTING,
+	/** Writes blueprints. */
+	BLUEPRINT,
 	/** One cell, which has a slot on the screen. */
 	CHEST,
 	PORTABLE;
@@ -17,6 +19,11 @@ public enum TerminalKind {
 
 	/** How high everything between the list and the player's own slots is. */
 	public int extraHeight() {
-		return this == CRAFTING ? 62 : 0;
+		return this == CRAFTING ? 62 : this == BLUEPRINT ? 80 : 0;
+	}
+
+	/** Whether it belongs to a network, and not to a single cell. */
+	public boolean isInNetwork() {
+		return this == TERMINAL || this == CRAFTING || this == BLUEPRINT;
 	}
 }

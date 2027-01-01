@@ -1,0 +1,28 @@
+{
+  "parent": "bigfatmod:autocrafting/order",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:signal_chip"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.autocrafting.chip.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.autocrafting.chip.description",
+      "extra": [
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.bigfatmod.autocrafting.chip.tip",
+          "color": "gold"
+        }
+      ]
+    }
+  }
+}

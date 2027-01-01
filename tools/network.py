@@ -8,7 +8,7 @@ DYES = {
     "light_gray": "9d9d97", "cyan": "169c9c", "purple": "8932b8", "blue": "3c44aa", "brown": "835432", "green": "5e7c16", "red": "b02e26", "black": "2b2b30",
 }
 SIZES = {1: "1d4f9c 3b86dc 74bdf5 c9ecff", 4: "1f6b3e 3fa964 7fdb98 d3f7da", 16: "8a5312 cf8a26 f2bd55 ffe7ad", 64: "4a2f86 7a52c7 a884ea dcc8fb", 256: "7d1f3c c93a5e f07f97 ffd3dc"}
-CABLES = ["network_cable", *(f"{dye}_network_cable" for dye in DYES), "smart_cable", "dense_cable", "power_link"]
+CABLES = ["network_cable", *(f"{dye}_network_cable" for dye in DYES), "smart_cable", "dense_cable", "power_link", "switch_cable"]
 SHEET = 64
 
 
@@ -172,6 +172,8 @@ def textures(t):
     t.save(sheet(6, GREEN), "block/smart_cable")
     t.save(sheet(10, VIOLET, (steel[0], steel[2], steel[4]), 4), "block/dense_cable")
     t.save(sheet(6, AMBER, (steel[2], steel[3], steel[5]), 2, True), "block/power_link")
+    for name, line in (("switch_cable", ramp("3a3f4a 5a6272 717b90 98a2b4")), ("switch_cable_on", RED)):
+        t.save(sheet(6, line, (steel[1], steel[2], steel[4]), 2, True), f"block/{name}")
     plug = Image.new("RGBA", (16, 16), steel[2])
     d = ImageDraw.Draw(plug)
     for low in (1, 3, 6):
@@ -374,6 +376,14 @@ def textures(t):
     d.line((7, 0, 7, 15), (98, 84, 140))
     d.line((0, 8, 15, 8), (98, 84, 140))
     t.save(back, "gui/advancements/backgrounds/network")
+    back = Image.new("RGB", (16, 16), (74, 112, 160))
+    d = ImageDraw.Draw(back)
+    for k in range(0, 16, 4):
+        d.line((0, k, 15, k), (84, 123, 172))
+        d.line((k, 0, k, 15), (84, 123, 172))
+    d.line((0, 0, 15, 0), (106, 146, 194))
+    d.line((0, 0, 0, 15), (106, 146, 194))
+    t.save(back, "gui/advancements/backgrounds/autocrafting")
 
 
 def texts():
@@ -551,7 +561,7 @@ def progression(r):
     step("stock_display", "nexus_terminal", "On Display", "Craft a light panel with a signal chip", "Use an item on it to show it. Hit it with a stack to store that, and use it to take one")
     step("cell_chest", "nexus_terminal", "Chest of Drawers", "Craft a hull chest with a terminal and a cable", "It works on its own too, without any network")
     step("nexus_core", "drive_bay", "Heart of the Nexus", "Craft 4 hull plating with 4 nexite crystals and a quantum chip", "A network without a core supports 8 devices")
-    step("large_core", "nexus_core", "All Seeing", "Build a solid cube of 3 by 3 by 3 Nexus cores", "They join into one reactor, with more room for cables around it", ["nexus_core"], frame="challenge", trigger="built")
+    step("large_core", "nexus_core", "All Seeing", "Build a solid cube of 3 by 3 by 3 Nexus cores", "They join into one reactor, with more room for cables around it", ["nexus_core"], frame="challenge", trigger="done")
     step("smart_cable", "nexus_core", "Smart Move", "Craft a cable with redstone and glowstone", "Its lights show how many of its 8 channels are in use")
     step("dense_cable", "smart_cable", "Dense but Bright", "Craft 4 smart cables together", "It carries 32 channels. Run it from the core, then branch off in normal cable")
     step("power_link", "smart_cable", "Share the Power", "Craft novium dust between 2 glass", "It joins two networks. Power crosses, items don't")

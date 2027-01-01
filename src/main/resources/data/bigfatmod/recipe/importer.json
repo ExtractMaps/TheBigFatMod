@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " T ",
+    "IPI"
+  ],
+  "key": {
+    "T": "bigfatmod:receiver_core",
+    "P": "minecraft:sticky_piston",
+    "I": "#c:ingots/iron"
+  },
+  "result": {
+    "id": "bigfatmod:importer"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "bigfatmod:importer",
+    "bigfatmod:exporter",
+    "#c:chests/wooden"
+  ],
+  "result": {
+    "id": "bigfatmod:storage_link"
+  }
+}

@@ -8,7 +8,11 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.level.redstone.Orientation;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.util.Prediction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -115,6 +119,66 @@ public class CableBlock extends Block implements EntityBlock {
 		}
 	}
 
+	/** Joins both sides only while it is switched on. Redstone does that, and a click swaps which signal means on. */
+	public static class Switch extends CableBlock {
+		public static final BooleanProperty ON = BooleanProperty.create("on");
+		/** Whether it is on without a signal. */
+		public static final BooleanProperty INVERTED = BlockStateProperties.INVERTED;
+
+		public Switch(BlockBehaviour.Properties properties) {
+			super(Kind.NETWORK, null, properties);
+			this.registerDefaultState(this.defaultBlockState().setValue(ON, true).setValue(INVERTED, true));
+		}
+
+		@Override
+		protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+			super.createBlockStateDefinition(builder);
+			builder.add(ON, INVERTED);
+		}
+
+		@Override
+		public boolean isOn(BlockState state) {
+			return state.getValue(ON);
+		}
+
+		@Override
+		public BlockState getStateForPlacement(BlockPlaceContext context) {
+			return super.getStateForPlacement(context).setValue(ON, !context.getLevel().hasNeighborSignal(context.getClickedPos()));
+		}
+
+		@Override
+		protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, @Nullable Orientation orientation, boolean movedByPiston) {
+			this.update(state, level, pos);
+		}
+
+		private void update(BlockState state, Level level, BlockPos pos) {
+			boolean on = level.hasNeighborSignal(pos) != state.getValue(INVERTED);
+			if (!level.isClientSide() && level.getBlockState(pos) != state.setValue(ON, on)) {
+				level.setBlock(pos, state.setValue(ON, on), Block.UPDATE_CLIENTS);
+				level.playSound(null, pos, SoundEvents.LEVER_CLICK, SoundSource.BLOCKS, 0.3F, on ? 0.6F : 0.5F);
+			}
+		}
+
+		@Override
+		protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+			if (player.isShiftKeyDown()) {
+				return super.useWithoutItem(state, level, pos, player, hit);
+			}
+
+			if (!level.isClientSide()) {
+				this.update(state.cycle(INVERTED), level, pos);
+				player.sendOverlayMessage(Component.translatable("message.bigfatmod.switch_cable." + (state.getValue(INVERTED) ? "with_signal" : "without_signal")));
+			}
+
+			return InteractionResult.SUCCESS;
+		}
+	}
+
+	/** Whether anything gets through it. */
+	public boolean isOn(BlockState state) {
+		return true;
+	}
+
 	@Override
 	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
 		SIDES.values().forEach(builder::add);
@@ -174,7 +238,7 @@ public class CableBlock extends Block implements EntityBlock {
 	protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
 		// The lights and covers change without changing the network.
 		if (level instanceof ServerLevel serverLevel
-			&& (!oldState.is(this) || SIDES.values().stream().anyMatch(side -> state.getValue(side) != oldState.getValue(side)))) {
+			&& (!oldState.is(this) || this.isOn(state) != this.isOn(oldState) || SIDES.values().stream().anyMatch(side -> state.getValue(side) != oldState.getValue(side)))) {
 			NetworkManager.of(serverLevel).changed(pos);
 		}
 	}

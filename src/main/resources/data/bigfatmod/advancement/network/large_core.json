@@ -1,7 +1,7 @@
 {
   "parent": "bigfatmod:network/nexus_core",
   "criteria": {
-    "built": {
+    "done": {
       "trigger": "minecraft:impossible"
     }
   },

@@ -22,7 +22,7 @@ const GUIDES = [
 <p>Put your seed blocks up at home and let <a href="#crystals">crystals</a> grow. Then look for a crashed spacecraft, which holds the templates for <a href="#chips">chips</a>.</p>
 <p>The <a href="#progression">Progression</a> page lists every step with a tip, and you can tick them off.</p>`},
 
-{id: 'how-it-fits', n: 'How it all fits together', i: 'machine_hull', line: 'Eight lines from raw material to finished part.', body: `
+{id: 'how-it-fits', n: 'How it all fits together', i: 'machine_hull', line: 'Nine lines from raw material to finished part.', body: `
 <p class="lead">Almost everything belongs to one of these lines. Click anything to see how it is made and what it is for.</p>
 {{chains}}
 <h2>Where the lines meet</h2>
@@ -166,6 +166,82 @@ const GUIDES = [
 <h2>On the go</h2>
 <p>A [[portable_cell_1k]] is a cell with its own screen. It runs on its own power, so charge it now and then. A [[cell_chest]] is the same for a small base, and needs no power at all.</p>`},
 
+{id: 'moving-items', n: 'Moving items', i: 'importer', line: 'Importers, exporters, links and panels.', body: `
+<p class="lead">A network only knows what is in its drives. These parts let it reach chests, machines and the world.</p>
+<h2>Which one do I need?</h2>
+<table class="stack"><thead><tr><th>I want to</th><th>Use</th></tr></thead><tbody>
+<tr><td>Empty a chest or machine into the network</td><td>[[importer]]</td></tr>
+<tr><td>Keep a chest or machine filled</td><td>[[exporter]]</td></tr>
+<tr><td>See what is in a chest without moving it</td><td>[[storage_link]]</td></tr>
+<tr><td>Give hoppers something to take from</td><td>[[interface]]</td></tr>
+<tr><td>Break or place blocks</td><td>[[breaker_panel]] and [[placer_panel]]</td></tr>
+<tr><td>Get a signal when something runs low</td><td>[[level_sensor]]</td></tr>
+<tr><td>Switch off a part of the network</td><td>[[switch_cable]]</td></tr></tbody></table>
+<p>All of these except the block interface go on the side of a cable. The flat end goes against the cable, and the front faces what it works on.</p>
+<h2>A furnace that never stops</h2>
+{{layout:furnace-loop}}
+<p>The exporter keeps the furnace full, and the importer brings the ingots back. This works with every machine.</p>
+<h2>The list</h2>
+<figure><img class="screen" src="img/screen-importer.png" alt="The importer’s screen with iron and gold ingots in its list and four cards on the right"><figcaption>This importer only takes iron and gold ingots. The cards on the right make it faster.</figcaption></figure>
+<ul>
+<li>Click a place in the list with an item in your hand. The item stays in your hand.</li>
+<li>An empty list means everything for an importer, storage link and breaker. An exporter and a placer do nothing until you list something.</li>
+<li>The slots on the right are for <a href="#cards">upgrade cards</a>.</li>
+</ul>
+<h2>Keep an eye on your stock</h2>
+<figure><img class="screen" src="img/screen-sensor.png" alt="The level sensor’s screen set to at least 64 coal dust"><figcaption>With a crafting card, this sensor always keeps 64 coal dust in stock.</figcaption></figure>`},
+
+{id: 'autocrafting', n: 'Autocrafting', i: 'fabricator', line: 'Order something, and the network makes it.', body: `
+<p class="lead">You write recipes down once. After that, you order the finished thing, and the network makes every part of it on the way.</p>
+<h2>What you need</h2>
+<ol>
+<li>A [[blueprint_terminal]] to write <a href="#blueprint">blueprints</a>.</li>
+<li>A [[dispatcher]] to hold them, with at least one [[fabricator]] against it.</li>
+<li>A mainframe to keep track. One block of [[mainframe_memory_1k]] is enough.</li>
+</ol>
+{{layout:first-crafting}}
+<h2>Write a blueprint</h2>
+<figure><img class="screen" src="img/screen-blueprints.png" alt="The blueprint terminal with an axe in its grid and a stack of blank blueprints"><figcaption>Put blank blueprints at the top right, lay out the recipe and press Write.</figcaption></figure>
+<p>Write one for each step. For a chest from logs, you need one for planks and one for the chest. Then put them all in the dispatcher.</p>
+<h2>Order something</h2>
+<p>Everything the network can make has a + in the terminal. Click it, or middle-click if you already have some, and say how many. You can type a sum, such as 3*64.</p>
+<figure><img class="screen" src="img/screen-plan.png" alt="The crafting plan for 24 iron pickaxes as a tree of ingots, sticks, planks and logs"><figcaption>The plan shows every step. Green is in stock, blue will be made, and red is missing.</figcaption></figure>
+<p>Press Start. The button with a monitor on the left of a terminal shows all jobs, and how long they still take.</p>
+<h2>Use your machines</h2>
+<p>A machine blueprint says what goes in and what comes out. Put the dispatcher against the machine, and switch on the machine’s chest button so that the result comes back.</p>
+{{layout:machine-crafting}}
+<h2>A larger mainframe</h2>
+<ul>
+<li>Build a solid box of mainframe blocks, in any size. It needs at least one block of memory.</li>
+<li><b>Memory</b> decides how large a job can be.</li>
+<li><b>[[mainframe_processor]]</b> lets it send out more at once.</li>
+<li>Each mainframe does one job at a time. For two jobs, build two that don’t touch.</li>
+</ul>
+{{layout:large-mainframe}}
+<h2>Always have some</h2>
+<p>A [[level_sensor]] with a [[crafting_card]] orders by itself when you run low. That keeps a mainframe busy, so build a small one just for it, and set it to take jobs of crafting cards only.</p>`},
+
+{id: 'cards', n: 'Upgrade cards', i: 'speed_card', line: 'What each card does, and where it fits.', body: `
+<p class="lead">Cards go in the slots on the right of a screen. Cards for cells go in with the [[cell_workbench]].</p>
+<table class="stack"><thead><tr><th>Card</th><th>What it does</th></tr></thead><tbody>
+<tr><td>[[speed_card]]</td><td>Works faster</td></tr>
+<tr><td>[[power_card]]</td><td>Uses less power</td></tr>
+<tr><td>[[redstone_card]]</td><td>Lets redstone switch it</td></tr>
+<tr><td>[[filter_size_card]]</td><td>Nine more places in the list</td></tr>
+<tr><td>[[invert_card]]</td><td>Takes everything except what is listed</td></tr>
+<tr><td>[[match_any_card]]</td><td>Ignores damage, enchantments and names</td></tr>
+<tr><td>[[crafting_card]]</td><td>Orders what has run out</td></tr>
+<tr><td>[[even_split_card]]</td><td>The same room for every kind in a cell</td></tr>
+<tr><td>[[overflow_card]]</td><td>Deletes what no longer fits</td></tr></tbody></table>
+<figure><img class="screen" src="img/screen-machine_cards.png" alt="The crusher’s screen with a speed card and a power card in the slots on the right"><figcaption>Machines take 3 cards.</figcaption></figure>
+<h2>In a machine</h2>
+<p>Three speed cards make a machine 4 times as fast. It then uses 7 times as much power each tick, so check your generators first. A power card saves a fifth.</p>
+<h2>Two more</h2>
+<ul>
+<li><b>[[terminal_filter_card]]</b> goes beside a terminal, which then only shows what is on the card.</li>
+<li><b>[[settings_card]]</b> copies the list and buttons from one device to the next.</li>
+</ul>`},
+
 {id: 'crystals', n: 'Growing crystals', i: 'novium_crystal', line: 'Seed blocks, charging, and mixing in water.', body: `
 <p class="lead">Novium crystals grow by themselves on seed blocks. They are the start of nexite and chips.</p>
 {{layout:crystal-garden}}
@@ -282,6 +358,10 @@ const GUIDES = [
 <tr><td>Two cores</td><td>All core blocks have to touch. Take one of the cores away, or split the network with a [[power_link]].</td></tr>
 <tr><td>Core too large</td><td>7 blocks each way is the limit.</td></tr>
 <tr><td>No channel free</td><td>The cable to this block is full. Use [[dense_cable]] near the core, or a second cable.</td></tr>
+<tr><td>There is no mainframe in this network</td><td>Add a [[mainframe_memory_1k]]. A larger one has to be a solid box without holes.</td></tr>
+<tr><td>Every mainframe is busy</td><td>Each does one job at a time. Wait, cancel a job in a terminal, or build another mainframe.</td></tr>
+<tr><td>No mainframe has enough memory</td><td>Add memory to it, or order fewer at once.</td></tr>
+<tr><td>No machine beside it</td><td>A dispatcher needs a fabricator or a machine against one of its sides.</td></tr>
 <tr><td>Output is full</td><td>Take the items out. To stop it from happening, put a hopper underneath.</td></tr>
 <tr><td>Nothing to do</td><td>The items don’t make anything in this machine, or one is missing. Look them up with the search above.</td></tr>
 <tr><td>Switched off</td><td>Click the redstone button until it says “Always works”.</td></tr>
@@ -299,6 +379,8 @@ const GUIDES = [
 <tr><td>Has nothing to pump or nowhere to put it</td><td>The pump may face the wrong way. Its back goes against the water. Or what it fills is full.</td></tr></tbody></table>
 <h3>Water items don’t react</h3>
 <p>Drop all of them in the same block of water, and wait two seconds. One of them has to be a charged crystal.</p>
+<h3>An order stops halfway</h3>
+<p>When a machine made the thing but it never came back, its chest button is off. The dispatcher only gets results that are pushed into it.</p>
 <h3>Crystals don’t grow</h3>
 <p>Seed blocks only work while you are near, like crops. Check that it isn’t a spent one, and that there is air or water on its sides.</p>`},
 
@@ -316,20 +398,21 @@ const GUIDES = [
 <tr><td>Warn when power is out</td><td>Tells you when a machine near you has no power left</td></tr>
 <tr><td>Type right away</td><td>Terminals open with the search box ready</td></tr>
 <tr><td>Remember the search</td><td>A terminal opens with what you searched for last</td></tr>
-<tr><td>Terminal size</td><td>How many rows a terminal shows at most</td></tr></tbody></table>
+<tr><td>Terminal size</td><td>How many rows a terminal shows at most</td></tr>
+<tr><td>Pin what I ordered</td><td>What you ordered stays at the top of the list until it is done</td></tr>
+<tr><td>Close after ordering</td><td>The terminal closes when an order starts</td></tr></tbody></table>
 <h2>For the whole world</h2>
 <p>The game rule <code>bigfatmod:power_made</code> sets how much all generators make, in percent. Normal is 100. For twice as much power, use <code>/gamerule bigfatmod:power_made 200</code>.</p>
 <p>The game rule <code>bigfatmod:channels</code> sets how much cables carry. It can be <code>normal</code>, <code>loose</code> for 4 times as many channels, or <code>off</code> for no limit at all.</p>
 <h2>Other mods</h2>
 <ul>
-<li><b>Roughly Enough Items</b> shows all machine recipes in the game. The plus button fills the machine or the crafting terminal for you.</li>
+<li><b>Roughly Enough Items</b> shows all machine recipes in the game. The plus button fills the machine, the crafting terminal or a blueprint for you.</li>
 <li><b>Our world generation mod</b> brings its own meteorites and wrecks. With both installed, only its own appear.</li>
 </ul>`},
 
 {id: 'coming-next', n: 'What is still to come', i: 'nexite_pearl', line: 'Planned, and not in the game yet.', body: `
 <p class="lead">This wiki only describes what is in version ${WIKI.version}. These parts are planned and may still change.</p>
 <ul>
-<li><b>Moving items:</b> importers, exporters, and machines that craft by themselves.</li>
 <li><b>The far end:</b> wormholes, quantum gates, the pocket realm, the Quantum Ring and the Starforge.</li>
 </ul>
 <p>Some things you can make already are waiting for these: [[rubber]] and [[linked_singularity]].</p>
@@ -343,13 +426,14 @@ const CHAINS = [
   ['The crystal line', 'For nexite, which carries the network.', ['fine_seed_block'], 0, ['novium_crystal'], 'charger', ['charged_crystal', 'redstone>mc', 'amethyst_shard>mc'], 'water_bucket>mc', ['nexite_crystal'], 0, ['nexite_pearl']],
   ['The network line', 'From one crystal to a terminal on the wall.', ['nexite_crystal', 'glass>mc'], 0, ['network_cable', 'machine_hull', 'signal_chip'], 0, ['drive_bay', 'light_panel', 'sender_core', 'receiver_core'], 0, ['nexus_terminal', 'memory_chip', 'crafting_table>mc'], 0, ['crafting_terminal']],
   ['The storage line', 'Three of a size make one of the next.', ['novium_crystal', 'redstone>mc', 'memory_chip'], 0, ['storage_core_1k', 'cell_shell'], 0, ['item_cell_1k']],
+  ['The crafting line', 'From a chip to a network that works for you.', ['machine_hull', 'signal_chip', 'crafting_table>mc'], 0, ['dispatcher', 'sender_core', 'receiver_core'], 0, ['fabricator', 'memory_chip', 'network_cable'], 0, ['mainframe_unit', 'storage_core_1k'], 0, ['mainframe_memory_1k']],
   ['The silicon line', 'One wafer for every chip.', ['novium_crystal'], 'crusher', ['novium_dust'], 'furnace>mc', ['silicon', 'wafer_template'], 'etcher', ['silicon_wafer']],
   ['The chip line', 'Here for signal chips. The other two work the same way.', ['strange_circuit', 'steel_block'], 'etcher', ['signal_template', 'gold_plate'], 'etcher', ['signal_circuit', 'silicon_wafer', 'redstone>mc'], 'etcher', ['signal_chip', 'nexite_dust'], 0, ['sender_core']],
   ['The matter line', 'For the far end of the mod.', ['cobblestone>mc'], 'matter_compactor', ['dense_matter'], 'matter_compactor', ['singularity', 'nexite_pearl'], 'charger', ['linked_singularity']],
 ].map(([n, line, ...rest]) => [n, line, rest.map(x => Array.isArray(x) ? x.map(mc) : x && mc(x))]);
 function mc(x) { return x.endsWith('>mc') ? 'mc-' + x.slice(0, -3) : x; }
 
-const POWER = [['steam_turbine', 120, 1], ['fuel_generator', 40, 1], ['resonance_generator', 10, 1], ['solar_panel', 8, 1], ['laser_drill', 100], ['charger', 50], ['matter_compactor', 40], ['electric_furnace', 40], ['alloy_smelter', 30], ['etcher', 30], ['crusher', 20], ['plate_press', 20], ['growth_accelerator', 10], ['pump', 5], ['nexus_core', 3], ['drive_bay', 5], ['transfer_port', 10], ['cell_chest', 3], ['nexus_terminal', 2], ['crafting_terminal', 2], ['stock_display', 1], ['light_panel', 1]];
+const POWER = [['steam_turbine', 120, 1], ['fuel_generator', 40, 1], ['resonance_generator', 10, 1], ['solar_panel', 8, 1], ['laser_drill', 100], ['charger', 50], ['matter_compactor', 40], ['electric_furnace', 40], ['alloy_smelter', 30], ['etcher', 30], ['crusher', 20], ['plate_press', 20], ['growth_accelerator', 10], ['pump', 5], ['nexus_core', 3], ['drive_bay', 5], ['transfer_port', 10], ['cell_chest', 3], ['nexus_terminal', 2], ['crafting_terminal', 2], ['stock_display', 1], ['light_panel', 1], ['importer', 2], ['exporter', 2], ['storage_link', 2], ['interface', 3], ['level_sensor', 1], ['blueprint_terminal', 2], ['machine_terminal', 2], ['dispatcher', 3], ['fabricator', 100], ['mainframe_unit', 2]];
 
 const MATRIX = [
   [['fuel_generator'], 'Gives', 'Fuel in, empty buckets out', 0, 'With the button', 'How much fuel is inside'],
@@ -363,6 +447,13 @@ const MATRIX = [
   [['network_cable', 'smart_cable', 'dense_cable', 'power_link'], 'Carries, where it joins', 0, 0, 0, 0],
   [['power_inlet'], 'Takes it in for the network', 0, 0, 0, 0],
   [['drive_bay', 'nexus_core', 'nexus_terminal', 'crafting_terminal', 'stock_display', 'light_panel', 'transfer_port'], 'From the network', 0, 0, 0, 0],
+  [['interface'], 'From the network', 'In and out', 'In and out', 0, 0],
+  [['importer', 'exporter', 'breaker_panel', 'placer_panel'], 'From the network', 0, 0, 'With a redstone card', 0],
+  [['storage_link', 'interface_panel', 'machine_terminal', 'blueprint_terminal', 'mainframe_unit'], 'From the network', 0, 0, 0, 0],
+  [['level_sensor'], 'From the network', 0, 0, 'Gives one', 0],
+  [['switch_cable'], 'Carries while open', 0, 0, 'Opens and closes it', 0],
+  [['dispatcher'], 'From the network', 'Results in', 0, 0, 0],
+  [['fabricator'], 'From the network', 'In and out', 0, 0, 0],
   [['hull_chest'], 0, 'In and out', 0, 0, 'How many items are inside'],
   [['firebox'], 0, 'Fuel in, empty buckets out', 0, 0, 'How much fuel is inside'],
   [['boiler_casing'], 0, 0, 'Water in, steam out', 0, 0],

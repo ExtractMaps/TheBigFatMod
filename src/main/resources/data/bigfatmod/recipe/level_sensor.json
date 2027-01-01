@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:redstone_torch",
+    "bigfatmod:memory_chip"
+  ],
+  "result": {
+    "id": "bigfatmod:level_sensor"
+  }
+}

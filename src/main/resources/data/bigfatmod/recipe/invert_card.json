@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "bigfatmod:blank_card",
+    "minecraft:comparator"
+  ],
+  "result": {
+    "id": "bigfatmod:invert_card"
+  }
+}

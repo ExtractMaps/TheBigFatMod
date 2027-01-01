@@ -62,6 +62,11 @@ public enum Device {
 		return this.role;
 	}
 
+	/** Whether there are slots for upgrade cards on its screen. */
+	public boolean takesCards() {
+		return this.role == PowerHolder.Role.USES && this.inputsPerLane > 0 && this != MATTER_COMPACTOR;
+	}
+
 	public int lanes() {
 		return this.lanes;
 	}

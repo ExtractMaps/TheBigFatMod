@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " S ",
+    "IPI"
+  ],
+  "key": {
+    "S": "bigfatmod:sender_core",
+    "P": "minecraft:piston",
+    "I": "#c:ingots/iron"
+  },
+  "result": {
+    "id": "bigfatmod:exporter"
+  }
+}

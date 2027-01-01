@@ -1,0 +1,35 @@
+{
+  "parent": "bigfatmod:network/importer",
+  "criteria": {
+    "exporter": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:exporter"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:exporter"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.network.exporter.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.network.exporter.description",
+      "extra": [
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.bigfatmod.network.exporter.tip",
+          "color": "gold"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "criteria": {
+    "joined": {
+      "trigger": "minecraft:tick"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:fabricator"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.autocrafting.root.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.autocrafting.root.description"
+    },
+    "background": "bigfatmod:gui/advancements/backgrounds/autocrafting",
+    "show_toast": false,
+    "announce_to_chat": false
+  }
+}

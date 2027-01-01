@@ -3,6 +3,10 @@ package com.extractmaps.bigfatmod.machine;
 import com.extractmaps.bigfatmod.machine.DeviceMenu.Value;
 import com.extractmaps.bigfatmod.power.Power;
 import com.extractmaps.bigfatmod.power.PowerHolder;
+import com.extractmaps.bigfatmod.card.Card;
+import com.extractmaps.bigfatmod.card.CardSlots;
+import com.extractmaps.bigfatmod.progression.Steps;
+import java.util.Map;
 import java.util.stream.IntStream;
 import net.fabricmc.fabric.api.transfer.v1.item.ContainerStorage;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
@@ -12,6 +16,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.Containers;
 import net.minecraft.world.Container;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.MenuProvider;
@@ -38,7 +43,11 @@ public abstract class DeviceBlockEntity extends BlockEntity implements WorldlyCo
 	private static final int WARN_AFTER = 60;
 
 	protected final Device device;
+	/** How many of each fit into a machine. */
+	static final Map<Card, Integer> CARDS = Map.of(Card.SPEED, 3, Card.POWER, 3);
+
 	protected final NonNullList<ItemStack> items;
+	final CardSlots cards = new CardSlots(DeviceMenu.CARD_SLOTS, CARDS, this::cardsChanged);
 	private final int[] allSlots;
 	protected long power;
 	private RedstoneMode mode = RedstoneMode.ALWAYS;
@@ -230,6 +239,21 @@ public abstract class DeviceBlockEntity extends BlockEntity implements WorldlyCo
 	}
 
 	@Override
+	public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+		super.preRemoveSideEffects(pos, state);
+		if (this.level != null) {
+			Containers.dropContents(this.level, pos, this.cards);
+		}
+	}
+
+	private void cardsChanged() {
+		this.setChanged();
+		if (this.level instanceof ServerLevel serverLevel && !this.cards.isEmpty()) {
+			Steps.finishNear(serverLevel, this.worldPosition, "network/card");
+		}
+	}
+
+	@Override
 	public int getContainerSize() {
 		return this.items.size();
 	}
@@ -281,6 +305,7 @@ public abstract class DeviceBlockEntity extends BlockEntity implements WorldlyCo
 		super.loadAdditional(input);
 		this.items.clear();
 		ContainerHelper.loadAllItems(input, this.items);
+		this.cards.load(input);
 		this.power = Math.clamp(input.getLongOr("power", 0), 0, this.device.capacity());
 		this.mode = RedstoneMode.values()[Math.clamp(input.getIntOr("redstone_mode", 0), 0, RedstoneMode.values().length - 1)];
 		this.eject = input.getBooleanOr("eject", false);
@@ -290,6 +315,9 @@ public abstract class DeviceBlockEntity extends BlockEntity implements WorldlyCo
 	protected void saveAdditional(ValueOutput output) {
 		super.saveAdditional(output);
 		ContainerHelper.saveAllItems(output, this.items);
+		if (!this.cards.isEmpty()) {
+			this.cards.write(output);
+		}
 		output.putLong("power", this.power);
 		output.putInt("redstone_mode", this.mode.ordinal());
 		output.putBoolean("eject", this.eject);

@@ -9,6 +9,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
+import logistics
 import network
 
 OUT = Path("src/main/resources/assets/bigfatmod")
@@ -1075,6 +1076,7 @@ def main():
     save(tab_background(), "gui/advancements/backgrounds/power")
     save(rock("meteor", 313).convert("RGB").point(lambda v: int(v * 0.9)), "gui/advancements/backgrounds/crystals")
     network.textures(sys.modules[__name__])
+    logistics.textures(sys.modules[__name__])
     generator(0).resize((128, 128), Image.Resampling.NEAREST).save(OUT / "icon.png")
 
 

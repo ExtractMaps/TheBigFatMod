@@ -1,11 +1,21 @@
 package com.extractmaps.bigfatmod.registry;
 
 import com.extractmaps.bigfatmod.BigFatMod;
+import com.extractmaps.bigfatmod.crafting.DispatcherBlockEntity;
+import com.extractmaps.bigfatmod.crafting.FabricatorBlockEntity;
+import com.extractmaps.bigfatmod.crafting.MainframeBlock;
 import com.extractmaps.bigfatmod.crystal.SeedBlock;
 import com.extractmaps.bigfatmod.fluid.PipeBlock;
 import com.extractmaps.bigfatmod.fluid.PumpBlock;
 import com.extractmaps.bigfatmod.fluid.TankBlock;
 import com.extractmaps.bigfatmod.fluid.ValveBlock;
+import com.extractmaps.bigfatmod.logistics.ArmBlock;
+import com.extractmaps.bigfatmod.logistics.BreakerBlockEntity;
+import com.extractmaps.bigfatmod.logistics.InterfaceBlockEntity;
+import com.extractmaps.bigfatmod.logistics.LevelSensorBlock;
+import com.extractmaps.bigfatmod.logistics.MoverBlockEntity;
+import com.extractmaps.bigfatmod.logistics.PlacerBlockEntity;
+import com.extractmaps.bigfatmod.logistics.StorageLinkBlockEntity;
 import com.extractmaps.bigfatmod.machine.BatteryBlock;
 import com.extractmaps.bigfatmod.machine.CompactorBlockEntity;
 import com.extractmaps.bigfatmod.machine.Device;
@@ -34,8 +44,10 @@ import com.extractmaps.bigfatmod.storage.CellWorkbenchBlock;
 import com.extractmaps.bigfatmod.storage.HullChestBlock;
 import com.extractmaps.bigfatmod.tech.TapperBlock;
 import com.extractmaps.bigfatmod.terminal.CellChestBlockEntity;
+import com.extractmaps.bigfatmod.terminal.MachineTerminalBlockEntity;
 import com.extractmaps.bigfatmod.terminal.TerminalBlockEntity;
 import java.util.EnumMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.BiFunction;
@@ -139,6 +151,34 @@ public final class ModBlocks {
 	public static final Block HULL_CHEST = register("hull_chest", HullChestBlock::new, steel());
 	public static final Block HULL_TANK = register("hull_tank", p -> new TankBlock(32, p), steel().noOcclusion());
 
+	public static final Block SWITCH_CABLE = register("switch_cable", CableBlock.Switch::new, cable());
+	public static final Block IMPORTER = arm("importer", MoverBlockEntity::new, 4, 16);
+	public static final Block EXPORTER = arm("exporter", MoverBlockEntity::new, 4, 16);
+	public static final Block STORAGE_LINK = arm("storage_link", StorageLinkBlockEntity::new, 2, 16);
+	public static final Block INTERFACE = device("interface", InterfaceBlockEntity::new, 4);
+	public static final Block INTERFACE_PANEL = arm("interface_panel", InterfaceBlockEntity::new, 0, 3);
+	public static final Block BREAKER_PANEL = arm("breaker_panel", BreakerBlockEntity::new, 0, 3);
+	public static final Block PLACER_PANEL = arm("placer_panel", PlacerBlockEntity::new, 0, 3);
+	public static final Block LEVEL_SENSOR = register("level_sensor", LevelSensorBlock::new, steel().strength(1.0F).noOcclusion().lightLevel(state -> state.getValue(LevelSensorBlock.POWERED) ? 7 : 0));
+	public static final Block DISPATCHER = device("dispatcher", DispatcherBlockEntity::new, 4);
+	public static final Block FABRICATOR = register(
+		"fabricator", p -> new NetworkBlock(FabricatorBlockEntity::new, p), steel().noOcclusion().lightLevel(state -> state.getValue(NetworkDevice.ONLINE) ? 7 : 0)
+	);
+	public static final Block MAINFRAME_UNIT = mainframe("mainframe_unit", 0, 0);
+	/** By how many kilobytes they have. */
+	public static final Map<Integer, Block> MAINFRAME_MEMORIES = new LinkedHashMap<>();
+
+	static {
+		for (int size : List.of(1, 4, 16, 64, 256)) {
+			MAINFRAME_MEMORIES.put(size, mainframe("mainframe_memory_" + size + "k", size * 1024, 0));
+		}
+	}
+
+	public static final Block MAINFRAME_PROCESSOR = mainframe("mainframe_processor", 0, 1);
+	public static final Block MAINFRAME_MONITOR = mainframe("mainframe_monitor", 0, 0);
+	public static final Block BLUEPRINT_TERMINAL = panel("blueprint_terminal", TerminalBlockEntity::new, 7);
+	public static final Block MACHINE_TERMINAL = panel("machine_terminal", MachineTerminalBlockEntity::new, 7);
+
 	private ModBlocks() {
 	}
 
@@ -169,6 +209,16 @@ public final class ModBlocks {
 		return register(
 			name, p -> new PanelBlock(entity, p), steel().strength(1.0F).noOcclusion().lightLevel(state -> state.getValue(NetworkDevice.ONLINE) ? light : 0)
 		);
+	}
+
+	private static Block arm(String name, BiFunction<BlockPos, BlockState, NetworkDevice> entity, int inset, int length) {
+		return register(
+			name, p -> new ArmBlock(entity, inset, length, p), steel().strength(1.0F).noOcclusion().lightLevel(state -> state.getValue(NetworkDevice.ONLINE) ? 3 : 0)
+		);
+	}
+
+	private static Block mainframe(String name, int memory, int processors) {
+		return register(name, p -> new MainframeBlock(memory, processors, p), steel().lightLevel(state -> state.getValue(NetworkDevice.ONLINE) ? 6 : 0));
 	}
 
 	private static BlockBehaviour.Properties seed(int light) {

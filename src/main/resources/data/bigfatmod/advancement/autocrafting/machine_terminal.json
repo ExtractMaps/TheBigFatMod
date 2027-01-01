@@ -1,0 +1,35 @@
+{
+  "parent": "bigfatmod:autocrafting/dispatcher",
+  "criteria": {
+    "machine_terminal": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:machine_terminal"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:machine_terminal"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.autocrafting.machine_terminal.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.autocrafting.machine_terminal.description",
+      "extra": [
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.bigfatmod.autocrafting.machine_terminal.tip",
+          "color": "gold"
+        }
+      ]
+    }
+  }
+}

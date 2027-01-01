@@ -5,6 +5,18 @@ import com.extractmaps.bigfatmod.client.network.CellWorkbenchScreen;
 import com.extractmaps.bigfatmod.client.network.DriveBayScreen;
 import com.extractmaps.bigfatmod.client.network.NetworkModels;
 import com.extractmaps.bigfatmod.client.network.NetworkScreen;
+import com.extractmaps.bigfatmod.client.network.DispatcherScreen;
+import com.extractmaps.bigfatmod.client.network.FabricatorRenderer;
+import com.extractmaps.bigfatmod.client.network.FabricatorScreen;
+import com.extractmaps.bigfatmod.client.network.JobsScreen;
+import com.extractmaps.bigfatmod.client.network.LogisticsScreen;
+import com.extractmaps.bigfatmod.client.network.MachineTerminalScreen;
+import com.extractmaps.bigfatmod.client.network.MainframeScreen;
+import com.extractmaps.bigfatmod.client.network.MonitorRenderer;
+import com.extractmaps.bigfatmod.crafting.MainframeMenu;
+import com.extractmaps.bigfatmod.logistics.Logistics;
+import com.extractmaps.bigfatmod.terminal.MachineTerminalMenu;
+import com.extractmaps.bigfatmod.terminal.Orders;
 import com.extractmaps.bigfatmod.client.network.StockDisplayRenderer;
 import com.extractmaps.bigfatmod.client.network.TerminalScreen;
 import com.extractmaps.bigfatmod.client.network.TransferPortScreen;
@@ -72,6 +84,34 @@ public class BigFatModClient implements ClientModInitializer {
 		registerScreen(ModMenus.DRIVE_BAY, DriveBayScreen::new);
 		registerScreen(ModMenus.TRANSFER_PORT, TransferPortScreen::new);
 		registerScreen(ModMenus.CELL_WORKBENCH, CellWorkbenchScreen::new);
+		for (Logistics kind : Logistics.values()) {
+			registerScreen(kind.menu(), LogisticsScreen::new);
+		}
+
+		registerScreen(ModMenus.DISPATCHER, DispatcherScreen::new);
+		registerScreen(ModMenus.FABRICATOR, FabricatorScreen::new);
+		registerScreen(ModMenus.MAINFRAME, MainframeScreen::new);
+		registerScreen(ModMenus.MACHINE_TERMINAL, MachineTerminalScreen::new);
+		register(ModBlockEntities.FABRICATOR, FabricatorRenderer::new);
+		register(ModBlockEntities.MAINFRAME, MonitorRenderer::new);
+		ClientPlayNetworking.registerGlobalReceiver(Orders.Craftable.TYPE, (update, context) -> {
+			if (context.player().containerMenu instanceof TerminalMenu menu && menu.containerId == update.menu()) {
+				menu.receive(update);
+			}
+		});
+		ClientPlayNetworking.registerGlobalReceiver(Orders.Plan.TYPE, (plan, context) -> TerminalScreen.receive(context.client(), plan));
+		ClientPlayNetworking.registerGlobalReceiver(MainframeMenu.Jobs.TYPE, (jobs, context) -> {
+			if (context.client().gui.screen() instanceof JobsScreen screen) {
+				screen.receive(jobs.mainframes());
+			} else if (context.player().containerMenu instanceof MainframeMenu menu && menu.containerId == jobs.menu()) {
+				menu.receive(jobs);
+			}
+		});
+		ClientPlayNetworking.registerGlobalReceiver(MachineTerminalMenu.Lines.TYPE, (lines, context) -> {
+			if (context.player().containerMenu instanceof MachineTerminalMenu menu && menu.containerId == lines.menu()) {
+				menu.receive(lines);
+			}
+		});
 		register(ModBlockEntities.STOCK_DISPLAY, StockDisplayRenderer::new);
 		NetworkModels.register();
 		ClientPlayNetworking.registerGlobalReceiver(TerminalMenu.Update.TYPE, (update, context) -> {

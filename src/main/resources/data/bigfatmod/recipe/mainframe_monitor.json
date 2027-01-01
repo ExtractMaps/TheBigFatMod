@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "bigfatmod:mainframe_unit",
+    "bigfatmod:stock_display"
+  ],
+  "result": {
+    "id": "bigfatmod:mainframe_monitor"
+  }
+}

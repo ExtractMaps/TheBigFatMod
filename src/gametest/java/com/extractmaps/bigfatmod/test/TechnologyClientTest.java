@@ -1,5 +1,27 @@
 package com.extractmaps.bigfatmod.test;
 
+import com.extractmaps.bigfatmod.crafting.MainframeBlockEntity;
+import com.extractmaps.bigfatmod.card.Card;
+import com.extractmaps.bigfatmod.client.network.AmountScreen;
+import com.extractmaps.bigfatmod.client.network.CraftingPlanScreen;
+import com.extractmaps.bigfatmod.client.network.DispatcherScreen;
+import com.extractmaps.bigfatmod.client.network.FabricatorScreen;
+import com.extractmaps.bigfatmod.client.network.JobsScreen;
+import com.extractmaps.bigfatmod.client.network.LogisticsScreen;
+import com.extractmaps.bigfatmod.client.network.MachineTerminalScreen;
+import com.extractmaps.bigfatmod.client.network.MainframeScreen;
+import com.extractmaps.bigfatmod.client.network.PanelScreen;
+import com.extractmaps.bigfatmod.client.network.TerminalSettingsScreen;
+import com.extractmaps.bigfatmod.crafting.Blueprint;
+import com.extractmaps.bigfatmod.crafting.DispatcherBlockEntity;
+import com.extractmaps.bigfatmod.logistics.LogisticsMenu;
+import com.extractmaps.bigfatmod.machine.DeviceBlockEntity;
+import com.extractmaps.bigfatmod.registry.ModComponents;
+import com.extractmaps.bigfatmod.storage.CellContents.Entry;
+import com.extractmaps.bigfatmod.terminal.TerminalMenu;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.state.BlockState;
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
 import net.minecraft.world.inventory.ContainerInput;
@@ -85,12 +107,18 @@ public class TechnologyClientTest implements FabricClientGameTest {
 					return;
 				}
 
+				if ("crafting".equals(part)) {
+					this.showCrafting();
+					return;
+				}
+
 				if ("wiki".equals(part)) {
 					this.buildPlant();
 					this.showScreens();
 					this.showCrystalScreens();
 					this.showNewest();
 					this.showNetwork();
+					this.showCrafting();
 					return;
 				}
 
@@ -479,7 +507,7 @@ public class TechnologyClientTest implements FabricClientGameTest {
 		this.server.runCommand("clear @a");
 		this.server.runCommand("advancement revoke @a everything");
 		this.context.waitTicks(30);
-		check(this.finishedSteps() <= 3, "a new player should only have the first step of each tab");
+		check(this.finishedSteps() <= 4, "a new player should only have the first step of each tab");
 		int given = 0;
 		for (Item item : ModItems.all()) {
 			if (given == 1) {
@@ -501,8 +529,11 @@ public class TechnologyClientTest implements FabricClientGameTest {
 			this.server.runCommand("give @a bigfatmod:" + name);
 		}
 
-		// Comes from building a core, which showNetwork does.
-		this.server.runCommand("advancement grant @a only bigfatmod:network/large_core");
+		// These come from doing something, which showNetwork, showCrafting and the server tests do.
+		for (String step : List.of("network/large_core", "network/card", "autocrafting/blueprint", "autocrafting/dispatcher", "autocrafting/mainframe", "autocrafting/order", "autocrafting/chip", "autocrafting/large_order", "autocrafting/in_stock")) {
+			this.server.runCommand("advancement grant @a only bigfatmod:" + step);
+		}
+
 		this.context.waitTicks(10);
 		this.context.setScreen(() -> new InventoryScreen(Minecraft.getInstance().player));
 		this.context.waitTicks(5);
@@ -534,6 +565,12 @@ public class TechnologyClientTest implements FabricClientGameTest {
 		});
 		this.context.waitTicks(3);
 		this.context.takeScreenshot("progression_network");
+		this.context.runOnClient(client -> {
+			ClientAdvancements advancements = client.player.connection.getAdvancements();
+			advancements.setSelectedTab(advancements.get(BigFatMod.id("autocrafting/root")), true);
+		});
+		this.context.waitTicks(3);
+		this.context.takeScreenshot("progression_autocrafting");
 		this.context.setScreen(() -> null);
 	}
 
@@ -567,7 +604,286 @@ public class TechnologyClientTest implements FabricClientGameTest {
 	}
 
 	private static boolean isStep(AdvancementHolder step) {
-		return step.id().getNamespace().equals("bigfatmod") && (step.id().getPath().startsWith("power/") || step.id().getPath().startsWith("crystals/") || step.id().getPath().startsWith("network/"));
+		return step.id().getNamespace().equals("bigfatmod") && (step.id().getPath().startsWith("power/") || step.id().getPath().startsWith("crystals/") || step.id().getPath().startsWith("network/") || step.id().getPath().startsWith("autocrafting/"));
+	}
+
+	/** Everything that moves items, and a network that crafts. */
+	private void showCrafting() {
+		for (int x = -8; x <= 8; x++) {
+			for (int z = -54; z <= -41; z++) {
+				this.set("%d -1 %d".formatted(x, z), "oak_planks");
+			}
+		}
+
+		String[][] blocks = {
+			{"-8 0 -43", "creative_battery"}, {"-8 0 -42", "power_inlet"}, {"3 0 -41", "nexus_core"},
+			{"-7 0 -43", "drive_bay[facing=north]"}, {"-6 0 -43", "drive_bay[facing=north]"},
+			{"-5 1 -42", "importer[facing=up]"}, {"-4 1 -42", "exporter[facing=up]"}, {"-3 1 -42", "storage_link[facing=up]"}, {"-2 1 -42", "level_sensor[facing=up]"},
+			{"-1 1 -42", "network_cable"}, {"0 1 -42", "network_cable"}, {"-1 1 -43", "blueprint_terminal[facing=north]"}, {"0 1 -43", "machine_terminal[facing=north]"},
+			{"1 0 -43", "dispatcher[facing=north]"}, {"2 0 -43", "fabricator[facing=north]"}, {"1 1 -43", "fabricator[facing=north]"}, {"2 1 -43", "dispatcher[facing=north]"},
+			{"2 2 -43", "fabricator[facing=north]"}, {"2 1 -42", "network_cable"}, {"2 1 -44", "crusher[facing=north]"}, {"2 0 -44", "creative_battery"},
+			{"-7 0 -47", "breaker_panel[facing=north]"}, {"-6 0 -47", "placer_panel[facing=north]"}, {"-5 0 -47", "interface_panel[facing=north]"}, {"-4 0 -47", "interface[facing=north]"}, {"-3 0 -46", "switch_cable"}, {"-2 0 -46", "importer[facing=east]"},
+		};
+		for (int x = -7; x <= 3; x++) {
+			this.set("%d 0 -42".formatted(x), "bigfatmod:dense_cable");
+		}
+
+		for (int z = -45; z <= -43; z++) {
+			this.set("-8 0 %d".formatted(z), z == -43 ? "bigfatmod:creative_battery" : "air");
+		}
+
+		for (int z = -46; z <= -43; z++) {
+			this.set("-5 0 %d".formatted(z), "bigfatmod:network_cable");
+		}
+
+		for (int x = -7; x <= -4; x++) {
+			this.set("%d 0 -46".formatted(x), "bigfatmod:network_cable");
+		}
+
+		for (String[] block : blocks) {
+			this.set(block[0], "bigfatmod:" + block[1]);
+		}
+
+		for (int x = 4; x <= 6; x++) {
+			for (int y = 0; y <= 2; y++) {
+				for (int z = -43; z <= -42; z++) {
+					int place = (x - 4) + 3 * y;
+					String[] front = {"memory_1k", "processor", "memory_4k", "memory_64k", "monitor", "memory_256k", "processor", "memory_16k", "processor"};
+					this.set("%d %d %d".formatted(x, y, z), "bigfatmod:mainframe_" + (z == -43 ? front[place] : "unit") + "[facing=north]");
+				}
+			}
+		}
+
+		// The level sensor keeps one mainframe busy, so the order needs its own.
+		this.set("7 0 -42", "bigfatmod:network_cable");
+		this.set("8 0 -42", "bigfatmod:mainframe_memory_4k[facing=north]");
+		this.set("-5 2 -42", "furnace[facing=north]");
+		this.set("-4 2 -42", "barrel[facing=up]");
+		this.set("-3 2 -42", "chest[facing=north]");
+		this.set("-2 0 -45", "air");
+		this.set("-1 0 -46", "barrel[facing=up]");
+		this.server.runOnServer(s -> {
+			var level = s.overworld();
+			DriveBayBlockEntity drive = (DriveBayBlockEntity)level.getBlockEntity(this.at("-7 0 -43"));
+			drive.inventory().setItem(0, new ItemStack(ModItems.ITEM_CELLS.get(16)));
+			drive.inventory().setItem(1, new ItemStack(ModItems.FLUID_CELLS.get(4)));
+			Entry log = entry(Items.OAK_LOG, 1);
+			Entry plank = entry(Items.OAK_PLANKS, 1);
+			Entry iron = entry(Items.IRON_INGOT, 1);
+			Entry stick = entry(Items.STICK, 1);
+			var wood = ((DispatcherBlockEntity)level.getBlockEntity(this.at("1 0 -43"))).inventory();
+			wood.setItem(0, blueprint(level, Blueprint.Kind.CRAFTING, List.of(), log));
+			wood.setItem(1, blueprint(level, Blueprint.Kind.CRAFTING, List.of(), plank, plank, null, plank, plank));
+			wood.setItem(2, blueprint(level, Blueprint.Kind.CRAFTING, List.of(), plank, null, null, plank));
+			wood.setItem(3, blueprint(level, Blueprint.Kind.CRAFTING, List.of(), iron, iron, iron, null, stick, null, null, stick));
+			wood.setItem(4, blueprint(level, Blueprint.Kind.CRAFTING, List.of(), plank, plank, plank, plank, null, plank, plank, plank, plank));
+			var coal = ((DispatcherBlockEntity)level.getBlockEntity(this.at("2 1 -43"))).inventory();
+			coal.setItem(0, blueprint(level, Blueprint.Kind.MACHINE, List.of(entry(ModItems.COAL_DUST, 1)), entry(Items.COAL, 1)));
+			((DeviceBlockEntity)level.getBlockEntity(this.at("2 1 -44"))).setItem(0, ItemStack.EMPTY);
+		});
+		this.context.waitTicks(40);
+		this.server.runOnServer(s -> {
+			DriveBayBlockEntity drive = (DriveBayBlockEntity)s.overworld().getBlockEntity(this.at("-7 0 -43"));
+			try (Transaction transaction = Transaction.openOuter()) {
+				for (Item item : List.of(Items.OAK_LOG, Items.IRON_INGOT, Items.COAL, Items.COBBLESTONE, Items.REDSTONE, ModItems.NEXITE_CRYSTAL)) {
+					drive.stock().insert(ItemVariant.of(item), 640, transaction);
+				}
+
+				drive.stock().insert(ItemVariant.of(Items.OAK_PLANKS), 7, transaction);
+				transaction.commit();
+			}
+		});
+		this.server.runCommand("gamemode creative @a");
+
+		// Settings for the pictures.
+		this.openMenu("-5 1 -42", LogisticsScreen.class);
+		this.ghost(0, Items.IRON_INGOT);
+		this.ghost(1, Items.GOLD_INGOT);
+		this.cards(Card.SPEED, Card.SPEED, Card.REDSTONE, Card.FILTER_SIZE);
+		this.picture("screen_importer");
+		this.openMenu("-3 1 -42", LogisticsScreen.class);
+		this.picture("screen_storage_link");
+		this.openMenu("-2 1 -42", LogisticsScreen.class);
+		this.ghost(0, ModItems.COAL_DUST);
+		this.cards(Card.CRAFTING);
+		this.server.runOnServer(s -> ((LogisticsMenu)s.getPlayerList().getPlayers().getFirst().containerMenu).setNumber(LogisticsMenu.LIMIT, 64));
+		this.picture("screen_sensor");
+		this.openMenu("-4 0 -47", LogisticsScreen.class);
+		this.ghost(0, Items.COBBLESTONE);
+		this.ghost(1, Items.REDSTONE);
+		this.context.waitTicks(20);
+		this.picture("screen_interface");
+		this.openMenu("-6 0 -47", LogisticsScreen.class);
+		this.picture("screen_placer");
+		this.openMenu("2 1 -44", DeviceScreen.class);
+		this.server.runOnServer(s -> {
+			var menu = s.getPlayerList().getPlayers().getFirst().containerMenu;
+			menu.getSlot(menu.slots.size() - 3).set(new ItemStack(Card.SPEED.item()));
+			menu.getSlot(menu.slots.size() - 2).set(new ItemStack(Card.POWER.item()));
+		});
+		this.picture("screen_machine_cards");
+
+		// Escape closes a terminal, also while something is typed into the search box.
+		this.openMenu("-1 1 -43", TerminalScreen.class);
+		this.clickOn(140, 9, InputConstants.MOUSE_BUTTON_LEFT);
+		this.context.getInput().typeChars("e");
+		this.context.getInput().pressKey(InputConstants.KEY_ESCAPE);
+		this.context.waitForScreen(null);
+
+		// The same way a player orders something.
+		this.openMenu("-1 1 -43", TerminalScreen.class);
+		this.server.runOnServer(s -> {
+			TerminalMenu menu = (TerminalMenu)s.getPlayerList().getPlayers().getFirst().containerMenu;
+			Entry iron = entry(Items.IRON_INGOT, 1);
+			Entry stick = entry(Items.STICK, 1);
+			menu.handle(new TerminalMenu.FillDesk(menu.containerId, Blueprint.Kind.CRAFTING, List.of(new Blueprint.Input(0, iron), new Blueprint.Input(1, iron), new Blueprint.Input(3, iron), new Blueprint.Input(4, stick), new Blueprint.Input(7, stick)), List.of()));
+			menu.slots.stream().filter(slot -> slot.x == TerminalMenu.DESK_PAPER_X).findFirst().orElseThrow().set(new ItemStack(ModItems.BLUEPRINT, 12));
+		});
+		this.picture("screen_blueprints");
+		if (FabricLoader.getInstance().isModLoaded("roughlyenoughitems")) {
+			check(this.context.computeOnClient(client -> ReiCheck.fill((AbstractContainerScreen<?>)client.gui.screen(), Items.CHEST)), "no recipe filled the blueprint");
+			this.context.waitTicks(5);
+			check(this.context.computeOnClient(client -> client.player.containerMenu.slots.stream().anyMatch(slot -> slot.x == TerminalMenu.DESK_RESULT_X && slot.getItem().is(Items.CHEST))), "the blueprint does not make a chest");
+		}
+
+		this.clickOn(140, 9, InputConstants.MOUSE_BUTTON_LEFT);
+		this.context.getInput().typeChars("iron pick");
+		this.context.waitTicks(3);
+		this.clickOn(TerminalMenu.LIST_X + 8, TerminalMenu.LIST_Y + 8, InputConstants.MOUSE_BUTTON_LEFT);
+		this.context.waitForScreen(AmountScreen.class);
+		this.context.getInput().typeChars("3*64/8");
+		this.context.waitTicks(3);
+		this.picture("screen_amount");
+		this.context.getInput().pressKey(InputConstants.KEY_RETURN);
+		this.context.waitForScreen(CraftingPlanScreen.class);
+		this.context.waitTicks(3);
+		this.picture("screen_plan");
+		this.press(Component.translatable("gui.bigfatmod.plan.start"));
+		this.context.waitForScreen(TerminalScreen.class);
+		this.context.waitTicks(25);
+		this.context.runOnClient(client -> client.gui.hud.toggle());
+		this.context.setScreen(() -> null);
+		this.look(1.2, 2.4, -48.5, 0, 14);
+		this.context.waitTicks(20);
+		this.context.takeScreenshot(TestScreenshotOptions.of("crafting_working").withSize(1600, 900));
+		this.look(-0.5, 3.6, -51, 0, 20);
+		this.context.waitTicks(20);
+		this.context.takeScreenshot(TestScreenshotOptions.of("crafting").withSize(1600, 900));
+		this.look(-4.5, 2.2, -50, 0, 18);
+		this.context.waitTicks(20);
+		this.context.takeScreenshot(TestScreenshotOptions.of("crafting_arms").withSize(1600, 900));
+		this.context.runOnClient(client -> client.gui.hud.toggle());
+		this.openMenu("-1 1 -43", TerminalScreen.class);
+		this.press(Component.translatable("gui.bigfatmod.jobs"));
+		this.context.waitForScreen(JobsScreen.class);
+		this.context.waitTicks(15);
+		this.picture("screen_jobs");
+		this.press(Component.translatable("gui.back"));
+		this.press(Component.translatable("gui.bigfatmod.terminal.settings"));
+		this.context.waitForScreen(TerminalSettingsScreen.class);
+		this.picture("screen_terminal_settings");
+		this.context.setScreen(() -> null);
+		this.openMenu("5 1 -43", MainframeScreen.class);
+		this.context.waitTicks(15);
+		this.picture("screen_mainframe");
+		this.openMenu("1 0 -43", DispatcherScreen.class);
+		this.picture("screen_dispatcher");
+		this.openMenu("1 1 -43", FabricatorScreen.class);
+		this.picture("screen_fabricator");
+		this.openMenu("0 1 -43", MachineTerminalScreen.class);
+		this.context.waitTicks(15);
+		this.picture("screen_machine_terminal");
+		this.context.setScreen(() -> null);
+		long made = 0;
+		for (int i = 0; i < 40 && made < 24; i++) {
+			this.context.waitTicks(20);
+			made = this.server.computeOnServer(s -> ((DriveBayBlockEntity)s.overworld().getBlockEntity(this.at("-7 0 -43"))).stock().amount(ItemVariant.of(Items.IRON_PICKAXE)));
+		}
+
+		check(made == 24, made + " of 24 pickaxes were made");
+	}
+
+	private static Entry entry(Item item, long amount) {
+		return new Entry(ItemVariant.of(item), amount);
+	}
+
+	private static ItemStack blueprint(ServerLevel level, Blueprint.Kind kind, List<Entry> results, Entry... inputs) {
+		Entry[] out = new Entry[Blueprint.OUTPUTS];
+		for (int i = 0; i < results.size(); i++) {
+			out[i] = results.get(i);
+		}
+
+		ItemStack stack = new ItemStack(ModItems.BLUEPRINT);
+		stack.set(ModComponents.BLUEPRINT, Blueprint.write(level, kind, java.util.Arrays.copyOf(inputs, Blueprint.INPUTS), out, 0));
+		return stack;
+	}
+
+	private void openMenu(String offset, Class<? extends Screen> type) {
+		BlockPos pos = this.at(offset);
+		this.context.setScreen(() -> null);
+		this.server.runCommand("tp @a %d %d %d 0 20".formatted(pos.getX(), pos.getY() + 1, pos.getZ() - 3));
+		this.server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().openMenu(s.overworld().getBlockEntity(pos) instanceof MainframeBlockEntity mainframe ? mainframe.main() : (MenuProvider)s.overworld().getBlockEntity(pos)));
+		this.context.waitForScreen(type);
+		this.context.getInput().setCursorPos(1, 1);
+		this.context.waitTicks(3);
+	}
+
+	private void picture(String name) {
+		this.context.getInput().setCursorPos(1, 1);
+		this.context.waitTicks(4);
+		this.context.runOnClient(client -> client.gui.toastManager().clear());
+		this.context.waitTick();
+		this.context.takeScreenshot(name);
+	}
+
+	private void ghost(int index, Item item) {
+		this.server.runOnServer(s -> {
+			LogisticsMenu menu = (LogisticsMenu)s.getPlayerList().getPlayers().getFirst().containerMenu;
+			for (int slot = 0; slot < menu.slots.size(); slot++) {
+				if (menu.listIndex(slot) == index) {
+					menu.setGhost(slot, ItemVariant.of(item));
+				}
+			}
+		});
+	}
+
+	private void cards(Card... cards) {
+		this.server.runOnServer(s -> {
+			for (int i = 0; i < cards.length; i++) {
+				s.getPlayerList().getPlayers().getFirst().containerMenu.getSlot(i).set(new ItemStack(cards[i].item()));
+			}
+		});
+	}
+
+	/** Clicks a place on a screen of any size. */
+	private void clickOn(int x, int y, int button) {
+		double[] cursor = this.context.computeOnClient(client -> {
+			double scale = client.getWindow().getGuiScale();
+			PanelScreen<?> screen = (PanelScreen<?>)client.gui.screen();
+			return new double[] {(screen.left() + x) * scale, (screen.top() + y) * scale};
+		});
+		this.context.getInput().setCursorPos(cursor[0], cursor[1]);
+		this.context.waitTick();
+		this.context.getInput().pressMouse(button);
+		this.context.waitTicks(3);
+	}
+
+	/** Clicks the button with these words on it or in its tooltip. */
+	private void press(Component text) {
+		double[] cursor = this.context.computeOnClient(client -> {
+			double scale = client.getWindow().getGuiScale();
+			for (var child : client.gui.screen().children()) {
+				if (child instanceof AbstractWidget widget && widget.isVisible() && (widget.getMessage().equals(text) || PanelScreen.isSideButton(client.gui.screen(), widget, text))) {
+					return new double[] {(widget.getX() + widget.getWidth() / 2.0) * scale, (widget.getY() + widget.getHeight() / 2.0) * scale};
+				}
+			}
+
+			throw new AssertionError("no button " + text);
+		});
+		this.context.getInput().setCursorPos(cursor[0], cursor[1]);
+		this.context.waitTick();
+		this.context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+		this.context.waitTicks(3);
 	}
 
 	private void screen(String offset, String picture, Class<? extends Screen> type) {

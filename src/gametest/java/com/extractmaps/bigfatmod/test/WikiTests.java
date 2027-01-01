@@ -1,5 +1,20 @@
 package com.extractmaps.bigfatmod.test;
 
+import com.extractmaps.bigfatmod.crafting.Blueprint;
+import com.extractmaps.bigfatmod.crafting.DispatcherBlockEntity;
+import com.extractmaps.bigfatmod.crafting.MainframeBlock;
+import com.extractmaps.bigfatmod.logistics.LogisticsBlockEntity;
+import com.extractmaps.bigfatmod.logistics.LogisticsMenu;
+import com.extractmaps.bigfatmod.machine.DeviceMenu;
+import com.extractmaps.bigfatmod.registry.ModComponents;
+import com.extractmaps.bigfatmod.registry.ModItems;
+import com.extractmaps.bigfatmod.storage.CellContents.Entry;
+import java.util.function.Consumer;
+import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import com.extractmaps.bigfatmod.network.NexusCoreBlock;
 import com.extractmaps.bigfatmod.network.NetworkDevice;
@@ -63,11 +78,67 @@ public class WikiTests {
 		return switch (wanted) {
 			case "WORKING" -> helper.getBlockEntity(pos, DeviceBlockEntity.class).deviceStatus() == DeviceStatus.WORKING;
 			case "ONLINE" -> helper.getBlockEntity(pos, NetworkDevice.class).isOnline();
+			case "FORMED" -> helper.getBlockState(pos).getValue(MainframeBlock.FORMED);
 			case "CORE" -> helper.getBlockState(pos).getValue(NexusCoreBlock.COMPLETE);
 			case "WATER" -> water(helper, pos) > poured;
-			default -> helper.getLevel().getBlockEntity(helper.absolutePos(pos)) instanceof Container container
+			default -> helper.getLevel().getBlockEntity(helper.absolutePos(pos)) instanceof DriveBayBlockEntity drive ? drive.stock() != null && drive.stock().amount(ItemVariant.of(item(wanted))) > 0 : helper.getLevel().getBlockEntity(helper.absolutePos(pos)) instanceof Container container
 				&& container.countItem(BuiltInRegistries.ITEM.getValue(Identifier.parse(wanted))) > 0;
 		};
+	}
+
+	private static Item item(String id) {
+		return BuiltInRegistries.ITEM.getValue(Identifier.parse(id));
+	}
+
+	private static Entry[] entries(JsonArray items, int length) {
+		Entry[] out = new Entry[length];
+		for (int i = 0; i < items.size(); i++) {
+			out[i] = items.get(i).getAsString().isEmpty() ? null : new Entry(ItemVariant.of(item(items.get(i).getAsString())), 1);
+		}
+
+		return out;
+	}
+
+	private static void each(JsonObject layout, String key, Consumer<JsonArray> use) {
+		if (layout.has(key)) {
+			layout.getAsJsonArray(key).forEach(entry -> use.accept(entry.getAsJsonArray()));
+		}
+	}
+
+	/** What a player sets in the screens: lists, blueprints and the chest button. */
+	private static void setUp(GameTestHelper helper, JsonObject layout) {
+		Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+		each(layout, "list", list -> {
+			player.snapTo(helper.absoluteVec(Vec3.atCenterOf(pos(list))));
+			LogisticsMenu menu = (LogisticsMenu)helper.getBlockEntity(pos(list), LogisticsBlockEntity.class).createMenu(1, player.getInventory(), player);
+			for (int slot = 0; slot < menu.slots.size(); slot++) {
+				if (menu.listIndex(slot) == list.get(3).getAsInt()) {
+					menu.setGhost(slot, ItemVariant.of(item(list.get(4).getAsString())));
+				}
+			}
+		});
+		each(layout, "eject", at -> helper.getBlockEntity(pos(at), DeviceBlockEntity.class).createMenu(1, player.getInventory(), player).clickMenuButton(player, DeviceMenu.BUTTON_EJECT));
+		each(layout, "blueprints", written -> {
+			ItemStack stack = new ItemStack(ModItems.BLUEPRINT);
+			stack.set(ModComponents.BLUEPRINT, Blueprint.write(helper.getLevel(), Blueprint.Kind.valueOf(written.get(3).getAsString()), entries(written.get(4).getAsJsonArray(), Blueprint.INPUTS), entries(written.get(5).getAsJsonArray(), Blueprint.OUTPUTS), 0));
+			Container papers = helper.getBlockEntity(pos(written), DispatcherBlockEntity.class).inventory();
+			int slot = 0;
+			while (!papers.getItem(slot).isEmpty()) {
+				slot++;
+			}
+
+			papers.setItem(slot, stack);
+		});
+		helper.runAtTickTime(40, () -> each(layout, "stock", stored -> {
+			try (Transaction transaction = Transaction.openOuter()) {
+				helper.getBlockEntity(pos(stored), DriveBayBlockEntity.class).stock().insert(ItemVariant.of(item(stored.get(3).getAsString())), stored.get(4).getAsInt(), transaction);
+				transaction.commit();
+			}
+		}));
+		helper.runAtTickTime(60, () -> each(layout, "order", order -> {
+			var crafting = helper.getBlockEntity(pos(order), DriveBayBlockEntity.class).network().crafting();
+			helper.assertTrue(crafting.start(crafting.plan(ItemVariant.of(item(order.get(3).getAsString())), order.get(4).getAsInt()), null), "the order did not start");
+		}));
 	}
 
 	private static void build(GameTestHelper helper, String name) {
@@ -118,6 +189,7 @@ public class WikiTests {
 				.setItem(fill.get(3).getAsInt(), new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(fill.get(4).getAsString())), fill.get(5).getAsInt()));
 		});
 
+		setUp(helper, layout);
 		List<JsonArray> checks = new ArrayList<>();
 		layout.getAsJsonArray("check").forEach(check -> checks.add(check.getAsJsonArray()));
 		Set<JsonArray> done = new HashSet<>();
@@ -220,5 +292,25 @@ public class WikiTests {
 	@GameTest(maxTicks = 200)
 	public void colouredBranches(GameTestHelper helper) {
 		build(helper, "coloured-branches");
+	}
+
+	@GameTest(maxTicks = 600)
+	public void furnaceLoop(GameTestHelper helper) {
+		build(helper, "furnace-loop");
+	}
+
+	@GameTest(maxTicks = 600)
+	public void firstCrafting(GameTestHelper helper) {
+		build(helper, "first-crafting");
+	}
+
+	@GameTest(maxTicks = 600)
+	public void machineCrafting(GameTestHelper helper) {
+		build(helper, "machine-crafting");
+	}
+
+	@GameTest(maxTicks = 600)
+	public void largeMainframe(GameTestHelper helper) {
+		build(helper, "large-mainframe");
 	}
 }

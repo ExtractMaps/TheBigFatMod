@@ -1,0 +1,35 @@
+{
+  "parent": "bigfatmod:autocrafting/root",
+  "criteria": {
+    "blueprint_terminal": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:blueprint_terminal"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:blueprint_terminal"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.autocrafting.blueprint_terminal.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.autocrafting.blueprint_terminal.description",
+      "extra": [
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.bigfatmod.autocrafting.blueprint_terminal.tip",
+          "color": "gold"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "parent": "bigfatmod:autocrafting/dispatcher",
+  "criteria": {
+    "fabricator": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:fabricator"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:fabricator"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.autocrafting.fabricator.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.autocrafting.fabricator.description",
+      "extra": [
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.bigfatmod.autocrafting.fabricator.tip",
+          "color": "gold"
+        }
+      ]
+    }
+  }
+}

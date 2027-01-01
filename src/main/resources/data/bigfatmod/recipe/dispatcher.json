@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CTC",
+    " H "
+  ],
+  "key": {
+    "C": "bigfatmod:signal_chip",
+    "H": "bigfatmod:machine_hull",
+    "T": "minecraft:crafting_table"
+  },
+  "result": {
+    "id": "bigfatmod:dispatcher"
+  }
+}

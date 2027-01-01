@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IMR",
+    "PPP"
+  ],
+  "key": {
+    "I": "#c:ingots/iron",
+    "M": "bigfatmod:memory_chip",
+    "R": "minecraft:redstone",
+    "P": "#c:plates/copper"
+  },
+  "result": {
+    "id": "bigfatmod:blank_card",
+    "count": 2
+  }
+}

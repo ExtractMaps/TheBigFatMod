@@ -1,5 +1,6 @@
 package com.extractmaps.bigfatmod.client.network;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.extractmaps.bigfatmod.client.FluidSprites;
 import com.extractmaps.bigfatmod.client.ScreenParts;
 import com.extractmaps.bigfatmod.network.NetworkState;
@@ -12,7 +13,19 @@ import com.extractmaps.bigfatmod.terminal.TerminalKind;
 import com.extractmaps.bigfatmod.terminal.TerminalMenu;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import com.extractmaps.bigfatmod.crafting.Blueprint;
+import com.extractmaps.bigfatmod.crafting.CraftingPlan;
+import com.extractmaps.bigfatmod.logistics.Ghosts;
+import com.extractmaps.bigfatmod.storage.CellFilter;
+import com.extractmaps.bigfatmod.terminal.Orders;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.core.BlockPos;
 import java.util.Locale;
 import java.util.Optional;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -42,16 +55,29 @@ public class TerminalScreen extends PanelScreen<TerminalMenu> {
 	private static final int SCROLL_WIDTH = 12;
 	private static final int KNOB_HEIGHT = 15;
 	private static final int SEARCH_WIDTH = 88;
-	private static final int MIN_ROWS = 3;
-	private static final int ESCAPE = 256;
+	private static final int MIN_ROWS = 2;
 	/** Everything that is not the list: its top, the player's slots and some room around the screen. */
 	private static final int OTHER_HEIGHT = TerminalMenu.LIST_Y + 14 + 82 + 12;
 
 	private static String lastSearch = "";
+	/** What the player ordered last, until they take it out. */
+	private static final Set<TransferVariant<?>> PINNED = new LinkedHashSet<>();
+	private static final int MAX_PINNED = 9;
+
+	static void pin(TransferVariant<?> key) {
+		PINNED.remove(key);
+		PINNED.add(key);
+		if (PINNED.size() > MAX_PINNED) {
+			PINNED.remove(PINNED.iterator().next());
+		}
+	}
+
+	private final List<Button> tabs = new ArrayList<>();
 
 	private record Shown(TransferVariant<?> key, long amount, String name, String id) {
 	}
 
+	private @Nullable Button choice;
 	private EditBox search;
 	private List<Shown> entries = List.of();
 	private int revision = -1;
@@ -74,7 +100,8 @@ public class TerminalScreen extends PanelScreen<TerminalMenu> {
 	public void init() {
 		super.init();
 		String before = this.search != null ? this.search.getValue() : TechnologySettings.searchKeep() ? lastSearch : "";
-		this.search = new EditBox(this.font, this.leftPos + WIDTH - 8 - SEARCH_WIDTH, this.topPos + 4, SEARCH_WIDTH, 12, Component.translatable("gui.bigfatmod.terminal.search"));
+		int searchWidth = Math.min(SEARCH_WIDTH, WIDTH - 22 - this.font.width(this.title));
+		this.search = new EditBox(this.font, this.leftPos + WIDTH - 8 - searchWidth, this.topPos + 4, searchWidth, 12, Component.translatable("gui.bigfatmod.terminal.search"));
 		this.search.setHint(Component.translatable("gui.bigfatmod.terminal.search").withStyle(EditBox.SEARCH_HINT_STYLE));
 		this.search.setMaxLength(50);
 		this.search.setValue(before);
@@ -110,6 +137,7 @@ public class TerminalScreen extends PanelScreen<TerminalMenu> {
 				case ALL -> Items.ENDER_EYE;
 				case ITEMS -> Items.APPLE;
 				case FLUIDS -> Items.WATER_BUCKET;
+				case CRAFTABLE -> Items.CRAFTING_TABLE;
 			}),
 			() -> Component.translatable("gui.bigfatmod.terminal.shows." + TechnologySettings.shows().name().toLowerCase(Locale.ROOT)),
 			() -> {
@@ -117,6 +145,39 @@ public class TerminalScreen extends PanelScreen<TerminalMenu> {
 				this.sortEntries();
 			}
 		);
+		if (this.menu.kind().isInNetwork()) {
+			y += 44;
+			this.addSideButton(y, Component.empty(), () -> new ItemStack(ModBlocks.MAINFRAME_MONITOR), () -> Component.translatable("gui.bigfatmod.jobs"), () -> this.minecraft.gui.setScreen(new JobsScreen(this)));
+			this.addSideButton(
+				y + 22, Component.empty(), () -> new ItemStack(Items.COMPARATOR), () -> Component.translatable("gui.bigfatmod.terminal.settings"),
+				() -> this.minecraft.gui.setScreen(new TerminalSettingsScreen(this))
+			);
+		}
+
+		this.tabs.clear();
+		if (this.menu.kind() == TerminalKind.BLUEPRINT) {
+			this.addSideButton(y + 44, Component.empty(), () -> new ItemStack(Items.LAVA_BUCKET), () -> Component.translatable("gui.bigfatmod.blueprint.clear"), () -> this.press(TerminalMenu.BUTTON_CLEAR));
+			int top = this.topPos + this.menu.listBottom() + 3;
+			for (Blueprint.Kind kind : Blueprint.Kind.values()) {
+				Button tab = Button.builder(Component.translatable("gui.bigfatmod.blueprint.tab." + kind.getSerializedName()), pressed -> this.press(TerminalMenu.BUTTON_KIND + kind.ordinal()))
+					.bounds(this.leftPos + 7 + kind.ordinal() * 45, top, 44, 14)
+					.build();
+				tab.setTooltip(Tooltip.create(Component.translatable("gui.bigfatmod.blueprint." + kind.getSerializedName() + ".hint")));
+				this.tabs.add(this.addRenderableWidget(tab));
+			}
+
+			int desk = this.topPos + this.menu.listBottom() + TerminalMenu.DESK_Y;
+			this.addRenderableWidget(
+				Button.builder(Component.translatable("gui.bigfatmod.blueprint.write"), pressed -> this.press(TerminalMenu.BUTTON_WRITE))
+					.bounds(this.leftPos + TerminalMenu.DESK_PAPER_X - 12, desk + 18, 40, 16)
+					.build()
+			);
+			this.choice = this.addRenderableWidget(
+				Button.builder(Component.translatable("gui.bigfatmod.blueprint.next"), pressed -> this.press(TerminalMenu.BUTTON_CHOICE)).bounds(this.leftPos + 30, desk + 38, 60, 16).build()
+			);
+			this.updateTabs();
+		}
+
 		if (this.menu.kind() == TerminalKind.CRAFTING) {
 			this.addSideButton(y + 44, Component.empty(), () -> new ItemStack(ModBlocks.DRIVE_BAY), () -> Component.translatable("gui.bigfatmod.terminal.empty_grid"), () -> this.press(0));
 		}
@@ -128,9 +189,25 @@ public class TerminalScreen extends PanelScreen<TerminalMenu> {
 		return values[(now.ordinal() + 1) % values.length];
 	}
 
+	private void updateTabs() {
+		for (int i = 0; i < this.tabs.size(); i++) {
+			this.tabs.get(i).active = this.menu.deskKind().ordinal() != i;
+		}
+
+		if (this.choice != null) {
+			this.choice.setVisible(this.menu.deskKind() == Blueprint.Kind.STONECUTTING);
+		}
+	}
+
+	@Override
+	protected boolean canSetAmount(int slot) {
+		return this.menu.isDeskSlot(slot) && this.menu.deskKind() == Blueprint.Kind.MACHINE;
+	}
+
 	@Override
 	protected void containerTick() {
 		super.containerTick();
+		this.updateTabs();
 		// Things would jump away from under the mouse while the player is taking a lot of them.
 		if (this.revision != this.menu.revision()) {
 			if (this.minecraft.hasShiftDown() && !this.entries.isEmpty()) {
@@ -151,7 +228,14 @@ public class TerminalScreen extends PanelScreen<TerminalMenu> {
 		String[] words = this.search.getValue().toLowerCase(Locale.ROOT).strip().split("\\s+");
 		Shows shows = TechnologySettings.shows();
 		List<Shown> found = new ArrayList<>();
-		this.menu.shown().forEach((key, amount) -> {
+		CellFilter filter = this.menu.filter();
+		Map<TransferVariant<?>, Long> all = new HashMap<>(this.menu.shown());
+		this.menu.craftable().forEach(key -> all.putIfAbsent(key, 0L));
+		all.forEach((key, amount) -> {
+			if (!filter.allows(key, false) || shows == Shows.CRAFTABLE && !this.menu.craftable().contains(key)) {
+				return;
+			}
+
 			if (shows == Shows.ITEMS && !(key instanceof ItemVariant) || shows == Shows.FLUIDS && !(key instanceof FluidVariant)) {
 				return;
 			}
@@ -167,11 +251,12 @@ public class TerminalScreen extends PanelScreen<TerminalMenu> {
 			found.add(entry);
 		});
 		Comparator<Shown> byName = Comparator.comparing(Shown::name).thenComparing(Shown::id);
-		found.sort(switch (TechnologySettings.sort()) {
+		Comparator<Shown> order = switch (TechnologySettings.sort()) {
 			case NAME -> byName;
 			case AMOUNT -> Comparator.<Shown>comparingLong(entry -> -entry.amount / Keys.unit(entry.key)).thenComparing(byName);
 			case MOD -> Comparator.<Shown, String>comparing(entry -> entry.id.substring(0, entry.id.indexOf(':'))).thenComparing(byName);
-		});
+		};
+		found.sort(TechnologySettings.pinOrders() ? Comparator.<Shown, Boolean>comparing(entry -> !PINNED.contains(entry.key)).thenComparing(order) : order);
 		this.entries = found;
 		this.scrollTo(this.scrolled);
 	}
@@ -247,13 +332,39 @@ public class TerminalScreen extends PanelScreen<TerminalMenu> {
 
 		this.setFocused(null);
 		this.clickedList = true;
-		if (event.isLeftMouse() || event.isRightMouse()) {
-			Shown entry = this.entryAt(event.x(), event.y());
+		Shown entry = this.entryAt(event.x(), event.y());
+		if (entry != null && this.menu.craftable().contains(entry.key) && (event.isMiddleMouse() || entry.amount == 0 && this.menu.getCarried().isEmpty())) {
+			this.clickedList = false;
+			this.askHowMany(entry);
+		} else if (event.isLeftMouse() || event.isRightMouse()) {
+			if (entry != null && this.menu.getCarried().isEmpty()) {
+				PINNED.remove(entry.key);
+			}
+
 			TerminalMenu.Action action = event.hasShiftDown() ? TerminalMenu.Action.SHIFT : event.isRightMouse() ? TerminalMenu.Action.RIGHT : TerminalMenu.Action.LEFT;
 			ClientPlayNetworking.send(new TerminalMenu.Click(this.menu.containerId, action, Optional.ofNullable(entry).map(Shown::key)));
 		}
 
 		return true;
+	}
+
+	private void askHowMany(Shown entry) {
+		this.minecraft.gui.setScreen(
+			new AmountScreen(
+				this, Component.translatable("gui.bigfatmod.amount.order"), Ghosts.show(Ghosts.entry(entry.key, 1)), 1, 1, CraftingPlan.MAX_ORDER, new int[] {1, 10, 64},
+				Component.translatable("gui.bigfatmod.amount.next"),
+				number -> ClientPlayNetworking.send(new Orders.Order(this.menu.containerId, Orders.Ask.PLAN, Optional.of(entry.key), number * Keys.unit(entry.key), BlockPos.ZERO))
+			)
+		);
+	}
+
+	/** The answer to an order. */
+	public static void receive(Minecraft minecraft, Orders.Plan plan) {
+		if (minecraft.gui.screen() instanceof CraftingPlanScreen screen) {
+			screen.receive(plan);
+		} else if (minecraft.gui.screen() instanceof TerminalScreen terminal && terminal.menu.containerId == plan.menu()) {
+			minecraft.gui.setScreen(new CraftingPlanScreen(terminal, plan));
+		}
 	}
 
 	@Override
@@ -270,7 +381,7 @@ public class TerminalScreen extends PanelScreen<TerminalMenu> {
 	/** While the player types, keys such as E must not close the screen. */
 	@Override
 	public boolean keyPressed(KeyEvent event) {
-		return event.key() != ESCAPE && this.search.canConsumeInput() ? this.search.keyPressed(event) || true : super.keyPressed(event);
+		return event.key() != InputConstants.KEY_ESCAPE && this.search.canConsumeInput() ? this.search.keyPressed(event) || true : super.keyPressed(event);
 	}
 
 	// Drawing.
@@ -291,6 +402,8 @@ public class TerminalScreen extends PanelScreen<TerminalMenu> {
 		graphics.blitSprite(GuiPipeline.TEXTURED, hidden == 0 ? SCROLLER_OFF : SCROLLER, x + SCROLL_X, y + knob, SCROLL_WIDTH, KNOB_HEIGHT);
 		if (this.menu.kind() == TerminalKind.CRAFTING) {
 			ScreenParts.drawArrow(graphics, x + 86, this.topPos + this.menu.listBottom() + 23, 24, 0.0F);
+		} else if (this.menu.kind() == TerminalKind.BLUEPRINT) {
+			ScreenParts.drawArrow(graphics, x + 67, this.topPos + this.menu.listBottom() + TerminalMenu.DESK_Y + 19, 24, 0.0F);
 		}
 	}
 
@@ -330,7 +443,14 @@ public class TerminalScreen extends PanelScreen<TerminalMenu> {
 			graphics.blitSprite(GuiPipeline.TEXTURED, FluidSprites.sprite(fluid.getFluid()), x, y, 16, 16, FluidSprites.color(fluid.getFluid()));
 		}
 
-		ScreenParts.drawAmount(graphics, this.font, amount(entry), x, y);
+		boolean craftable = this.menu.craftable().contains(entry.key);
+		if (craftable && entry.amount > 0) {
+			// A plus in the corner of what can also be ordered.
+			graphics.fill(x, y + 2, x + 5, y + 3, 0xFF57A639);
+			graphics.fill(x + 2, y, x + 3, y + 5, 0xFF57A639);
+		}
+
+		ScreenParts.drawAmount(graphics, this.font, entry.amount == 0 && craftable ? Component.translatable("gui.bigfatmod.terminal.craft").getString() : amount(entry), x, y);
 	}
 
 	private static String amount(Shown entry) {
@@ -358,6 +478,10 @@ public class TerminalScreen extends PanelScreen<TerminalMenu> {
 		List<Component> lines = new ArrayList<>(entry.key instanceof ItemVariant item ? getTooltipFromItem(this.minecraft, item.toStack()) : List.of(Keys.name(entry.key)));
 		String text = entry.key instanceof FluidVariant ? String.format(Locale.ROOT, "%,.2f", (double)entry.amount / Keys.unit(entry.key)) : String.format(Locale.ROOT, "%,d", entry.amount);
 		lines.add(Component.translatable("gui.bigfatmod.terminal.stored" + (entry.key instanceof FluidVariant ? ".buckets" : ""), text).withStyle(ChatFormatting.GRAY));
+		if (this.menu.craftable().contains(entry.key)) {
+			lines.add(Component.translatable("gui.bigfatmod.terminal.order" + (entry.amount == 0 ? ".first" : "")).withStyle(ChatFormatting.GREEN));
+		}
+
 		graphics.setComponentTooltipForNextFrame(this.font, lines, graphics.mouseX(), graphics.mouseY());
 	}
 }

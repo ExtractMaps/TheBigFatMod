@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GNG",
+    "III"
+  ],
+  "key": {
+    "G": "minecraft:glass",
+    "N": "#c:dusts/nexite",
+    "I": "#c:ingots/iron"
+  },
+  "result": {
+    "id": "bigfatmod:blueprint",
+    "count": 2
+  }
+}

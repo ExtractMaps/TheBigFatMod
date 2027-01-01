@@ -1,0 +1,35 @@
+{
+  "parent": "bigfatmod:network/nexus_terminal",
+  "criteria": {
+    "importer": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:importer"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:importer"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.network.importer.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.network.importer.description",
+      "extra": [
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.bigfatmod.network.importer.tip",
+          "color": "gold"
+        }
+      ]
+    }
+  }
+}

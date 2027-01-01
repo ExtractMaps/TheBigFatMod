@@ -1,0 +1,38 @@
+{
+  "parent": "bigfatmod:autocrafting/mainframe",
+  "criteria": {
+    "any": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "bigfatmod:mainframe_memory_64k",
+              "bigfatmod:mainframe_memory_256k"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:mainframe_memory_64k"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.autocrafting.large_memory.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.autocrafting.large_memory.description",
+      "extra": [
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.bigfatmod.autocrafting.large_memory.tip",
+          "color": "gold"
+        }
+      ]
+    }
+  }
+}

@@ -23,12 +23,16 @@ public record CellFilter(List<TransferVariant<?>> keys, boolean except) {
 		keys = List.copyOf(keys);
 	}
 
-	public boolean allows(TransferVariant<?> key) {
-		return this.keys.isEmpty() || this.keys.contains(key) != this.except;
+	public boolean allows(TransferVariant<?> key, boolean anyState) {
+		return this.keys.isEmpty() || this.lists(key, anyState) != this.except;
 	}
 
 	/** Whether this cell is meant for the key, so that it goes here before any other cell. */
-	public boolean wants(TransferVariant<?> key) {
-		return !this.except && this.keys.contains(key);
+	public boolean wants(TransferVariant<?> key, boolean anyState) {
+		return !this.except && this.lists(key, anyState);
+	}
+
+	private boolean lists(TransferVariant<?> key, boolean anyState) {
+		return this.keys.stream().anyMatch(listed -> Keys.same(listed, key, anyState));
 	}
 }

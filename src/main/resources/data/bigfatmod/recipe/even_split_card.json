@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "bigfatmod:blank_card",
+    "minecraft:repeater"
+  ],
+  "result": {
+    "id": "bigfatmod:even_split_card"
+  }
+}

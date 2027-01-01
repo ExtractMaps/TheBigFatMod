@@ -1,0 +1,28 @@
+{
+  "parent": "bigfatmod:network/importer",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:speed_card"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.network.card.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.network.card.description",
+      "extra": [
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.bigfatmod.network.card.tip",
+          "color": "gold"
+        }
+      ]
+    }
+  }
+}

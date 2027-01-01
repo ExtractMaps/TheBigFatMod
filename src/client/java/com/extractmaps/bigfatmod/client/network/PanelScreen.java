@@ -1,6 +1,13 @@
 package com.extractmaps.bigfatmod.client.network;
 
 import com.extractmaps.bigfatmod.client.ScreenParts;
+import com.extractmaps.bigfatmod.logistics.Ghosts;
+import com.extractmaps.bigfatmod.logistics.LogisticsBlockEntity;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
+import net.minecraft.world.item.Items;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
@@ -46,6 +53,46 @@ public abstract class PanelScreen<T extends AbstractContainerMenu> extends Abstr
 		button.setTooltip(Tooltip.create(tooltip.get()));
 	}
 
+	/** Whether it is one of the buttons beside the panel, with this tooltip. */
+	public static boolean isSideButton(Screen screen, Object button, Component tooltip) {
+		return screen instanceof PanelScreen<?> panel && panel.sideButtons.stream().anyMatch(side -> side.button == button && side.tooltip.get().equals(tooltip));
+	}
+
+	/** Whether a middle click on a ghost slot asks for an amount. */
+	protected boolean canSetAmount(int slot) {
+		return false;
+	}
+
+	protected void send(int what, long number) {
+		ClientPlayNetworking.send(new Ghosts.SetNumber(this.menu.containerId, what, number));
+	}
+
+	protected void askPriority(long now, int what) {
+		this.minecraft.gui.setScreen(
+			new AmountScreen(
+				this, Component.translatable("gui.bigfatmod.priority.title"), new ItemStack(Items.LADDER), now, -LogisticsBlockEntity.MAX_PRIORITY, LogisticsBlockEntity.MAX_PRIORITY,
+				new int[] {1, 5, 10}, Component.translatable("gui.done"), number -> this.send(what, number)
+			)
+		);
+	}
+
+	@Override
+	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+		SlotWidget hovered = event.isMiddleMouse() ? this.getHoveredSlot() : null;
+		if (hovered == null || !(hovered.slot() instanceof Ghosts.GhostSlot slot) || !slot.hasItem() || !this.canSetAmount(slot.index)) {
+			return super.mouseClicked(event, doubleClick);
+		}
+
+		ItemStack shown = slot.getItem();
+		this.minecraft.gui.setScreen(
+			new AmountScreen(
+				this, Component.translatable("gui.bigfatmod.amount"), shown.copyWithCount(1), shown.getCount(), 0, Ghosts.MAX_AMOUNT, new int[] {1, 10, 64},
+				Component.translatable("gui.done"), number -> this.send(slot.index, number)
+			)
+		);
+		return true;
+	}
+
 	protected void press(int id) {
 		this.minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId, id);
 	}
@@ -53,6 +100,15 @@ public abstract class PanelScreen<T extends AbstractContainerMenu> extends Abstr
 	/** How many buttons stand to the left of the panel, for what other mods draw there. */
 	public int sideButtonsBottom() {
 		return this.sideButtons.stream().mapToInt(button -> button.y + BUTTON_SIZE).max().orElse(0);
+	}
+
+	/** How far the slots beside the panel reach down, or 0 if there are none. */
+	public int sideSlotsBottom() {
+		return this.menu.slots.stream().filter(slot -> slot.x >= this.imageWidth).mapToInt(slot -> slot.y + 21).max().orElse(0);
+	}
+
+	public int right() {
+		return this.leftPos + this.imageWidth;
 	}
 
 	public int left() {
@@ -75,7 +131,27 @@ public abstract class PanelScreen<T extends AbstractContainerMenu> extends Abstr
 	public void extractBackground(GuiGraphicsExtractor graphics) {
 		super.extractBackground(graphics);
 		ScreenParts.drawPanel(graphics, this.leftPos, this.topPos, this.imageWidth, this.imageHeight);
+		// Slots for cards stand on a small panel of their own.
+		int sideX = 0;
+		int sideTop = Integer.MAX_VALUE;
+		int sideBottom = 0;
 		for (Slot slot : this.menu.slots) {
+			if (slot.x >= this.imageWidth) {
+				sideX = slot.x;
+				sideTop = Math.min(sideTop, slot.y);
+				sideBottom = Math.max(sideBottom, slot.y + 16);
+			}
+		}
+
+		if (sideBottom > 0) {
+			ScreenParts.drawPanel(graphics, this.leftPos + sideX - 5, this.topPos + sideTop - 5, 26, sideBottom - sideTop + 10);
+		}
+
+		for (Slot slot : this.menu.slots) {
+			if (!slot.isActive()) {
+				continue;
+			}
+
 			ScreenParts.drawSlot(graphics, this.leftPos + slot.x, this.topPos + slot.y, false);
 		}
 	}

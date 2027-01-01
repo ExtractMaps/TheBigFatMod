@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "bigfatmod:mainframe_unit",
+    "bigfatmod:storage_core_4k"
+  ],
+  "result": {
+    "id": "bigfatmod:mainframe_memory_4k"
+  }
+}

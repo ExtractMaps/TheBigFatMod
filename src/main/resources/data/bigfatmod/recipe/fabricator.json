@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GTG",
+    "SHR"
+  ],
+  "key": {
+    "G": "minecraft:glass",
+    "T": "minecraft:crafting_table",
+    "S": "bigfatmod:sender_core",
+    "R": "bigfatmod:receiver_core",
+    "H": "bigfatmod:machine_hull"
+  },
+  "result": {
+    "id": "bigfatmod:fabricator"
+  }
+}

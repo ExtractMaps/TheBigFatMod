@@ -18,6 +18,8 @@ import org.jspecify.annotations.Nullable;
 class MachineDisplay extends BasicDisplay {
 	private final MachineRecipe.Kind kind;
 	final int time;
+	/** Which inputs are needed but not used up. */
+	final List<Boolean> kept;
 
 	MachineDisplay(MachineRecipe.Kind kind, RecipeHolder<MachineRecipe> holder) {
 		super(
@@ -27,6 +29,7 @@ class MachineDisplay extends BasicDisplay {
 		);
 		this.kind = kind;
 		this.time = holder.value().time();
+		this.kept = holder.value().ingredients().stream().map(CountedIngredient::isKept).toList();
 	}
 
 	@SuppressWarnings("deprecation")

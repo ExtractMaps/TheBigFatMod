@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "bigfatmod:block/mainframe_memory_256k_joined_on"
+  }
+}

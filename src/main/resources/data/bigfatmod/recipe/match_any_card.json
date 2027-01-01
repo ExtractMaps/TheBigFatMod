@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "bigfatmod:blank_card",
+    "#minecraft:wool"
+  ],
+  "result": {
+    "id": "bigfatmod:match_any_card"
+  }
+}

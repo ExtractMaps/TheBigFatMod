@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "bigfatmod:light_panel",
+    "bigfatmod:quantum_chip",
+    "bigfatmod:dispatcher"
+  ],
+  "result": {
+    "id": "bigfatmod:machine_terminal"
+  }
+}

@@ -1,5 +1,6 @@
 package com.extractmaps.bigfatmod.terminal;
 
+import com.extractmaps.bigfatmod.crafting.Crafting;
 import com.extractmaps.bigfatmod.network.NetworkState;
 import com.extractmaps.bigfatmod.storage.Stock;
 import net.minecraft.world.entity.player.Player;
@@ -16,6 +17,11 @@ public interface TerminalHost {
 	boolean pay();
 
 	boolean stillValid(Player player);
+
+	/** What the network can make, or null. */
+	default @Nullable Crafting crafting() {
+		return null;
+	}
 
 	/** From 0 to 1000 for a terminal that runs on its own charge, or -1. */
 	default int charge() {

@@ -55,7 +55,9 @@ public class TechnologySettings implements Supplier<List<Map<String, Object>>> {
 	public enum Shows {
 		ALL,
 		ITEMS,
-		FLUIDS
+		FLUIDS,
+		/** What there is a blueprint for. */
+		CRAFTABLE
 	}
 
 	private static class Values {
@@ -69,6 +71,8 @@ public class TechnologySettings implements Supplier<List<Map<String, Object>>> {
 		GridSize gridSize = GridSize.MEDIUM;
 		Sort sort = Sort.AMOUNT;
 		Shows shows = Shows.ALL;
+		boolean pinOrders = true;
+		boolean closeAfterOrder;
 	}
 
 	private static Values values = load();
@@ -107,6 +111,15 @@ public class TechnologySettings implements Supplier<List<Map<String, Object>>> {
 		return values.searchKeep;
 	}
 
+	/** Whether what the player ordered stays at the top of the list. */
+	public static boolean pinOrders() {
+		return values.pinOrders;
+	}
+
+	public static boolean closeAfterOrder() {
+		return values.closeAfterOrder;
+	}
+
 	public static int maxRows() {
 		return values.gridSize.rows;
 	}
@@ -138,9 +151,16 @@ public class TechnologySettings implements Supplier<List<Map<String, Object>>> {
 			setting("terminals", "search_focus", "switch", List.of(), () -> values.searchFocus, value -> values.searchFocus = (Boolean)value),
 			setting("terminals", "search_keep", "switch", List.of(), () -> values.searchKeep, value -> values.searchKeep = (Boolean)value),
 			choice("terminals", "grid_size", GridSize.values(), () -> values.gridSize, value -> values.gridSize = value),
+			setting("terminals", "pin_orders", "switch", List.of(), () -> values.pinOrders, value -> values.pinOrders = (Boolean)value),
+			setting("terminals", "close_after_order", "switch", List.of(), () -> values.closeAfterOrder, value -> values.closeAfterOrder = (Boolean)value),
 			setting("help", "tips", "switch", List.of(), () -> values.tips, value -> values.tips = (Boolean)value),
 			setting("help", "low_power", "switch", List.of(), () -> values.lowPower, value -> values.lowPower = (Boolean)value)
 		);
+	}
+
+	/** The ones that a terminal shows itself. */
+	public static List<Map<String, Object>> forTerminals() {
+		return new TechnologySettings().get().stream().filter(setting -> setting.get("group").equals(TEXT + "group.terminals") || setting.get("label").equals(TEXT + "numbers")).toList();
 	}
 
 	private static <T extends Enum<T>> Map<String, Object> choice(String group, String name, T[] options, Supplier<T> get, Consumer<T> set) {

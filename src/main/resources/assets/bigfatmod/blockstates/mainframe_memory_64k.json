@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "facing=north,formed=false,lit=false": {
+      "model": "bigfatmod:block/mainframe_memory_64k"
+    },
+    "facing=east,formed=false,lit=false": {
+      "model": "bigfatmod:block/mainframe_memory_64k",
+      "y": 90
+    },
+    "facing=south,formed=false,lit=false": {
+      "model": "bigfatmod:block/mainframe_memory_64k",
+      "y": 180
+    },
+    "facing=west,formed=false,lit=false": {
+      "model": "bigfatmod:block/mainframe_memory_64k",
+      "y": 270
+    },
+    "facing=north,formed=false,lit=true": {
+      "model": "bigfatmod:block/mainframe_memory_64k_on"
+    },
+    "facing=east,formed=false,lit=true": {
+      "model": "bigfatmod:block/mainframe_memory_64k_on",
+      "y": 90
+    },
+    "facing=south,formed=false,lit=true": {
+      "model": "bigfatmod:block/mainframe_memory_64k_on",
+      "y": 180
+    },
+    "facing=west,formed=false,lit=true": {
+      "model": "bigfatmod:block/mainframe_memory_64k_on",
+      "y": 270
+    },
+    "facing=north,formed=true,lit=false": {
+      "model": "bigfatmod:block/mainframe_memory_64k_joined"
+    },
+    "facing=east,formed=true,lit=false": {
+      "model": "bigfatmod:block/mainframe_memory_64k_joined",
+      "y": 90
+    },
+    "facing=south,formed=true,lit=false": {
+      "model": "bigfatmod:block/mainframe_memory_64k_joined",
+      "y": 180
+    },
+    "facing=west,formed=true,lit=false": {
+      "model": "bigfatmod:block/mainframe_memory_64k_joined",
+      "y": 270
+    },
+    "facing=north,formed=true,lit=true": {
+      "model": "bigfatmod:block/mainframe_memory_64k_joined_on"
+    },
+    "facing=east,formed=true,lit=true": {
+      "model": "bigfatmod:block/mainframe_memory_64k_joined_on",
+      "y": 90
+    },
+    "facing=south,formed=true,lit=true": {
+      "model": "bigfatmod:block/mainframe_memory_64k_joined_on",
+      "y": 180
+    },
+    "facing=west,formed=true,lit=true": {
+      "model": "bigfatmod:block/mainframe_memory_64k_joined_on",
+      "y": 270
+    }
+  }
+}

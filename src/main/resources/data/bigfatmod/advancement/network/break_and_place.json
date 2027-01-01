@@ -1,0 +1,45 @@
+{
+  "parent": "bigfatmod:network/importer",
+  "criteria": {
+    "breaker_panel": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:breaker_panel"
+          }
+        ]
+      }
+    },
+    "placer_panel": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:placer_panel"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:breaker_panel"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.network.break_and_place.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.network.break_and_place.description",
+      "extra": [
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.bigfatmod.network.break_and_place.tip",
+          "color": "gold"
+        }
+      ]
+    }
+  }
+}

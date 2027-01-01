@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "#bigfatmod:network_cables",
+    "minecraft:redstone",
+    "minecraft:lever"
+  ],
+  "result": {
+    "id": "bigfatmod:switch_cable"
+  }
+}

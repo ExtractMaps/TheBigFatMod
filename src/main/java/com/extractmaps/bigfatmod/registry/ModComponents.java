@@ -1,6 +1,9 @@
 package com.extractmaps.bigfatmod.registry;
 
 import com.extractmaps.bigfatmod.BigFatMod;
+import com.extractmaps.bigfatmod.card.Card;
+import com.extractmaps.bigfatmod.card.SettingsCardItem;
+import com.extractmaps.bigfatmod.crafting.Blueprint;
 import com.extractmaps.bigfatmod.storage.CellContents;
 import com.extractmaps.bigfatmod.storage.CellFilter;
 import java.util.List;
@@ -51,6 +54,25 @@ public final class ModComponents {
 		BuiltInRegistries.DATA_COMPONENT_TYPE,
 		BigFatMod.id("cover"),
 		DataComponentType.<BlockState>builder().persistent(BlockState.CODEC).networkSynchronized(Block.BLOCK_STATE_REGISTRY_STREAM_CODEC).build()
+	);
+
+	/** The upgrade cards in a cell. */
+	public static final DataComponentType<List<Card>> CARDS = Registry.register(
+		BuiltInRegistries.DATA_COMPONENT_TYPE,
+		BigFatMod.id("cards"),
+		DataComponentType.<List<Card>>builder().persistent(Card.CODEC.listOf()).networkSynchronized(Card.STREAM_CODEC.apply(ByteBufCodecs.list())).build()
+	);
+	/** What to craft, on a blueprint that is not blank. */
+	public static final DataComponentType<Blueprint> BLUEPRINT = Registry.register(
+		BuiltInRegistries.DATA_COMPONENT_TYPE,
+		BigFatMod.id("blueprint"),
+		DataComponentType.<Blueprint>builder().persistent(Blueprint.CODEC).networkSynchronized(Blueprint.STREAM_CODEC).build()
+	);
+	/** The settings on a settings card. */
+	public static final DataComponentType<SettingsCardItem.Settings> SETTINGS = Registry.register(
+		BuiltInRegistries.DATA_COMPONENT_TYPE,
+		BigFatMod.id("settings"),
+		DataComponentType.<SettingsCardItem.Settings>builder().persistent(SettingsCardItem.Settings.CODEC).networkSynchronized(SettingsCardItem.Settings.STREAM_CODEC).build()
 	);
 
 	private ModComponents() {

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "bigfatmod:mainframe_unit",
+    "bigfatmod:signal_chip",
+    "bigfatmod:quantum_chip"
+  ],
+  "result": {
+    "id": "bigfatmod:mainframe_processor"
+  }
+}

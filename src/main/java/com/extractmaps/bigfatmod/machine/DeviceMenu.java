@@ -1,5 +1,7 @@
 package com.extractmaps.bigfatmod.machine;
 
+import com.extractmaps.bigfatmod.card.Card;
+import com.extractmaps.bigfatmod.card.CardSlots;
 import java.util.List;
 import java.util.stream.IntStream;
 import net.minecraft.world.Container;
@@ -50,6 +52,9 @@ public class DeviceMenu extends AbstractContainerMenu {
 	public static final int BUTTON_WHAT = 3;
 	/** Can be divided evenly by any small number of recipes, so that none comes up twice in a row. */
 	static final int CHOICES = 60;
+	public static final int CARD_SLOTS = 3;
+	/** To the right of the panel. */
+	private static final int CARD_X = 181;
 	public static final int SLOT_Y = 44;
 	public static final int OUTPUT_X = 134;
 	/** The nine slots of a laser drill. */
@@ -103,6 +108,13 @@ public class DeviceMenu extends AbstractContainerMenu {
 		}
 
 		this.addStandardInventorySlots(inventory, 8, 84 + extraHeight(device));
+		if (device.takesCards()) {
+			CardSlots cards = entity == null ? new CardSlots(CARD_SLOTS, DeviceBlockEntity.CARDS, () -> { }) : entity.cards;
+			for (int i = 0; i < CARD_SLOTS; i++) {
+				this.addSlot(cards.slot(i, CARD_X, 8 + i * 18));
+			}
+		}
+
 		this.addDataSlots(data);
 	}
 
@@ -179,6 +191,11 @@ public class DeviceMenu extends AbstractContainerMenu {
 		return this.value(Value.EJECT) != 0;
 	}
 
+	/** The slots for cards come last. */
+	public int cardSlots() {
+		return this.device.takesCards() ? CARD_SLOTS : 0;
+	}
+
 	@Override
 	public boolean clickMenuButton(Player player, int button) {
 		return this.entity != null && this.entity.pressButton(button);
@@ -202,7 +219,11 @@ public class DeviceMenu extends AbstractContainerMenu {
 		int hotbarStart = inventoryStart + 27;
 		int end = hotbarStart + 9;
 		boolean moved;
-		if (slotIndex < inventoryStart) {
+		if (slotIndex >= end) {
+			moved = this.moveItemStackTo(stack, inventoryStart, end, true);
+		} else if (slotIndex >= inventoryStart && this.device.takesCards() && Card.of(stack) != null) {
+			moved = this.moveItemStackTo(stack, end, this.slots.size(), false);
+		} else if (slotIndex < inventoryStart) {
 			moved = this.moveItemStackTo(stack, inventoryStart, end, slotIndex >= this.device.inputs());
 		} else if (this.device.accepts(this.level, stack)) {
 			moved = this.moveItemStackTo(stack, 0, this.device.inputs(), false);

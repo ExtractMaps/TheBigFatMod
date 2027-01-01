@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GSG",
+    " H ",
+    " T "
+  ],
+  "key": {
+    "G": "minecraft:glass",
+    "S": "bigfatmod:sender_core",
+    "T": "bigfatmod:receiver_core",
+    "H": "bigfatmod:machine_hull"
+  },
+  "result": {
+    "id": "bigfatmod:interface"
+  }
+}

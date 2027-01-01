@@ -1,6 +1,10 @@
 package com.extractmaps.bigfatmod.registry;
 
 import com.extractmaps.bigfatmod.BigFatMod;
+import com.extractmaps.bigfatmod.card.Card;
+import com.extractmaps.bigfatmod.card.CardItem;
+import com.extractmaps.bigfatmod.card.SettingsCardItem;
+import com.extractmaps.bigfatmod.crafting.BlueprintItem;
 import com.extractmaps.bigfatmod.crystal.LinkedSingularityItem;
 import com.extractmaps.bigfatmod.gen.MeteorCompassItem;
 import com.extractmaps.bigfatmod.machine.BatteryItem;
@@ -9,6 +13,7 @@ import com.extractmaps.bigfatmod.storage.CellItem;
 import com.extractmaps.bigfatmod.terminal.PortableCellItem;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -153,6 +158,44 @@ public final class ModItems {
 	public static final Map<Integer, Item> ITEM_CELLS = sizes("item_cell_", size -> p -> new CellItem(size, false, List.of(() -> ModItems.CELL_SHELL, () -> ModItems.STORAGE_CORES.get(size)), p), 1);
 	public static final Map<Integer, Item> FLUID_CELLS = sizes("fluid_cell_", size -> p -> new CellItem(size, true, List.of(() -> ModItems.FLUID_CELL_SHELL, () -> ModItems.STORAGE_CORES.get(size)), p), 1);
 	public static final Map<Integer, Item> PORTABLE_CELLS = sizes("portable_cell_", size -> p -> new PortableCellItem(size, p), 1);
+
+	public static final Item IMPORTER = block("importer", ModBlocks.IMPORTER);
+	public static final Item EXPORTER = block("exporter", ModBlocks.EXPORTER);
+	public static final Item STORAGE_LINK = block("storage_link", ModBlocks.STORAGE_LINK);
+	public static final Item INTERFACE = block("interface", ModBlocks.INTERFACE);
+	public static final Item INTERFACE_PANEL = block("interface_panel", ModBlocks.INTERFACE_PANEL);
+	/** Its enchantments do what they do on a pickaxe. */
+	public static final Item BREAKER_PANEL = register(
+		"breaker_panel", p -> new BlockItem(ModBlocks.BREAKER_PANEL, p), new Item.Properties().useBlockDescriptionPrefix().enchantable(10)
+	);
+	public static final Item PLACER_PANEL = block("placer_panel", ModBlocks.PLACER_PANEL);
+	public static final Item LEVEL_SENSOR = block("level_sensor", ModBlocks.LEVEL_SENSOR);
+	public static final Item SWITCH_CABLE = block("switch_cable", ModBlocks.SWITCH_CABLE);
+	public static final Item BLUEPRINT = register("blueprint", BlueprintItem::new, new Item.Properties());
+	public static final Item BLUEPRINT_TERMINAL = block("blueprint_terminal", ModBlocks.BLUEPRINT_TERMINAL);
+	public static final Item DISPATCHER = block("dispatcher", ModBlocks.DISPATCHER);
+	public static final Item FABRICATOR = block("fabricator", ModBlocks.FABRICATOR);
+	public static final Item MACHINE_TERMINAL = block("machine_terminal", ModBlocks.MACHINE_TERMINAL);
+	public static final Item MAINFRAME_UNIT = block("mainframe_unit", ModBlocks.MAINFRAME_UNIT);
+	public static final Map<Integer, Item> MAINFRAME_MEMORIES = new LinkedHashMap<>();
+
+	static {
+		ModBlocks.MAINFRAME_MEMORIES.forEach((size, block) -> MAINFRAME_MEMORIES.put(size, block("mainframe_memory_" + size + "k", block)));
+	}
+
+	public static final Item MAINFRAME_PROCESSOR = block("mainframe_processor", ModBlocks.MAINFRAME_PROCESSOR);
+	public static final Item MAINFRAME_MONITOR = block("mainframe_monitor", ModBlocks.MAINFRAME_MONITOR);
+	public static final Item BLANK_CARD = item("blank_card");
+	public static final Map<Card, Item> CARDS = new EnumMap<>(Card.class);
+
+	static {
+		for (Card card : Card.values()) {
+			CARDS.put(card, register(card.getSerializedName() + "_card", p -> new CardItem(card, p), new Item.Properties()));
+		}
+	}
+
+	public static final Item TERMINAL_FILTER_CARD = register("terminal_filter_card", Item::new, new Item.Properties().stacksTo(1));
+	public static final Item SETTINGS_CARD = register("settings_card", SettingsCardItem::new, new Item.Properties().stacksTo(1));
 
 	static {
 		ModBlocks.COLORED_CABLES.forEach((color, cable) -> block(color.getName() + "_network_cable", cable));

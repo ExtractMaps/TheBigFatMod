@@ -11,6 +11,12 @@ import com.extractmaps.bigfatmod.steam.StationMenu;
 import com.extractmaps.bigfatmod.storage.CellWorkbenchMenu;
 import com.extractmaps.bigfatmod.terminal.TerminalKind;
 import com.extractmaps.bigfatmod.terminal.TerminalMenu;
+import com.extractmaps.bigfatmod.crafting.DispatcherMenu;
+import com.extractmaps.bigfatmod.crafting.FabricatorMenu;
+import com.extractmaps.bigfatmod.crafting.MainframeMenu;
+import com.extractmaps.bigfatmod.logistics.Logistics;
+import com.extractmaps.bigfatmod.logistics.LogisticsMenu;
+import com.extractmaps.bigfatmod.terminal.MachineTerminalMenu;
 import java.util.EnumMap;
 import java.util.Locale;
 import java.util.Map;
@@ -31,7 +37,17 @@ public final class ModMenus {
 	public static final MenuType<TransferPortMenu> TRANSFER_PORT = register("transfer_port", TransferPortMenu::new);
 	public static final MenuType<CellWorkbenchMenu> CELL_WORKBENCH = register("cell_workbench", CellWorkbenchMenu::new);
 
+	public static final Map<Logistics, MenuType<LogisticsMenu>> LOGISTICS = new EnumMap<>(Logistics.class);
+	public static final MenuType<DispatcherMenu> DISPATCHER = register("dispatcher", DispatcherMenu::new);
+	public static final MenuType<FabricatorMenu> FABRICATOR = register("fabricator", FabricatorMenu::new);
+	public static final MenuType<MainframeMenu> MAINFRAME = register("mainframe", (id, inventory) -> new MainframeMenu(id));
+	public static final MenuType<MachineTerminalMenu> MACHINE_TERMINAL = register("machine_terminal", MachineTerminalMenu::new);
+
 	static {
+		for (Logistics kind : Logistics.values()) {
+			LOGISTICS.put(kind, register(kind.name().toLowerCase(Locale.ROOT), (id, inventory) -> new LogisticsMenu(kind, id, inventory)));
+		}
+
 		for (TerminalKind kind : TerminalKind.values()) {
 			TERMINALS.put(kind, register("terminal_" + kind.name().toLowerCase(Locale.ROOT), (id, inventory) -> new TerminalMenu(kind, id, inventory)));
 		}

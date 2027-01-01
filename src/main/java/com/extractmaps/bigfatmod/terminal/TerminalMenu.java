@@ -1,7 +1,15 @@
 package com.extractmaps.bigfatmod.terminal;
 
 import com.extractmaps.bigfatmod.BigFatMod;
+import com.extractmaps.bigfatmod.crafting.Blueprint;
+import com.extractmaps.bigfatmod.crafting.BlueprintItem;
+import com.extractmaps.bigfatmod.crafting.Crafting;
+import com.extractmaps.bigfatmod.logistics.Ghosts;
 import com.extractmaps.bigfatmod.network.NetworkState;
+import com.extractmaps.bigfatmod.progression.Steps;
+import com.extractmaps.bigfatmod.registry.ModComponents;
+import com.extractmaps.bigfatmod.registry.ModItems;
+import com.extractmaps.bigfatmod.storage.CellFilter;
 import com.extractmaps.bigfatmod.storage.CellContents;
 import com.extractmaps.bigfatmod.storage.CellItem;
 import com.extractmaps.bigfatmod.storage.Keys;
@@ -61,7 +69,7 @@ import org.jspecify.annotations.Nullable;
  *
  * <p>The server sends the whole list once, and after that only what changed. Searching and sorting happen on the player's side.
  */
-public class TerminalMenu extends AbstractContainerMenu {
+public class TerminalMenu extends AbstractContainerMenu implements Ghosts.Menu {
 	public static final int LIST_X = 8;
 	public static final int LIST_Y = 18;
 	public static final int COLUMNS = 9;
@@ -71,6 +79,15 @@ public class TerminalMenu extends AbstractContainerMenu {
 	public static final int CELL_X = -22;
 	public static final int CELL_Y = 6;
 	private static final int GRID = 9;
+	public static final int FILTER_X = 199;
+	/** Where the parts of a blueprint terminal are, from the bottom of the list. */
+	public static final int DESK_Y = 22;
+	public static final int DESK_RESULT_X = 98;
+	public static final int DESK_PAPER_X = 154;
+	public static final int BUTTON_KIND = 10;
+	public static final int BUTTON_WRITE = 20;
+	public static final int BUTTON_CLEAR = 21;
+	public static final int BUTTON_CHOICE = 22;
 	private static final int ENTRIES_PER_PACKET = 200;
 
 	/** How many rows fit on the screen of this player. Set by the client. */
@@ -127,6 +144,22 @@ public class TerminalMenu extends AbstractContainerMenu {
 		}
 	}
 
+	/** Puts a whole recipe on a blueprint terminal. Empty places are null on the way in, and the server checks everything again. */
+	public record FillDesk(int menu, Blueprint.Kind kind, List<Blueprint.Input> inputs, List<CellContents.Entry> results) implements CustomPacketPayload {
+		public static final Type<FillDesk> TYPE = new Type<>(BigFatMod.id("fill_desk"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, FillDesk> CODEC = StreamCodec.composite(
+			ByteBufCodecs.VAR_INT, FillDesk::menu, Blueprint.Kind.STREAM_CODEC, FillDesk::kind,
+			Blueprint.Input.STREAM_CODEC.apply(ByteBufCodecs.list(Blueprint.INPUTS)), FillDesk::inputs,
+			CellContents.Entry.STREAM_CODEC.apply(ByteBufCodecs.list(Blueprint.OUTPUTS)), FillDesk::results,
+			FillDesk::new
+		);
+
+		@Override
+		public Type<FillDesk> type() {
+			return TYPE;
+		}
+	}
+
 	private final TerminalKind kind;
 	private final Player player;
 	private final @Nullable TerminalHost host;
@@ -137,6 +170,14 @@ public class TerminalMenu extends AbstractContainerMenu {
 
 	private final @Nullable TransientCraftingContainer grid;
 	private final ResultContainer result = new ResultContainer();
+	private final @Nullable BlueprintDesk desk;
+	/** What the ghost slots of a blueprint terminal show. */
+	private final SimpleContainer deskShown = new SimpleContainer(Blueprint.INPUTS + Blueprint.OUTPUTS);
+	private final int deskStart;
+	private final int paperStart;
+	private @Nullable Slot filterSlot;
+	private Set<TransferVariant<?>> craftable = Set.of();
+
 	private final int gridStart;
 	private final int inventoryStart;
 	private List<ItemStack> gridBefore = List.of();
@@ -155,13 +196,18 @@ public class TerminalMenu extends AbstractContainerMenu {
 		this(kind, containerId, inventory, null, new SimpleContainer(1), -1);
 	}
 
-	/** @param cell the slot of a cell chest. Others don't show it. */
 	public TerminalMenu(TerminalKind kind, int containerId, Inventory inventory, @Nullable TerminalHost host, Container cell, int lockedSlot) {
+		this(kind, containerId, inventory, host, cell, lockedSlot, null);
+	}
+
+	/** @param cell the slot of a cell chest, or the one for a filter card in a network */
+	public TerminalMenu(TerminalKind kind, int containerId, Inventory inventory, @Nullable TerminalHost host, Container cell, int lockedSlot, @Nullable BlueprintDesk desk) {
 		super(kind.menu(), containerId);
 		this.kind = kind;
 		this.player = inventory.player;
 		this.host = host;
 		this.lockedSlot = lockedSlot;
+		this.desk = desk;
 		this.rows = host == null ? rowsOnScreen.applyAsInt(kind) : 1;
 		this.watcher = this.changed::add;
 		int y = this.listBottom() + 4;
@@ -196,6 +242,43 @@ public class TerminalMenu extends AbstractContainerMenu {
 			this.grid = null;
 		}
 
+		this.deskStart = this.slots.size();
+		if (kind == TerminalKind.BLUEPRINT) {
+			int top = this.listBottom() + DESK_Y;
+			for (int i = 0; i < Blueprint.INPUTS; i++) {
+				int place = i;
+				this.addSlot(new Ghosts.GhostSlot(this.deskShown, i, 8 + i % 3 * 18, top + i / 3 * 18) {
+					@Override
+					public boolean isActive() {
+						return place < TerminalMenu.this.deskKind().inputs();
+					}
+				});
+			}
+
+			for (int i = 0; i < Blueprint.OUTPUTS; i++) {
+				this.addSlot(new Ghosts.GhostSlot(this.deskShown, Blueprint.INPUTS + i, DESK_RESULT_X + i % 2 * 18, top + i / 2 * 18));
+			}
+		}
+
+		this.paperStart = this.slots.size();
+		if (kind == TerminalKind.BLUEPRINT) {
+			Container papers = desk == null ? new BlueprintDesk(() -> { }).papers : desk.papers;
+			for (int i = 0; i < 2; i++) {
+				int place = i;
+				this.addSlot(new Slot(papers, i, DESK_PAPER_X, this.listBottom() + DESK_Y + i * 36, Slot.Section.INPUT) {
+					@Override
+					public boolean mayPlace(ItemStack stack) {
+						return papers.canPlaceItem(place, stack);
+					}
+
+					@Override
+					public int getMaxStackSize() {
+						return place == BlueprintDesk.WRITTEN ? 1 : super.getMaxStackSize();
+					}
+				});
+			}
+		}
+
 		this.gridStart = this.slots.size() - (this.grid == null ? 0 : GRID);
 		this.inventoryStart = this.slots.size();
 		int inventoryY = this.listBottom() + kind.extraHeight() + 14;
@@ -210,10 +293,24 @@ public class TerminalMenu extends AbstractContainerMenu {
 			});
 		}
 
-		this.data = host == null ? new SimpleContainerData(2) : new ContainerData() {
+		if (kind.isInNetwork()) {
+			this.filterSlot = this.addSlot(new Slot(cell, 0, FILTER_X, 8, Slot.Section.INPUT) {
+				@Override
+				public boolean mayPlace(ItemStack stack) {
+					return stack.is(ModItems.TERMINAL_FILTER_CARD);
+				}
+
+				@Override
+				public int getMaxStackSize() {
+					return 1;
+				}
+			});
+		}
+
+		this.data = host == null ? new SimpleContainerData(3) : new ContainerData() {
 			@Override
 			public int get(int id) {
-				return id == 0 ? host.state().ordinal() : host.charge();
+				return id == 0 ? host.state().ordinal() : id == 1 ? host.charge() : desk == null ? 0 : desk.kind().ordinal();
 			}
 
 			@Override
@@ -222,7 +319,7 @@ public class TerminalMenu extends AbstractContainerMenu {
 
 			@Override
 			public int getCount() {
-				return 2;
+				return 3;
 			}
 		};
 		this.addDataSlots(this.data);
@@ -253,6 +350,33 @@ public class TerminalMenu extends AbstractContainerMenu {
 		return (short)this.data.get(1);
 	}
 
+	public Blueprint.Kind deskKind() {
+		// Slots ask this while they are being made.
+		return this.data == null ? Blueprint.Kind.CRAFTING : Blueprint.Kind.values()[Math.clamp(this.data.get(2), 0, Blueprint.Kind.values().length - 1)];
+	}
+
+	/** What a filter card in this terminal lets through. */
+	public CellFilter filter() {
+		return this.filterSlot == null ? CellFilter.NONE : this.filterSlot.getItem().getOrDefault(ModComponents.CELL_FILTER, CellFilter.NONE);
+	}
+
+	public Set<TransferVariant<?>> craftable() {
+		return this.craftable;
+	}
+
+	public void receive(Orders.Craftable update) {
+		this.craftable = new HashSet<>(update.keys());
+		this.revision++;
+	}
+
+	/** Orders, and questions about them. */
+	public void handle(Orders.Order order) {
+		Crafting crafting = this.host == null || !this.stillValid(this.player) ? null : this.host.crafting();
+		if (crafting != null && this.player instanceof ServerPlayer serverPlayer) {
+			Orders.handle(order, crafting, serverPlayer);
+		}
+	}
+
 	public Map<TransferVariant<?>, Long> shown() {
 		return this.shown;
 	}
@@ -281,9 +405,17 @@ public class TerminalMenu extends AbstractContainerMenu {
 	@Override
 	public void broadcastChanges() {
 		this.checkGrid();
+		this.showDesk();
 		super.broadcastChanges();
 		if (this.host == null || !(this.player instanceof ServerPlayer serverPlayer)) {
 			return;
+		}
+
+		Crafting crafting = this.host.crafting();
+		Set<TransferVariant<?>> craftableNow = crafting == null ? Set.of() : crafting.craftable();
+		if (!craftableNow.equals(this.craftable) && ServerPlayNetworking.canSend(serverPlayer, Orders.Craftable.TYPE)) {
+			this.craftable = Set.copyOf(craftableNow);
+			ServerPlayNetworking.send(serverPlayer, new Orders.Craftable(this.containerId, List.copyOf(this.craftable)));
 		}
 
 		this.findStock();
@@ -490,7 +622,7 @@ public class TerminalMenu extends AbstractContainerMenu {
 			}
 		}
 
-		for (int i = this.inventoryStart; i < this.slots.size(); i++) {
+		for (int i = this.inventoryStart; i < this.inventoryStart + 36; i++) {
 			Slot slot = this.slots.get(i);
 			if (slot.mayPickup(this.player) && ingredient.test(slot.getItem())) {
 				return slot.remove(1);
@@ -517,8 +649,101 @@ public class TerminalMenu extends AbstractContainerMenu {
 		this.checkGrid();
 	}
 
+	// Writing blueprints.
+
+	private void showDesk() {
+		if (this.desk == null || this.kind != TerminalKind.BLUEPRINT || !(this.player instanceof ServerPlayer serverPlayer)) {
+			return;
+		}
+
+		for (int i = 0; i < Blueprint.INPUTS; i++) {
+			this.deskShown.setItem(i, Ghosts.show(this.desk.inputs[i]));
+		}
+
+		List<CellContents.Entry> results = this.desk.shownResults(serverPlayer.level());
+		for (int i = 0; i < Blueprint.OUTPUTS; i++) {
+			CellContents.Entry entry = this.desk.kind() == Blueprint.Kind.MACHINE ? this.desk.results[i] : i < results.size() ? results.get(i) : null;
+			this.deskShown.setItem(Blueprint.INPUTS + i, Ghosts.show(entry));
+		}
+	}
+
+	/** Whether a slot is one that shows an item of the recipe. */
+	public boolean isDeskSlot(int slot) {
+		return slot >= this.deskStart && slot < this.paperStart;
+	}
+
+	private void setDesk(int slot, CellContents.@Nullable Entry entry) {
+		int place = slot - this.deskStart;
+		if (this.desk == null || !this.isDeskSlot(slot)) {
+			return;
+		} else if (place < Blueprint.INPUTS) {
+			this.desk.inputs[place] = entry;
+		} else if (this.desk.kind() == Blueprint.Kind.MACHINE) {
+			this.desk.results[place - Blueprint.INPUTS] = entry;
+		}
+
+		this.desk.changed();
+	}
+
+	@Override
+	public void setGhost(int slot, @Nullable TransferVariant<?> key) {
+		this.setDesk(slot, key == null ? null : Ghosts.entry(key, 1));
+	}
+
+	@Override
+	public void setNumber(int what, long number) {
+		int place = what - this.deskStart;
+		if (this.desk == null || !this.isDeskSlot(what) || this.desk.kind() != Blueprint.Kind.MACHINE) {
+			return;
+		}
+
+		CellContents.Entry now = place < Blueprint.INPUTS ? this.desk.inputs[place] : this.desk.results[place - Blueprint.INPUTS];
+		if (now != null) {
+			this.setDesk(what, number <= 0 ? null : Ghosts.entry(now.key(), Math.min(number, Ghosts.MAX_AMOUNT)));
+		}
+	}
+
+	public void handle(FillDesk fill) {
+		if (this.desk == null || this.kind != TerminalKind.BLUEPRINT || !this.stillValid(this.player)) {
+			return;
+		}
+
+		this.desk.clear();
+		this.desk.setKind(fill.kind);
+		for (Blueprint.Input input : fill.inputs) {
+			if (input.slot() >= 0 && input.slot() < Blueprint.INPUTS && isFine(input.entry())) {
+				this.desk.inputs[input.slot()] = input.entry();
+			}
+		}
+
+		for (int i = 0; i < Math.min(fill.results.size(), Blueprint.OUTPUTS) && fill.kind == Blueprint.Kind.MACHINE; i++) {
+			this.desk.results[i] = isFine(fill.results.get(i)) ? fill.results.get(i) : null;
+		}
+
+		this.desk.changed();
+	}
+
+	private static boolean isFine(CellContents.Entry entry) {
+		return !entry.key().isBlank() && entry.amount() > 0 && Ghosts.units(entry) <= Ghosts.MAX_AMOUNT;
+	}
+
 	@Override
 	public boolean clickMenuButton(Player player, int button) {
+		if (this.kind == TerminalKind.BLUEPRINT && this.desk != null && player instanceof ServerPlayer serverPlayer) {
+			switch (button) {
+				case BUTTON_WRITE -> {
+					if (this.desk.write(serverPlayer.level(), player)) {
+						Steps.finish(serverPlayer, "autocrafting/blueprint");
+					}
+				}
+				case BUTTON_CLEAR -> this.desk.clear();
+				case BUTTON_CHOICE -> this.desk.nextChoice();
+				default -> this.desk.setKind(Blueprint.Kind.values()[Math.floorMod(button - BUTTON_KIND, Blueprint.Kind.values().length)]);
+			}
+
+			return true;
+		}
+
 		if (this.grid != null && this.host != null) {
 			this.emptyGrid();
 			return true;
@@ -532,6 +757,15 @@ public class TerminalMenu extends AbstractContainerMenu {
 	@Override
 	public void clicked(int slotIndex, int button, ContainerInput input, Player player) {
 		this.checkGrid();
+		if (this.isDeskSlot(slotIndex)) {
+			if (this.desk != null && (input == ContainerInput.PICKUP || input == ContainerInput.QUICK_MOVE)) {
+				TransferVariant<?> key = Ghosts.read(this.getCarried(), button == 1);
+				this.setDesk(slotIndex, key == null ? null : Ghosts.entry(key, button == 1 || this.desk.kind() != Blueprint.Kind.MACHINE ? 1 : this.getCarried().getCount()));
+			}
+
+			return;
+		}
+
 		// Number keys can move the open item without clicking on it.
 		if (input != ContainerInput.SWAP || button != this.lockedSlot) {
 			super.clicked(slotIndex, button, input, player);
@@ -559,9 +793,23 @@ public class TerminalMenu extends AbstractContainerMenu {
 		}
 
 		ItemStack stack = slot.getItem();
-		if (this.kind == TerminalKind.CHEST && slotIndex == 0) {
-			this.moveItemStackTo(stack, this.inventoryStart, this.slots.size(), true);
+		int inventoryEnd = this.inventoryStart + 36;
+		if (this.kind == TerminalKind.CHEST && slotIndex == 0 || slotIndex >= inventoryEnd || slotIndex == this.paperStart + BlueprintDesk.WRITTEN && this.kind == TerminalKind.BLUEPRINT) {
+			this.moveItemStackTo(stack, this.inventoryStart, inventoryEnd, true);
 		} else {
+			if (this.kind == TerminalKind.BLUEPRINT && slotIndex >= this.inventoryStart && BlueprintItem.read(stack) != null) {
+				// Shows what is on it, so that it can be changed.
+				this.desk.read(BlueprintItem.read(stack));
+			}
+
+			if (this.kind == TerminalKind.BLUEPRINT && slotIndex >= this.inventoryStart) {
+				this.moveItemStackTo(stack, this.paperStart + (BlueprintItem.read(stack) == null ? 0 : 1), this.paperStart + (BlueprintItem.read(stack) == null ? 1 : 2), false);
+			}
+
+			if (this.filterSlot != null && stack.is(ModItems.TERMINAL_FILTER_CARD)) {
+				this.moveItemStackTo(stack, inventoryEnd, inventoryEnd + 1, false);
+			}
+
 			if (this.kind == TerminalKind.CHEST && stack.getItem() instanceof CellItem && !this.slots.getFirst().hasItem()) {
 				this.moveItemStackTo(stack, 0, 1, false);
 			}
@@ -572,7 +820,7 @@ public class TerminalMenu extends AbstractContainerMenu {
 			}
 
 			if (slotIndex < this.inventoryStart && !stack.isEmpty()) {
-				this.moveItemStackTo(stack, this.inventoryStart, this.slots.size(), true);
+				this.moveItemStackTo(stack, this.inventoryStart, inventoryEnd, true);
 			}
 		}
 

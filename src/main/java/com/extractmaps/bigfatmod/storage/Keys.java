@@ -33,6 +33,11 @@ public final class Keys {
 	private Keys() {
 	}
 
+	/** @param anyState whether damage, enchantments and names don't matter */
+	public static boolean same(TransferVariant<?> a, TransferVariant<?> b, boolean anyState) {
+		return a.equals(b) || anyState && a instanceof ItemVariant one && b instanceof ItemVariant other && one.getItem() == other.getItem();
+	}
+
 	public static Component name(TransferVariant<?> key) {
 		return key instanceof ItemVariant item ? item.toStack().getHoverName() : FluidVariantAttributes.getName((FluidVariant)key);
 	}

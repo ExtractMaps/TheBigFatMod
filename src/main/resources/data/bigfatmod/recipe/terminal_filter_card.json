@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "bigfatmod:blank_card",
+    "bigfatmod:light_panel"
+  ],
+  "result": {
+    "id": "bigfatmod:terminal_filter_card"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "parent": "bigfatmod:autocrafting/order",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:crafting_card"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.autocrafting.in_stock.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.autocrafting.in_stock.description",
+      "extra": [
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.bigfatmod.autocrafting.in_stock.tip",
+          "color": "gold"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "parent": "bigfatmod:autocrafting/mainframe",
+  "criteria": {
+    "mainframe_processor": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:mainframe_processor"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:mainframe_processor"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.autocrafting.mainframe_processor.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.autocrafting.mainframe_processor.description",
+      "extra": [
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.bigfatmod.autocrafting.mainframe_processor.tip",
+          "color": "gold"
+        }
+      ]
+    }
+  }
+}
