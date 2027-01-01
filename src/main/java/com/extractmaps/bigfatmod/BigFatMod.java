@@ -4,6 +4,7 @@ import com.extractmaps.bigfatmod.registry.ModBlockEntities;
 import com.extractmaps.bigfatmod.registry.ModBlocks;
 import com.extractmaps.bigfatmod.registry.ModCreativeTab;
 import com.extractmaps.bigfatmod.registry.ModItems;
+import com.extractmaps.bigfatmod.registry.ModMenus;
 import com.extractmaps.bigfatmod.registry.ModRecipes;
 import com.extractmaps.bigfatmod.rotation.RotationNetworks;
 import net.fabricmc.api.ModInitializer;
@@ -22,6 +23,7 @@ public class BigFatMod implements ModInitializer {
 		ModItems.init();
 		ModBlockEntities.init();
 		ModRecipes.init();
+		ModMenus.init();
 		ModCreativeTab.init();
 		RotationNetworks.init();
 	}

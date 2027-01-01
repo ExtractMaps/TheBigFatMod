@@ -15,6 +15,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -29,6 +30,8 @@ import net.minecraft.world.level.levelgen.GenerationStep;
 
 public class TechnologyTests {
 	private static final BlockPos MILL = new BlockPos(2, 1, 2);
+
+	private static final int FIRST_HOTBAR_SLOT = 29;
 
 	private static RotationBlockEntity rotation(GameTestHelper helper, BlockPos pos) {
 		return helper.getBlockEntity(pos, RotationBlockEntity.class);
@@ -124,12 +127,14 @@ public class TechnologyTests {
 	}
 
 	@GameTest(maxTicks = 300)
-	public void millstoneGrindsOreByHand(GameTestHelper helper) {
+	public void millstoneGrindsOreFromItsScreen(GameTestHelper helper) {
 		BlockPos crank = buildMill(helper);
 		Player player = helper.makeMockPlayer(GameType.SURVIVAL);
 		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.RAW_IRON, 2));
-		helper.useBlock(MILL, player);
-		helper.assertTrue(player.getMainHandItem().isEmpty(), "the ore was not taken from the hand");
+		AbstractContainerMenu menu = millstone(helper).createMenu(1, player.getInventory(), player);
+		menu.quickMoveStack(player, FIRST_HOTBAR_SLOT);
+		helper.assertTrue(player.getMainHandItem().isEmpty(), "the ore did not move into the millstone");
+		helper.assertTrue(millstone(helper).getItem(MillstoneBlockEntity.INPUT).getCount() == 2, "the ore is not in the input slot");
 		keepTurning(helper, crank, 230);
 		helper.runAtTickTime(90, () -> helper.assertTrue(millstone(helper).getItem(MillstoneBlockEntity.OUTPUT).isEmpty(), "done too early"));
 		helper.runAtTickTime(230, () -> {
@@ -137,7 +142,7 @@ public class TechnologyTests {
 			helper.assertTrue(output.is(ModItems.IRON_DUST) && output.getCount() >= 2 && output.getCount() <= 4, "unexpected output " + output);
 			helper.assertTrue(millstone(helper).getItem(MillstoneBlockEntity.INPUT).isEmpty(), "input left over");
 			int ground = output.getCount();
-			helper.useBlock(MILL, player);
+			menu.quickMoveStack(player, MillstoneBlockEntity.OUTPUT);
 			helper.assertTrue(player.getInventory().countItem(ModItems.IRON_DUST) == ground, "dust not handed over");
 			helper.assertTrue(millstone(helper).isEmpty(), "millstone should be empty");
 			helper.succeed();
@@ -149,8 +154,11 @@ public class TechnologyTests {
 		buildMill(helper);
 		Player player = helper.makeMockPlayer(GameType.SURVIVAL);
 		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.DIAMOND, 3));
-		helper.useBlock(MILL, player);
-		helper.assertTrue(player.getMainHandItem().getCount() == 3 && millstone(helper).isEmpty(), "diamonds went in");
+		AbstractContainerMenu menu = millstone(helper).createMenu(1, player.getInventory(), player);
+		menu.quickMoveStack(player, FIRST_HOTBAR_SLOT);
+		helper.assertTrue(player.getInventory().countItem(Items.DIAMOND) == 3 && millstone(helper).isEmpty(), "diamonds went in");
+		helper.assertFalse(menu.getSlot(MillstoneBlockEntity.INPUT).mayPlace(new ItemStack(Items.DIAMOND)), "diamonds can be dropped in the input slot");
+		helper.assertFalse(menu.getSlot(MillstoneBlockEntity.OUTPUT).mayPlace(new ItemStack(Items.RAW_IRON)), "items can be dropped in the output slot");
 		helper.succeed();
 	}
 

@@ -6,7 +6,7 @@ Technology, magic, mobs and world generation that all work together, in one Fabr
 
 - Tin ore, bronze, plates, gears and dusts
 - A rotation network: shafts carry the turning of a hand crank to machines, and stop when too much hangs on one source
-- The millstone: 25% chance of an extra dust from each raw ore, coal dust and flour
+- The millstone, with its own screen: 25% chance of an extra dust from each raw ore, coal dust and flour
 
 ## Building
 

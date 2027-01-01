@@ -21,8 +21,9 @@
   "item.bigfatmod.flour": "Flour",
   "item.bigfatmod.forge_hammer": "Forge Hammer",
   "itemGroup.bigfatmod.technology": "The Big Fat Mod: Technology",
-  "message.bigfatmod.overloaded": "Not enough power for everything on this shaft",
-  "message.bigfatmod.needs_rotation": "Needs rotation from above or below",
-  "message.bigfatmod.millstone.empty": "Nothing to grind",
-  "message.bigfatmod.millstone.grinding": "Grinding %s x %s"
+  "gui.bigfatmod.turning": "Turning at %s RPM",
+  "gui.bigfatmod.not_turning": "Not turning",
+  "gui.bigfatmod.not_turning.hint": "Needs a turning shaft or crank above or below",
+  "gui.bigfatmod.overloaded": "Overloaded",
+  "gui.bigfatmod.overloaded.hint": "Not enough power for everything on this shaft"
 }

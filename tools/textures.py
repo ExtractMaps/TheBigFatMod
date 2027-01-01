@@ -6,7 +6,7 @@ import math
 import random
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageDraw
 
 OUT = Path("src/main/resources/assets/bigfatmod")
 RAMPS = {
@@ -293,6 +293,45 @@ def ore_overlay():
     return img
 
 
+def arrow(draw, x, y, face, light, shadow):
+    """A long arrow, 62 by 15. It has a light top edge and a dark bottom edge where those colours are given."""
+    for dx in range(62):
+        reach = 2 if dx < 54 else 61 - dx
+        for dy in range(7 - reach, 8 + reach):
+            color = light if dy == 7 - reach else shadow if dy == 7 + reach else face
+            draw.point((x + dx, y + dy), color)
+
+
+def millstone_screen():
+    """The 176 by 166 window, in vanilla's greys. To the right of it is the filled arrow."""
+    img = Image.new("RGBA", (256, 256))
+    draw = ImageDraw.Draw(img)
+    panel, white, dark, slot, slot_dark = "#c6c6c6", "#ffffff", "#555555", "#8b8b8b", "#373737"
+    draw.rectangle((2, 0, 173, 165), "#000000")
+    draw.rectangle((0, 2, 175, 163), "#000000")
+    draw.rectangle((1, 1, 174, 164), "#000000")
+    draw.rectangle((3, 1, 172, 164), panel)
+    draw.rectangle((1, 3, 174, 162), panel)
+    draw.rectangle((2, 2, 173, 163), panel)
+    draw.rectangle((2, 1, 171, 2), white)
+    draw.rectangle((1, 2, 2, 161), white)
+    draw.rectangle((4, 163, 173, 164), dark)
+    draw.rectangle((173, 4, 174, 163), dark)
+
+    slots = [(34, 42), (126, 42)]
+    slots += [(8 + 18 * column, y) for y in (84, 102, 120, 142) for column in range(9)]
+    for x, y in slots:
+        draw.rectangle((x - 1, y - 1, x + 16, y + 16), slot)
+        draw.line((x - 1, y - 1, x + 15, y - 1), slot_dark)
+        draw.line((x - 1, y - 1, x - 1, y + 15), slot_dark)
+        draw.line((x, y + 16, x + 16, y + 16), white)
+        draw.line((x + 16, y, x + 16, y + 16), white)
+
+    arrow(draw, 57, 43, slot, slot, slot)
+    arrow(draw, 176, 0, "#f4f4f4", white, "#b9b9b9")
+    return img
+
+
 def main():
     for metal in ("tin", "bronze"):
         save(ascii_sprite(INGOT, metal), f"item/{metal}_ingot")
@@ -320,6 +359,7 @@ def main():
     save(noise_tile("stone", [2, 3, 3, 4], 21), "block/millstone_stone")
     save(shaft_side(), "block/shaft_side")
     save(shaft_end(), "block/shaft_end")
+    save(millstone_screen(), "gui/container/millstone")
 
     icon = Image.new("RGBA", (128, 128))
     icon.alpha_composite(timber_frame().resize((128, 128), Image.Resampling.NEAREST))

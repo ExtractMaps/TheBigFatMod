@@ -1,6 +1,7 @@
 package com.extractmaps.bigfatmod.tech;
 
 import com.extractmaps.bigfatmod.registry.ModBlockEntities;
+import com.extractmaps.bigfatmod.registry.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -9,7 +10,6 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -27,7 +27,7 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
-/** Grinds items while a shaft or crank turns it from above or below. It has no screen: items go in and out by hand or hopper. */
+/** Grinds items while a shaft or crank turns it from above or below. Items go in and out through its screen or by hopper. */
 public class MillstoneBlock extends BaseEntityBlock {
 	private static final VoxelShape SHAPE = Shapes.or(Block.box(0, 0, 0, 16, 9, 16), Block.box(1, 9, 1, 15, 14, 15), Block.box(6, 14, 6, 10, 16, 10));
 
@@ -39,22 +39,15 @@ public class MillstoneBlock extends BaseEntityBlock {
 	protected InteractionResult useItemOn(
 		ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult
 	) {
-		if (stack.isEmpty()) {
-			return InteractionResult.TRY_WITH_EMPTY_HAND;
-		}
-
-		if (level instanceof ServerLevel && level.getBlockEntity(pos) instanceof MillstoneBlockEntity millstone) {
-			return millstone.insertFromHand(player, stack) ? InteractionResult.SUCCESS_SERVER : InteractionResult.PASS;
-		}
-
-		// Only the server knows the recipes. Blocks must stay placeable against the millstone, so the client does not claim those.
-		return stack.getItem() instanceof BlockItem ? InteractionResult.PASS : InteractionResult.CONSUME;
+		// Shafts and cranks go onto the millstone without having to sneak. Anything else opens the screen.
+		boolean turningPart = stack.is(ModBlocks.SHAFT.asItem()) || stack.is(ModBlocks.HAND_CRANK.asItem());
+		return turningPart ? InteractionResult.PASS : InteractionResult.TRY_WITH_EMPTY_HAND;
 	}
 
 	@Override
 	protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
 		if (!level.isClientSide() && level.getBlockEntity(pos) instanceof MillstoneBlockEntity millstone) {
-			millstone.useWithEmptyHand(player);
+			player.openMenu(millstone);
 		}
 
 		return InteractionResult.SUCCESS;

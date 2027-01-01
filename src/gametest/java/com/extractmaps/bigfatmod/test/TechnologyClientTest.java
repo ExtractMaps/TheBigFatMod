@@ -1,7 +1,12 @@
 package com.extractmaps.bigfatmod.test;
 
+import com.extractmaps.bigfatmod.client.MillstoneScreen;
 import com.extractmaps.bigfatmod.registry.ModBlocks;
+import com.extractmaps.bigfatmod.registry.ModItems;
+import com.extractmaps.bigfatmod.tech.HandCrankBlockEntity;
+import com.extractmaps.bigfatmod.tech.MillstoneMenu;
 import com.extractmaps.bigfatmod.tech.MillstoneBlockEntity;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -79,7 +84,7 @@ public class TechnologyClientTest implements FabricClientGameTest {
 		checkTinInNormalWorld(context);
 	}
 
-	/** Uses the keyboard and mouse like a player: holds the crank, feeds the millstone, then places a shaft on it. */
+	/** Uses the keyboard and mouse like a player: holds the crank, feeds the millstone through its screen, then places a shaft on it. */
 	private static void playWithRealInput(ClientGameTestContext context, TestServerContext server, int x, int y, int z) {
 		BlockPos mill = new BlockPos(x, y, z);
 		server.runCommand("gamemode survival @a");
@@ -102,9 +107,27 @@ public class TechnologyClientTest implements FabricClientGameTest {
 		server.runCommand("tp @a %f %f %f 0 50".formatted(x + 0.5, y + 0.0, z - 1.2));
 		context.waitTicks(10);
 		context.getInput().pressKey(options -> options.keyUse);
-		context.waitTicks(5);
+		context.waitForScreen(MillstoneScreen.class);
+		context.takeScreenshot("screen_still");
+		clickSlot(context, 8, 142);
+		clickSlot(context, MillstoneMenu.INPUT_X, MillstoneMenu.SLOT_Y);
 		int coal = server.computeOnServer(s -> ((MillstoneBlockEntity)s.overworld().getBlockEntity(mill)).getItem(MillstoneBlockEntity.INPUT).getCount());
 		check(coal == 3, "the millstone took " + coal + " coal instead of 3");
+
+		// Someone else turns the crank while the screen is open.
+		for (int i = 0; i < 42; i++) {
+			server.runOnServer(s -> ((HandCrankBlockEntity)s.overworld().getBlockEntity(mill.above())).turn());
+			context.waitTicks(4);
+			if (i == 15) {
+				context.takeScreenshot("screen_turning");
+			}
+		}
+		clickSlot(context, MillstoneMenu.OUTPUT_X, MillstoneMenu.SLOT_Y);
+		clickSlot(context, 8, 84);
+		int dust = context.computeOnClient(client -> client.player.getInventory().countItem(ModItems.COAL_DUST));
+		check(dust > 0, "no coal dust could be taken out");
+		context.getInput().pressKey(options -> options.keyInventory);
+		context.waitFor(client -> client.gui.screen() == null);
 
 		server.runCommand("setblock %d %d %d air".formatted(x, y + 1, z));
 		server.runCommand("item replace entity @a weapon.mainhand with bigfatmod:shaft 1");
@@ -114,6 +137,20 @@ public class TechnologyClientTest implements FabricClientGameTest {
 		context.waitTicks(5);
 		boolean placed = server.computeOnServer(s -> s.overworld().getBlockState(mill.above()).is(ModBlocks.SHAFT));
 		check(placed, "a shaft cannot be placed on the millstone");
+	}
+
+	/** Clicks a slot of the open 176 by 166 screen, given the slot's place on it. */
+	private static void clickSlot(ClientGameTestContext context, int slotX, int slotY) {
+		double[] cursor = context.computeOnClient(client -> {
+			double scale = client.getWindow().getGuiScale();
+			int left = (client.getWindow().getGuiScaledWidth() - 176) / 2;
+			int top = (client.getWindow().getGuiScaledHeight() - 166) / 2;
+			return new double[] {(left + slotX + 8) * scale, (top + slotY + 8) * scale};
+		});
+		context.getInput().setCursorPos(cursor[0], cursor[1]);
+		context.waitTick();
+		context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+		context.waitTicks(5);
 	}
 
 	private static float clientSpeed(ClientGameTestContext context, BlockPos pos) {

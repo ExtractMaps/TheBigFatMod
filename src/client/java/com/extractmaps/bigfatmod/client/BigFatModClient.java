@@ -1,6 +1,7 @@
 package com.extractmaps.bigfatmod.client;
 
 import com.extractmaps.bigfatmod.registry.ModBlockEntities;
+import com.extractmaps.bigfatmod.registry.ModMenus;
 import com.extractmaps.bigfatmod.rotation.RotationBlockEntity;
 import com.extractmaps.bigfatmod.tech.HandCrankBlock;
 import com.extractmaps.bigfatmod.tech.ShaftBlock;
@@ -9,10 +10,12 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.model.loading.v1.ExtraModelKey;
 import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
 import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
+import net.minecraft.core.WritableRegistry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -29,6 +32,7 @@ public class BigFatModClient implements ClientModInitializer {
 		);
 		register(ModBlockEntities.HAND_CRANK, RotatingModels.HAND_CRANK, state -> state.getValue(HandCrankBlock.FACING));
 		register(ModBlockEntities.MILLSTONE, RotatingModels.MILLSTONE_ROTOR, state -> Direction.UP);
+		MenuScreens.register((WritableRegistry<MenuScreens.ScreenConstructor<?, ?>>)BuiltInClientRegistries.MENU_SCREEN, ModMenus.MILLSTONE, MillstoneScreen::new);
 	}
 
 	private static <T extends RotationBlockEntity> void register(
