@@ -1,11 +1,15 @@
 package com.extractmaps.bigfatmod.registry;
 
 import com.extractmaps.bigfatmod.BigFatMod;
+import com.extractmaps.bigfatmod.storage.CellContents;
+import com.extractmaps.bigfatmod.storage.CellFilter;
 import java.util.List;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 import com.mojang.serialization.Codec;
 
 public final class ModComponents {
@@ -28,6 +32,25 @@ public final class ModComponents {
 		BuiltInRegistries.DATA_COMPONENT_TYPE,
 		BigFatMod.id("skipped_chunks"),
 		DataComponentType.<List<Long>>builder().persistent(Codec.LONG.listOf()).networkSynchronized(ByteBufCodecs.VAR_LONG.apply(ByteBufCodecs.list())).build()
+	);
+
+	public static final DataComponentType<CellContents> CELL_CONTENTS = Registry.register(
+		BuiltInRegistries.DATA_COMPONENT_TYPE,
+		BigFatMod.id("cell_contents"),
+		DataComponentType.<CellContents>builder().persistent(CellContents.CODEC).networkSynchronized(CellContents.STREAM_CODEC).build()
+	);
+
+	public static final DataComponentType<CellFilter> CELL_FILTER = Registry.register(
+		BuiltInRegistries.DATA_COMPONENT_TYPE,
+		BigFatMod.id("cell_filter"),
+		DataComponentType.<CellFilter>builder().persistent(CellFilter.CODEC).networkSynchronized(CellFilter.STREAM_CODEC).build()
+	);
+
+	/** The block that a cover panel looks like. */
+	public static final DataComponentType<BlockState> COVER = Registry.register(
+		BuiltInRegistries.DATA_COMPONENT_TYPE,
+		BigFatMod.id("cover"),
+		DataComponentType.<BlockState>builder().persistent(BlockState.CODEC).networkSynchronized(Block.BLOCK_STATE_REGISTRY_STREAM_CODEC).build()
 	);
 
 	private ModComponents() {

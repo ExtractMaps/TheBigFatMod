@@ -7,6 +7,7 @@ import com.extractmaps.bigfatmod.registry.ModBlockEntities;
 import com.extractmaps.bigfatmod.registry.ModBlocks;
 import com.extractmaps.bigfatmod.registry.ModMenus;
 import com.extractmaps.bigfatmod.registry.ModRecipes;
+import com.extractmaps.bigfatmod.terminal.PortableCellItem;
 import java.util.Locale;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.inventory.MenuType;
@@ -115,6 +116,8 @@ public enum Device {
 			return level.recipeAccess().propertySet(RecipePropertySet.FURNACE_INPUT).test(stack);
 		} else if (this == MATTER_COMPACTOR) {
 			return CompactorBlockEntity.takes(stack);
+		} else if (this == CHARGER && stack.getItem() instanceof PortableCellItem) {
+			return PortableCellItem.power(stack) < PortableCellItem.POWER_CAPACITY;
 		}
 
 		MachineRecipe.Kind recipes = this.recipes();

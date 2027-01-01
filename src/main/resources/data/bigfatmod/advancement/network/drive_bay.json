@@ -1,0 +1,35 @@
+{
+  "parent": "bigfatmod:network/power_inlet",
+  "criteria": {
+    "drive_bay": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:drive_bay"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:drive_bay"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.network.drive_bay.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.network.drive_bay.description",
+      "extra": [
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.bigfatmod.network.drive_bay.tip",
+          "color": "gold"
+        }
+      ]
+    }
+  }
+}

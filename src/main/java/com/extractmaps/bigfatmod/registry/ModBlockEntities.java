@@ -16,13 +16,25 @@ import com.extractmaps.bigfatmod.machine.AcceleratorBlockEntity;
 import com.extractmaps.bigfatmod.machine.LaserDrillBlockEntity;
 import com.extractmaps.bigfatmod.machine.MachineBlockEntity;
 import com.extractmaps.bigfatmod.machine.SteamTurbineBlockEntity;
+import com.extractmaps.bigfatmod.network.CableBlockEntity;
+import com.extractmaps.bigfatmod.network.DriveBayBlockEntity;
+import com.extractmaps.bigfatmod.network.LightPanelBlockEntity;
+import com.extractmaps.bigfatmod.network.PowerInletBlockEntity;
+import com.extractmaps.bigfatmod.network.StockDisplayBlockEntity;
+import com.extractmaps.bigfatmod.network.TransferPortBlockEntity;
+import com.extractmaps.bigfatmod.storage.CellWorkbenchBlockEntity;
+import com.extractmaps.bigfatmod.storage.HullChestBlockEntity;
+import com.extractmaps.bigfatmod.terminal.CellChestBlockEntity;
+import com.extractmaps.bigfatmod.terminal.TerminalBlockEntity;
 import java.util.Set;
+import java.util.stream.Stream;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import team.reborn.energy.api.EnergyStorage;
 
 public final class ModBlockEntities {
 	public static final BlockEntityType<FuelGeneratorBlockEntity> FUEL_GENERATOR = register("fuel_generator", FuelGeneratorBlockEntity::new, ModBlocks.FUEL_GENERATOR);
@@ -43,8 +55,26 @@ public final class ModBlockEntities {
 	public static final BlockEntityType<TapperBlockEntity> TAPPER = register("tapper", TapperBlockEntity::new, ModBlocks.TAPPER);
 	public static final BlockEntityType<FireboxBlockEntity> FIREBOX = register("firebox", FireboxBlockEntity::new, ModBlocks.FIREBOX);
 	public static final BlockEntityType<BoilerCasingBlockEntity> BOILER_CASING = register("boiler_casing", BoilerCasingBlockEntity::new, ModBlocks.BOILER_CASING);
-	public static final BlockEntityType<TankBlockEntity> TANK = register("tank", TankBlockEntity::new, ModBlocks.TANK);
+	public static final BlockEntityType<TankBlockEntity> TANK = register("tank", TankBlockEntity::new, ModBlocks.TANK, ModBlocks.HULL_TANK);
 	public static final BlockEntityType<PumpBlockEntity> PUMP = register("pump", PumpBlockEntity::new, ModBlocks.PUMP);
+
+	public static final BlockEntityType<CableBlockEntity> CABLE = register(
+		"cable",
+		CableBlockEntity::new,
+		Stream.concat(Stream.of(ModBlocks.NETWORK_CABLE, ModBlocks.SMART_CABLE, ModBlocks.DENSE_CABLE, ModBlocks.POWER_LINK), ModBlocks.COLORED_CABLES.values().stream())
+			.toArray(Block[]::new)
+	);
+	public static final BlockEntityType<PowerInletBlockEntity> POWER_INLET = register("power_inlet", PowerInletBlockEntity::new, ModBlocks.POWER_INLET);
+	public static final BlockEntityType<DriveBayBlockEntity> DRIVE_BAY = register("drive_bay", DriveBayBlockEntity::new, ModBlocks.DRIVE_BAY);
+	public static final BlockEntityType<CellChestBlockEntity> CELL_CHEST = register("cell_chest", CellChestBlockEntity::new, ModBlocks.CELL_CHEST);
+	public static final BlockEntityType<TransferPortBlockEntity> TRANSFER_PORT = register("transfer_port", TransferPortBlockEntity::new, ModBlocks.TRANSFER_PORT);
+	public static final BlockEntityType<CellWorkbenchBlockEntity> CELL_WORKBENCH = register("cell_workbench", CellWorkbenchBlockEntity::new, ModBlocks.CELL_WORKBENCH);
+	public static final BlockEntityType<TerminalBlockEntity> TERMINAL = register(
+		"terminal", TerminalBlockEntity::new, ModBlocks.NEXUS_TERMINAL, ModBlocks.CRAFTING_TERMINAL
+	);
+	public static final BlockEntityType<StockDisplayBlockEntity> STOCK_DISPLAY = register("stock_display", StockDisplayBlockEntity::new, ModBlocks.STOCK_DISPLAY);
+	public static final BlockEntityType<LightPanelBlockEntity> LIGHT_PANEL = register("light_panel", LightPanelBlockEntity::new, ModBlocks.LIGHT_PANEL);
+	public static final BlockEntityType<HullChestBlockEntity> HULL_CHEST = register("hull_chest", HullChestBlockEntity::new, ModBlocks.HULL_CHEST);
 
 	private ModBlockEntities() {
 	}
@@ -52,6 +82,7 @@ public final class ModBlockEntities {
 	public static void init() {
 		FluidStorage.SIDED.registerForBlockEntity((tank, side) -> tank.column(), TANK);
 		FluidStorage.SIDED.registerForBlockEntity((turbine, side) -> turbine.steam(), STEAM_TURBINE);
+		EnergyStorage.SIDED.registerForBlockEntity((inlet, side) -> inlet.otherMods(), POWER_INLET);
 		FluidStorage.SIDED.registerForBlockEntity(StationBlockEntity::fluidStorage, BOILER_CASING);
 	}
 

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "bigfatmod:block/hull_chest"
+    },
+    "facing=east": {
+      "model": "bigfatmod:block/hull_chest",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "bigfatmod:block/hull_chest",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "bigfatmod:block/hull_chest",
+      "y": 270
+    }
+  }
+}

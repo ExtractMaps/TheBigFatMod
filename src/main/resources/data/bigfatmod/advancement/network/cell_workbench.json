@@ -1,0 +1,35 @@
+{
+  "parent": "bigfatmod:network/item_cell",
+  "criteria": {
+    "cell_workbench": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:cell_workbench"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:cell_workbench"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.network.cell_workbench.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.network.cell_workbench.description",
+      "extra": [
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.bigfatmod.network.cell_workbench.tip",
+          "color": "gold"
+        }
+      ]
+    }
+  }
+}

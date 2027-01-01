@@ -1,0 +1,41 @@
+{
+  "parent": "bigfatmod:network/drive_bay",
+  "criteria": {
+    "any": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "bigfatmod:item_cell_1k",
+              "bigfatmod:item_cell_4k",
+              "bigfatmod:item_cell_16k",
+              "bigfatmod:item_cell_64k",
+              "bigfatmod:item_cell_256k"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:item_cell_1k"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.network.item_cell.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.network.item_cell.description",
+      "extra": [
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.bigfatmod.network.item_cell.tip",
+          "color": "gold"
+        }
+      ]
+    }
+  }
+}

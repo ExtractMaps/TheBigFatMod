@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "bigfatmod:nexite_crystal",
+    "bigfatmod:nexite_crystal",
+    "minecraft:glass"
+  ],
+  "result": {
+    "id": "bigfatmod:network_cable",
+    "count": 4
+  }
+}

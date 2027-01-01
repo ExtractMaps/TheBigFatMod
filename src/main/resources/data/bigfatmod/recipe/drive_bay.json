@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CHC",
+    "N N"
+  ],
+  "key": {
+    "C": "bigfatmod:signal_chip",
+    "H": "bigfatmod:machine_hull",
+    "N": "#bigfatmod:network_cables"
+  },
+  "result": {
+    "id": "bigfatmod:drive_bay"
+  }
+}

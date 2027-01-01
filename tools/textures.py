@@ -4,9 +4,12 @@ Each material has one colour ramp, from darkest to lightest, so that all its ite
 """
 import math
 import random
+import sys
 from pathlib import Path
 
 from PIL import Image, ImageDraw
+
+import network
 
 OUT = Path("src/main/resources/assets/bigfatmod")
 RAMPS = {
@@ -1071,6 +1074,7 @@ def main():
     save(screen(boxes=[(34, 17, 16, 41), (126, 17, 16, 41)]), "gui/container/boiler")
     save(tab_background(), "gui/advancements/backgrounds/power")
     save(rock("meteor", 313).convert("RGB").point(lambda v: int(v * 0.9)), "gui/advancements/backgrounds/crystals")
+    network.textures(sys.modules[__name__])
     generator(0).resize((128, 128), Image.Resampling.NEAREST).save(OUT / "icon.png")
 
 

@@ -1,0 +1,35 @@
+{
+  "parent": "bigfatmod:network/drive_bay",
+  "criteria": {
+    "nexus_core": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:nexus_core"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:nexus_core"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.network.nexus_core.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.network.nexus_core.description",
+      "extra": [
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.bigfatmod.network.nexus_core.tip",
+          "color": "gold"
+        }
+      ]
+    }
+  }
+}

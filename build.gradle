@@ -47,6 +47,10 @@ dependencies {
 	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 
+	// How other Fabric technology mods pass power on, so that our power inlet can take it.
+	implementation "teamreborn:energy:${project.energy_version}"
+	include "teamreborn:energy:${project.energy_version}"
+
 	clientCompileOnly "me.shedaniel:RoughlyEnoughItems-fabric:${project.rei_version}"
 	clientCompileOnly "dev.architectury:architectury-fabric:${project.architectury_version}"
 	clientCompileOnly "me.shedaniel.cloth:basic-math:${project.basic_math_version}"

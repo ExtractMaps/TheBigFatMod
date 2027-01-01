@@ -1,5 +1,9 @@
 package com.extractmaps.bigfatmod.test;
 
+import net.minecraft.world.level.block.entity.BlockEntity;
+import com.extractmaps.bigfatmod.network.NexusCoreBlock;
+import com.extractmaps.bigfatmod.network.NetworkDevice;
+import com.extractmaps.bigfatmod.network.DriveBayBlockEntity;
 import com.extractmaps.bigfatmod.machine.DeviceBlockEntity;
 import com.extractmaps.bigfatmod.machine.DeviceStatus;
 import com.google.gson.Gson;
@@ -58,6 +62,8 @@ public class WikiTests {
 	private static boolean works(GameTestHelper helper, BlockPos pos, String wanted, long poured) {
 		return switch (wanted) {
 			case "WORKING" -> helper.getBlockEntity(pos, DeviceBlockEntity.class).deviceStatus() == DeviceStatus.WORKING;
+			case "ONLINE" -> helper.getBlockEntity(pos, NetworkDevice.class).isOnline();
+			case "CORE" -> helper.getBlockState(pos).getValue(NexusCoreBlock.COMPLETE);
 			case "WATER" -> water(helper, pos) > poured;
 			default -> helper.getLevel().getBlockEntity(helper.absolutePos(pos)) instanceof Container container
 				&& container.countItem(BuiltInRegistries.ITEM.getValue(Identifier.parse(wanted))) > 0;
@@ -107,7 +113,8 @@ public class WikiTests {
 
 		layout.getAsJsonArray("fill").forEach(entry -> {
 			JsonArray fill = entry.getAsJsonArray();
-			((Container)helper.getLevel().getBlockEntity(helper.absolutePos(pos(fill))))
+			BlockEntity filled = helper.getLevel().getBlockEntity(helper.absolutePos(pos(fill)));
+			(filled instanceof DriveBayBlockEntity drive ? drive.inventory() : (Container)filled)
 				.setItem(fill.get(3).getAsInt(), new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(fill.get(4).getAsString())), fill.get(5).getAsInt()));
 		});
 
@@ -193,5 +200,25 @@ public class WikiTests {
 	@GameTest(maxTicks = 500)
 	public void drillSite(GameTestHelper helper) {
 		build(helper, "drill-site");
+	}
+
+	@GameTest(maxTicks = 200)
+	public void cablePower(GameTestHelper helper) {
+		build(helper, "cable-power");
+	}
+
+	@GameTest(maxTicks = 200)
+	public void firstNetwork(GameTestHelper helper) {
+		build(helper, "first-network");
+	}
+
+	@GameTest(maxTicks = 300)
+	public void largeNetwork(GameTestHelper helper) {
+		build(helper, "large-network");
+	}
+
+	@GameTest(maxTicks = 200)
+	public void colouredBranches(GameTestHelper helper) {
+		build(helper, "coloured-branches");
 	}
 }

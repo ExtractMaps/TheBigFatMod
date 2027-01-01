@@ -1,0 +1,35 @@
+{
+  "parent": "bigfatmod:network/large_cell",
+  "criteria": {
+    "transfer_port": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:transfer_port"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:transfer_port"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.network.transfer_port.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.network.transfer_port.description",
+      "extra": [
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.bigfatmod.network.transfer_port.tip",
+          "color": "gold"
+        }
+      ]
+    }
+  }
+}

@@ -282,6 +282,11 @@ public class PowerTests {
 				found.addAll(Set.of(ModItems.DENSE_MATTER, ModItems.SINGULARITY));
 			}
 
+			// Its recipe takes any full block, so it can't be looked up.
+			if (found.contains(ModItems.CABLE_ANCHOR)) {
+				found.add(ModItems.COVER_PANEL);
+			}
+
 			for (RecipeHolder<?> holder : helper.getLevel().recipeAccess().getRecipes()) {
 				List<Ingredient> needs;
 				List<ItemStack> makes;

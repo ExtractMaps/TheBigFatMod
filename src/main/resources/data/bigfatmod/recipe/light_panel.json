@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IGI",
+    "GLG",
+    "RG "
+  ],
+  "key": {
+    "I": "#c:ingots/iron",
+    "G": "minecraft:glass",
+    "L": "minecraft:glowstone_dust",
+    "R": "minecraft:redstone"
+  },
+  "result": {
+    "id": "bigfatmod:light_panel",
+    "count": 3
+  }
+}

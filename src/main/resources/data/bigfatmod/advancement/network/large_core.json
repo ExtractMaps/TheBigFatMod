@@ -1,0 +1,29 @@
+{
+  "parent": "bigfatmod:network/nexus_core",
+  "criteria": {
+    "built": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:nexus_core"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.network.large_core.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.network.large_core.description",
+      "extra": [
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.bigfatmod.network.large_core.tip",
+          "color": "gold"
+        }
+      ]
+    },
+    "frame": "challenge"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "complete=false,lit=false": {
+      "model": "bigfatmod:block/nexus_core"
+    },
+    "complete=false,lit=true": {
+      "model": "bigfatmod:block/nexus_core_on"
+    },
+    "complete=true,lit=false": {
+      "model": "bigfatmod:block/nexus_core"
+    },
+    "complete=true,lit=true": {
+      "model": "bigfatmod:block/nexus_core_on"
+    }
+  }
+}

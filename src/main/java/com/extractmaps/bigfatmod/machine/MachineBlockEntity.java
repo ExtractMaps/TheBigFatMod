@@ -3,6 +3,7 @@ package com.extractmaps.bigfatmod.machine;
 import com.extractmaps.bigfatmod.machine.DeviceMenu.Value;
 import com.extractmaps.bigfatmod.registry.ModComponents;
 import com.extractmaps.bigfatmod.registry.ModItems;
+import com.extractmaps.bigfatmod.terminal.PortableCellItem;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -123,6 +124,19 @@ public class MachineBlockEntity extends DeviceBlockEntity {
 		MachineInput input = new MachineInput(this.items.subList(first, first + this.device.inputsPerLane()));
 		if (input.isEmpty()) {
 			return null;
+		}
+
+		if (this.device == Device.CHARGER) {
+			for (int slot = 0; slot < input.size(); slot++) {
+				ItemStack stack = input.getItem(slot);
+				if (stack.getItem() instanceof PortableCellItem) {
+					ItemStack charged = stack.copy();
+					charged.set(ModComponents.POWER, PortableCellItem.POWER_CAPACITY);
+					int[] counts = new int[input.size()];
+					counts[slot] = 1;
+					return new Job(charged, (int)Math.max(1, (PortableCellItem.POWER_CAPACITY - PortableCellItem.power(stack)) / this.device.rate()), counts);
+				}
+			}
 		}
 
 		MachineRecipe.Kind recipes = this.device.recipes();

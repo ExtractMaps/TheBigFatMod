@@ -18,15 +18,32 @@ import com.extractmaps.bigfatmod.machine.LaserDrillBlockEntity;
 import com.extractmaps.bigfatmod.machine.MachineBlock;
 import com.extractmaps.bigfatmod.machine.MachineBlockEntity;
 import com.extractmaps.bigfatmod.machine.SteamTurbineBlockEntity;
+import com.extractmaps.bigfatmod.network.CableBlock;
+import com.extractmaps.bigfatmod.network.DriveBayBlockEntity;
+import com.extractmaps.bigfatmod.network.LightPanelBlockEntity;
+import com.extractmaps.bigfatmod.network.NetworkBlock;
+import com.extractmaps.bigfatmod.network.NetworkDevice;
+import com.extractmaps.bigfatmod.network.NexusCoreBlock;
+import com.extractmaps.bigfatmod.network.PanelBlock;
+import com.extractmaps.bigfatmod.network.PowerInletBlockEntity;
+import com.extractmaps.bigfatmod.network.StockDisplayBlockEntity;
+import com.extractmaps.bigfatmod.network.TransferPortBlockEntity;
 import com.extractmaps.bigfatmod.steam.BoilerCasingBlock;
 import com.extractmaps.bigfatmod.steam.FireboxBlock;
+import com.extractmaps.bigfatmod.storage.CellWorkbenchBlock;
+import com.extractmaps.bigfatmod.storage.HullChestBlock;
 import com.extractmaps.bigfatmod.tech.TapperBlock;
+import com.extractmaps.bigfatmod.terminal.CellChestBlockEntity;
+import com.extractmaps.bigfatmod.terminal.TerminalBlockEntity;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.AmethystClusterBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.sounds.BlockSoundSet;
@@ -95,7 +112,32 @@ public final class ModBlocks {
 	public static final Block FLUID_PIPE = register("fluid_pipe", PipeBlock::new, metal().strength(1.0F).noOcclusion());
 	public static final Block VALVE = register("valve", ValveBlock::new, metal().strength(1.0F).noOcclusion());
 	public static final Block PUMP = register("pump", PumpBlock::new, metal().strength(2.0F).noOcclusion());
-	public static final Block TANK = register("tank", TankBlock::new, metal().strength(1.0F).noOcclusion());
+	public static final Block TANK = register("tank", p -> new TankBlock(8, p), metal().strength(1.0F).noOcclusion());
+
+	public static final Block NETWORK_CABLE = register("network_cable", p -> new CableBlock(CableBlock.Kind.NETWORK, null, p), cable());
+	public static final Map<DyeColor, Block> COLORED_CABLES = new EnumMap<>(DyeColor.class);
+
+	static {
+		for (DyeColor color : DyeColor.values()) {
+			COLORED_CABLES.put(color, register(color.getName() + "_network_cable", p -> new CableBlock(CableBlock.Kind.NETWORK, color, p), cable()));
+		}
+	}
+
+	public static final Block SMART_CABLE = register("smart_cable", p -> new CableBlock.WithLights(CableBlock.Kind.SMART, p), cable());
+	public static final Block DENSE_CABLE = register("dense_cable", p -> new CableBlock.WithLights(CableBlock.Kind.DENSE, p), cable());
+	public static final Block POWER_LINK = register("power_link", p -> new CableBlock(CableBlock.Kind.LINK, null, p), cable());
+	public static final Block NEXUS_CORE = register("nexus_core", NexusCoreBlock::new, steel().lightLevel(state -> state.getValue(NexusCoreBlock.LIT) ? 9 : 0));
+	public static final Block POWER_INLET = device("power_inlet", PowerInletBlockEntity::new, 0);
+	public static final Block DRIVE_BAY = device("drive_bay", DriveBayBlockEntity::new, 0);
+	public static final Block CELL_CHEST = device("cell_chest", CellChestBlockEntity::new, 4);
+	public static final Block TRANSFER_PORT = device("transfer_port", TransferPortBlockEntity::new, 4);
+	public static final Block CELL_WORKBENCH = register("cell_workbench", CellWorkbenchBlock::new, steel());
+	public static final Block NEXUS_TERMINAL = panel("nexus_terminal", TerminalBlockEntity::new, 7);
+	public static final Block CRAFTING_TERMINAL = panel("crafting_terminal", TerminalBlockEntity::new, 7);
+	public static final Block STOCK_DISPLAY = panel("stock_display", StockDisplayBlockEntity::new, 7);
+	public static final Block LIGHT_PANEL = panel("light_panel", LightPanelBlockEntity::new, 15);
+	public static final Block HULL_CHEST = register("hull_chest", HullChestBlock::new, steel());
+	public static final Block HULL_TANK = register("hull_tank", p -> new TankBlock(32, p), steel().noOcclusion());
 
 	private ModBlocks() {
 	}
@@ -113,6 +155,20 @@ public final class ModBlocks {
 
 	private static BlockBehaviour.Properties steel() {
 		return BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.0F, 6.0F).sound(BlockSoundSets.METAL);
+	}
+
+	private static BlockBehaviour.Properties cable() {
+		return BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(0.5F).sound(BlockSoundSets.METAL).noOcclusion().dynamicShape();
+	}
+
+	private static Block device(String name, BiFunction<BlockPos, BlockState, NetworkDevice> entity, int light) {
+		return register(name, p -> new NetworkBlock(entity, p), steel().lightLevel(state -> state.getValue(NetworkDevice.ONLINE) ? light : 0));
+	}
+
+	private static Block panel(String name, BiFunction<BlockPos, BlockState, NetworkDevice> entity, int light) {
+		return register(
+			name, p -> new PanelBlock(entity, p), steel().strength(1.0F).noOcclusion().lightLevel(state -> state.getValue(NetworkDevice.ONLINE) ? light : 0)
+		);
 	}
 
 	private static BlockBehaviour.Properties seed(int light) {

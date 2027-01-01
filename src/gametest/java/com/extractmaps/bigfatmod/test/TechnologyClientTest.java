@@ -1,5 +1,21 @@
 package com.extractmaps.bigfatmod.test;
 
+import net.minecraft.world.level.block.state.BlockState;
+import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
+import net.minecraft.world.inventory.ContainerInput;
+import com.extractmaps.bigfatmod.terminal.CellChestBlockEntity;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.InteractionHand;
+import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
+import java.util.Map;
+import com.extractmaps.bigfatmod.network.DriveBayBlockEntity;
+import com.extractmaps.bigfatmod.client.network.NetworkScreen;
+import com.extractmaps.bigfatmod.client.network.CellWorkbenchScreen;
+import com.extractmaps.bigfatmod.client.network.TransferPortScreen;
+import com.extractmaps.bigfatmod.client.network.DriveBayScreen;
+import com.extractmaps.bigfatmod.client.network.TerminalScreen;
 import com.extractmaps.bigfatmod.BigFatMod;
 import com.extractmaps.bigfatmod.client.DeviceScreen;
 import com.extractmaps.bigfatmod.client.StationScreen;
@@ -58,8 +74,14 @@ public class TechnologyClientTest implements FabricClientGameTest {
 				this.server.runCommand("gamemode spectator @a");
 				this.server.runCommand("time set noon");
 				this.origin = this.server.computeOnServer(s -> s.getPlayerList().getPlayers().getFirst().blockPosition()).offset(0, 0, 10);
+				this.checkModels();
 				if ("new".equals(part)) {
 					this.showNewest();
+					return;
+				}
+
+				if ("network".equals(part)) {
+					this.showNetwork();
 					return;
 				}
 
@@ -68,6 +90,7 @@ public class TechnologyClientTest implements FabricClientGameTest {
 					this.showScreens();
 					this.showCrystalScreens();
 					this.showNewest();
+					this.showNetwork();
 					return;
 				}
 
@@ -91,6 +114,19 @@ public class TechnologyClientTest implements FabricClientGameTest {
 		if (!List.of("scene", "steps", "crystals").contains(String.valueOf(part))) {
 			this.checkNormalWorld();
 		}
+	}
+
+	/** A state without a model shows up as a black and pink block. */
+	private void checkModels() {
+		List<BlockState> missing = this.context.computeOnClient(client -> {
+			var models = client.getModelManager().getBlockStateModelSet();
+			return BuiltInRegistries.BLOCK.stream()
+				.filter(block -> BuiltInRegistries.BLOCK.getKey(block).getNamespace().equals(BigFatMod.MOD_ID))
+				.flatMap(block -> block.getStateDefinition().getPossibleStates().stream())
+				.filter(state -> models.get(state) == models.missingModel())
+				.toList();
+		});
+		check(missing.isEmpty(), "no model for " + missing);
 	}
 
 	private void buildPlant() {
@@ -265,6 +301,127 @@ public class TechnologyClientTest implements FabricClientGameTest {
 		this.screen("8 1 -12", "screen_drill", DeviceScreen.class);
 	}
 
+	/** A core, a rack of drives, a wall of panels, cables of all kinds, and every screen of the network. */
+	private void showNetwork() {
+		for (int x = -8; x <= 8; x++) {
+			for (int z = -34; z <= -22; z++) {
+				this.set("%d -1 %d".formatted(x, z), "oak_planks");
+			}
+		}
+
+		for (int x = 4; x <= 6; x++) {
+			for (int y = 0; y <= 2; y++) {
+				for (int z = -26; z <= -24; z++) {
+					this.set("%d %d %d".formatted(x, y, z), "bigfatmod:nexus_core");
+				}
+			}
+		}
+
+		for (int x = -6; x <= 3; x++) {
+			this.set("%d 0 -25".formatted(x), x < 0 ? "bigfatmod:smart_cable" : "bigfatmod:dense_cable");
+		}
+
+		for (int x = -6; x <= -4; x++) {
+			for (int y = 0; y <= 1; y++) {
+				this.set("%d %d -26".formatted(x, y), "bigfatmod:drive_bay[facing=north]");
+			}
+		}
+
+		this.set("-7 0 -25", "bigfatmod:power_inlet");
+		this.set("-7 0 -26", "bigfatmod:creative_battery");
+		for (int y = 1; y <= 2; y++) {
+			this.set("-2 %d -25".formatted(y), "bigfatmod:network_cable");
+			this.set("-1 %d -25".formatted(y), "bigfatmod:network_cable");
+			this.set("0 %d -25".formatted(y), "bigfatmod:network_cable");
+		}
+
+		this.set("-2 1 -26", "bigfatmod:nexus_terminal[facing=north]");
+		this.set("-1 1 -26", "bigfatmod:crafting_terminal[facing=north]");
+		this.set("0 1 -26", "bigfatmod:stock_display[facing=north]");
+		this.set("-2 2 -26", "bigfatmod:light_panel[facing=north]");
+		this.set("-1 2 -26", "bigfatmod:stock_display[facing=north]");
+		this.set("0 2 -26", "bigfatmod:light_panel[facing=north]");
+		this.set("2 0 -26", "bigfatmod:transfer_port[facing=north]");
+		this.set("2 1 -25", "bigfatmod:cell_chest[facing=north]");
+		this.set("-3 0 -29", "bigfatmod:cell_workbench[facing=north]");
+		this.set("-5 0 -29", "bigfatmod:hull_chest[facing=north]");
+		this.set("-7 0 -29", "bigfatmod:hull_tank");
+		this.pour("-7 0 -29", 20);
+		String[] colors = {"red", "orange", "yellow", "lime", "light_blue", "purple"};
+		for (int i = 0; i < colors.length; i++) {
+			this.set("%d 0 -29".formatted(1 + i), "bigfatmod:%s_network_cable".formatted(colors[i]));
+			this.set("%d 0 -28".formatted(1 + i), "bigfatmod:%s_network_cable".formatted(colors[i]));
+		}
+
+		this.set("7 0 -29", "bigfatmod:power_link");
+		this.set("7 0 -28", "bigfatmod:power_link");
+		this.server.runOnServer(s -> {
+			DriveBayBlockEntity low = (DriveBayBlockEntity)s.overworld().getBlockEntity(this.at("-6 0 -26"));
+			DriveBayBlockEntity high = (DriveBayBlockEntity)s.overworld().getBlockEntity(this.at("-5 1 -26"));
+			for (int i = 0; i < 5; i++) {
+				int size = List.of(1, 4, 16, 64, 256).get(i);
+				low.inventory().setItem(i, new ItemStack(ModItems.ITEM_CELLS.get(size)));
+				low.inventory().setItem(5 + i, new ItemStack(ModItems.FLUID_CELLS.get(size)));
+				high.inventory().setItem(i, new ItemStack(ModItems.ITEM_CELLS.get(1)));
+			}
+
+			((CellChestBlockEntity)s.overworld().getBlockEntity(this.at("2 1 -25"))).inventory().setItem(0, new ItemStack(ModItems.ITEM_CELLS.get(4)));
+		});
+		this.context.waitTicks(20);
+		this.server.runOnServer(s -> {
+			DriveBayBlockEntity drive = (DriveBayBlockEntity)s.overworld().getBlockEntity(this.at("-6 0 -26"));
+			try (Transaction transaction = Transaction.openOuter()) {
+				long amount = 7;
+				for (Item item : List.of(Items.COBBLESTONE, Items.DIAMOND, Items.IRON_INGOT, Items.OAK_LOG, Items.REDSTONE, Items.BREAD, Items.ENDER_PEARL, Items.DIAMOND_PICKAXE, Items.GLASS, Items.TORCH, Items.WHEAT, Items.COAL, Items.GOLD_INGOT, Items.OAK_PLANKS, Items.ARROW)) {
+					drive.stock().insert(ItemVariant.of(item), item == Items.DIAMOND_PICKAXE ? 1 : amount, transaction);
+					amount = amount * 2 + 3;
+				}
+
+				drive.stock().insert(FluidVariant.of(Fluids.WATER), 300 * FluidConstants.BUCKET, transaction);
+				drive.stock().insert(FluidVariant.of(Fluids.LAVA), FluidConstants.BUCKET * 5 / 2, transaction);
+				transaction.commit();
+			}
+
+			var player = s.getPlayerList().getPlayers().getFirst();
+			for (var show : Map.of("0 1 -26", Items.DIAMOND, "-1 2 -26", Items.COBBLESTONE).entrySet()) {
+				BlockPos pos = this.at(show.getKey());
+				player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(show.getValue()));
+				s.overworld().getBlockState(pos).useItemOn(player.getMainHandItem(), s.overworld(), player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(pos), Direction.NORTH, pos, false));
+			}
+
+			player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+		});
+		this.server.runCommand("gamemode creative @a");
+		this.context.runOnClient(client -> client.gui.hud.toggle());
+		this.look(-0.5, 3.4, -32, 0, 20);
+		this.context.waitTicks(40);
+		this.context.runOnClient(client -> client.gui.toastManager().clear());
+		this.context.takeScreenshot(TestScreenshotOptions.of("network").withSize(1600, 900));
+		this.look(-3, 2.2, -28.2, 8, 12);
+		this.context.waitTicks(20);
+		this.context.takeScreenshot(TestScreenshotOptions.of("network_close").withSize(1600, 900));
+		this.look(3, 3.4, -21, 170, 25);
+		this.context.waitTicks(20);
+		this.context.takeScreenshot(TestScreenshotOptions.of("network_back").withSize(1600, 900));
+		this.context.runOnClient(client -> client.gui.hud.toggle());
+		this.screen("-2 1 -26", "screen_terminal", TerminalScreen.class);
+		this.screen("-1 1 -26", "screen_crafting", TerminalScreen.class);
+		this.screen("-6 0 -26", "screen_drive", DriveBayScreen.class);
+		this.screen("2 0 -26", "screen_port", TransferPortScreen.class);
+		this.server.runOnServer(s -> {
+			var player = s.getPlayerList().getPlayers().getFirst();
+			var menu = ((MenuProvider)s.overworld().getBlockEntity(this.at("-3 0 -29"))).createMenu(99, player.getInventory(), player);
+			menu.getSlot(0).set(new ItemStack(ModItems.ITEM_CELLS.get(4)));
+			for (Item item : List.of(Items.COBBLESTONE, Items.DIRT, Items.GRAVEL)) {
+				menu.setCarried(new ItemStack(item));
+				menu.clicked(18, 0, ContainerInput.PICKUP, player);
+			}
+		});
+		this.screen("-3 0 -29", "screen_workbench", CellWorkbenchScreen.class);
+		this.screen("-7 0 -25", "screen_network", NetworkScreen.class);
+		this.screen("2 1 -25", "screen_cell_chest", TerminalScreen.class);
+	}
+
 	private void showScreens() {
 		this.server.runCommand("gamemode creative @a");
 		this.screen("-5 0 2", "screen_generator", DeviceScreen.class);
@@ -322,7 +479,7 @@ public class TechnologyClientTest implements FabricClientGameTest {
 		this.server.runCommand("clear @a");
 		this.server.runCommand("advancement revoke @a everything");
 		this.context.waitTicks(30);
-		check(this.finishedSteps() <= 2, "a new player should only have the first step of each tab");
+		check(this.finishedSteps() <= 3, "a new player should only have the first step of each tab");
 		int given = 0;
 		for (Item item : ModItems.all()) {
 			if (given == 1) {
@@ -344,6 +501,8 @@ public class TechnologyClientTest implements FabricClientGameTest {
 			this.server.runCommand("give @a bigfatmod:" + name);
 		}
 
+		// Comes from building a core, which showNetwork does.
+		this.server.runCommand("advancement grant @a only bigfatmod:network/large_core");
 		this.context.waitTicks(10);
 		this.context.setScreen(() -> new InventoryScreen(Minecraft.getInstance().player));
 		this.context.waitTicks(5);
@@ -369,6 +528,12 @@ public class TechnologyClientTest implements FabricClientGameTest {
 		});
 		this.context.waitTicks(3);
 		this.context.takeScreenshot("progression_crystals");
+		this.context.runOnClient(client -> {
+			ClientAdvancements advancements = client.player.connection.getAdvancements();
+			advancements.setSelectedTab(advancements.get(BigFatMod.id("network/root")), true);
+		});
+		this.context.waitTicks(3);
+		this.context.takeScreenshot("progression_network");
 		this.context.setScreen(() -> null);
 	}
 
@@ -402,7 +567,7 @@ public class TechnologyClientTest implements FabricClientGameTest {
 	}
 
 	private static boolean isStep(AdvancementHolder step) {
-		return step.id().getNamespace().equals("bigfatmod") && (step.id().getPath().startsWith("power/") || step.id().getPath().startsWith("crystals/"));
+		return step.id().getNamespace().equals("bigfatmod") && (step.id().getPath().startsWith("power/") || step.id().getPath().startsWith("crystals/") || step.id().getPath().startsWith("network/"));
 	}
 
 	private void screen(String offset, String picture, Class<? extends Screen> type) {

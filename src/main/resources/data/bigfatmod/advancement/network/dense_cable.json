@@ -1,0 +1,35 @@
+{
+  "parent": "bigfatmod:network/smart_cable",
+  "criteria": {
+    "dense_cable": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:dense_cable"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:dense_cable"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.network.dense_cable.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.network.dense_cable.description",
+      "extra": [
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.bigfatmod.network.dense_cable.tip",
+          "color": "gold"
+        }
+      ]
+    }
+  }
+}

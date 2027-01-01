@@ -23,11 +23,22 @@ def one(i):
     i = i.get('item') or '#' + i['tag'] if isinstance(i, dict) else i
     return content.TAGS[i[1:]] if i.startswith('#') else i
 
+# Half the width of the picture of a panel, and its buttons: how far down, and how wide.
+NETWORK_SCREENS = {
+    'terminal': (194, [(6, 20), (28, 20)]), 'crafting': (194, [(6, 20), (28, 20), (50, 20)]), 'cell_chest': (194, [(4, 20), (30, 20), (52, 20)]),
+    'drive': (176, [(6, 26), (28, 20), (50, 20), (72, 26)]), 'port': (176, [(6, 20)]), 'workbench': (176, [(6, 20), (28, 20), (50, 20)]), 'network': (176, []),
+}
+
 RATE = {'crushing': ('crusher', 20), 'pressing': ('plate_press', 20), 'alloying': ('alloy_smelter', 30), 'charging': ('charger', 50), 'etching': ('etcher', 30), 'water_mixing': (None, 0)}
 recipes, blasting = [], set()
 for f in sorted(DATA.glob('recipe/**/*.json')):
     d = json.loads(f.read_text())
     kind = d['type'].split(':')[1]
+    if kind == 'cover_panel':
+        # Made in code, because it takes any full block.
+        ring = ['cable_anchor', 1]
+        recipes.append(dict(t='craft', i=[0, ring, 0, ring, ['mc-stone', 1], ring, 0, ring, 0], o=['cover_panel', 4]))
+        continue
     out = [d['result']['id'], d['result'].get('count', 1)]
     if kind == 'crafting_shaped':
         rows = [r.ljust(3) for r in d['pattern']]
@@ -64,14 +75,34 @@ for name, d in json.loads((ROOT / 'src/gametest/resources/wiki_layouts.json').re
     real = json.loads((states / f'{name}.json').read_text())
     final = {tuple(b[:3]): b[3] for _, blocks in d['steps'] for b in blocks}
     steps = []
+    final_of = lambda at: final.get(tuple(at), '').split('[')[0]
+    cells = {}
+    for x, y, z, slot, item, count in d['fill']:
+        cells[x, y, z] = cells.get((x, y, z), 0) + 1
+
+    def joined(at, state):
+        """Adds what the looks of a block take from the blocks around it."""
+        near = {side: final_of([a + b for a, b in zip(at, step)]) for side, step in S.SIDES.items()}
+        more = {}
+        if '_cable[' in state:
+            sides = [side for side in near if f'{side}=true' in state]
+            more = {'plugs': '.'.join(x for x in sides if not near[x].endswith('_cable')), 'kinds': '.'.join(x for x in sides if near[x].endswith('_cable') and ('dense' in near[x]) != ('dense' in state))}
+        elif state.startswith('bigfatmod:drive_bay['):
+            more = {'beside': '.'.join(x for x in near if near[x] == 'bigfatmod:drive_bay'), 'cells': cells.get(tuple(at), 0)}
+        elif state.startswith('bigfatmod:nexus_core[') and 'complete=true' in state:
+            cores = [k for k, v in final.items() if v == 'bigfatmod:nexus_core']
+            low, high = ([f(c[i] for c in cores) for i in range(3)] for f in (min, max))
+            more = {'size': high[0] - low[0] + 1, 'at': '.'.join(str(a - b) for a, b in zip(at, low))}
+        return state[:-1] + ''.join(f',{k}={v}' for k, v in more.items() if v != '') + ']' if more else state
     for text, blocks in d['steps']:
         out = []
         for *at, b in blocks:
             end = real.get(','.join(map(str, at)))
             lit = end if end and final[tuple(at)] == b else b
             off = lit
-            for a, z in (('lit=true', 'lit=false'), *((f'charge={i}', 'charge=0') for i in range(1, 5))):
+            for a, z in (('lit=true', 'lit=false'), *((f'charge={i}', 'charge=0') for i in range(1, 5)), *((f'load={i}', 'load=0') for i in range(1, 5))):
                 off = off.replace(a, z)
+            off, lit = joined(at, off), joined(at, lit)
             for s in (off, lit):
                 used.setdefault(s, len(used))
             out.append([*at, used[off], used[lit], b.split('[')[0].replace('bigfatmod:', '').replace('minecraft:', 'mc-') if not b.startswith('item:') else ''])
@@ -105,8 +136,16 @@ def find_model(d):
 for n, w in enumerate(wanted):
     full = w.replace('mc-', 'minecraft:') if w.startswith('mc-') else 'bigfatmod:' + w
     model = find_model(json.loads(S.file('items', full, '.json').read_text()))
-    textures, elements = S.model(model)
-    if elements:
+    textures, elements = S.model(model) if model else ({}, [])
+    if w == 'mc-chest':
+        # The game draws a chest in code. This is its front, from the texture that it uses.
+        skin = Image.open(S.file('textures', 'minecraft:entity/chest/normal', '.png')).convert('RGBA')
+        flat = Image.new('RGBA', (16, 16))
+        flat.paste(skin.crop((42, 33, 56, 43)).transpose(Image.FLIP_TOP_BOTTOM), (1, 5))
+        flat.paste(skin.crop((42, 14, 56, 19)).transpose(Image.FLIP_TOP_BOTTOM), (1, 1))
+        flat.paste(skin.crop((1, 1, 3, 5)), (7, 4))
+        pic = flat.resize((64, 64), 0)
+    elif elements:
         pic = S.icon(S.quads(model, y=180))
     else:
         t = textures['layer0']
@@ -127,7 +166,7 @@ assert not missing, f'no page for {missing}'
 
 # Progression
 tabs = []
-for tab in ('power', 'crystals'):
+for tab in ('power', 'crystals', 'network'):
     found = {f.stem: json.loads(f.read_text()) for f in (DATA / 'advancement' / tab).glob('*.json')}
     order = []
     def walk(name):
@@ -145,6 +184,20 @@ atlas.save(SITE / 'img/blocks.png', optimize=True)
 if SHOTS:
     for shot in set(filter(None, content.SCREENS.values())):
         im = Image.open(next(SHOTS.glob(f'*_screen_{shot}.png'))).convert('RGB')
+        if shot in NETWORK_SCREENS:
+            width, buttons = NETWORK_SCREENS[shot]
+            left = 427 - width
+            rows = [y for y in range(480) if min(im.getpixel((left + 12, y))) > 190]
+            top, bottom = min(rows) - 2, max(rows) + 4
+            side = 58
+            out = Image.new('RGB', (side + width * 2, bottom - top), '#eceff3')
+            out.paste(im.crop((left, top, left + width * 2, bottom)), (side, 0))
+            for y, wide in buttons:
+                box = (left - 4 - wide * 2, top + y * 2, left - 4, top + y * 2 + 40)
+                out.paste(im.crop(box), (side - 4 - wide * 2, y * 2))
+            out.save(SITE / f'img/screen-{shot}.png', optimize=True)
+            continue
+
         tall = shot in ('furnace', 'drill')
         top = 56 if tall else 74
         # The world behind the window goes, and only the buttons beside it stay.

@@ -1,0 +1,35 @@
+{
+  "parent": "bigfatmod:network/smart_cable",
+  "criteria": {
+    "power_link": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:power_link"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:power_link"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.network.power_link.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.network.power_link.description",
+      "extra": [
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.bigfatmod.network.power_link.tip",
+          "color": "gold"
+        }
+      ]
+    }
+  }
+}

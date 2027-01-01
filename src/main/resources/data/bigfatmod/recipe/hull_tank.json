@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PGP",
+    "GGG",
+    "PGP"
+  ],
+  "key": {
+    "P": "bigfatmod:hull_plating",
+    "G": "minecraft:glass"
+  },
+  "result": {
+    "id": "bigfatmod:hull_tank"
+  }
+}

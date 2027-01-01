@@ -50,8 +50,12 @@ The mod is `build/libs/thebigfatmod-<version>.jar`.
 - `src/main/java/.../tech`: the tapper
 - `src/main/java/.../fluid`: pipes and what belongs to them. Pipes hold nothing: `FluidPipes` finds everything a fluid can reach
 - `src/main/java/.../steam`: the firebox and the boiler
+- `src/main/java/.../network`: cables, the core, channels and what is on a network
+- `src/main/java/.../storage`: cells, drives and everything else that holds items or fluids
+- `src/main/java/.../terminal`: the screens that show a whole store, and crafting from it
 - `src/client`: how screens and fluids are drawn
 - `src/main/java/.../progression` and `settings`: the tips, and what each player can choose
 - `src/main/resources/data`: recipes, drops, tags and ore generation
 - `tools/resources.py`: writes all models, recipes, drops, tags, texts and Progression steps, apart from the tin ore ones. Every new item gets a step in `progression()`
+- `tools/network.py`: the same for everything of the network, called by the other two
 - `tools/textures.py`: draws all textures, with one colour palette per material

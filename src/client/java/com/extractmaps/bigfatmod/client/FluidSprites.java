@@ -15,7 +15,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.material.Fluid;
 
 /** How fluids look, in screens and inside blocks. */
-final class FluidSprites {
+public final class FluidSprites {
 	private static final int SIZE = 16;
 
 	private FluidSprites() {
@@ -28,11 +28,11 @@ final class FluidSprites {
 		}
 	}
 
-	static TextureAtlasSprite sprite(Fluid fluid) {
+	public static TextureAtlasSprite sprite(Fluid fluid) {
 		return Minecraft.getInstance().getModelManager().getFluidStateModelSet().get(fluid.defaultFluidState()).stillMaterial().sprite();
 	}
 
-	static int color(Fluid fluid) {
+	public static int color(Fluid fluid) {
 		return FluidVariantRendering.getColor(FluidVariant.of(fluid)) | 0xFF000000;
 	}
 

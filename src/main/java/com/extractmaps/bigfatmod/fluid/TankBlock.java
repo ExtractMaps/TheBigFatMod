@@ -39,9 +39,17 @@ public class TankBlock extends BaseEntityBlock {
 	public static final BooleanProperty DOWN = BlockStateProperties.DOWN;
 	private static final VoxelShape SHAPE = Block.box(1, 0, 1, 15, 16, 15);
 
-	public TankBlock(BlockBehaviour.Properties properties) {
+	private final int buckets;
+
+	/** @param buckets how much one block holds */
+	public TankBlock(int buckets, BlockBehaviour.Properties properties) {
 		super(properties);
+		this.buckets = buckets;
 		this.registerDefaultState(this.stateDefinition.any().setValue(UP, false).setValue(DOWN, false));
+	}
+
+	public int buckets() {
+		return this.buckets;
 	}
 
 	@Override

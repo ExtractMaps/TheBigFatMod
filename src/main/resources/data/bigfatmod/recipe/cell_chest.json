@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "bigfatmod:hull_chest",
+    "bigfatmod:nexus_terminal",
+    "#bigfatmod:network_cables"
+  ],
+  "result": {
+    "id": "bigfatmod:cell_chest"
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "parent": "bigfatmod:network/nexus_core",
+  "criteria": {
+    "smart_cable": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:smart_cable"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:smart_cable"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.network.smart_cable.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.network.smart_cable.description",
+      "extra": [
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.bigfatmod.network.smart_cable.tip",
+          "color": "gold"
+        }
+      ]
+    }
+  }
+}

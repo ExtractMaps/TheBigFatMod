@@ -2,6 +2,7 @@ package com.extractmaps.bigfatmod.registry;
 
 import com.extractmaps.bigfatmod.BigFatMod;
 import com.extractmaps.bigfatmod.machine.MachineRecipe;
+import com.extractmaps.bigfatmod.network.CoverPanelRecipe;
 import net.fabricmc.fabric.api.recipe.v1.sync.RecipeSynchronization;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -19,6 +20,7 @@ public final class ModRecipes {
 	}
 
 	public static void init() {
+		Registry.register(BuiltInRegistries.RECIPE_SERIALIZER, BigFatMod.id("cover_panel"), CoverPanelRecipe.SERIALIZER);
 	}
 
 	private static MachineRecipe.Kind register(String name) {

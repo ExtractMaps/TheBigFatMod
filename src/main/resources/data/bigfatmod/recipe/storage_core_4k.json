@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "RCR",
+    "SGS",
+    "RSR"
+  ],
+  "key": {
+    "R": "minecraft:redstone",
+    "C": "bigfatmod:signal_chip",
+    "S": "bigfatmod:storage_core_1k",
+    "G": "minecraft:glass"
+  },
+  "result": {
+    "id": "bigfatmod:storage_core_4k"
+  }
+}

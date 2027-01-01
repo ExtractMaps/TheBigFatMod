@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GQG",
+    " D "
+  ],
+  "key": {
+    "G": "minecraft:glass",
+    "Q": "bigfatmod:quantum_chip",
+    "D": "bigfatmod:drive_bay"
+  },
+  "result": {
+    "id": "bigfatmod:transfer_port"
+  }
+}

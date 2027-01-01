@@ -20,8 +20,8 @@ public final class ScreenParts {
 	public static final int ARROW_Y = 45;
 	public static final int ARROW_WIDTH = 62;
 	public static final int ARROW_HEIGHT = 15;
-	static final int TEXT_COLOR = 0xFF404040;
-	static final int WARNING_COLOR = 0xFFA32222;
+	public static final int TEXT_COLOR = 0xFF404040;
+	public static final int WARNING_COLOR = 0xFFA32222;
 	static final int FLAME_SIZE = 14;
 	private static final int PARTS_U = 176;
 
@@ -38,14 +38,44 @@ public final class ScreenParts {
 	}
 
 	/** The same arrow with a shorter shaft. */
-	static void drawArrow(GuiGraphicsExtractor graphics, int x, int y, int width, float progress) {
+	public static void drawArrow(GuiGraphicsExtractor graphics, int x, int y, int width, float progress) {
 		int cut = ARROW_WIDTH - width;
 		part(graphics, x, y, PARTS_U + cut, 16, width, ARROW_HEIGHT);
 		part(graphics, x, y, PARTS_U + cut, 0, Mth.ceil(progress * width), ARROW_HEIGHT);
 	}
 
+	/** An empty panel of any size, in the same style as the ones of the game. */
+	public static void drawPanel(GuiGraphicsExtractor graphics, int x, int y, int width, int height) {
+		int right = x + width;
+		int bottom = y + height;
+		graphics.fill(x + 2, y, right - 3, bottom, 0xFF000000);
+		graphics.fill(x, y + 2, right, bottom - 3, 0xFF000000);
+		graphics.fill(x + 1, y + 1, right - 2, bottom - 2, 0xFF000000);
+		graphics.fill(x + 2, y + 2, right - 1, bottom - 1, 0xFF000000);
+		graphics.fill(x + 3, y + 3, right - 1, bottom - 1, 0xFF555555);
+		graphics.fill(x + 1, y + 1, right - 3, bottom - 3, 0xFFFFFFFF);
+		graphics.fill(x + 3, y + 3, right - 3, bottom - 3, 0xFFC6C6C6);
+	}
+
+	/** A thin bar that gets yellow and red when it is nearly full. */
+	public static void drawFill(GuiGraphicsExtractor graphics, int x, int y, int width, int height, float fill) {
+		drawPower(graphics, x, y, width, height, 0.0F, false);
+		int length = Mth.ceil(Math.clamp(fill, 0.0F, 1.0F) * width);
+		graphics.fill(x, y, x + length, y + height, fill >= 1.0F ? 0xFFC83232 : fill >= 0.75F ? 0xFFE8A030 : 0xFF57A639);
+	}
+
+	/** Small text in the corner of a slot, as the game writes counts. */
+	public static void drawAmount(GuiGraphicsExtractor graphics, net.minecraft.client.gui.Font font, String text, int x, int y) {
+		float scale = font.width(text) <= 12 ? 1.0F : 0.6F;
+		graphics.pose().pushMatrix();
+		graphics.pose().translate(x + 17 - font.width(text) * scale, y + 17 - 8 * scale);
+		graphics.pose().scale(scale, scale);
+		graphics.text(font, text, 0, 0, 0xFFFFFFFF, true);
+		graphics.pose().popMatrix();
+	}
+
 	/** Around a slot at this place. */
-	static void drawSlot(GuiGraphicsExtractor graphics, int x, int y, boolean large) {
+	public static void drawSlot(GuiGraphicsExtractor graphics, int x, int y, boolean large) {
 		if (large) {
 			part(graphics, x - 5, y - 5, PARTS_U + 18, 32, 26, 26);
 		} else {
@@ -62,7 +92,7 @@ public final class ScreenParts {
 	}
 
 	/** A sunken box that fills with power, upwards or to the right. */
-	static void drawPower(GuiGraphicsExtractor graphics, int x, int y, int width, int height, float fill, boolean upwards) {
+	public static void drawPower(GuiGraphicsExtractor graphics, int x, int y, int width, int height, float fill, boolean upwards) {
 		graphics.fill(x - 1, y - 1, x + width, y, 0xFF373737);
 		graphics.fill(x - 1, y - 1, x, y + height, 0xFF373737);
 		graphics.fill(x, y + height, x + width + 1, y + height + 1, 0xFFFFFFFF);
@@ -109,11 +139,11 @@ public final class ScreenParts {
 	}
 
 	/** Short or in full, as the player likes it. */
-	static String number(long value) {
+	public static String number(long value) {
 		return TechnologySettings.fullNumbers() ? String.format(Locale.ROOT, "%,d", value) : Power.shortNumber(value);
 	}
 
-	static boolean isOver(int mouseX, int mouseY, int x, int y, int width, int height) {
+	public static boolean isOver(int mouseX, int mouseY, int x, int y, int width, int height) {
 		return mouseX >= x && mouseX < x + width && mouseY >= y && mouseY < y + height;
 	}
 }

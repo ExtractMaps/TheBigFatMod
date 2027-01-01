@@ -1,5 +1,10 @@
 {
   "values": [
+    "bigfatmod:portable_cell_1k",
+    "bigfatmod:portable_cell_4k",
+    "bigfatmod:portable_cell_16k",
+    "bigfatmod:portable_cell_64k",
+    "bigfatmod:portable_cell_256k",
     "bigfatmod:nexite_crystal",
     "bigfatmod:nexite_pearl",
     "bigfatmod:quantum_template",

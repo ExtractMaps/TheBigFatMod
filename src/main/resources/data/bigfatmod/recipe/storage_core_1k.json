@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "RCR",
+    "CMC",
+    "RCR"
+  ],
+  "key": {
+    "R": "minecraft:redstone",
+    "C": "bigfatmod:novium_crystal",
+    "M": "bigfatmod:memory_chip"
+  },
+  "result": {
+    "id": "bigfatmod:storage_core_1k"
+  }
+}

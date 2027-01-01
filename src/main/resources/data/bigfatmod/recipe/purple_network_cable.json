@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CCC",
+    "CDC",
+    "CCC"
+  ],
+  "key": {
+    "C": "#bigfatmod:network_cables",
+    "D": "minecraft:purple_dye"
+  },
+  "result": {
+    "id": "bigfatmod:purple_network_cable",
+    "count": 8
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "criteria": {
+    "joined": {
+      "trigger": "minecraft:tick"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:nexus_core"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.network.root.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.network.root.description"
+    },
+    "background": "bigfatmod:gui/advancements/backgrounds/network",
+    "show_toast": false,
+    "announce_to_chat": false
+  }
+}

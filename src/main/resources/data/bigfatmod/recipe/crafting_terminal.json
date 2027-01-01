@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "bigfatmod:nexus_terminal",
+    "minecraft:crafting_table",
+    "bigfatmod:memory_chip"
+  ],
+  "result": {
+    "id": "bigfatmod:crafting_terminal"
+  }
+}

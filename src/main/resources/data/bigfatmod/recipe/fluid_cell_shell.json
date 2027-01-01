@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GRG",
+    "R R",
+    "PPP"
+  ],
+  "key": {
+    "G": "minecraft:glass",
+    "R": "minecraft:redstone",
+    "P": "#c:plates/copper"
+  },
+  "result": {
+    "id": "bigfatmod:fluid_cell_shell"
+  }
+}

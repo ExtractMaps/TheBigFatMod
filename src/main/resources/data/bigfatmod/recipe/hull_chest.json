@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PPP",
+    "P P",
+    "PPP"
+  ],
+  "key": {
+    "P": "bigfatmod:hull_plating"
+  },
+  "result": {
+    "id": "bigfatmod:hull_chest"
+  }
+}

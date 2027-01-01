@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PNP",
+    "NQN",
+    "PNP"
+  ],
+  "key": {
+    "P": "bigfatmod:hull_plating",
+    "N": "bigfatmod:nexite_crystal",
+    "Q": "bigfatmod:quantum_chip"
+  },
+  "result": {
+    "id": "bigfatmod:nexus_core"
+  }
+}

@@ -1,5 +1,7 @@
 package com.extractmaps.bigfatmod.test;
 
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.SugarCaneBlock;
 import com.extractmaps.bigfatmod.gen.MeteorCompassItem;
 import com.extractmaps.bigfatmod.machine.DeviceBlockEntity;
 import com.extractmaps.bigfatmod.machine.DeviceMenu;
@@ -121,16 +123,21 @@ public class BatchTwoTests {
 			helper.setBlock(POS.east().below(), Blocks.FARMLAND);
 			helper.setBlock(POS.east(), Blocks.WHEAT);
 			helper.setBlock(POS.east().above(), Blocks.GLOWSTONE);
-			helper.setBlock(POS.west(), Blocks.STONE);
+			// Every chance makes a cane older, so it can't be unlucky the way a crop can.
+			helper.setBlock(POS.west().below(), Blocks.DIRT);
+			helper.setBlock(POS.west().below().north(), Blocks.WATER);
+			helper.setBlock(POS.west(), Blocks.SUGAR_CANE);
 		});
 		helper.runAtTickTime(20, () -> {
 			assertStatus(helper, POS, DeviceStatus.NO_POWER);
 			helper.setBlock(POS.below(), ModBlocks.CREATIVE_BATTERY);
 		});
 		helper.runAtTickTime(40, () -> assertStatus(helper, POS, DeviceStatus.WORKING));
-		// The chance that no seed grows in this time with the machine is tiny, and without it nothing would be expected.
+		// Without the machine, a plant gets about one chance in this time. With it, about six.
 		helper.runAtTickTime(1280, () -> {
-			helper.assertTrue(!helper.getBlockState(POS.east()).is(Blocks.WHEAT) || helper.getBlockState(POS.east()).getValue(CropBlock.AGE) > 0, "the wheat did not grow");
+			BlockState cane = helper.getBlockState(POS.west());
+			helper.assertTrue(cane.is(Blocks.SUGAR_CANE) && cane.getValue(SugarCaneBlock.AGE) > 0, "the cane did not get older: " + cane);
+			helper.setBlock(POS.west(), Blocks.AIR);
 			helper.setBlock(POS.east(), Blocks.WHEAT.defaultBlockState().setValue(CropBlock.AGE, CropBlock.MAX_AGE));
 			helper.runAfterDelay(5, () -> {
 				assertStatus(helper, POS, DeviceStatus.IDLE);

@@ -5,8 +5,10 @@ Only what belongs to tin ore is written by hand.
 Run from the repository root: python3 tools/resources.py
 """
 import json
+import sys
 from pathlib import Path
 
+import network
 import spacecraft
 
 R = Path("src/main/resources")
@@ -136,11 +138,14 @@ def shapeless(name, ingredients, unlock, count=1, out=None):
     recipe(name, {"type": "minecraft:crafting_shapeless", "category": "misc", "ingredients": ingredients, "result": result(out or name, count)}, unlock)
 
 
-def step(name, parent, title, how, tip, items=None, icon=None, frame=None, tab="power", any_of=None):
+def step(name, parent, title, how, tip, items=None, icon=None, frame=None, tab="power", any_of=None, trigger=None):
     """One step of a Progression tab. All of its items are needed, or one of any_of."""
     key = f"advancements.bigfatmod.{tab}.{name}"
     needed = {"any": [M + i for i in any_of]} if any_of else {i: M + i for i in items or [name]}
     criteria = {i: {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": what}]}} for i, what in needed.items()}
+    if trigger:
+        # The game itself never does this. The mod gives the step.
+        criteria = {trigger: {"trigger": "minecraft:impossible"}}
     display = {
         "icon": {"id": M + (icon or (any_of or items or [name])[0])},
         "title": {"translate": key + ".title"},
@@ -532,6 +537,24 @@ def boiler():
     shaped("boiler_casing", ["BIB", "I I", "BIB"], {"B": "#c:plates/bronze", "I": "#c:plates/iron"}, "#c:plates/bronze", 4)
 
 
+def tank(name, frame):
+    textures = {"frame": frame, "glass": "tank_glass"}
+    for up in (False, True):
+        for down in (False, True):
+            y0, y1 = (0 if down else 1), (16 if up else 15)
+            parts = [box((x, y0, z), (x + 1.5, y1, z + 1.5), "frame") for x in (1, 13.5) for z in (1, 13.5)]
+            # Seen from both sides, or the far wall of an empty tank would be missing.
+            for a, b in (((2.5, y0, 1.5), (13.5, y1, 1.5)), ((2.5, y0, 14.5), (13.5, y1, 14.5)), ((1.5, y0, 2.5), (1.5, y1, 13.5)), ((14.5, y0, 2.5), (14.5, y1, 13.5))):
+                flat = ("north", "south") if a[2] == b[2] else ("west", "east")
+                parts.append(box(a, b, "glass", skip=[d for d in DIRS if d not in flat]))
+            parts += [] if down else [box((1, 0, 1), (15, 1, 15), "frame")]
+            parts += [] if up else [box((1, 15, 1), (15, 16, 15), "frame")]
+            model(name + "_up" * up + "_down" * down, textures, parts)
+    blockstate(name, {f"up={str(u).lower()},down={str(d).lower()}": variant(name + "_up" * u + "_down" * d) for u in (False, True) for d in (False, True)})
+    item_from_block(name)
+    block_data(name)
+
+
 def pipes():
     model("fluid_pipe", {"metal": "pale_metal"}, [box((5, 5, 5), (11, 11, 11), "metal")])
     model("fluid_pipe_arm", {"metal": "pale_metal", "collar": "copper_metal"}, [box((5.5, 11, 5.5), (10.5, 14, 10.5), "metal", skip=("down", "up")), box((5, 14, 5), (11, 16, 11), "collar")])
@@ -563,21 +586,7 @@ def pipes():
     block_data("pump")
     shaped("pump", ["P", "M", "P"], {"P": PIPE, "M": MOTOR}, MOTOR)
 
-    textures = {"frame": "pale_metal", "glass": "tank_glass"}
-    for up in (False, True):
-        for down in (False, True):
-            y0, y1 = (0 if down else 1), (16 if up else 15)
-            parts = [box((x, y0, z), (x + 1.5, y1, z + 1.5), "frame") for x in (1, 13.5) for z in (1, 13.5)]
-            # Seen from both sides, or the far wall of an empty tank would be missing.
-            for a, b in (((2.5, y0, 1.5), (13.5, y1, 1.5)), ((2.5, y0, 14.5), (13.5, y1, 14.5)), ((1.5, y0, 2.5), (1.5, y1, 13.5)), ((14.5, y0, 2.5), (14.5, y1, 13.5))):
-                flat = ("north", "south") if a[2] == b[2] else ("west", "east")
-                parts.append(box(a, b, "glass", skip=[d for d in DIRS if d not in flat]))
-            parts += [] if down else [box((1, 0, 1), (15, 1, 15), "frame")]
-            parts += [] if up else [box((1, 15, 1), (15, 16, 15), "frame")]
-            model("tank" + "_up" * up + "_down" * down, textures, parts)
-    blockstate("tank", {f"up={str(u).lower()},down={str(d).lower()}": variant("tank" + "_up" * u + "_down" * d) for u in (False, True) for d in (False, True)})
-    item_from_block("tank")
-    block_data("tank")
+    tank("tank", "pale_metal")
     shaped("tank", ["PGP", "G G", "PGP"], {"P": "#c:plates/copper", "G": "minecraft:glass"}, "#c:plates/copper")
 
 
@@ -797,6 +806,7 @@ def main():
     boiler()
     pipes()
     progression()
+    network.resources(sys.modules[__name__])
     categories()
     texts()
     for path, values in TAGS.items():

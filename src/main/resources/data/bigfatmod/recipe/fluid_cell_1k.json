@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "bigfatmod:fluid_cell_shell",
+    "bigfatmod:storage_core_1k"
+  ],
+  "result": {
+    "id": "bigfatmod:fluid_cell_1k"
+  }
+}

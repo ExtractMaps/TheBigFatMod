@@ -1,0 +1,77 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "skin": "bigfatmod:block/blue_network_cable",
+    "particle": "#skin"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        5.0,
+        5.0
+      ],
+      "to": [
+        16,
+        11.0,
+        11.0
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            6.0,
+            0,
+            7.25,
+            1.5
+          ],
+          "texture": "#skin"
+        },
+        "down": {
+          "uv": [
+            6.0,
+            0,
+            7.25,
+            1.5
+          ],
+          "texture": "#skin"
+        },
+        "north": {
+          "uv": [
+            6.0,
+            0,
+            7.25,
+            1.5
+          ],
+          "texture": "#skin"
+        },
+        "south": {
+          "uv": [
+            6.0,
+            0,
+            7.25,
+            1.5
+          ],
+          "texture": "#skin"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            1.5,
+            1.5
+          ],
+          "texture": "#skin"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            1.5,
+            1.5
+          ],
+          "texture": "#skin"
+        }
+      }
+    }
+  ]
+}

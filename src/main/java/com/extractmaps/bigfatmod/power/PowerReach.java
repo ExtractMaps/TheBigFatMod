@@ -1,11 +1,15 @@
 package com.extractmaps.bigfatmod.power;
 
 import com.extractmaps.bigfatmod.BigFatMod;
+import com.extractmaps.bigfatmod.network.CableBlock;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.WeakHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
@@ -14,21 +18,27 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** Everything that one generator or battery can give power to. Power passes through all blocks that touch and hold or conduct it. */
+/**
+ * Everything that one generator or battery can give power to. Power passes through all blocks that touch and hold or conduct it, and through cables where
+ * they join. Everything in a group uses the same search, because a cable network can be large.
+ */
 public final class PowerReach {
 	public static final TagKey<Block> CONDUCTS = TagKey.create(Registries.BLOCK, BigFatMod.id("conducts_power"));
 	/** Most blocks that one group can have. Further ones are not reached. */
-	public static final int MAX_BLOCKS = 512;
+	public static final int MAX_BLOCKS = 4096;
 	private static final int SEARCH_INTERVAL = 20;
+	private static final Map<ServerLevel, Map<BlockPos, Group>> GROUPS = new WeakHashMap<>();
+
+	private record Group(long time, List<BlockPos> users, List<BlockPos> stores, List<BlockPos> makers) {
+		boolean isOld(long now) {
+			return now >= this.time + SEARCH_INTERVAL || now < this.time;
+		}
+	}
 
 	private final BlockPos from;
-	private final List<BlockPos> users = new ArrayList<>();
-	private final List<BlockPos> stores = new ArrayList<>();
-	private final List<BlockPos> makers = new ArrayList<>();
-	private long nextSearch = Long.MIN_VALUE;
 
 	public PowerReach(BlockPos from) {
-		this.from = from;
+		this.from = from.immutable();
 	}
 
 	/**
@@ -37,10 +47,10 @@ public final class PowerReach {
 	 * @return how much went out
 	 */
 	public long give(ServerLevel level, long amount, boolean fillBatteries) {
-		this.refresh(level);
-		long left = amount - share(level, this.users, amount);
+		Group group = this.group(level);
+		long left = amount - share(level, group.users, amount);
 		if (fillBatteries) {
-			left -= share(level, this.stores, left);
+			left -= share(level, group.stores, left);
 		}
 
 		return amount - left;
@@ -48,16 +58,19 @@ public final class PowerReach {
 
 	/** The other generators in the group. */
 	public List<BlockPos> makers(ServerLevel level) {
-		this.refresh(level);
-		return this.makers;
+		return this.group(level).makers.stream().filter(pos -> !pos.equals(this.from)).toList();
 	}
 
-	private void refresh(ServerLevel level) {
+	private Group group(ServerLevel level) {
+		Map<BlockPos, Group> groups = GROUPS.computeIfAbsent(level, l -> new HashMap<>());
 		long now = level.getGameTime();
-		if (now >= this.nextSearch || now < this.nextSearch - SEARCH_INTERVAL) {
-			this.nextSearch = now + SEARCH_INTERVAL;
-			this.search(level);
+		Group known = groups.get(this.from);
+		if (known == null || known.isOld(now)) {
+			groups.values().removeIf(group -> group.isOld(now));
+			known = this.search(level, groups, now);
 		}
+
+		return known;
 	}
 
 	private static long share(ServerLevel level, List<BlockPos> places, long amount) {
@@ -74,34 +87,45 @@ public final class PowerReach {
 		return amount - left;
 	}
 
-	private void search(ServerLevel level) {
-		this.users.clear();
-		this.stores.clear();
-		this.makers.clear();
-		Set<BlockPos> seen = new HashSet<>(Set.of(this.from));
-		ArrayDeque<BlockPos> open = new ArrayDeque<>(seen);
+	/** A cable only gives power to what it joins, and other blocks to everything they touch. */
+	private static boolean isOpen(BlockState state, Direction side) {
+		return !(state.getBlock() instanceof CableBlock) || state.getValue(CableBlock.SIDES.get(side));
+	}
+
+	private Group search(ServerLevel level, Map<BlockPos, Group> groups, long now) {
+		Group group = new Group(now, new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
+		Set<BlockPos> seen = new HashSet<>();
+		ArrayDeque<BlockPos> open = new ArrayDeque<>();
+		this.visit(level, this.from, group, groups, seen, open);
 		while (!open.isEmpty()) {
 			BlockPos pos = open.poll();
+			BlockState state = level.getBlockState(pos);
 			for (Direction side : Direction.values()) {
 				BlockPos next = pos.relative(side);
-				if (seen.size() >= MAX_BLOCKS || seen.contains(next) || !level.isLoaded(next)) {
-					continue;
+				if (seen.size() < MAX_BLOCKS && !seen.contains(next) && isOpen(state, side) && level.isLoaded(next) && isOpen(level.getBlockState(next), side.getOpposite())) {
+					this.visit(level, next, group, groups, seen, open);
 				}
-
-				BlockState state = level.getBlockState(next);
-				if (state.hasBlockEntity() && level.getBlockEntity(next) instanceof PowerHolder holder) {
-					switch (holder.role()) {
-						case USES -> this.users.add(next);
-						case STORES -> this.stores.add(next);
-						case MAKES -> this.makers.add(next);
-					}
-				} else if (!state.is(CONDUCTS)) {
-					continue;
-				}
-
-				seen.add(next);
-				open.add(next);
 			}
 		}
+
+		return group;
+	}
+
+	private void visit(ServerLevel level, BlockPos pos, Group group, Map<BlockPos, Group> groups, Set<BlockPos> seen, ArrayDeque<BlockPos> open) {
+		BlockState state = level.getBlockState(pos);
+		if (state.hasBlockEntity() && level.getBlockEntity(pos) instanceof PowerHolder holder) {
+			switch (holder.role()) {
+				case USES -> group.users.add(pos);
+				case STORES -> group.stores.add(pos);
+				case MAKES -> group.makers.add(pos);
+			}
+
+			groups.put(pos, group);
+		} else if (!state.is(CONDUCTS) && !(state.getBlock() instanceof CableBlock) && !pos.equals(this.from)) {
+			return;
+		}
+
+		seen.add(pos);
+		open.add(pos);
 	}
 }

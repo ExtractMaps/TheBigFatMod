@@ -33,6 +33,14 @@ class Shapes:
             self.images.append(im)
         return self.tiles[key]
 
+    def part(self, name, x, y):
+        """A piece of 16 by 16 pixels of a larger texture, for blocks that join up."""
+        key = (name, x, y)
+        if key not in self.tiles:
+            self.tiles[key] = len(self.images)
+            self.images.append(Image.open(self.file('textures', name, '.png')).convert('RGBA').crop((x, y, x + 16, y + 16)))
+        return self.tiles[key]
+
     def atlas(self):
         rows = math.ceil(len(self.images) / GRID)
         im = Image.new('RGBA', (GRID * 16, rows * 16))
@@ -76,7 +84,77 @@ class Shapes:
                 if 'rotation' in e:
                     corners = [self.turn_element(c, e['rotation']) for c in corners]
                 corners = [self.turn(c, x, y) for c in corners]
-                out.append(self.quad(self.tile(name), corners, uvs))
+                tile = None
+                if 'uv' in face and isinstance(name, str) and name.startswith('bigfatmod:') and 'cable' in name:
+                    sheet = Image.open(self.file('textures', name, '.png')).width
+                    if sheet > 16:
+                        k = sheet / 16
+                        left, top = int(min(u1, u2) * k), int(min(v1, v2) * k)
+                        tile, uvs = self.part(name, left, top), [(u * k - left, v * k - top) for u, v in uvs]
+                out.append(self.quad(self.tile(name) if tile is None else tile, corners, uvs))
+        return out
+
+    # The same as in NetworkModels, which draws these blocks in the game.
+    SIDES = {'north': (0, 0, -1), 'south': (0, 0, 1), 'west': (-1, 0, 0), 'east': (1, 0, 0), 'up': (0, 1, 0), 'down': (0, -1, 0)}
+    LEFT = {'north': 'east', 'south': 'west', 'up': 'west', 'down': 'west', 'west': 'north', 'east': 'south'}
+    TOP = {'up': 'north', 'down': 'south'}
+    OTHER = {'north': 'south', 'south': 'north', 'west': 'east', 'east': 'west', 'up': 'down', 'down': 'up'}
+
+    def rect(self, tile, face, left, top, right, bottom, depth, u=0, v=0):
+        n, l, t = self.SIDES[face], self.SIDES[self.LEFT[face]], self.SIDES[self.TOP.get(face, 'up')]
+        at = lambda x, y: tuple(8 + n[i] * (8 - depth) + l[i] * (8 - x) + t[i] * (8 - y) for i in range(3))
+        w, h = right - left, bottom - top
+        return self.quad(tile, [at(left, top), at(left, bottom), at(right, bottom), at(right, top)], [(u, v), (u, v + h), (u + w, v + h), (u + w, v)])
+
+    def cable(self, name, have):
+        sheet, low = name.replace(':', ':block/'), 3 if 'dense' in name else 5
+        high, width, out = 16 - low, 16 - 2 * low, []
+        joined = lambda side: have.get(side) == 'true'
+        plugs, plug = have.get('plugs', '').split('.'), self.tile('bigfatmod:block/cable_plug')
+        for face in self.SIDES:
+            left, top = self.LEFT[face], self.TOP.get(face, 'up')
+            if not joined(face):
+                ways = sum(bit for bit, side in ((1, left), (2, self.OTHER[left]), (4, top), (8, self.OTHER[top])) if joined(side))
+                out.append(self.rect(self.part(sheet, ways % 4 * width, ways // 4 * width), face, low, low, high, high, low))
+                if 'load' in have:
+                    out.append(self.rect(self.tile('bigfatmod:block/cable_lights'), face, 6, high - 2, 10, high - 1, low - .1, 0, int(have['load'])))
+            elif face in plugs:
+                a, b = low - 2, 18 - low
+                out.append(self.rect(plug, self.OTHER[face], a, a, b, b, 13, a, a))
+                for side in self.SIDES:
+                    if side not in (face, self.OTHER[face]):
+                        l, t = self.LEFT[side], self.TOP.get(side, 'up')
+                        across = face in (l, self.OTHER[l])
+                        start = 0 if face == (l if across else t) else 13
+                        out.append(self.rect(plug, side, *((start, a, start + 3, b) if across else (a, start, b, start + 3)), a, a, a))
+            elif have.get('kinds') and face in have['kinds'].split('.'):
+                out.append(self.rect(self.part(sheet, 0, 0), face, low, low, high, high, 0))
+            arm = width * 4
+            for side, box, v in ((left, (0, low, low, high), 0), (self.OTHER[left], (high, low, 16, high), 0), (top, (low, 0, high, low), width), (self.OTHER[top], (low, high, high, 16), width)):
+                if joined(side):
+                    out.append(self.rect(self.part(sheet, arm, v), face, *box, low))
+        return out
+
+    def core(self, have):
+        """Needs its place in the cube, as at=x.y.z, and its size."""
+        size, at, out = int(have['size']), [int(v) for v in have['at'].split('.')], []
+        for face, n in self.SIDES.items():
+            row = lambda side: (lambda d: next(at[i] if d[i] < 0 else size - 1 - at[i] for i in range(3) if d[i]))(self.SIDES[side])
+            if row(face):
+                continue
+            name = f"bigfatmod:block/nexus_core_{size}" + ('_on' if have.get('lit') == 'true' else '')
+            out.append(self.rect(self.part(name, row(self.LEFT[face]) * 16, row(self.TOP.get(face, 'up')) * 16), face, 0, 0, 16, 16, 0))
+        return out
+
+    def drive(self, have):
+        face, out = have['facing'], []
+        frame, cells = self.tile('bigfatmod:block/drive_bay_frame'), self.tile('bigfatmod:block/drive_bay_cells')
+        for side, box in (('up', (0, 0, 16, 1)), ('down', (0, 15, 16, 16)), (self.LEFT[face], (0, 0, 1, 16)), (self.OTHER[self.LEFT[face]], (15, 0, 16, 16))):
+            if side not in have.get('beside', '').split('.'):
+                out.append(self.rect(frame, face, *box, -.05, box[0], box[1]))
+        for i in range(int(have.get('cells', 0))):
+            x, y = 2 + i // 5 * 7, 1 + i % 5 * 3
+            out.append(self.rect(cells, face, x, y, x + 6, y + 2, -.05, 0, 2 if have.get('lit') == 'true' else 0))
         return out
 
     @staticmethod
@@ -127,6 +205,10 @@ class Shapes:
         water = (63, 118, 228)
         if name == 'minecraft:water':
             out = self.box(self.tile('minecraft:block/water_still', water), (0, 0, 0), (16, 14, 16))
+        elif name.startswith('bigfatmod:') and name.endswith('_cable'):
+            out = self.cable(name, have)
+        elif name == 'bigfatmod:nexus_core' and have.get('complete') == 'true':
+            out = self.core(have)
         elif name.startswith('item:'):
             out = []
             for i, item in enumerate(name[5:].split(',')):
@@ -151,6 +233,8 @@ class Shapes:
                 out += self.quads(v['model'], v.get('x', 0), v.get('y', 0))
             if not out:
                 raise ValueError(f'no model for {text}')
+            if name == 'bigfatmod:drive_bay':
+                out += self.drive(have)
             if name == 'bigfatmod:tank':
                 out += self.box(self.tile('minecraft:block/water_still', water), (2, 1, 2), (14, 15, 14))
         self.done[text] = out

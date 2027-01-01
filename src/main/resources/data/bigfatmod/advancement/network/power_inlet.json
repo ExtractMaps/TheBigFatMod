@@ -1,0 +1,35 @@
+{
+  "parent": "bigfatmod:network/network_cable",
+  "criteria": {
+    "power_inlet": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:power_inlet"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:power_inlet"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.network.power_inlet.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.network.power_inlet.description",
+      "extra": [
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.bigfatmod.network.power_inlet.tip",
+          "color": "gold"
+        }
+      ]
+    }
+  }
+}

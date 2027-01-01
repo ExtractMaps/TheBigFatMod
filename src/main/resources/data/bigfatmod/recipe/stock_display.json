@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "bigfatmod:light_panel",
+    "bigfatmod:signal_chip"
+  ],
+  "result": {
+    "id": "bigfatmod:stock_display"
+  }
+}

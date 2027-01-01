@@ -1,5 +1,9 @@
 package com.extractmaps.bigfatmod.client.rei;
 
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import me.shedaniel.rei.api.client.registry.transfer.TransferHandler;
+import com.extractmaps.bigfatmod.terminal.TerminalMenu;
+import com.extractmaps.bigfatmod.client.network.PanelScreen;
 import com.extractmaps.bigfatmod.BigFatMod;
 import com.extractmaps.bigfatmod.client.DeviceScreen;
 import com.extractmaps.bigfatmod.machine.Device;
@@ -31,6 +35,8 @@ import net.minecraft.world.item.Items;
 public class ReiPlugin implements REIClientPlugin {
 	/** Smelting in a furnace, which Roughly Enough Items lists itself. */
 	private static final CategoryIdentifier<?> SMELTING = CategoryIdentifier.of(Identifier.withDefaultNamespace("plugins/smelting"));
+
+	private static final CategoryIdentifier<?> CRAFTING = CategoryIdentifier.of(Identifier.withDefaultNamespace("plugins/crafting"));
 
 	static CategoryIdentifier<MachineDisplay> category(MachineRecipe.Kind kind) {
 		return CategoryIdentifier.of(BigFatMod.id(kind.name()));
@@ -78,6 +84,8 @@ public class ReiPlugin implements REIClientPlugin {
 	@Override
 	public void registerExclusionZones(ExclusionZones zones) {
 		zones.register(DeviceScreen.class, screen -> List.of(new Rectangle(screen.left() - 24, screen.top() + 4, 24, screen.sideButtons() * 22 + 2)));
+		// The list asks for the exact class of a screen and for those it extends.
+		zones.register(PanelScreen.class, screen -> List.of(new Rectangle(screen.left() - 30, screen.top(), 30, screen.sideButtonsBottom() + 2)));
 	}
 
 	@Override
@@ -87,6 +95,26 @@ public class ReiPlugin implements REIClientPlugin {
 		}
 
 		registry.register(new MachineTransfer(Device.ELECTRIC_FURNACE, SMELTING));
+		registry.register(new GridTransfer());
+	}
+
+	/** Lays out a crafting recipe in a crafting terminal. The server takes the items from the network and from the player. */
+	private static class GridTransfer implements TransferHandler {
+		@Override
+		public Result handle(Context context) {
+			if (!(context.getMenu() instanceof TerminalMenu menu) || !menu.hasGrid() || !CRAFTING.equals(context.getDisplay().getCategoryIdentifier())) {
+				return Result.createNotApplicable();
+			}
+
+			Identifier recipe = context.getDisplay().getDisplayLocation().orElse(null);
+			if (recipe == null) {
+				return Result.createNotApplicable();
+			} else if (context.isActuallyCrafting()) {
+				ClientPlayNetworking.send(new TerminalMenu.FillGrid(menu.containerId, recipe));
+			}
+
+			return Result.createSuccessful().blocksFurtherHandling();
+		}
 	}
 
 	/** Puts the items of a recipe into the machine whose screen is open. */

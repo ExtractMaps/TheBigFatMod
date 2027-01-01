@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " N ",
+    "PHP"
+  ],
+  "key": {
+    "N": "bigfatmod:nexite_crystal",
+    "P": "#c:plates/copper",
+    "H": "bigfatmod:machine_hull"
+  },
+  "result": {
+    "id": "bigfatmod:power_inlet"
+  }
+}

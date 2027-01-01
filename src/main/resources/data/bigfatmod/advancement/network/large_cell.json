@@ -1,0 +1,39 @@
+{
+  "parent": "bigfatmod:network/item_cell",
+  "criteria": {
+    "any": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "bigfatmod:item_cell_64k",
+              "bigfatmod:item_cell_256k"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:item_cell_64k"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.network.large_cell.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.network.large_cell.description",
+      "extra": [
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.bigfatmod.network.large_cell.tip",
+          "color": "gold"
+        }
+      ]
+    },
+    "frame": "goal"
+  }
+}

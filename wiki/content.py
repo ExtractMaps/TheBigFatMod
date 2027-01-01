@@ -1,7 +1,7 @@
 """What the wiki says about each block and item. Recipes, uses, names and pictures come from the mod itself."""
 
 # Sections of the list on the left, and of the overview.
-GROUPS = ['Power', 'Machines', 'Steam and fluids', 'Frames and hull', 'Crystals', 'Templates and circuits', 'Chips and cores', 'Dense matter', 'Metals and plates', 'Dusts', 'Parts', 'Sap and food', 'Found in the world']
+GROUPS = ['Power', 'Machines', 'Network', 'Storage', 'Terminals', 'Steam and fluids', 'Frames and hull', 'Crystals', 'Templates and circuits', 'Chips and cores', 'Dense matter', 'Metals and plates', 'Dusts', 'Parts', 'Sap and food', 'Found in the world']
 
 # id: (group, what it is in one line, paragraphs, facts, layouts, guides)
 P = {}
@@ -113,7 +113,7 @@ add('Steam and fluids', 'tank', 'Holds 8 buckets of one fluid.',
 
 add('Frames and hull', 'basic_frame', 'The start of every early machine. It also carries power.',
     ['You need one for each fuel generator, crusher, alloy smelter, plate press, small battery and steam turbine.',
-     'Placed in the world it passes power on, so a row of frames works as a cable until real cables are in the game.'],
+     'Placed in the world it passes power on, so a row of frames is an early cable. Network cable does the same and is thinner.'],
     [('Carries power', 'Yes')], ['power-around-corners'], ['power'])
 add('Frames and hull', 'hull_plating', 'White plating from novium and steel. It carries power.',
     ['One novium ingot makes 4. Wrecks are built from it, so you can also just mine it there.'], [('Carries power', 'Yes')], [], ['power'])
@@ -135,7 +135,7 @@ for name, line, facts in (
 add('Crystals', 'novium_crystal', 'Grows on seed blocks. The start of all chips and nexite.',
     ['A full-grown crystal gives 4, and more with fortune. Break it too early and you only get a little novium dust.'], [('From one full crystal', '4')], ['crystal-garden'], ['crystals'])
 add('Crystals', 'charged_crystal', 'A novium crystal full of power.', ['It reacts with other things in water, to make nexite and to mend seed blocks.'], [], ['water-mixing'], ['crystals'])
-add('Crystals', 'nexite_crystal', 'Made in water. It will carry the network later.',
+add('Crystals', 'nexite_crystal', 'Made in water. It carries the network.',
     ['Drop a charged crystal, redstone and an amethyst shard into water together. You get 2.'], [], ['water-mixing'], ['crystals'])
 add('Crystals', 'nexite_pearl', 'An ender pearl grown over with nexite.', ['It links singularities into pairs. Save a few, because the far end of the mod will need them.'], [], [], ['crystals', 'dense-matter-guide'])
 
@@ -146,14 +146,14 @@ for kind, use, material in (('signal', 'everyday devices', 'gold plates'), ('mem
         ['Keep it in the top slot of an etcher. You find templates in wrecks, make them from strange circuits, or copy one you have with a block of steel.'], [], ['chip-line'] if kind == 'signal' else [], ['chips'])
     add('Templates and circuits', kind + '_circuit', f'Half of a {kind} chip.', ['Join it to a silicon wafer with redstone in an etcher.'], [], ['chip-line'] if kind == 'signal' else [], ['chips'])
     add('Chips and cores', kind + '_chip', f'The chip for {use}.',
-        {'signal': ['You need it for sender and receiver cores now. Terminals, drives and most other network devices will need it too.'],
-         'memory': ['Nothing uses it yet. It is for the storage that comes with the network.'],
-         'quantum': ['You need 2 for a laser drill. Later it is also for the core, wormholes and the pocket realm.']}[kind], [], ['chip-line'] if kind == 'signal' else [], ['chips'])
+        {'signal': ['You need it for drive bays, terminals, stock displays and most other network devices, and for sender and receiver cores.'],
+         'memory': ['You need it for storage cores, which go into cells, and for the crafting terminal.'],
+         'quantum': ['You need one for each Nexus core, for the two largest storage cores and for the transfer port, and 2 for a laser drill. Later it is also for wormholes and the pocket realm.']}[kind], [], ['chip-line'] if kind == 'signal' else [], ['chips'])
 add('Templates and circuits', 'wafer_template', 'Cuts silicon into wafers. It is never used up.', ['You need this one first, because every chip starts with a wafer.'], [], [], ['chips'])
 add('Chips and cores', 'silicon', 'Smelted from novium dust or nether quartz dust.', ['Quartz is the easy way if you have been to the Nether.'], [], [], ['chips'])
 add('Chips and cores', 'silicon_wafer', 'The base of every chip.', ['One silicon makes one wafer, and every chip takes one.'], [], ['chip-line'], ['chips'])
-add('Chips and cores', 'sender_core', 'Sends things out of the network.', ['Nothing uses it yet. Exporters and terminals will.'], [], [], ['chips'])
-add('Chips and cores', 'receiver_core', 'Brings things into the network.', ['Nothing uses it yet. Importers and terminals will.'], [], [], ['chips'])
+add('Chips and cores', 'sender_core', 'Sends things out of the network.', ['Each terminal takes one. Later, exporters will too.'], [], [], ['chips'])
+add('Chips and cores', 'receiver_core', 'Brings things into the network.', ['Each terminal takes one. Later, importers will too.'], [], [], ['chips'])
 
 add('Dense matter', 'dense_matter', 'What is left of 256 items.', ['Collect 64 of them for a singularity.'], [('Costs', '256 items and 2,560 NV')], [], ['dense-matter-guide'])
 add('Dense matter', 'singularity', 'Everything you threw away, in one point.', ['Two of them and a nexite pearl make a linked pair.'], [('Costs', '16,384 items in all')], [], ['dense-matter-guide'])
@@ -193,12 +193,83 @@ add('Parts', 'motor', 'For everything that moves.', ['You need one for each pump
 add('Sap and food', 'tapper', 'Collects sap from spruce trees.',
     ['Hang it on a spruce log or spruce wood. Right-click it to take the sap, or put a hopper underneath.'], [('Speed', 'One sap every 30 seconds'), ('Holds', '16')], ['sap-tap'], ['getting-started'])
 add('Sap and food', 'sap', 'Drips into a tapper. Smelt it into rubber.', [], [], ['sap-tap'], [])
-add('Sap and food', 'rubber', 'Smelted sap. Cables will need it.', ['Nothing uses it yet, but start collecting. The cables of the network will take a lot of it.'], [], [], ['coming-next'])
+add('Sap and food', 'rubber', 'Smelted sap.', ['Nothing uses it yet. Keep some for later parts of the mod.'], [], [], ['coming-next'])
 add('Sap and food', 'flour', 'Crushed wheat.', ['One wheat makes one flour, and it bakes straight into a bread. That is one wheat for each bread instead of three.'], [], [], [])
 add('Sap and food', 'dough', 'Two flour and a sugar make three.', ['Each one bakes into a whole bread, so two wheat and a sugar make three.'], [], [], [])
 
+# ---- the network
+add('Network', 'network_cable', 'Joins machines, batteries and everything in a network.',
+    ['It carries power and items at once, and joins every block of this mod that it touches. So it also works as a plain power cable between machines.',
+     'Dye it to keep two cables apart. Two different colours never join, and a plain cable joins all of them.'],
+    [('Channels', '8'), ('One recipe', '4 cables')], ['cable-power', 'first-network'], ['network', 'power'])
+COLOURS = {c: c.replace('_', ' ') for c in 'white light_gray gray black brown red orange yellow lime green cyan light_blue blue purple magenta pink'.split()}
+for c, word in COLOURS.items():
+    add('Network', f'{c}_network_cable', f'Network cable in {word}. It joins plain cable and its own colour.',
+        ['Run it next to a cable of another colour, and the two stay apart.'], [('Channels', '8'), ('One recipe', '8 cables and a dye')], ['coloured-branches'], ['network'])
+add('Network', 'smart_cable', 'Shows with its lights how full it is.',
+    ['It does the same as a network cable. The more of its 8 channels are in use, the more lights are on.'], [('Channels', '8')], ['coloured-branches'], ['network'])
+add('Network', 'dense_cable', 'A thick cable with 32 channels.',
+    ['Run it from the core through your base, and branch off in normal cable. It has lights like the smart cable.'], [('Channels', '32')], ['large-network', 'coloured-branches'], ['network'])
+add('Network', 'power_link', 'Shares power between two networks, and nothing else.',
+    ['Put it between two cables. Power crosses it, but items, channels and the core don’t.', 'Use it when two bases with a core each run on the same generators.'], [('Channels', 'None')], [], ['network'])
+add('Network', 'cable_anchor', 'Keeps one side of a cable from joining.',
+    ['Click the side of a cable with it. That side no longer joins what is next to it. Break the cable to get it back.'], [('One recipe', '3 anchors')], [], ['network'])
+add('Network', 'cover_panel', 'Hides a cable inside a block of your choice.',
+    ['Craft 4 anchors around any full block, and the panels look like that block. Use one on a cable, and it looks and feels like the block.', 'The cable inside still works and still joins what is next to it.'], [('One recipe', '4 panels')], [], ['network'])
+add('Network', 'power_inlet', 'Where a network gets its power.',
+    ['Put it against a generator, battery or anything that passes power on. Its screen shows the state of the whole network: power, channels, the size of the core and every device.',
+     'It keeps enough power for a short break. It also takes power from other Fabric technology mods that share energy.'],
+    [('Holds', '50,000 NV'), ('Channel', 'Uses none')], ['first-network'], ['network'])
+add('Network', 'nexus_core', 'The heart of a large network.',
+    ['A network without a core supports 8 devices. With one it has no limit, only the limits of its cables.',
+     'One block is enough to start. Build a solid cube of 3, 5 or 7 blocks each way, and it joins into one reactor with an eye on every side. A larger core has more room for cables around it.',
+     'All core blocks of a network have to touch. Two separate cores switch it off.'],
+    [('Uses', '3 NV/t for each block'), ('Largest', '7 by 7 by 7'), ('Gives each cable', '8 channels, or 32 when dense')], ['large-network'], ['network'])
+add('Network', 'light_panel', 'A flat lamp that runs on the network.',
+    ['It goes on any side of a cable. It is also the first part of every terminal.'], [('Uses', '1 NV/t'), ('Channel', 'Uses none')], [], ['network'])
+
+# ---- storage
+add('Storage', 'drive_bay', 'Holds 10 cells, and gives the network what is in them.',
+    ['Each cell shows a light on the front. Green means there is room, amber that it is filling up, and red that it is full.',
+     'Drives side by side join into one rack, and pass the network on to each other.',
+     'The number in the corner of its screen is its priority. New items go into the drive with the highest one first.'],
+    [('Holds', '10 cells'), ('Uses', '5 NV/t'), ('Channel', 'Uses one')], ['first-network', 'large-network'], ['storage-guide'])
+add('Storage', 'cell_chest', 'One cell with its own terminal, for a small base.',
+    ['Put a cell in it, and you see what is inside. It works alone without power, or as part of a network.'], [('Holds', '1 cell'), ('Uses', '3 NV/t in a network')], [], ['storage-guide'])
+add('Storage', 'transfer_port', 'Moves everything between cells and the network.',
+    ['Put up to 6 cells on the left. It empties them into the network and puts them on the right. The button turns it around, to fill cells instead.',
+     'Use it when you move to larger cells, or to carry a whole store to another base.'], [('Speed', '1,024 items a tick'), ('Uses', '10 NV/t')], [], ['storage-guide'])
+add('Storage', 'cell_workbench', 'Decides what may go into a cell.',
+    ['Put a cell in, and click the list with the items you want. The first button switches between “only these go in” and “these stay out”. The book copies the list from what is in the cell, and the bucket clears it.',
+     'Give cobblestone its own cell, and it never fills up the others.'], [('List', '18 items or fluids')], [], ['storage-guide'])
+add('Storage', 'hull_chest', 'A chest with twice the room, in white hull.', ['It also becomes the cell chest.'], [('Holds', '54 stacks')], [], ['storage-guide'])
+add('Storage', 'hull_tank', 'A tank for four times as much.', ['It stacks and works like the normal tank, but the two kinds don’t join.'], [('Holds', '32 buckets')], [], ['fluids'])
+add('Storage', 'cell_shell', 'The case of an item cell.', ['Put a storage core in it to make a cell. Sneak and right-click with an empty cell to get both parts back.'] , [], [], ['storage-guide'])
+add('Storage', 'fluid_cell_shell', 'The case of a fluid cell.', ['Put a storage core in it to make a cell for water, lava and other fluids.'], [], [], ['storage-guide'])
+SIZES = (1, 4, 16, 64, 256)
+for i, size in enumerate(SIZES):
+    made = 'Novium crystals, redstone and a memory chip make the first one.' if not i else f'Three {SIZES[i - 1]}k storage cores and a {"quantum" if size > 16 else "signal"} chip make one.'
+    add('Storage', f'storage_core_{size}k', 'The part of a cell that remembers.' if not i else f'Remembers four times as much as the {SIZES[i - 1]}k core.', [made], [], [], ['storage-guide'])
+    add('Storage', f'item_cell_{size}k', f'Holds {size * 8192:,} items, of up to 63 kinds.',
+        ['It works in a drive bay or a cell chest. What is in it stays in it when you take it out.'], [('Holds', f'{size * 8192:,} items'), ('Same as', f'{size * 128:,} stacks of 64'), ('Kinds', '63 at most')], [], ['storage-guide'])
+    add('Storage', f'fluid_cell_{size}k', f'Holds {size * 1024:,} buckets of fluids.',
+        ['It works in a drive bay or a cell chest. In a terminal, hold a bucket and click to fill or empty it.'], [('Holds', f'{size * 1024:,} buckets'), ('Kinds', '63 at most')], [], ['storage-guide'])
+    add('Storage', f'portable_cell_{size}k', f'A {size}k item cell with its own screen, for your pocket.',
+        ['Use it in your hand to open it. Every time you move something, it uses a little power. Charge it in a charger.'], [('Holds', f'{size * 8192:,} items'), ('Power', '20,000 NV'), ('Each move', '20 NV')], [], ['storage-guide'])
+
+# ---- terminals
+add('Terminals', 'nexus_terminal', 'Shows everything in the network in one list.',
+    ['Click an item to take a stack, right-click for half of it, and shift-click to put it straight into your pockets. Click the list with something in your hand to store it.',
+     'Type to search. Start with @ to search for a mod. The buttons on the left sort the list and switch between items and fluids.'], [('Uses', '2 NV/t'), ('Channel', 'Uses one')], ['first-network'], ['storage-guide'])
+add('Terminals', 'crafting_terminal', 'A terminal with a crafting grid that refills itself.',
+    ['After you craft something, the grid takes the same items from the network again. Shift-click the result to make as many as fit.',
+     'With Roughly Enough Items, the plus button on a recipe fills the grid from the network. When you close the screen, what is in the grid goes back.'], [('Uses', '2 NV/t'), ('Channel', 'Uses one')], ['large-network'], ['storage-guide'])
+add('Terminals', 'stock_display', 'Shows how much you have of one thing, on the wall.',
+    ['Use an item on it to choose what it shows. Then use it with an empty hand to take one, or hit it with a stack in your hand to store that.'], [('Uses', '1 NV/t'), ('Channel', 'Uses one')], [], ['storage-guide'])
+
 # Minecraft's own things that stand for a whole group in our recipes.
 TAGS = {
+    'bigfatmod:network_cables': 'bigfatmod:network_cable', 'c:chests/wooden': 'minecraft:chest',
     'c:ingots/iron': 'minecraft:iron_ingot', 'c:ingots/copper': 'minecraft:copper_ingot', 'c:ingots/gold': 'minecraft:gold_ingot', 'c:gems/diamond': 'minecraft:diamond',
     'c:silicon': 'bigfatmod:silicon', 'c:storage_blocks/steel': 'bigfatmod:steel_block',
     'c:raw_materials/iron': 'minecraft:raw_iron', 'c:raw_materials/copper': 'minecraft:raw_copper', 'c:raw_materials/gold': 'minecraft:raw_gold',
@@ -229,4 +300,5 @@ FOUND = {
 }
 SCREENS = {'fuel_generator': 'generator', 'crusher': 'crusher', 'alloy_smelter': 'smelter', 'electric_furnace': 'furnace', 'steam_turbine': 'turbine', 'large_battery': 'battery', 'small_battery': None,
            'boiler_casing': 'boiler', 'firebox': 'firebox', 'charger': 'charger', 'matter_compactor': 'compactor', 'etcher': 'etcher',
-           'solar_panel': 'solar', 'resonance_generator': 'resonance', 'growth_accelerator': 'accelerator', 'laser_drill': 'drill'}
+           'solar_panel': 'solar', 'resonance_generator': 'resonance', 'growth_accelerator': 'accelerator', 'laser_drill': 'drill',
+           'nexus_terminal': 'terminal', 'crafting_terminal': 'crafting', 'cell_chest': 'cell_chest', 'drive_bay': 'drive', 'transfer_port': 'port', 'cell_workbench': 'workbench', 'power_inlet': 'network'}

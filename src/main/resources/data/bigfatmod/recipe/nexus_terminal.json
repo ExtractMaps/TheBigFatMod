@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "bigfatmod:light_panel",
+    "bigfatmod:signal_chip",
+    "bigfatmod:sender_core",
+    "bigfatmod:receiver_core"
+  ],
+  "result": {
+    "id": "bigfatmod:nexus_terminal"
+  }
+}

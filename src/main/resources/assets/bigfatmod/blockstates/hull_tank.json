@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "up=false,down=false": {
+      "model": "bigfatmod:block/hull_tank"
+    },
+    "up=false,down=true": {
+      "model": "bigfatmod:block/hull_tank_down"
+    },
+    "up=true,down=false": {
+      "model": "bigfatmod:block/hull_tank_up"
+    },
+    "up=true,down=true": {
+      "model": "bigfatmod:block/hull_tank_up_down"
+    }
+  }
+}

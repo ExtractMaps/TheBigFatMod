@@ -22,7 +22,7 @@ const GUIDES = [
 <p>Put your seed blocks up at home and let <a href="#crystals">crystals</a> grow. Then look for a crashed spacecraft, which holds the templates for <a href="#chips">chips</a>.</p>
 <p>The <a href="#progression">Progression</a> page lists every step with a tip, and you can tick them off.</p>`},
 
-{id: 'how-it-fits', n: 'How it all fits together', i: 'machine_hull', line: 'Six lines from raw material to finished part.', body: `
+{id: 'how-it-fits', n: 'How it all fits together', i: 'machine_hull', line: 'Eight lines from raw material to finished part.', body: `
 <p class="lead">Almost everything belongs to one of these lines. Click anything to see how it is made and what it is for.</p>
 {{chains}}
 <h2>Where the lines meet</h2>
@@ -30,20 +30,22 @@ const GUIDES = [
 <li><b>Power</b> runs all of them. You start with fuel generators and move on to steam and solar panels.</li>
 <li><b>Steel and novium</b> meet in the [[machine_hull]], which the etcher, electric furnace, matter compactor, large battery, solar panels and laser drill need.</li>
 <li><b>Crystals and chips</b> meet in the etcher: novium crystals become memory circuits, and novium dust becomes silicon.</li>
-<li><b>Nexite</b> goes into cores and pearls now, and will carry the network later.</li>
+<li><b>Nexite</b> becomes cable and the Nexus core, so it carries the whole <a href="#network">network</a>.</li>
 </ul>`},
 
 {id: 'power', n: 'Power', i: 'small_battery', line: 'How it moves, how much you need, and where to put things.', body: `
-<p class="lead">Power is measured in NV. Blocks that touch share it, so there is nothing to wire up yet.</p>
+<p class="lead">Power is measured in NV. Blocks that touch share it, and network cable carries it further.</p>
 <h2>The rules</h2>
 <ul>
 <li>A generator gives power to everything it touches, and to everything that touches that, and so on.</li>
 <li>Power passes through generators, machines, batteries, pumps, [[basic_frame]], [[hull_plating]] and [[machine_hull]]. Other blocks stop it.</li>
+<li>[[network_cable]] carries it too, wherever the cable joins. See <a href="#network">the network</a>.</li>
 <li>It works in all six directions, so you can also stack machines.</li>
 <li>Machines get power first. Batteries take what is left.</li>
-<li>One group can have up to 512 blocks.</li>
+<li>One group can have up to 4,096 blocks.</li>
 </ul>
 {{layout:power-around-corners}}
+{{layout:cable-power}}
 <h2>What makes it and what uses it</h2>
 {{powerbars}}
 <h2>Power for nothing</h2>
@@ -111,6 +113,59 @@ const GUIDES = [
 <h2>Turn it on and off</h2>
 <p>The redstone button on the left of the screen has three settings: always work, only with a signal, or only without one. A comparator on a [[small_battery]] gives a stronger signal the fuller it is, so you can start a generator when the battery runs low.</p>`},
 
+{id: 'network', n: 'The Nexus network', i: 'nexus_core', line: 'Cables, channels and the core.', body: `
+<p class="lead">A network joins everything you own into one store. Cables link it, an inlet powers it, and a core lets it grow.</p>
+<h2>Start small</h2>
+<p>You need four things: a [[power_inlet]] against a generator, [[network_cable]], a [[drive_bay]] with a cell in it, and a [[nexus_terminal]].</p>
+{{layout:first-network}}
+<h2>Channels</h2>
+<p>Every drive, terminal, display and port uses one channel. Inlets, lights and plain machines use none.</p>
+<ul>
+<li>Without a core, a network has 8 channels, and it doesn’t matter how the cables run.</li>
+<li>With a [[nexus_core]], every cable that leaves the core has its own: 8 in normal and [[smart_cable]], and 32 in [[dense_cable]].</li>
+<li>When a cable is full, the devices furthest down the line switch off. Their screen says “No channel free”.</li>
+</ul>
+<p>Don’t like counting? A <a href="#options">game rule</a> raises the limit or takes it away.</p>
+<h2>The core</h2>
+<p>One core block is enough. A solid cube of 3, 5 or 7 blocks each way turns into one reactor. It uses more power, and gives you more sides to run cables from.</p>
+{{layout:large-network}}
+<h2>Keeping cables apart</h2>
+<ul>
+<li><b>Colours:</b> cables of two different colours never join. Plain cable joins every colour.</li>
+<li><b>[[cable_anchor]]:</b> click one side of a cable, and that side stays closed.</li>
+<li><b>[[power_link]]:</b> joins two networks for power only.</li>
+<li><b>[[cover_panel]]:</b> hides a cable in the wall.</li>
+</ul>
+{{layout:coloured-branches}}
+<h2>See how it is doing</h2>
+<figure><img class="screen" src="img/screen-network.png" alt="The power inlet’s screen with the power, channels, core size and devices of the network"><figcaption>Any power inlet or Nexus core shows the whole network.</figcaption></figure>`},
+
+{id: 'storage-guide', n: 'Cells, drives and terminals', i: 'drive_bay', line: 'Put everything in one place, and find it again.', body: `
+<p class="lead">Cells hold your things, drives hold the cells, and terminals show what is inside.</p>
+<h2>Cells</h2>
+<p>Each cell has two limits: how much it holds, and 63 kinds. So put tools and armour, which don’t stack, in a [[hull_chest]].</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Cell</th><th>Items</th><th>Or buckets</th></tr></thead><tbody>
+<tr><td>[[item_cell_1k]]</td><td>8,192</td><td>1,024</td></tr>
+<tr><td>[[item_cell_4k]]</td><td>32,768</td><td>4,096</td></tr>
+<tr><td>[[item_cell_16k]]</td><td>131,072</td><td>16,384</td></tr>
+<tr><td>[[item_cell_64k]]</td><td>524,288</td><td>65,536</td></tr>
+<tr><td>[[item_cell_256k]]</td><td>2,097,152</td><td>262,144</td></tr></tbody></table></div>
+<p>Three storage cores make one of the next size, so you never waste the small ones. Use a [[transfer_port]] to empty a cell before you replace it.</p>
+<h2>Drives</h2>
+<figure><img class="screen" src="img/screen-drive.png" alt="The drive bay’s screen with ten cells and how full each one is"><figcaption>How full each cell is, and how many kinds are in it.</figcaption></figure>
+<p>Set the priority with the buttons on the left. To sort your things, make a list for a cell in the [[cell_workbench]], and give its drive a higher priority.</p>
+<h2>Terminals</h2>
+<figure><img class="screen" src="img/screen-crafting.png" alt="The crafting terminal with the list of stored items above a crafting grid"><figcaption>The crafting terminal. Its grid refills itself from the network.</figcaption></figure>
+<table class="stack"><thead><tr><th>Do this</th><th>To get</th></tr></thead><tbody>
+<tr><td>Click an item</td><td>A stack in your hand</td></tr>
+<tr><td>Right-click an item</td><td>Half a stack</td></tr>
+<tr><td>Shift-click an item</td><td>A stack in your pockets</td></tr>
+<tr><td>Click the list with something in your hand</td><td>All of it stored, or one with a right-click</td></tr>
+<tr><td>Right-click the list with a full bucket</td><td>The fluid stored</td></tr>
+<tr><td>Click a fluid with an empty bucket</td><td>A full bucket</td></tr></tbody></table>
+<h2>On the go</h2>
+<p>A [[portable_cell_1k]] is a cell with its own screen. It runs on its own power, so charge it now and then. A [[cell_chest]] is the same for a small base, and needs no power at all.</p>`},
+
 {id: 'crystals', n: 'Growing crystals', i: 'novium_crystal', line: 'Seed blocks, charging, and mixing in water.', body: `
 <p class="lead">Novium crystals grow by themselves on seed blocks. They are the start of nexite and chips.</p>
 {{layout:crystal-garden}}
@@ -139,9 +194,9 @@ const GUIDES = [
 <li><b>Chip.</b> Etch the circuit, the wafer and redstone together.</li>
 </ol>
 <div class="scroll"><table class="stack"><thead><tr><th>Chip</th><th>Template</th><th>Material</th><th>For</th></tr></thead><tbody>
-<tr><td>[[signal_chip]]</td><td>[[signal_template]]</td><td>[[gold_plate]]</td><td>Cores now, most network devices later</td></tr>
-<tr><td>[[memory_chip]]</td><td>[[memory_template]]</td><td>[[novium_crystal]]</td><td>Storage, later</td></tr>
-<tr><td>[[quantum_chip]]</td><td>[[quantum_template]]</td><td>[[mc-diamond]]</td><td>The [[laser_drill]] now, the largest machines later</td></tr></tbody></table></div>
+<tr><td>[[signal_chip]]</td><td>[[signal_template]]</td><td>[[gold_plate]]</td><td>Cores, drives, terminals and most network devices</td></tr>
+<tr><td>[[memory_chip]]</td><td>[[memory_template]]</td><td>[[novium_crystal]]</td><td>Storage cores, crafting terminals</td></tr>
+<tr><td>[[quantum_chip]]</td><td>[[quantum_template]]</td><td>[[mc-diamond]]</td><td>The [[nexus_core]], large storage cores, the [[laser_drill]]</td></tr></tbody></table></div>
 <h2>Getting templates</h2>
 <p>Wrecks sometimes hold one. If you are missing one, put a [[strange_circuit]] and a [[steel_block]] in the etcher, and click the third button on the left until it shows the template you want. Once you have one, you can copy it with another block of steel.</p>
 <p>Templates are never used up, so one of each is enough for one etcher. Make copies when you build more.</p>
@@ -221,7 +276,12 @@ const GUIDES = [
 {id: 'when-it-stops', n: 'When something stops', i: 'mc-redstone', line: 'What each message means, and how to fix it.', body: `
 <p class="lead">Open the machine and read the line under the arrow. It always says why it isn’t working.</p>
 <table class="stack"><thead><tr><th>It says</th><th>What to do</th></tr></thead><tbody>
-<tr><td>Needs power</td><td>Put a generator or a battery against it, or connect it with frames. If it has one already, you use more than you make: <a href="#power">work out what you need</a>.</td></tr>
+<tr><td>Needs power</td><td>Put a generator or a battery against it, or connect it with cable. If it has one already, you use more than you make: <a href="#power">work out what you need</a>.</td></tr>
+<tr><td>No power, in a network</td><td>A network needs a [[power_inlet]] that is joined to a generator or battery.</td></tr>
+<tr><td>Needs a core</td><td>Without a [[nexus_core]], a network supports 8 devices. Add one.</td></tr>
+<tr><td>Two cores</td><td>All core blocks have to touch. Take one of the cores away, or split the network with a [[power_link]].</td></tr>
+<tr><td>Core too large</td><td>7 blocks each way is the limit.</td></tr>
+<tr><td>No channel free</td><td>The cable to this block is full. Use [[dense_cable]] near the core, or a second cable.</td></tr>
 <tr><td>Output is full</td><td>Take the items out. To stop it from happening, put a hopper underneath.</td></tr>
 <tr><td>Nothing to do</td><td>The items don’t make anything in this machine, or one is missing. Look them up with the search above.</td></tr>
 <tr><td>Switched off</td><td>Click the redstone button until it says “Always works”.</td></tr>
@@ -253,23 +313,26 @@ const GUIDES = [
 <tr><td>Machine effects</td><td>Smoke and sparks: all, fewer or none</td></tr>
 <tr><td>Numbers</td><td>Short, such as 42k, or in full, such as 42,000</td></tr>
 <tr><td>Progression tips</td><td>Shows a tip when you finish a step</td></tr>
-<tr><td>Warn when power is out</td><td>Tells you when a machine near you has no power left</td></tr></tbody></table>
+<tr><td>Warn when power is out</td><td>Tells you when a machine near you has no power left</td></tr>
+<tr><td>Type right away</td><td>Terminals open with the search box ready</td></tr>
+<tr><td>Remember the search</td><td>A terminal opens with what you searched for last</td></tr>
+<tr><td>Terminal size</td><td>How many rows a terminal shows at most</td></tr></tbody></table>
 <h2>For the whole world</h2>
 <p>The game rule <code>bigfatmod:power_made</code> sets how much all generators make, in percent. Normal is 100. For twice as much power, use <code>/gamerule bigfatmod:power_made 200</code>.</p>
+<p>The game rule <code>bigfatmod:channels</code> sets how much cables carry. It can be <code>normal</code>, <code>loose</code> for 4 times as many channels, or <code>off</code> for no limit at all.</p>
 <h2>Other mods</h2>
 <ul>
-<li><b>Roughly Enough Items</b> shows all machine recipes in the game. The plus button fills the machine for you.</li>
+<li><b>Roughly Enough Items</b> shows all machine recipes in the game. The plus button fills the machine or the crafting terminal for you.</li>
 <li><b>Our world generation mod</b> brings its own meteorites and wrecks. With both installed, only its own appear.</li>
 </ul>`},
 
 {id: 'coming-next', n: 'What is still to come', i: 'nexite_pearl', line: 'Planned, and not in the game yet.', body: `
 <p class="lead">This wiki only describes what is in version ${WIKI.version}. These parts are planned and may still change.</p>
 <ul>
-<li><b>Network and storage:</b> cables, the Nexus core, drives, storage cells and terminals.</li>
 <li><b>Moving items:</b> importers, exporters, and machines that craft by themselves.</li>
 <li><b>The far end:</b> wormholes, quantum gates, the pocket realm, the Quantum Ring and the Starforge.</li>
 </ul>
-<p>Some things you can make already are waiting for these: [[rubber]], [[sender_core]], [[receiver_core]], [[memory_chip]] and [[linked_singularity]].</p>
+<p>Some things you can make already are waiting for these: [[rubber]] and [[linked_singularity]].</p>
 <p><a href="https://claude.ai/artifact/VhW2TkhuCQerycfwXrQ6NS">Open the technology plan</a> to see all of it, with a tick next to everything that is done.</p>`},
 ];
 
@@ -277,14 +340,16 @@ const GUIDES = [
 const CHAINS = [
   ['The steel line', 'For every later machine.', ['raw_iron>mc'], 'crusher', ['iron_dust', 'coal_dust'], 'alloy_smelter', ['steel_ingot'], 'plate_press', ['steel_plate', 'novium_ingot'], 0, ['hull_plating', 'steel_plate'], 0, ['machine_hull']],
   ['The bronze line', 'For steam, pumps and everything that turns.', ['raw_copper>mc', 'raw_tin'], 'crusher', ['copper_dust', 'tin_dust'], 'alloy_smelter', ['bronze_ingot'], 'plate_press', ['bronze_plate', 'copper_plate'], 0, ['motor'], 0, ['steam_turbine']],
-  ['The crystal line', 'For nexite, which will carry the network.', ['fine_seed_block'], 0, ['novium_crystal'], 'charger', ['charged_crystal', 'redstone>mc', 'amethyst_shard>mc'], 'water_bucket>mc', ['nexite_crystal'], 0, ['nexite_pearl']],
+  ['The crystal line', 'For nexite, which carries the network.', ['fine_seed_block'], 0, ['novium_crystal'], 'charger', ['charged_crystal', 'redstone>mc', 'amethyst_shard>mc'], 'water_bucket>mc', ['nexite_crystal'], 0, ['nexite_pearl']],
+  ['The network line', 'From one crystal to a terminal on the wall.', ['nexite_crystal', 'glass>mc'], 0, ['network_cable', 'machine_hull', 'signal_chip'], 0, ['drive_bay', 'light_panel', 'sender_core', 'receiver_core'], 0, ['nexus_terminal', 'memory_chip', 'crafting_table>mc'], 0, ['crafting_terminal']],
+  ['The storage line', 'Three of a size make one of the next.', ['novium_crystal', 'redstone>mc', 'memory_chip'], 0, ['storage_core_1k', 'cell_shell'], 0, ['item_cell_1k']],
   ['The silicon line', 'One wafer for every chip.', ['novium_crystal'], 'crusher', ['novium_dust'], 'furnace>mc', ['silicon', 'wafer_template'], 'etcher', ['silicon_wafer']],
   ['The chip line', 'Here for signal chips. The other two work the same way.', ['strange_circuit', 'steel_block'], 'etcher', ['signal_template', 'gold_plate'], 'etcher', ['signal_circuit', 'silicon_wafer', 'redstone>mc'], 'etcher', ['signal_chip', 'nexite_dust'], 0, ['sender_core']],
   ['The matter line', 'For the far end of the mod.', ['cobblestone>mc'], 'matter_compactor', ['dense_matter'], 'matter_compactor', ['singularity', 'nexite_pearl'], 'charger', ['linked_singularity']],
 ].map(([n, line, ...rest]) => [n, line, rest.map(x => Array.isArray(x) ? x.map(mc) : x && mc(x))]);
 function mc(x) { return x.endsWith('>mc') ? 'mc-' + x.slice(0, -3) : x; }
 
-const POWER = [['steam_turbine', 120, 1], ['fuel_generator', 40, 1], ['resonance_generator', 10, 1], ['solar_panel', 8, 1], ['laser_drill', 100], ['charger', 50], ['matter_compactor', 40], ['electric_furnace', 40], ['alloy_smelter', 30], ['etcher', 30], ['crusher', 20], ['plate_press', 20], ['growth_accelerator', 10], ['pump', 5]];
+const POWER = [['steam_turbine', 120, 1], ['fuel_generator', 40, 1], ['resonance_generator', 10, 1], ['solar_panel', 8, 1], ['laser_drill', 100], ['charger', 50], ['matter_compactor', 40], ['electric_furnace', 40], ['alloy_smelter', 30], ['etcher', 30], ['crusher', 20], ['plate_press', 20], ['growth_accelerator', 10], ['pump', 5], ['nexus_core', 3], ['drive_bay', 5], ['transfer_port', 10], ['cell_chest', 3], ['nexus_terminal', 2], ['crafting_terminal', 2], ['stock_display', 1], ['light_panel', 1]];
 
 const MATRIX = [
   [['fuel_generator'], 'Gives', 'Fuel in, empty buckets out', 0, 'With the button', 'How much fuel is inside'],
@@ -295,12 +360,16 @@ const MATRIX = [
   [['crusher', 'plate_press', 'alloy_smelter', 'electric_furnace', 'charger', 'etcher', 'matter_compactor'], 'Uses', 'In from any side, finished items out', 0, 'With the button', 'How many items are inside'],
   [['growth_accelerator'], 'Uses', 0, 0, 'With the button', 0],
   [['laser_drill'], 'Uses', 'Mined items out', 0, 'With the button', 'How many items are inside'],
+  [['network_cable', 'smart_cable', 'dense_cable', 'power_link'], 'Carries, where it joins', 0, 0, 0, 0],
+  [['power_inlet'], 'Takes it in for the network', 0, 0, 0, 0],
+  [['drive_bay', 'nexus_core', 'nexus_terminal', 'crafting_terminal', 'stock_display', 'light_panel', 'transfer_port'], 'From the network', 0, 0, 0, 0],
+  [['hull_chest'], 0, 'In and out', 0, 0, 'How many items are inside'],
   [['firebox'], 0, 'Fuel in, empty buckets out', 0, 0, 'How much fuel is inside'],
   [['boiler_casing'], 0, 0, 'Water in, steam out', 0, 0],
   [['pump'], 'Uses', 0, 'In at the back, out at the front', 'Stops it', 0],
   [['fluid_pipe'], 0, 0, 'Carries', 0, 0],
   [['valve'], 0, 0, 'Carries while open', 'Closes it', 0],
-  [['tank'], 0, 0, 'In and out', 0, 'How full it is'],
+  [['tank', 'hull_tank'], 0, 0, 'In and out', 0, 'How full it is'],
   [['tapper'], 0, 'Sap out', 0, 0, 0],
   [['basic_frame', 'hull_plating', 'machine_hull'], 'Carries', 0, 0, 0, 0],
   [['steel_block', 'scorched_hull', 'hull_light'], 0, 0, 0, 0, 0],

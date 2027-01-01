@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "bigfatmod:smart_cable"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "bigfatmod:blocks/smart_cable"
+}

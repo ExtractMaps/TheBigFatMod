@@ -1,0 +1,6 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "bigfatmod:block/transfer_port_on"
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "parent": "bigfatmod:network/nexus_terminal",
+  "criteria": {
+    "stock_display": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:stock_display"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:stock_display"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.network.stock_display.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.network.stock_display.description",
+      "extra": [
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.bigfatmod.network.stock_display.tip",
+          "color": "gold"
+        }
+      ]
+    }
+  }
+}

@@ -4,10 +4,16 @@ import com.extractmaps.bigfatmod.BigFatMod;
 import com.extractmaps.bigfatmod.crystal.LinkedSingularityItem;
 import com.extractmaps.bigfatmod.gen.MeteorCompassItem;
 import com.extractmaps.bigfatmod.machine.BatteryItem;
+import com.extractmaps.bigfatmod.network.CoverPanelItem;
+import com.extractmaps.bigfatmod.storage.CellItem;
+import com.extractmaps.bigfatmod.terminal.PortableCellItem;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Function;
+import java.util.function.IntFunction;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -15,6 +21,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import org.jspecify.annotations.Nullable;
 
 public final class ModItems {
@@ -118,6 +125,47 @@ public final class ModItems {
 	public static final @Nullable Item SCORCHED_HULL = unlessWorldMod("scorched_hull", ModBlocks.SCORCHED_HULL);
 	public static final @Nullable Item HULL_LIGHT = unlessWorldMod("hull_light", ModBlocks.HULL_LIGHT);
 	public static final @Nullable Item ASH = unlessWorldMod("ash", ModBlocks.ASH);
+
+	public static final Item NEXUS_CORE = block("nexus_core", ModBlocks.NEXUS_CORE);
+	public static final Item NETWORK_CABLE = block("network_cable", ModBlocks.NETWORK_CABLE);
+	public static final Item SMART_CABLE = block("smart_cable", ModBlocks.SMART_CABLE);
+	public static final Item DENSE_CABLE = block("dense_cable", ModBlocks.DENSE_CABLE);
+	public static final Item POWER_LINK = block("power_link", ModBlocks.POWER_LINK);
+	public static final Item CABLE_ANCHOR = item("cable_anchor");
+	public static final Item COVER_PANEL = register("cover_panel", CoverPanelItem::new, new Item.Properties().component(ModComponents.COVER, Blocks.STONE_BRICKS.defaultBlockState()));
+	public static final Item POWER_INLET = block("power_inlet", ModBlocks.POWER_INLET);
+	public static final Item DRIVE_BAY = block("drive_bay", ModBlocks.DRIVE_BAY);
+	public static final Item CELL_CHEST = block("cell_chest", ModBlocks.CELL_CHEST);
+	public static final Item CELL_WORKBENCH = block("cell_workbench", ModBlocks.CELL_WORKBENCH);
+	public static final Item TRANSFER_PORT = block("transfer_port", ModBlocks.TRANSFER_PORT);
+	public static final Item NEXUS_TERMINAL = block("nexus_terminal", ModBlocks.NEXUS_TERMINAL);
+	public static final Item CRAFTING_TERMINAL = block("crafting_terminal", ModBlocks.CRAFTING_TERMINAL);
+	public static final Item STOCK_DISPLAY = block("stock_display", ModBlocks.STOCK_DISPLAY);
+	public static final Item LIGHT_PANEL = block("light_panel", ModBlocks.LIGHT_PANEL);
+	public static final Item HULL_CHEST = block("hull_chest", ModBlocks.HULL_CHEST);
+	public static final Item HULL_TANK = block("hull_tank", ModBlocks.HULL_TANK);
+
+	/** How many kilobytes the sizes of cells have. */
+	public static final List<Integer> CELL_SIZES = List.of(1, 4, 16, 64, 256);
+	public static final Item CELL_SHELL = item("cell_shell");
+	public static final Item FLUID_CELL_SHELL = item("fluid_cell_shell");
+	public static final Map<Integer, Item> STORAGE_CORES = sizes("storage_core_", size -> Item::new, 64);
+	public static final Map<Integer, Item> ITEM_CELLS = sizes("item_cell_", size -> p -> new CellItem(size, false, List.of(() -> ModItems.CELL_SHELL, () -> ModItems.STORAGE_CORES.get(size)), p), 1);
+	public static final Map<Integer, Item> FLUID_CELLS = sizes("fluid_cell_", size -> p -> new CellItem(size, true, List.of(() -> ModItems.FLUID_CELL_SHELL, () -> ModItems.STORAGE_CORES.get(size)), p), 1);
+	public static final Map<Integer, Item> PORTABLE_CELLS = sizes("portable_cell_", size -> p -> new PortableCellItem(size, p), 1);
+
+	static {
+		ModBlocks.COLORED_CABLES.forEach((color, cable) -> block(color.getName() + "_network_cable", cable));
+	}
+
+	private static Map<Integer, Item> sizes(String name, IntFunction<Function<Item.Properties, Item>> factory, int stack) {
+		Map<Integer, Item> items = new LinkedHashMap<>();
+		for (int size : CELL_SIZES) {
+			items.put(size, register(name + size + "k", factory.apply(size), new Item.Properties().stacksTo(stack)));
+		}
+
+		return items;
+	}
 
 	private ModItems() {
 	}

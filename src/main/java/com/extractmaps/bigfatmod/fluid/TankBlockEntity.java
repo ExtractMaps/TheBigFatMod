@@ -17,27 +17,36 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import org.jspecify.annotations.Nullable;
 
 public class TankBlockEntity extends SyncedBlockEntity {
-	public static final long CAPACITY = 8 * FluidConstants.BUCKET;
 	private static final int SETTLE_INTERVAL = 10;
 	private static final int MAX_HEIGHT = 64;
 
-	private final FluidTank tank = new FluidTank(CAPACITY, fluid -> true, this::contentsChanged);
+	private final FluidTank tank = new FluidTank(this::capacity, fluid -> true, this::contentsChanged);
 
 	public TankBlockEntity(BlockPos pos, BlockState state) {
 		super(ModBlockEntities.TANK, pos, state);
 	}
 
+	private long capacity() {
+		return ((TankBlock)this.getBlockState().getBlock()).buckets() * FluidConstants.BUCKET;
+	}
+
+	/** Only tanks of one sort join. */
+	private @Nullable TankBlockEntity tankAt(BlockPos pos) {
+		return this.level.getBlockEntity(pos) instanceof TankBlockEntity tank && tank.getBlockState().is(this.getBlockState().getBlock()) ? tank : null;
+	}
+
 	/** All tanks on top of each other as one. It fills from the bottom and empties from the top. */
 	public Column column() {
 		BlockPos bottom = this.worldPosition;
-		for (int i = 0; i < MAX_HEIGHT && this.level.getBlockEntity(bottom.below()) instanceof TankBlockEntity; i++) {
+		for (int i = 0; i < MAX_HEIGHT && this.tankAt(bottom.below()) != null; i++) {
 			bottom = bottom.below();
 		}
 
 		List<FluidTank> tanks = new ArrayList<>();
-		while (tanks.size() < MAX_HEIGHT && this.level.getBlockEntity(bottom) instanceof TankBlockEntity part) {
+		for (TankBlockEntity part = this.tankAt(bottom); part != null && tanks.size() < MAX_HEIGHT; part = this.tankAt(bottom)) {
 			tanks.add(part.tank);
 			bottom = bottom.above();
 		}
@@ -100,9 +109,9 @@ public class TankBlockEntity extends SyncedBlockEntity {
 		Column column = this.column();
 		FluidVariant fluid = column.fluid();
 		return fluid.isBlank()
-			? Component.translatable("message.bigfatmod.tank.empty", buckets(column.parts.size() * CAPACITY))
+			? Component.translatable("message.bigfatmod.tank.empty", buckets(column.parts.size() * this.capacity()))
 			: Component.translatable(
-				"message.bigfatmod.tank", FluidVariantAttributes.getName(fluid), buckets(column.amount()), buckets(column.parts.size() * CAPACITY)
+				"message.bigfatmod.tank", FluidVariantAttributes.getName(fluid), buckets(column.amount()), buckets(column.parts.size() * this.capacity())
 			);
 	}
 
@@ -119,7 +128,7 @@ public class TankBlockEntity extends SyncedBlockEntity {
 
 	@Override
 	public float shownFill() {
-		return (float)this.tank.amount / CAPACITY;
+		return (float)this.tank.amount / this.capacity();
 	}
 
 	@Override

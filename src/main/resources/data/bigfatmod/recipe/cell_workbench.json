@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "C",
+    "T",
+    "H"
+  ],
+  "key": {
+    "C": "bigfatmod:signal_chip",
+    "T": "minecraft:crafting_table",
+    "H": "bigfatmod:machine_hull"
+  },
+  "result": {
+    "id": "bigfatmod:cell_workbench"
+  }
+}

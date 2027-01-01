@@ -1,27 +1,42 @@
 package com.extractmaps.bigfatmod.client;
 
 import com.extractmaps.bigfatmod.client.FluidBlockRenderer.Room;
+import com.extractmaps.bigfatmod.client.network.CellWorkbenchScreen;
+import com.extractmaps.bigfatmod.client.network.DriveBayScreen;
+import com.extractmaps.bigfatmod.client.network.NetworkModels;
+import com.extractmaps.bigfatmod.client.network.NetworkScreen;
+import com.extractmaps.bigfatmod.client.network.StockDisplayRenderer;
+import com.extractmaps.bigfatmod.client.network.TerminalScreen;
+import com.extractmaps.bigfatmod.client.network.TransferPortScreen;
 import com.extractmaps.bigfatmod.fluid.TankBlock;
 import com.extractmaps.bigfatmod.machine.Device;
 import com.extractmaps.bigfatmod.machine.DeviceMenu;
 import com.extractmaps.bigfatmod.machine.LowPowerWarning;
+import com.extractmaps.bigfatmod.network.NetworkMenu;
 import com.extractmaps.bigfatmod.progression.ProgressionTip;
 import com.extractmaps.bigfatmod.registry.ModBlockEntities;
+import com.extractmaps.bigfatmod.registry.ModMenus;
 import com.extractmaps.bigfatmod.settings.TechnologySettings;
 import com.extractmaps.bigfatmod.steam.Station;
 import com.extractmaps.bigfatmod.steam.StationMenu;
+import com.extractmaps.bigfatmod.terminal.TerminalKind;
+import com.extractmaps.bigfatmod.terminal.TerminalMenu;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.MenuAccess;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.core.Registry;
 import net.minecraft.core.WritableRegistry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 
@@ -48,6 +63,28 @@ public class BigFatModClient implements ClientModInitializer {
 			MenuScreens.register((WritableRegistry<MenuScreens.ScreenConstructor<?, ?>>)BuiltInClientRegistries.MENU_SCREEN, device.menu(), screen);
 		}
 
+		TerminalMenu.rowsOnScreen = TerminalScreen::rowsOnScreen;
+		for (TerminalKind kind : TerminalKind.values()) {
+			registerScreen(kind.menu(), TerminalScreen::new);
+		}
+
+		registerScreen(ModMenus.NETWORK, NetworkScreen::new);
+		registerScreen(ModMenus.DRIVE_BAY, DriveBayScreen::new);
+		registerScreen(ModMenus.TRANSFER_PORT, TransferPortScreen::new);
+		registerScreen(ModMenus.CELL_WORKBENCH, CellWorkbenchScreen::new);
+		register(ModBlockEntities.STOCK_DISPLAY, StockDisplayRenderer::new);
+		NetworkModels.register();
+		ClientPlayNetworking.registerGlobalReceiver(TerminalMenu.Update.TYPE, (update, context) -> {
+			if (context.player().containerMenu instanceof TerminalMenu menu && menu.containerId == update.menu()) {
+				menu.receive(update);
+			}
+		});
+		ClientPlayNetworking.registerGlobalReceiver(NetworkMenu.Report.TYPE, (report, context) -> {
+			if (context.player().containerMenu instanceof NetworkMenu menu && menu.containerId == report.menu()) {
+				menu.receive(report);
+			}
+		});
+
 		ClientPlayNetworking.registerGlobalReceiver(ProgressionTip.TYPE, (tip, context) -> {
 			if (TechnologySettings.showTips()) {
 				showToast(context.client(), TIP, Component.translatable("gui.bigfatmod.tip"), Component.translatable(tip.textKey()));
@@ -58,6 +95,12 @@ public class BigFatModClient implements ClientModInitializer {
 				showToast(context.client(), LOW_POWER, Component.translatable("gui.bigfatmod.low_power"), warning.machine());
 			}
 		});
+	}
+
+	private static <M extends AbstractContainerMenu, S extends Screen & MenuAccess<M>> void registerScreen(MenuType<M> type, MenuScreens.ScreenConstructor<M, S> screen) {
+		// Several menus can share a screen, but the registry wants a separate object for each.
+		MenuScreens.ScreenConstructor<M, S> separate = (menu, inventory, title) -> screen.create(menu, inventory, title);
+		MenuScreens.register((WritableRegistry<MenuScreens.ScreenConstructor<?, ?>>)BuiltInClientRegistries.MENU_SCREEN, type, separate);
 	}
 
 	private static void showToast(Minecraft minecraft, SystemToast.SystemToastId id, Component title, Component text) {

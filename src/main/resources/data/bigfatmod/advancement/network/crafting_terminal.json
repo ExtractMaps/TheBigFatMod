@@ -1,0 +1,35 @@
+{
+  "parent": "bigfatmod:network/nexus_terminal",
+  "criteria": {
+    "crafting_terminal": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:crafting_terminal"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:crafting_terminal"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.network.crafting_terminal.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.network.crafting_terminal.description",
+      "extra": [
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.bigfatmod.network.crafting_terminal.tip",
+          "color": "gold"
+        }
+      ]
+    }
+  }
+}

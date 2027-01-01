@@ -33,12 +33,42 @@ public class TechnologySettings implements Supplier<List<Map<String, Object>>> {
 		FULL
 	}
 
+	/** How many rows a terminal shows at most. It never grows past the window. */
+	public enum GridSize {
+		SMALL(4),
+		MEDIUM(7),
+		TALL(30);
+
+		public final int rows;
+
+		GridSize(int rows) {
+			this.rows = rows;
+		}
+	}
+
+	public enum Sort {
+		NAME,
+		AMOUNT,
+		MOD
+	}
+
+	public enum Shows {
+		ALL,
+		ITEMS,
+		FLUIDS
+	}
+
 	private static class Values {
 		double machineSounds = 0.6;
 		Effects effects = Effects.ALL;
 		Numbers numbers = Numbers.SHORT;
 		boolean tips = true;
 		boolean lowPower = true;
+		boolean searchFocus;
+		boolean searchKeep;
+		GridSize gridSize = GridSize.MEDIUM;
+		Sort sort = Sort.AMOUNT;
+		Shows shows = Shows.ALL;
 	}
 
 	private static Values values = load();
@@ -68,12 +98,46 @@ public class TechnologySettings implements Supplier<List<Map<String, Object>>> {
 		return values.lowPower;
 	}
 
+	/** Whether a terminal opens ready to type. */
+	public static boolean searchFocus() {
+		return values.searchFocus;
+	}
+
+	public static boolean searchKeep() {
+		return values.searchKeep;
+	}
+
+	public static int maxRows() {
+		return values.gridSize.rows;
+	}
+
+	public static Sort sort() {
+		return values.sort;
+	}
+
+	public static void setSort(Sort sort) {
+		values.sort = sort;
+		save();
+	}
+
+	public static Shows shows() {
+		return values.shows;
+	}
+
+	public static void setShows(Shows shows) {
+		values.shows = shows;
+		save();
+	}
+
 	@Override
 	public List<Map<String, Object>> get() {
 		return List.of(
 			setting("machines", "machine_sounds", "slider", List.of(0, 1, 0.1), () -> values.machineSounds, value -> values.machineSounds = ((Number)value).doubleValue()),
 			choice("machines", "effects", Effects.values(), () -> values.effects, value -> values.effects = value),
 			choice("machines", "numbers", Numbers.values(), () -> values.numbers, value -> values.numbers = value),
+			setting("terminals", "search_focus", "switch", List.of(), () -> values.searchFocus, value -> values.searchFocus = (Boolean)value),
+			setting("terminals", "search_keep", "switch", List.of(), () -> values.searchKeep, value -> values.searchKeep = (Boolean)value),
+			choice("terminals", "grid_size", GridSize.values(), () -> values.gridSize, value -> values.gridSize = value),
 			setting("help", "tips", "switch", List.of(), () -> values.tips, value -> values.tips = (Boolean)value),
 			setting("help", "low_power", "switch", List.of(), () -> values.lowPower, value -> values.lowPower = (Boolean)value)
 		);
@@ -109,7 +173,7 @@ public class TechnologySettings implements Supplier<List<Map<String, Object>>> {
 		try {
 			if (Files.exists(FILE)) {
 				Values loaded = GSON.fromJson(Files.readString(FILE), Values.class);
-				if (loaded != null && loaded.effects != null && loaded.numbers != null) {
+				if (loaded != null && loaded.effects != null && loaded.numbers != null && loaded.gridSize != null && loaded.sort != null && loaded.shows != null) {
 					return loaded;
 				}
 			}

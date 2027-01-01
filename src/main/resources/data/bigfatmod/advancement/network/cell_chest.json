@@ -1,0 +1,35 @@
+{
+  "parent": "bigfatmod:network/nexus_terminal",
+  "criteria": {
+    "cell_chest": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:cell_chest"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:cell_chest"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.network.cell_chest.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.network.cell_chest.description",
+      "extra": [
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.bigfatmod.network.cell_chest.tip",
+          "color": "gold"
+        }
+      ]
+    }
+  }
+}

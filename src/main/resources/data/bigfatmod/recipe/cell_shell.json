@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GRG",
+    "R R",
+    "PPP"
+  ],
+  "key": {
+    "G": "minecraft:glass",
+    "R": "minecraft:redstone",
+    "P": "#c:plates/steel"
+  },
+  "result": {
+    "id": "bigfatmod:cell_shell"
+  }
+}

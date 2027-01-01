@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "RCR",
+    "SGS",
+    "RSR"
+  ],
+  "key": {
+    "R": "minecraft:glowstone_dust",
+    "C": "bigfatmod:quantum_chip",
+    "S": "bigfatmod:storage_core_64k",
+    "G": "minecraft:glass"
+  },
+  "result": {
+    "id": "bigfatmod:storage_core_256k"
+  }
+}
