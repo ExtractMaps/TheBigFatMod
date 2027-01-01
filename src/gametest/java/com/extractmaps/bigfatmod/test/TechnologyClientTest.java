@@ -1,17 +1,30 @@
 package com.extractmaps.bigfatmod.test;
 
+import com.extractmaps.bigfatmod.BigFatMod;
+import com.extractmaps.bigfatmod.client.MillstoneScreen;
 import com.extractmaps.bigfatmod.registry.ModBlocks;
+import com.extractmaps.bigfatmod.registry.ModItems;
+import com.extractmaps.bigfatmod.tech.HandCrankBlockEntity;
+import com.extractmaps.bigfatmod.tech.MillstoneMenu;
 import com.extractmaps.bigfatmod.tech.MillstoneBlockEntity;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.gui.screens.advancements.AdvancementsScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.multiplayer.ClientAdvancements;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.Items;
 
 /** Builds a small scene in a real game, checks that the turning reaches the player's side, and takes pictures to look at. */
 public class TechnologyClientTest implements FabricClientGameTest {
+	/** Number of steps in the technology tab, with the first one. */
+	private static final int STEPS = 17;
+
 	@Override
 	public void runTest(ClientGameTestContext context) {
 		try (TestSingleplayerContext world = context.worldBuilder().create()) {
@@ -38,6 +51,8 @@ public class TechnologyClientTest implements FabricClientGameTest {
 			server.runCommand("tp @a %f %d %f 0 22".formatted(x + 0.5, y + 1, z - 3.6));
 			context.waitTicks(40);
 			context.takeScreenshot("scene_still");
+			check(finishedSteps(server) == 1, "a new player should only have the first step");
+			showAdvancements(context, "advancements_new");
 
 			for (int i = 0; i < 12; i++) {
 				server.runOnServer(s -> {
@@ -60,11 +75,13 @@ public class TechnologyClientTest implements FabricClientGameTest {
 			context.waitTicks(10);
 			context.takeScreenshot("millstone_close");
 
+			showWaterWheel(context, server, x + 20, y, z);
 			playWithRealInput(context, server, x - 1, y, z);
 
+			check(finishedSteps(server) < STEPS, "every step was finished before the items were given");
 			String[] items = {
 				"tin_ore", "deepslate_tin_ore", "raw_tin", "tin_ingot", "bronze_blend", "bronze_ingot", "forge_hammer", "bronze_plate", "iron_plate", "copper_plate",
-				"bronze_gear", "timber_frame", "shaft", "hand_crank", "millstone", "tin_dust", "iron_dust", "copper_dust", "gold_dust", "coal_dust", "flour"
+				"bronze_gear", "timber_frame", "shaft", "gearbox", "hand_crank", "water_wheel", "millstone", "tin_dust", "iron_dust", "copper_dust", "gold_dust", "coal_dust", "flour"
 			};
 			for (String item : items) {
 				server.runCommand("give @a bigfatmod:" + item);
@@ -72,14 +89,43 @@ public class TechnologyClientTest implements FabricClientGameTest {
 			context.waitTicks(10);
 			context.setScreen(() -> new InventoryScreen(net.minecraft.client.Minecraft.getInstance().player));
 			context.waitTicks(5);
+			context.runOnClient(client -> client.gui.toastManager().clear());
+			context.waitTick();
 			context.takeScreenshot("inventory");
 			context.setScreen(() -> null);
+
+			check(finishedSteps(server) == STEPS, "only " + finishedSteps(server) + " of the " + STEPS + " steps were finished");
+			showAdvancements(context, "advancements_done");
+
+			// The normal Minecraft tabs appear next to ours once the player has started them.
+			server.runCommand("give @a crafting_table");
+			server.runCommand("give @a wheat");
+			context.waitTicks(10);
+			showAdvancements(context, "advancements_tabs");
 		}
 
 		checkTinInNormalWorld(context);
 	}
 
-	/** Uses the keyboard and mouse like a player: holds the crank, feeds the millstone, then places a shaft on it. */
+	/** Water falls down the back of a wheel, which turns a millstone through a gearbox. */
+	private static void showWaterWheel(ClientGameTestContext context, TestServerContext server, int x, int y, int z) {
+		String[][] blocks = {
+			{"0 1 0", "bigfatmod:water_wheel[axis=x]"}, {"1 1 0", "bigfatmod:shaft[axis=x]"}, {"2 1 0", "bigfatmod:gearbox"},
+			{"2 2 0", "bigfatmod:millstone"}, {"2 0 0", "bigfatmod:timber_frame"}, {"-1 2 2", "stone_bricks"}, {"1 2 2", "stone_bricks"},
+			{"0 2 3", "stone_bricks"}, {"0 1 2", "stone_bricks"}, {"0 0 2", "stone_bricks"}, {"0 2 2", "water"},
+		};
+		for (String[] block : blocks) {
+			String[] d = block[0].split(" ");
+			server.runCommand("setblock %d %d %d %s".formatted(x + Integer.parseInt(d[0]), y + Integer.parseInt(d[1]), z + Integer.parseInt(d[2]), block[1]));
+		}
+		server.runCommand("gamemode spectator @a");
+		server.runCommand("tp @a %f %f %f -38 22".formatted(x - 1.4, y + 1.2, z - 2.6));
+		context.waitTicks(80);
+		context.takeScreenshot("water_wheel");
+		check(clientSpeed(context, new BlockPos(x + 2, y + 2, z)) != 0.0F, "the water wheel does not turn the millstone");
+	}
+
+	/** Uses the keyboard and mouse like a player: holds the crank, feeds the millstone through its screen, then places a shaft on it. */
 	private static void playWithRealInput(ClientGameTestContext context, TestServerContext server, int x, int y, int z) {
 		BlockPos mill = new BlockPos(x, y, z);
 		server.runCommand("gamemode survival @a");
@@ -102,9 +148,49 @@ public class TechnologyClientTest implements FabricClientGameTest {
 		server.runCommand("tp @a %f %f %f 0 50".formatted(x + 0.5, y + 0.0, z - 1.2));
 		context.waitTicks(10);
 		context.getInput().pressKey(options -> options.keyUse);
-		context.waitTicks(5);
-		int coal = server.computeOnServer(s -> ((MillstoneBlockEntity)s.overworld().getBlockEntity(mill)).getItem(MillstoneBlockEntity.INPUT).getCount());
+		context.waitForScreen(MillstoneScreen.class);
+		context.takeScreenshot("screen_still");
+		clickSlot(context, 8, 142);
+		clickSlot(context, MillstoneMenu.INPUT_X, MillstoneMenu.SLOT_Y);
+		int coal = coalInMillstone(server, mill);
 		check(coal == 3, "the millstone took " + coal + " coal instead of 3");
+
+		// Someone else turns the crank while the screen is open.
+		for (int i = 0; i < 42; i++) {
+			server.runOnServer(s -> ((HandCrankBlockEntity)s.overworld().getBlockEntity(mill.above())).turn());
+			context.waitTicks(4);
+			if (i == 15) {
+				context.getInput().setCursorPos(1, 1);
+				context.waitTick();
+				context.takeScreenshot("screen_turning");
+			}
+		}
+		clickSlot(context, MillstoneMenu.OUTPUT_X, MillstoneMenu.SLOT_Y);
+		clickSlot(context, 8, 84);
+		int dust = context.computeOnClient(client -> client.player.getInventory().countItem(ModItems.COAL_DUST));
+		check(dust > 0, "no coal dust could be taken out");
+		// Clicking the arrow shows the recipes, in case Roughly Enough Items is there.
+		if (FabricLoader.getInstance().isModLoaded("roughlyenoughitems")) {
+			clickSlot(context, 80, MillstoneMenu.SLOT_Y);
+			context.waitFor(client -> !(client.gui.screen() instanceof MillstoneScreen));
+			context.getInput().setCursorPos(1, 1);
+			context.waitTicks(20);
+			context.takeScreenshot("recipes");
+			// The plus button next to the first recipe, which is the one for coal, puts the items in.
+			int coalBefore = coalInMillstone(server, mill);
+			server.runCommand("give @a coal 1");
+			context.waitTicks(5);
+			context.getInput().setCursorPos(590, 241);
+			// The button only notices new items after a moment.
+			context.waitTicks(20);
+			context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+			context.waitForScreen(MillstoneScreen.class);
+			context.waitTicks(5);
+			int carried = context.computeOnClient(client -> client.player.getInventory().countItem(Items.COAL));
+			check(coalInMillstone(server, mill) == 1 && carried == coalBefore, "the plus button did not swap in one coal");
+		}
+		context.getInput().pressKey(options -> options.keyInventory);
+		context.waitFor(client -> client.gui.screen() == null);
 
 		server.runCommand("setblock %d %d %d air".formatted(x, y + 1, z));
 		server.runCommand("item replace entity @a weapon.mainhand with bigfatmod:shaft 1");
@@ -114,6 +200,49 @@ public class TechnologyClientTest implements FabricClientGameTest {
 		context.waitTicks(5);
 		boolean placed = server.computeOnServer(s -> s.overworld().getBlockState(mill.above()).is(ModBlocks.SHAFT));
 		check(placed, "a shaft cannot be placed on the millstone");
+	}
+
+	private static int coalInMillstone(TestServerContext server, BlockPos mill) {
+		return server.computeOnServer(s -> ((MillstoneBlockEntity)s.overworld().getBlockEntity(mill)).getItem(MillstoneBlockEntity.INPUT).getCount());
+	}
+
+	private static int finishedSteps(TestServerContext server) {
+		return server.computeOnServer(s -> {
+			var progress = s.getPlayerList().getPlayers().getFirst().getAdvancements();
+			return (int)s.getAdvancements()
+				.getAllAdvancements()
+				.stream()
+				.filter(step -> step.id().getNamespace().equals("bigfatmod") && step.id().getPath().startsWith("technology/"))
+				.filter(step -> progress.getOrStartProgress(step).isDone())
+				.count();
+		});
+	}
+
+	private static void showAdvancements(ClientGameTestContext context, String picture) {
+		context.setScreen(() -> new AdvancementsScreen(net.minecraft.client.Minecraft.getInstance().player.connection.getAdvancements()));
+		context.runOnClient(client -> {
+			client.gui.toastManager().clear();
+			ClientAdvancements advancements = client.player.connection.getAdvancements();
+			advancements.setSelectedTab(advancements.get(BigFatMod.id("technology/root")), true);
+		});
+		context.getInput().setCursorPos(1, 1);
+		context.waitTicks(3);
+		context.takeScreenshot(picture);
+		context.setScreen(() -> null);
+	}
+
+	/** Clicks a slot of the open 176 by 166 screen, given the slot's place on it. */
+	private static void clickSlot(ClientGameTestContext context, int slotX, int slotY) {
+		double[] cursor = context.computeOnClient(client -> {
+			double scale = client.getWindow().getGuiScale();
+			int left = (client.getWindow().getGuiScaledWidth() - 176) / 2;
+			int top = (client.getWindow().getGuiScaledHeight() - 166) / 2;
+			return new double[] {(left + slotX + 8) * scale, (top + slotY + 8) * scale};
+		});
+		context.getInput().setCursorPos(cursor[0], cursor[1]);
+		context.waitTick();
+		context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+		context.waitTicks(5);
 	}
 
 	private static float clientSpeed(ClientGameTestContext context, BlockPos pos) {

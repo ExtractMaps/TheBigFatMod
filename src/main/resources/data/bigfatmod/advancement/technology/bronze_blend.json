@@ -1,0 +1,26 @@
+{
+  "parent": "bigfatmod:technology/raw_tin",
+  "criteria": {
+    "bronze_blend": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:bronze_blend"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:bronze_blend"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.technology.bronze_blend.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.technology.bronze_blend.description"
+    }
+  }
+}

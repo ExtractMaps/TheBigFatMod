@@ -1,0 +1,26 @@
+{
+  "parent": "bigfatmod:technology/root",
+  "criteria": {
+    "forge_hammer": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:forge_hammer"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:forge_hammer"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.technology.forge_hammer.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.technology.forge_hammer.description"
+    }
+  }
+}

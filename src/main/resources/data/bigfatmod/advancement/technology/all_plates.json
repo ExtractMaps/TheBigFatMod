@@ -1,0 +1,47 @@
+{
+  "parent": "bigfatmod:technology/plate",
+  "criteria": {
+    "bronze_plate": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:bronze_plate"
+          }
+        ]
+      }
+    },
+    "iron_plate": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:iron_plate"
+          }
+        ]
+      }
+    },
+    "copper_plate": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:copper_plate"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:copper_plate"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.technology.all_plates.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.technology.all_plates.description"
+    },
+    "frame": "goal"
+  }
+}

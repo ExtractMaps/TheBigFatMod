@@ -7,6 +7,8 @@ import com.extractmaps.bigfatmod.tech.HandCrankBlock;
 import com.extractmaps.bigfatmod.tech.HandCrankBlockEntity;
 import com.extractmaps.bigfatmod.tech.MillstoneBlockEntity;
 import com.extractmaps.bigfatmod.tech.ShaftBlock;
+import com.extractmaps.bigfatmod.tech.WaterWheelBlock;
+import com.extractmaps.bigfatmod.tech.WaterWheelBlockEntity;
 import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
@@ -15,6 +17,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -29,6 +32,9 @@ import net.minecraft.world.level.levelgen.GenerationStep;
 
 public class TechnologyTests {
 	private static final BlockPos MILL = new BlockPos(2, 1, 2);
+
+	private static final BlockPos WHEEL = new BlockPos(3, 3, 3);
+	private static final int FIRST_HOTBAR_SLOT = 29;
 
 	private static RotationBlockEntity rotation(GameTestHelper helper, BlockPos pos) {
 		return helper.getBlockEntity(pos, RotationBlockEntity.class);
@@ -124,12 +130,14 @@ public class TechnologyTests {
 	}
 
 	@GameTest(maxTicks = 300)
-	public void millstoneGrindsOreByHand(GameTestHelper helper) {
+	public void millstoneGrindsOreFromItsScreen(GameTestHelper helper) {
 		BlockPos crank = buildMill(helper);
 		Player player = helper.makeMockPlayer(GameType.SURVIVAL);
 		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.RAW_IRON, 2));
-		helper.useBlock(MILL, player);
-		helper.assertTrue(player.getMainHandItem().isEmpty(), "the ore was not taken from the hand");
+		AbstractContainerMenu menu = millstone(helper).createMenu(1, player.getInventory(), player);
+		menu.quickMoveStack(player, FIRST_HOTBAR_SLOT);
+		helper.assertTrue(player.getMainHandItem().isEmpty(), "the ore did not move into the millstone");
+		helper.assertTrue(millstone(helper).getItem(MillstoneBlockEntity.INPUT).getCount() == 2, "the ore is not in the input slot");
 		keepTurning(helper, crank, 230);
 		helper.runAtTickTime(90, () -> helper.assertTrue(millstone(helper).getItem(MillstoneBlockEntity.OUTPUT).isEmpty(), "done too early"));
 		helper.runAtTickTime(230, () -> {
@@ -137,7 +145,7 @@ public class TechnologyTests {
 			helper.assertTrue(output.is(ModItems.IRON_DUST) && output.getCount() >= 2 && output.getCount() <= 4, "unexpected output " + output);
 			helper.assertTrue(millstone(helper).getItem(MillstoneBlockEntity.INPUT).isEmpty(), "input left over");
 			int ground = output.getCount();
-			helper.useBlock(MILL, player);
+			menu.quickMoveStack(player, MillstoneBlockEntity.OUTPUT);
 			helper.assertTrue(player.getInventory().countItem(ModItems.IRON_DUST) == ground, "dust not handed over");
 			helper.assertTrue(millstone(helper).isEmpty(), "millstone should be empty");
 			helper.succeed();
@@ -149,9 +157,79 @@ public class TechnologyTests {
 		buildMill(helper);
 		Player player = helper.makeMockPlayer(GameType.SURVIVAL);
 		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.DIAMOND, 3));
-		helper.useBlock(MILL, player);
-		helper.assertTrue(player.getMainHandItem().getCount() == 3 && millstone(helper).isEmpty(), "diamonds went in");
+		AbstractContainerMenu menu = millstone(helper).createMenu(1, player.getInventory(), player);
+		menu.quickMoveStack(player, FIRST_HOTBAR_SLOT);
+		helper.assertTrue(player.getInventory().countItem(Items.DIAMOND) == 3 && millstone(helper).isEmpty(), "diamonds went in");
+		helper.assertFalse(menu.getSlot(MillstoneBlockEntity.INPUT).mayPlace(new ItemStack(Items.DIAMOND)), "diamonds can be dropped in the input slot");
+		helper.assertFalse(menu.getSlot(MillstoneBlockEntity.OUTPUT).mayPlace(new ItemStack(Items.RAW_IRON)), "items can be dropped in the output slot");
 		helper.succeed();
+	}
+
+	/** A basin that keeps the water in, and a wheel with its axis along X in the middle. */
+	private static void buildWheel(GameTestHelper helper) {
+		for (int a = 0; a < 8; a++) {
+			for (int b = 0; b < 8; b++) {
+				helper.setBlock(new BlockPos(a, 0, b), Blocks.STONE);
+				if (a == 0 || a == 7 || b == 0 || b == 7) {
+					helper.setBlock(new BlockPos(a, 1, b), Blocks.STONE);
+					helper.setBlock(new BlockPos(a, 2, b), Blocks.STONE);
+				}
+			}
+		}
+		helper.setBlock(WHEEL, ModBlocks.WATER_WHEEL.defaultBlockState().setValue(WaterWheelBlock.AXIS, Direction.Axis.X));
+	}
+
+	/** Lets water fall down one side of the wheel: 1 for the south side, -1 for the north side. */
+	private static void pourWater(GameTestHelper helper, int side) {
+		BlockPos source = WHEEL.offset(0, 1, 2 * side);
+		for (BlockPos wall : List.of(source.below(), source.east(), source.west(), source.offset(0, 0, side))) {
+			helper.setBlock(wall, Blocks.STONE);
+		}
+		helper.setBlock(source, Blocks.WATER);
+	}
+
+	@GameTest(maxTicks = 200)
+	public void waterWheelDrivesTwoMillstonesThroughAGearbox(GameTestHelper helper) {
+		buildWheel(helper);
+		BlockPos gearbox = WHEEL.east(2);
+		helper.setBlock(WHEEL.east(), ModBlocks.SHAFT.defaultBlockState().setValue(ShaftBlock.AXIS, Direction.Axis.X));
+		helper.setBlock(gearbox, ModBlocks.GEARBOX);
+		helper.setBlock(gearbox.above(), ModBlocks.MILLSTONE);
+		helper.setBlock(gearbox.below(), ModBlocks.MILLSTONE);
+		helper.runAtTickTime(25, () -> {
+			assertSpeed(helper, gearbox.above(), 0);
+			pourWater(helper, 1);
+		});
+		helper.runAtTickTime(90, () -> {
+			assertSpeed(helper, WHEEL, WaterWheelBlockEntity.SPEED);
+			assertSpeed(helper, gearbox.above(), WaterWheelBlockEntity.SPEED);
+			assertSpeed(helper, gearbox.below(), WaterWheelBlockEntity.SPEED);
+			helper.setBlock(WHEEL.offset(0, 1, -1), Blocks.STONE);
+		});
+		helper.runAtTickTime(110, () -> {
+			assertSpeed(helper, WHEEL, 0);
+			helper.setBlock(WHEEL.offset(0, 1, -1), Blocks.AIR);
+		});
+		helper.runAtTickTime(130, () -> {
+			assertSpeed(helper, WHEEL, WaterWheelBlockEntity.SPEED);
+			helper.succeed();
+		});
+	}
+
+	@GameTest(maxTicks = 300)
+	public void waterWheelFollowsTheWaterAndStillGrinds(GameTestHelper helper) {
+		buildWheel(helper);
+		BlockPos gearbox = WHEEL.east();
+		helper.setBlock(gearbox, ModBlocks.GEARBOX);
+		helper.setBlock(gearbox.above(), ModBlocks.MILLSTONE);
+		MillstoneBlockEntity mill = helper.getBlockEntity(gearbox.above(), MillstoneBlockEntity.class);
+		mill.setItem(MillstoneBlockEntity.INPUT, new ItemStack(Items.COAL));
+		pourWater(helper, -1);
+		helper.runAtTickTime(60, () -> assertSpeed(helper, WHEEL, -WaterWheelBlockEntity.SPEED));
+		helper.runAtTickTime(270, () -> {
+			helper.assertTrue(mill.getItem(MillstoneBlockEntity.OUTPUT).is(ModItems.COAL_DUST), "nothing was ground while turning backwards");
+			helper.succeed();
+		});
 	}
 
 	@GameTest(maxTicks = 300)
@@ -178,7 +256,7 @@ public class TechnologyTests {
 		helper.destroyBlock(MILL);
 		helper.assertItemEntityPresent(Items.RAW_COPPER);
 		for (net.minecraft.world.level.block.Block block : List.of(
-			ModBlocks.TIMBER_FRAME, ModBlocks.SHAFT, ModBlocks.HAND_CRANK, ModBlocks.MILLSTONE, ModBlocks.TIN_ORE, ModBlocks.DEEPSLATE_TIN_ORE
+			ModBlocks.TIMBER_FRAME, ModBlocks.SHAFT, ModBlocks.HAND_CRANK, ModBlocks.WATER_WHEEL, ModBlocks.GEARBOX, ModBlocks.MILLSTONE, ModBlocks.TIN_ORE, ModBlocks.DEEPSLATE_TIN_ORE
 		)) {
 			List<ItemStack> drops = net.minecraft.world.level.block.Block.getDrops(
 				block.defaultBlockState(), helper.getLevel(), helper.absolutePos(MILL), null, null, new ItemStack(Items.STONE_PICKAXE)
@@ -218,6 +296,9 @@ public class TechnologyTests {
 		assertStack(helper, craft(helper, 3, 3, null, bronze, null, bronze, Items.IRON_NUGGET, bronze, null, bronze, null), ModItems.BRONZE_GEAR, 1);
 		assertStack(helper, craft(helper, 1, 2, bronze, bronze), ModItems.SHAFT, 4);
 		assertStack(helper, craft(helper, 3, 3, log, plank, log, plank, ModItems.BRONZE_GEAR, plank, log, plank, log), ModItems.TIMBER_FRAME, 1);
+		Item shaft = ModItems.SHAFT;
+		assertStack(helper, craft(helper, 3, 3, plank, plank, plank, plank, shaft, plank, plank, plank, plank), ModItems.WATER_WHEEL, 1);
+		assertStack(helper, craft(helper, 3, 3, null, shaft, null, shaft, ModItems.TIMBER_FRAME, shaft, null, shaft, null), ModItems.GEARBOX, 1);
 		assertStack(helper, craft(helper, 3, 2, Items.STICK, plank, Items.STICK, null, ModItems.SHAFT, null), ModItems.HAND_CRANK, 1);
 		assertStack(
 			helper, craft(helper, 3, 2, Items.SMOOTH_STONE_SLAB, ModItems.SHAFT, Items.SMOOTH_STONE_SLAB, null, ModItems.TIMBER_FRAME, null), ModItems.MILLSTONE, 1

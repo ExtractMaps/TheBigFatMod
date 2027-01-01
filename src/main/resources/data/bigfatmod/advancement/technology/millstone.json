@@ -1,0 +1,27 @@
+{
+  "parent": "bigfatmod:technology/timber_frame",
+  "criteria": {
+    "millstone": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:millstone"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:millstone"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.technology.millstone.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.technology.millstone.description"
+    },
+    "frame": "goal"
+  }
+}

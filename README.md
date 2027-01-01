@@ -6,7 +6,10 @@ Technology, magic, mobs and world generation that all work together, in one Fabr
 
 - Tin ore, bronze, plates, gears and dusts
 - A rotation network: shafts carry the turning of a hand crank to machines, and stop when too much hangs on one source
-- The millstone: 25% chance of an extra dust from each raw ore, coal dust and flour
+- An advancement tab that shows your progress and tells you how to make each next part
+- The water wheel, which turns by itself in flowing water, and the gearbox, which takes rotation around corners
+- Pages for our machines in Roughly Enough Items, if the player has it
+- The millstone, with its own screen: 25% chance of an extra dust from each raw ore, coal dust and flour
 
 ## The world part
 
@@ -34,6 +37,7 @@ The technology part is `build/libs/thebigfatmod-<version>.jar` and the world par
 | --- | --- |
 | `./gradlew runGameTest` | Checks machines and recipes on a server, in about 15 seconds |
 | `./gradlew runClientGameTest` | Plays the mod in a real game window and saves pictures to `build/run/clientGameTest/screenshots` |
+| `./gradlew runClientGameTest -PwithoutRei` | The same, without Roughly Enough Items installed |
 | `./gradlew :worldgen:runGameTest` | Checks the biomes, trees, recipes and cottage of the world part |
 | `./gradlew :worldgen:runClientGameTest` | Visits every biome in a new world and takes pictures. `TOUR=cottage,items` visits only those stops, `TOUR_SEED` picks the world |
 | `./gradlew runClient` | Starts the game with the mod, to play it yourself |
@@ -44,6 +48,7 @@ The technology part is `build/libs/thebigfatmod-<version>.jar` and the world par
 - `src/main/java/.../tech`: the blocks and items of the technology part
 - `src/client`: how turning parts are drawn
 - `src/main/resources/data`: recipes, drops, tags and ore generation
+- `src/main/resources/data/bigfatmod/advancement/technology`: the steps of the advancement tab. Every new machine or part gets one.
 - `tools/textures.py`: draws all textures, with one colour palette per material
 - `worldgen/src/main/java/.../gen/OverworldLayout.java`: which biome goes where
 - `worldgen/tools/data.py`: writes all models, recipes, biomes and terrain files of the world part. Change it and run it again rather than editing the files it writes

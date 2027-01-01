@@ -32,7 +32,7 @@ public abstract class RotationBlockEntity extends BlockEntity {
 	/** Whether rotation passes through the given side of this block. */
 	public abstract boolean connectsTo(Direction side);
 
-	/** Speed in RPM that this block drives its network at, or 0 when it is not driving. */
+	/** Speed in RPM that this block drives its network at, or 0 when it is not driving. Negative turns the other way. */
 	public float drivenSpeed() {
 		return 0.0F;
 	}
@@ -47,7 +47,7 @@ public abstract class RotationBlockEntity extends BlockEntity {
 		return 0;
 	}
 
-	/** Current speed in RPM. Zero when nothing drives the network, or when it is overloaded. */
+	/** Current speed in RPM, negative when turning the other way. Zero when nothing drives the network, or when it is overloaded. */
 	public final float speed() {
 		return this.speed;
 	}

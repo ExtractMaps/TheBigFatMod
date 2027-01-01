@@ -1,0 +1,26 @@
+{
+  "parent": "bigfatmod:technology/bronze_ingot",
+  "criteria": {
+    "shaft": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:shaft"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:shaft"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.technology.shaft.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.technology.shaft.description"
+    }
+  }
+}

@@ -2,6 +2,8 @@
   "values": [
     "bigfatmod:timber_frame",
     "bigfatmod:hand_crank",
-    "bigfatmod:millstone"
+    "bigfatmod:millstone",
+    "bigfatmod:water_wheel",
+    "bigfatmod:gearbox"
   ]
 }

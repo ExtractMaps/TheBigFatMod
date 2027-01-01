@@ -13,11 +13,14 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Prediction;
 import net.minecraft.world.Container;
 import net.minecraft.world.ContainerHelper;
+import net.minecraft.world.MenuProvider;
 import net.minecraft.world.WorldlyContainer;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.RecipeManager;
@@ -27,7 +30,7 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import org.jspecify.annotations.Nullable;
 
-public class MillstoneBlockEntity extends RotationBlockEntity implements WorldlyContainer {
+public class MillstoneBlockEntity extends RotationBlockEntity implements WorldlyContainer, MenuProvider {
 	public static final int INPUT = 0;
 	public static final int OUTPUT = 1;
 	public static final int POWER_USED = 8;
@@ -39,6 +42,27 @@ public class MillstoneBlockEntity extends RotationBlockEntity implements Worldly
 	private final RecipeManager.CachedCheck<SingleRecipeInput, MillingRecipe> recipes = RecipeManager.createCheck(ModRecipes.MILLING);
 	/** In ticks at hand crank speed. */
 	private float progress;
+	private final ContainerData menuData = new ContainerData() {
+		@Override
+		public int get(int id) {
+			return switch (id) {
+				case MillstoneMenu.DATA_PROGRESS -> MillstoneBlockEntity.this.progressForMenu();
+				case MillstoneMenu.DATA_SPEED -> Math.round(Math.abs(MillstoneBlockEntity.this.speed()));
+				case MillstoneMenu.DATA_OVERLOADED -> MillstoneBlockEntity.this.isOverloaded() ? 1 : 0;
+				default -> 0;
+			};
+		}
+
+		@Override
+		public void set(int id, int value) {
+			// Players only look at these numbers.
+		}
+
+		@Override
+		public int getCount() {
+			return MillstoneMenu.DATA_COUNT;
+		}
+	};
 
 	public MillstoneBlockEntity(BlockPos pos, BlockState state) {
 		super(ModBlockEntities.MILLSTONE, pos, state);
@@ -74,7 +98,7 @@ public class MillstoneBlockEntity extends RotationBlockEntity implements Worldly
 			this.grindingEffects(level, input);
 		}
 
-		this.progress += this.speed() / HandCrankBlockEntity.SPEED;
+		this.progress += Math.abs(this.speed()) / HandCrankBlockEntity.SPEED;
 		if (this.progress >= recipe.time()) {
 			this.progress = 0.0F;
 			if (level.getRandom().nextFloat() < recipe.bonusChance()) {
@@ -111,46 +135,19 @@ public class MillstoneBlockEntity extends RotationBlockEntity implements Worldly
 			|| ItemStack.isSameItemSameComponents(output, result) && output.getCount() + result.getCount() + extra <= output.getMaxStackSize();
 	}
 
-	/** Moves as much of the held stack as fits into the millstone. Returns false when it cannot be ground at all. */
-	boolean insertFromHand(Player player, ItemStack held) {
-		if (!this.canPlaceItem(INPUT, held)) {
-			return false;
-		}
-
-		ItemStack input = this.items.get(INPUT);
-		if (input.isEmpty()) {
-			this.setItem(INPUT, held.consumeAndReturn(held.getCount(), player));
-		} else if (ItemStack.isSameItemSameComponents(input, held)) {
-			int moved = Math.min(held.getCount(), input.getMaxStackSize() - input.getCount());
-			input.grow(moved);
-			held.consume(moved, player);
-			this.setChanged();
-		}
-
-		return true;
+	@Override
+	public Component getDisplayName() {
+		return this.getBlockState().getBlock().getName();
 	}
 
-	void useWithEmptyHand(Player player) {
-		int slot = !this.items.get(OUTPUT).isEmpty() ? OUTPUT : INPUT;
-		if (slot == OUTPUT || player.isSecondaryUseActive() && !this.items.get(INPUT).isEmpty()) {
-			player.getInventory().placeItemBackInInventory(this.removeItemNoUpdate(slot), Prediction.SERVER_ONLY);
-			this.setChanged();
-			return;
-		}
+	@Override
+	public AbstractContainerMenu createMenu(int containerId, Inventory inventory, Player player) {
+		return new MillstoneMenu(containerId, inventory, this, this.menuData);
+	}
 
-		ItemStack input = this.items.get(INPUT);
-		Component message;
-		if (this.isOverloaded()) {
-			message = Component.translatable("message.bigfatmod.overloaded");
-		} else if (this.speed() == 0.0F) {
-			message = Component.translatable("message.bigfatmod.needs_rotation");
-		} else if (input.isEmpty()) {
-			message = Component.translatable("message.bigfatmod.millstone.empty");
-		} else {
-			message = Component.translatable("message.bigfatmod.millstone.grinding", input.getCount(), input.getHoverName());
-		}
-
-		player.sendOverlayMessage(message);
+	private int progressForMenu() {
+		MillingRecipe recipe = this.level instanceof ServerLevel serverLevel ? this.recipeFor(serverLevel, this.items.get(INPUT)) : null;
+		return recipe == null ? 0 : (int)Math.min(MillstoneMenu.PROGRESS_STEPS, this.progress * MillstoneMenu.PROGRESS_STEPS / recipe.time());
 	}
 
 	@Override
