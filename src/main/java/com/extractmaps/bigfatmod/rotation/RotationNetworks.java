@@ -107,7 +107,12 @@ public final class RotationNetworks {
 		// Everything lines up with a block that is already turning, so adding a shaft never makes the rest jump.
 		RotationBlockEntity reference = network.getFirst();
 		for (RotationBlockEntity block : network) {
-			speed = Math.max(speed, block.drivenSpeed());
+			// The fastest source sets the speed and the direction, and the others help it along.
+			float driven = block.drivenSpeed();
+			if (Math.abs(driven) > Math.abs(speed) || driven == -speed && driven > 0.0F) {
+				speed = driven;
+			}
+
 			provided += block.powerProvided();
 			used += block.powerUsed();
 			if (reference.speed() == 0.0F && block.speed() != 0.0F) {

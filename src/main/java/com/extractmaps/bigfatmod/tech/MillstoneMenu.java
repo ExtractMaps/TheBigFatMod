@@ -44,7 +44,8 @@ public class MillstoneMenu extends AbstractContainerMenu {
 		this.addSlot(new Slot(container, MillstoneBlockEntity.INPUT, INPUT_X, SLOT_Y, Slot.Section.INPUT) {
 			@Override
 			public boolean mayPlace(ItemStack stack) {
-				return MillingRecipe.canGrind(MillstoneMenu.this.level, stack);
+				// Empty is fine: other mods ask this to find out whether an empty slot may be filled.
+				return stack.isEmpty() || MillingRecipe.canGrind(MillstoneMenu.this.level, stack);
 			}
 		});
 		this.addSlot(new Slot(container, MillstoneBlockEntity.OUTPUT, OUTPUT_X, SLOT_Y, Slot.Section.RESULT) {

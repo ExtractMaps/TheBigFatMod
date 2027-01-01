@@ -98,7 +98,7 @@ public class MillstoneBlockEntity extends RotationBlockEntity implements Worldly
 			this.grindingEffects(level, input);
 		}
 
-		this.progress += this.speed() / HandCrankBlockEntity.SPEED;
+		this.progress += Math.abs(this.speed()) / HandCrankBlockEntity.SPEED;
 		if (this.progress >= recipe.time()) {
 			this.progress = 0.0F;
 			if (level.getRandom().nextFloat() < recipe.bonusChance()) {

@@ -33,7 +33,9 @@ public final class ModItems {
 
 	public static final Item TIMBER_FRAME = block("timber_frame", ModBlocks.TIMBER_FRAME);
 	public static final Item SHAFT = block("shaft", ModBlocks.SHAFT);
+	public static final Item GEARBOX = block("gearbox", ModBlocks.GEARBOX);
 	public static final Item HAND_CRANK = block("hand_crank", ModBlocks.HAND_CRANK);
+	public static final Item WATER_WHEEL = block("water_wheel", ModBlocks.WATER_WHEEL);
 	public static final Item MILLSTONE = block("millstone", ModBlocks.MILLSTONE);
 
 	public static final Item TIN_DUST = item("tin_dust");

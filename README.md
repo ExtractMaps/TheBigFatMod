@@ -7,6 +7,8 @@ Technology, magic, mobs and world generation that all work together, in one Fabr
 - Tin ore, bronze, plates, gears and dusts
 - A rotation network: shafts carry the turning of a hand crank to machines, and stop when too much hangs on one source
 - An advancement tab that shows your progress and tells you how to make each next part
+- The water wheel, which turns by itself in flowing water, and the gearbox, which takes rotation around corners
+- Pages for our machines in Roughly Enough Items, if the player has it
 - The millstone, with its own screen: 25% chance of an extra dust from each raw ore, coal dust and flour
 
 ## Building
@@ -25,6 +27,7 @@ The mod is `build/libs/thebigfatmod-<version>.jar`.
 | --- | --- |
 | `./gradlew runGameTest` | Checks machines and recipes on a server, in about 15 seconds |
 | `./gradlew runClientGameTest` | Plays the mod in a real game window and saves pictures to `build/run/clientGameTest/screenshots` |
+| `./gradlew runClientGameTest -PwithoutRei` | The same, without Roughly Enough Items installed |
 | `./gradlew runClient` | Starts the game with the mod, to play it yourself |
 
 ## Where things are

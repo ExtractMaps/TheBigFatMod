@@ -332,6 +332,17 @@ def millstone_screen():
     return img
 
 
+def wheel_beam():
+    """Dark wood with a light edge, for the thin beams of the water wheel."""
+    rng = random.Random(3)
+    img = blank()
+    for y in range(16):
+        for x in range(16):
+            shade = 3 if y % 16 == 0 else 2 if rng.random() > 0.25 else 1
+            img.putpixel((x, y), RAMPS["wood"][shade + (1 if x % 8 == 3 else 0)])
+    return img
+
+
 def technology_background():
     """Dim planks, so that the steps of the advancement tab stand out."""
     return planks(11).convert("RGB").point(lambda v: int(v * 0.62))
@@ -364,6 +375,7 @@ def main():
     save(noise_tile("stone", [2, 3, 3, 4], 21), "block/millstone_stone")
     save(shaft_side(), "block/shaft_side")
     save(shaft_end(), "block/shaft_end")
+    save(wheel_beam(), "block/wheel_beam")
     save(technology_background(), "gui/advancements/backgrounds/technology")
     save(millstone_screen(), "gui/container/millstone")
 

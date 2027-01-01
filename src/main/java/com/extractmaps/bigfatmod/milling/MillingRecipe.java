@@ -62,6 +62,12 @@ public class MillingRecipe extends SingleItemRecipe {
 		return level.recipeAccess().getSynchronizedRecipes().getFirstMatch(ModRecipes.MILLING, new SingleRecipeInput(stack), level).isPresent();
 	}
 
+	/** Without the bonus. */
+	@Override
+	public ItemStackTemplate result() {
+		return super.result();
+	}
+
 	public float bonusChance() {
 		return this.bonusChance;
 	}

@@ -1,9 +1,11 @@
 package com.extractmaps.bigfatmod.registry;
 
 import com.extractmaps.bigfatmod.BigFatMod;
+import com.extractmaps.bigfatmod.tech.GearboxBlock;
 import com.extractmaps.bigfatmod.tech.HandCrankBlock;
 import com.extractmaps.bigfatmod.tech.MillstoneBlock;
 import com.extractmaps.bigfatmod.tech.ShaftBlock;
+import com.extractmaps.bigfatmod.tech.WaterWheelBlock;
 import java.util.function.Function;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -21,7 +23,9 @@ public final class ModBlocks {
 	);
 	public static final Block TIMBER_FRAME = register("timber_frame", Block::new, wood());
 	public static final Block SHAFT = register("shaft", ShaftBlock::new, metal().strength(1.5F).noOcclusion());
+	public static final Block GEARBOX = register("gearbox", GearboxBlock::new, wood().noOcclusion());
 	public static final Block HAND_CRANK = register("hand_crank", HandCrankBlock::new, wood().strength(1.5F).noOcclusion());
+	public static final Block WATER_WHEEL = register("water_wheel", WaterWheelBlock::new, wood().noOcclusion());
 	public static final Block MILLSTONE = register("millstone", MillstoneBlock::new, wood().strength(2.5F).noOcclusion());
 
 	private ModBlocks() {

@@ -55,5 +55,14 @@
   "advancements.bigfatmod.technology.plate.title": "Flat Out",
   "advancements.bigfatmod.technology.plate.description": "Craft 2 ingots of one metal with a forge hammer to make a plate",
   "advancements.bigfatmod.technology.all_plates.title": "Full Plate",
-  "advancements.bigfatmod.technology.all_plates.description": "Make a bronze, an iron and a copper plate"
+  "advancements.bigfatmod.technology.all_plates.description": "Make a bronze, an iron and a copper plate",
+  "block.bigfatmod.water_wheel": "Water Wheel",
+  "gui.bigfatmod.bonus_chance": "%s%% chance of 1 more",
+  "message.bigfatmod.water_wheel.blocked": "A block is in the way. The wheel is 3 blocks wide and 3 blocks high",
+  "message.bigfatmod.water_wheel.no_flow": "Needs flowing water under it, over it or down one side",
+  "advancements.bigfatmod.technology.water_wheel.title": "Go With the Flow",
+  "advancements.bigfatmod.technology.water_wheel.description": "Craft 8 planks around a shaft. Let water flow past the wheel, and it turns by itself. One wheel can run 2 millstones",
+  "block.bigfatmod.gearbox": "Gearbox",
+  "advancements.bigfatmod.technology.gearbox.title": "Around the Bend",
+  "advancements.bigfatmod.technology.gearbox.description": "Craft 4 shafts around a timber frame. It passes turning on to every side, so a water wheel can drive a millstone"
 }

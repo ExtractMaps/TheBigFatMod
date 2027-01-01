@@ -24,14 +24,16 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
-/** Draws one model, made for a vertical axis, turned to the block's axis and spinning at the speed of its network. */
+/** Draws one model, made for a vertical axis, turned to each of the block's axes and spinning at the speed of its network. */
 class RotatingBlockRenderer<T extends RotationBlockEntity> implements BlockEntityRenderer<T, RotatingBlockRenderer.State> {
 	private final ExtraModelKey<BlockStateModel> modelKey;
-	private final Function<BlockState, Direction> up;
+	private final Function<BlockState, List<Direction>> axes;
+	private final boolean largerThanBlock;
 
-	RotatingBlockRenderer(ExtraModelKey<BlockStateModel> modelKey, Function<BlockState, Direction> up) {
+	RotatingBlockRenderer(ExtraModelKey<BlockStateModel> modelKey, Function<BlockState, List<Direction>> axes, boolean largerThanBlock) {
+		this.largerThanBlock = largerThanBlock;
 		this.modelKey = modelKey;
-		this.up = up;
+		this.axes = axes;
 	}
 
 	@Override
@@ -44,7 +46,7 @@ class RotatingBlockRenderer<T extends RotationBlockEntity> implements BlockEntit
 		T blockEntity, State state, float partialTicks, Vec3 cameraPosition, ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress
 	) {
 		BlockEntityRenderer.super.extractRenderState(blockEntity, state, partialTicks, cameraPosition, breakProgress);
-		state.up = this.up.apply(blockEntity.getBlockState());
+		state.axes = this.axes.apply(blockEntity.getBlockState());
 		state.angle = blockEntity.getLevel() != null ? blockEntity.angle((double)blockEntity.getLevel().getGameTime() + partialTicks) : 0.0F;
 	}
 
@@ -58,15 +60,21 @@ class RotatingBlockRenderer<T extends RotationBlockEntity> implements BlockEntit
 		List<BlockStateModelPart> parts = new ArrayList<>();
 		model.collectParts(RandomSource.create(0L), parts);
 
+		for (Direction up : state.axes) {
+			submitTurned(state, up, parts, poseStack, collector);
+		}
+	}
+
+	private static void submitTurned(State state, Direction up, List<BlockStateModelPart> parts, PoseStack poseStack, SubmitNodeCollector collector) {
 		poseStack.pushPose();
 		poseStack.translate(0.5F, 0.5F, 0.5F);
 		// Turn around the world axis, so that blocks facing opposite ways along one line still spin the same way.
-		poseStack.rotateDegrees(switch (state.up.getAxis()) {
+		poseStack.rotateDegrees(switch (up.getAxis()) {
 			case X -> Axis.XP;
 			case Y -> Axis.YP;
 			case Z -> Axis.ZP;
 		}, state.angle);
-		poseStack.rotate(state.up.getRotation());
+		poseStack.rotate(up.getRotation());
 		poseStack.translate(-0.5F, -0.5F, -0.5F);
 		collector.submitBlockModel(
 			poseStack, Sheets.cutoutBlockItemSheet(), parts, BlockModelRenderState.EMPTY_TINTS, state.lightCoords, OverlayTexture.NO_OVERLAY, 0
@@ -78,13 +86,19 @@ class RotatingBlockRenderer<T extends RotationBlockEntity> implements BlockEntit
 		poseStack.popPose();
 	}
 
+	/** Keeps large models visible when only their edge is on the screen. */
+	@Override
+	public boolean shouldRenderOffScreen() {
+		return this.largerThanBlock;
+	}
+
 	@Override
 	public int getViewDistance() {
 		return 96;
 	}
 
 	static class State extends BlockEntityRenderState {
-		private Direction up = Direction.UP;
+		private List<Direction> axes = List.of();
 		private float angle;
 	}
 }

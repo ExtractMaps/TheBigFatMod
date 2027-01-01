@@ -15,15 +15,14 @@ import net.minecraft.world.item.ItemStack;
 /** Input, a long arrow that fills up with the millstone above it, and output. */
 public class MillstoneScreen extends AbstractContainerScreen<MillstoneMenu> {
 	private static final Identifier TEXTURE = BigFatMod.id("textures/gui/container/millstone.png");
-	private static final int ARROW_X = 57;
-	private static final int ARROW_Y = 43;
-	private static final int ARROW_WIDTH = 62;
-	private static final int ARROW_HEIGHT = 15;
+	public static final int ARROW_X = 57;
+	public static final int ARROW_Y = 43;
+	public static final int ARROW_WIDTH = 62;
+	public static final int ARROW_HEIGHT = 15;
+	private static final int FULL_ARROW_U = 176;
 	private static final int STATUS_Y = 62;
 	private static final int TEXT_COLOR = 0xFF404040;
 	private static final int WARNING_COLOR = 0xFFA32222;
-
-	private final ItemStack icon = new ItemStack(ModBlocks.MILLSTONE);
 
 	public MillstoneScreen(MillstoneMenu menu, Inventory inventory, Component title) {
 		super(menu, inventory, title);
@@ -42,13 +41,22 @@ public class MillstoneScreen extends AbstractContainerScreen<MillstoneMenu> {
 		int y = this.topPos;
 		graphics.blit(GuiPipeline.TEXTURED, TEXTURE, x, y, 0.0F, 0.0F, this.imageWidth, this.imageHeight, 256, 256);
 
-		int filled = Mth.ceil((float)this.menu.progress() * ARROW_WIDTH / MillstoneMenu.PROGRESS_STEPS);
-		graphics.blit(GuiPipeline.TEXTURED, TEXTURE, x + ARROW_X, y + ARROW_Y, this.imageWidth, 0.0F, filled, ARROW_HEIGHT, 256, 256);
+		drawArrow(graphics, x + ARROW_X, y + ARROW_Y, (float)this.menu.progress() / MillstoneMenu.PROGRESS_STEPS);
+		drawIcon(graphics, x + this.imageWidth / 2, y + 17);
+	}
 
+	/** The long arrow, filled from the left. Progress goes from 0 to 1. */
+	public static void drawArrow(GuiGraphicsExtractor graphics, int x, int y, float progress) {
+		graphics.blit(GuiPipeline.TEXTURED, TEXTURE, x, y, ARROW_X, ARROW_Y, ARROW_WIDTH, ARROW_HEIGHT, 256, 256);
+		graphics.blit(GuiPipeline.TEXTURED, TEXTURE, x, y, FULL_ARROW_U, 0.0F, Mth.ceil(progress * ARROW_WIDTH), ARROW_HEIGHT, 256, 256);
+	}
+
+	/** The millstone at one and a half times its usual size. */
+	public static void drawIcon(GuiGraphicsExtractor graphics, int centerX, int y) {
 		graphics.pose().pushMatrix();
-		graphics.pose().translate(x + this.imageWidth / 2 - 12, y + 17);
+		graphics.pose().translate(centerX - 12, y);
 		graphics.pose().scale(1.5F, 1.5F);
-		graphics.fakeItem(this.icon, 0, 0);
+		graphics.fakeItem(new ItemStack(ModBlocks.MILLSTONE), 0, 0);
 		graphics.pose().popMatrix();
 	}
 

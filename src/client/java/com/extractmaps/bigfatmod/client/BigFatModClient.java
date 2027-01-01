@@ -5,6 +5,8 @@ import com.extractmaps.bigfatmod.registry.ModMenus;
 import com.extractmaps.bigfatmod.rotation.RotationBlockEntity;
 import com.extractmaps.bigfatmod.tech.HandCrankBlock;
 import com.extractmaps.bigfatmod.tech.ShaftBlock;
+import com.extractmaps.bigfatmod.tech.WaterWheelBlock;
+import java.util.List;
 import java.util.function.Function;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.model.loading.v1.ExtraModelKey;
@@ -25,20 +27,22 @@ public class BigFatModClient implements ClientModInitializer {
 	public void onInitializeClient() {
 		ModelLoadingPlugin.register(RotatingModels::register);
 
-		register(
-			ModBlockEntities.SHAFT,
-			RotatingModels.SHAFT,
-			state -> Direction.fromAxisAndDirection(state.getValue(ShaftBlock.AXIS), Direction.AxisDirection.POSITIVE)
-		);
-		register(ModBlockEntities.HAND_CRANK, RotatingModels.HAND_CRANK, state -> state.getValue(HandCrankBlock.FACING));
-		register(ModBlockEntities.MILLSTONE, RotatingModels.MILLSTONE_ROTOR, state -> Direction.UP);
+		register(ModBlockEntities.SHAFT, RotatingModels.SHAFT, state -> List.of(positive(state.getValue(ShaftBlock.AXIS))), false);
+		register(ModBlockEntities.GEARBOX, RotatingModels.SHAFT, state -> List.of(Direction.EAST, Direction.UP, Direction.SOUTH), false);
+		register(ModBlockEntities.HAND_CRANK, RotatingModels.HAND_CRANK, state -> List.of(state.getValue(HandCrankBlock.FACING)), false);
+		register(ModBlockEntities.WATER_WHEEL, RotatingModels.WATER_WHEEL, state -> List.of(positive(state.getValue(WaterWheelBlock.AXIS))), true);
+		register(ModBlockEntities.MILLSTONE, RotatingModels.MILLSTONE_ROTOR, state -> List.of(Direction.UP), false);
 		MenuScreens.register((WritableRegistry<MenuScreens.ScreenConstructor<?, ?>>)BuiltInClientRegistries.MENU_SCREEN, ModMenus.MILLSTONE, MillstoneScreen::new);
 	}
 
+	private static Direction positive(Direction.Axis axis) {
+		return Direction.fromAxisAndDirection(axis, Direction.AxisDirection.POSITIVE);
+	}
+
 	private static <T extends RotationBlockEntity> void register(
-		BlockEntityType<T> type, ExtraModelKey<BlockStateModel> model, Function<BlockState, Direction> up
+		BlockEntityType<T> type, ExtraModelKey<BlockStateModel> model, Function<BlockState, List<Direction>> axes, boolean largerThanBlock
 	) {
-		BlockEntityRendererProvider<T, RotatingBlockRenderer.State> provider = context -> new RotatingBlockRenderer<>(model, up);
+		BlockEntityRendererProvider<T, RotatingBlockRenderer.State> provider = context -> new RotatingBlockRenderer<>(model, axes, largerThanBlock);
 		Registry.register(BuiltInClientRegistries.BLOCK_ENTITY_RENDERER, BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(type), provider);
 	}
 }

@@ -1,0 +1,26 @@
+{
+  "parent": "bigfatmod:technology/timber_frame",
+  "criteria": {
+    "gearbox": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:gearbox"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:gearbox"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.technology.gearbox.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.technology.gearbox.description"
+    }
+  }
+}

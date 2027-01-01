@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " H ",
+    "HFH",
+    " H "
+  ],
+  "key": {
+    "F": "bigfatmod:timber_frame",
+    "H": "bigfatmod:shaft"
+  },
+  "result": {
+    "id": "bigfatmod:gearbox"
+  }
+}
