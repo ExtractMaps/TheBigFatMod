@@ -2,6 +2,7 @@ package com.extractmaps.bigfatmod.qol.client.look;
 
 import com.extractmaps.bigfatmod.qol.QualityOfLife;
 import com.extractmaps.bigfatmod.qol.client.Setting;
+import com.extractmaps.bigfatmod.qol.client.camera.Freecam;
 import com.extractmaps.bigfatmod.qol.look.LookReply;
 import com.extractmaps.bigfatmod.qol.look.LookRequest;
 import com.extractmaps.bigfatmod.qol.mixin.client.BossHealthOverlayAccessor;
@@ -89,7 +90,7 @@ public final class LookAtPanel implements HudElement {
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor graphics) {
 		Minecraft client = Minecraft.getInstance();
-		if (!Setting.LOOK_AT_PANEL.isOn() || client.level == null || client.gui.hud.getDebugOverlay().showDebugScreen()
+		if (!Setting.LOOK_AT_PANEL.isOn() || Freecam.isOn() || client.level == null || client.gui.hud.getDebugOverlay().showDebugScreen()
 			|| client.gui.screen() != null && !(client.gui.screen() instanceof ChatScreen)) {
 			return;
 		}

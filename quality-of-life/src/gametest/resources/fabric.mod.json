@@ -7,11 +7,13 @@
   "entrypoints": {
     "fabric-gametest": [
       "com.extractmaps.bigfatmod.qol.test.TooltipTests",
-      "com.extractmaps.bigfatmod.qol.test.FeatureTests"
+      "com.extractmaps.bigfatmod.qol.test.FeatureTests",
+      "com.extractmaps.bigfatmod.qol.test.WorldTests"
     ],
     "fabric-client-gametest": [
       "com.extractmaps.bigfatmod.qol.test.TooltipClientTest",
-      "com.extractmaps.bigfatmod.qol.test.FeatureClientTest"
+      "com.extractmaps.bigfatmod.qol.test.FeatureClientTest",
+      "com.extractmaps.bigfatmod.qol.test.ViewClientTest"
     ]
   }
 }

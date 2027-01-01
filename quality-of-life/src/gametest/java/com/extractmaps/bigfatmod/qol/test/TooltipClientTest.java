@@ -28,6 +28,9 @@ public class TooltipClientTest implements FabricClientGameTest {
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
+		if (!ClientTests.runs("tooltip")) {
+			return;
+		}
 		checkPlace();
 		try (TestSingleplayerContext world = context.worldBuilder().create()) {
 			var server = world.getServer();

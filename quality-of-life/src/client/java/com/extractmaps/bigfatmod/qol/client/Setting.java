@@ -5,15 +5,41 @@ import net.minecraft.network.chat.Component;
 
 /** Everything a player can switch off. */
 public enum Setting {
-	TOOLTIPS,
-	TOOLTIP_ANIMATIONS,
-	CONTAINER_PREVIEW,
-	LOOK_AT_PANEL,
-	PICKUP_LIST,
-	TIER_GLOW,
-	SORT_BUTTONS;
+	TOOLTIPS(Group.ITEMS),
+	TOOLTIP_ANIMATIONS(Group.ITEMS),
+	CONTAINER_PREVIEW(Group.ITEMS),
+	SORT_BUTTONS(Group.ITEMS),
+	PICKUP_LIST(Group.ITEMS),
+	TIER_GLOW(Group.ITEMS),
+	LOOK_AT_PANEL(Group.VIEW),
+	ZOOM(Group.VIEW),
+	FREECAM(Group.VIEW),
+	FALLING_LEAVES(Group.VIEW),
+	SMOOTH_CHAT(Group.MENUS),
+	BIG_ADVANCEMENTS(Group.MENUS),
+	FAVOURITE_WORLDS(Group.MENUS);
 
+	/** The headings of the settings screen. */
+	public enum Group {
+		ITEMS,
+		VIEW,
+		MENUS;
+
+		public Component label() {
+			return Component.translatable("options.bigfatmod.group." + this.name().toLowerCase(Locale.ROOT));
+		}
+	}
+
+	private final Group group;
 	private boolean on = true;
+
+	Setting(Group group) {
+		this.group = group;
+	}
+
+	public Group group() {
+		return this.group;
+	}
 
 	public boolean isOn() {
 		return this.on;

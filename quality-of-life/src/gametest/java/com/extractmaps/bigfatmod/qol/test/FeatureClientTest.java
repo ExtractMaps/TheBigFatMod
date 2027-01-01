@@ -28,6 +28,9 @@ import net.minecraft.world.phys.Vec3;
 public class FeatureClientTest implements FabricClientGameTest {
 	@Override
 	public void runTest(ClientGameTestContext context) {
+		if (!ClientTests.runs("feature")) {
+			return;
+		}
 		try (TestSingleplayerContext world = context.worldBuilder().create()) {
 			TestServerContext server = world.getServer();
 			server.runCommand("gamemode survival @a");

@@ -361,8 +361,26 @@ def buttons():
             img.save(folder / f"{name}{suffix}.png")
 
 
+STAR = ["....1....", "...111...", "...121...", "111222111", ".1222221.", "..12221..", ".1221221.", ".121.121.", "111...111"]
+
+
+def stars():
+    """The star next to a world: gold for a favourite, and only its edge if it is not one yet."""
+    folder = ASSETS / "textures/gui/sprites/world_list"
+    folder.mkdir(parents=True, exist_ok=True)
+    for name, edge, inside in (("star", "cf8417", "ffe08a"), ("star_empty", "868e97", None), ("star_empty_highlighted", "ffe08a", None)):
+        img = Image.new("RGBA", (9, 9))
+        for y, row in enumerate(STAR):
+            for x, ch in enumerate(row):
+                color = {"1": edge, "2": inside}.get(ch)
+                if color:
+                    img.putpixel((x, y), rgb(color))
+        img.save(folder / f"{name}.png")
+
+
 def main():
     buttons()
+    stars()
     for name, (*codes, top, bottom) in TIERS.items():
         colors = [rgb(c) for c in codes]
         count, time = {"rare": (12, 3), "epic": (12, 3), "legendary": (8, 3), "artifact": (12, 2)}.get(name, (1, None))

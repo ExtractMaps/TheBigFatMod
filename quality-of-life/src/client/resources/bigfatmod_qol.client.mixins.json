@@ -4,15 +4,29 @@
   "compatibilityLevel": "JAVA_25",
   "client": [
     "AbstractContainerScreenAccessor",
+    "AdvancementTabMixin",
+    "AdvancementTabTypeMixin",
+    "AdvancementWidgetMixin",
+    "AdvancementsScreenMixin",
     "BossHealthOverlayAccessor",
+    "CameraMixin",
+    "ChatComponentMixin",
     "ClientPacketListenerMixin",
+    "FallingParticlesLeavesBlockMixin",
+    "GameRendererMixin",
     "GuiGraphicsExtractorMixin",
     "ItemContainerContentsMixin",
     "ItemEntityRenderStateMixin",
     "ItemEntityRendererMixin",
     "ItemStackMixin",
+    "KeyboardInputMixin",
+    "LevelSummaryMixin",
+    "MinecraftMixin",
+    "MouseHandlerMixin",
     "SessionSearchTreesMixin",
-    "TooltipMixin"
+    "TooltipMixin",
+    "WorldListEntryMixin",
+    "WorldSelectionListMixin"
   ],
   "injectors": {
     "defaultRequire": 1

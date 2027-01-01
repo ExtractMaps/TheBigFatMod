@@ -5,15 +5,23 @@ A separate mod for now. It will be merged into The Big Fat Mod at the end. It ru
 ## What is in it so far
 
 - Animated tooltips: every item shows its tier (common, uncommon, rare, epic, legendary, artifact) and its category, and enchantment levels sit on coloured plates
-
 - Look-at panel: names the block or mob you look at, with the health of mobs, the growth of crops and the speed, load and progress of machines
 - Inventory sorting: small buttons sort a chest or the inventory by category and tier, or move matching items into the chest. The hotbar is never touched
 - Pick-up list: what you just picked up, at the right side of the screen, in the colour of its tier
 - Tier glow: a beam over dropped items that are rare or better
 - Shulker preview: the slots of a shulker box in its tooltip. It works for every item with the `container` component, so also for later backpacks
-- Settings screen: one switch for each of these, behind the gear button in the pause menu and the options
+- Zoom: hold Z, and turn the wheel to zoom further
+- Freecam: F6 flies the camera around while the player stays. Damage ends it
+- More falling leaves, chat messages that glide in, and an advancements screen as large as the window
+- Favourite worlds: a star keeps a world at the top of the list and protects it from being deleted
+- XP clusters: orbs close to each other join into one, which is taken at once
+- Easy harvest: a right click harvests a ripe crop and plants it again
+- Tree and vein mining: hold the key under Escape (`) while cutting a log with an axe or mining an ore. Costs the normal durability and more hunger, takes at most 128 blocks, and stops before the tool breaks
+- Settings screen: one switch for each of these that only changes what a player sees, behind the gear button in the pause menu and the options
 
-The settings are kept in `config/bigfatmod-quality-of-life.properties`. Sorting, and the speed and progress of machines, need this mod on the server too. Everything else also works on servers without it.
+The settings are kept in `config/bigfatmod-quality-of-life.properties`. What happens in the world is a game rule instead: `bigfatmod:xp_clusters`, `bigfatmod:easy_harvest` and `bigfatmod:vein_mining`.
+
+Sorting, those three, and the speed and progress of machines, need this mod on the server too. Everything else also works on servers without it.
 
 ## Building and testing
 
@@ -24,6 +32,8 @@ Needs Java 25. Run these in this folder.
 | `./gradlew build` | Makes `build/libs/thebigfatmod-quality-of-life-<version>.jar` and runs the server tests |
 | `./gradlew runClientGameTest` | Uses every feature in the real game and takes pictures in `build/run/clientGameTest/screenshots` |
 
+`CLIENT_TEST=tooltip`, `feature` or `view` in front of the second one runs only that part.
+
 Add `-PwithRei` to test with Roughly Enough Items, whose item list gets our frames too. Add `-Ptechnology=<path to the technology jar>` to either one to test both mods together. Then a test also checks that every item of the technology mod has a category.
 
 ## Where things are
@@ -32,6 +42,7 @@ Add `-PwithRei` to test with Roughly Enough Items, whose item list gets our fram
 - `src/client/java/.../client/tooltip`: the tags, the running lights and the specks
 - `src/main/java/.../look/MachineInfo.java`: reads machines. A block entity of The Big Fat Mod shows up in the panel by itself if it has a public `Component status()`, `float progress()` (0 to 1, or less than 0 without work), or both
 - `src/main/java/.../sort/Sorting.java`: the order, and which screens count as storage
+- `src/main/java/.../world`: harvesting, vein mining and the game rules. Vein mining knows ores by their `c:ores/...` tag and wood by a tag that ends in `_logs` or `_stems`
 - `src/client/java/.../client/Setting.java`: add a line here (and its two texts) for a new switch
 - `tools/tooltips.py`: draws the frames, the letters of the tags, the small buttons and the icon
 

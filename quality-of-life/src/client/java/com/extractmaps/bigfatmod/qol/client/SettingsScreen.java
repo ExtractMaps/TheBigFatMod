@@ -1,6 +1,6 @@
 package com.extractmaps.bigfatmod.qol.client;
 
-import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
@@ -24,15 +24,16 @@ public class SettingsScreen extends OptionsSubScreen {
 
 	@Override
 	protected void addOptions() {
-		List<AbstractWidget> switches = new ArrayList<>();
-		for (Setting setting : Setting.values()) {
-			switches.add(
-				CycleButton.onOffBuilder(setting.isOn())
-					.withTooltip(on -> Tooltip.create(setting.description()))
-					.create(setting.label(), (button, on) -> ClientSettings.set(setting, on))
-			);
+		for (Setting.Group group : Setting.Group.values()) {
+			this.list.addHeader(group.label());
+			this.list.addSmall(Arrays.stream(Setting.values()).filter(setting -> setting.group() == group).map(SettingsScreen::createSwitch).toList());
 		}
-		this.list.addSmall(switches);
+	}
+
+	private static AbstractWidget createSwitch(Setting setting) {
+		return CycleButton.onOffBuilder(setting.isOn())
+			.withTooltip(on -> Tooltip.create(setting.description()))
+			.create(setting.label(), (button, on) -> ClientSettings.set(setting, on));
 	}
 
 	static void addButtons() {

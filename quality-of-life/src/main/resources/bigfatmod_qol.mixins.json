@@ -4,7 +4,8 @@
   "compatibilityLevel": "JAVA_25",
   "mixins": [
     "AbstractFurnaceBlockEntityAccessor",
-    "BrewingStandBlockEntityAccessor"
+    "BrewingStandBlockEntityAccessor",
+    "ExperienceOrbMixin"
   ],
   "injectors": {
     "defaultRequire": 1
