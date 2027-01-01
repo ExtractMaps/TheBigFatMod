@@ -1,0 +1,258 @@
+package com.extractmaps.bigfatmod.test;
+
+import com.extractmaps.bigfatmod.registry.ModBlocks;
+import com.extractmaps.bigfatmod.registry.ModItems;
+import com.extractmaps.bigfatmod.rotation.RotationBlockEntity;
+import com.extractmaps.bigfatmod.tech.HandCrankBlock;
+import com.extractmaps.bigfatmod.tech.HandCrankBlockEntity;
+import com.extractmaps.bigfatmod.tech.MillstoneBlockEntity;
+import com.extractmaps.bigfatmod.tech.ShaftBlock;
+import java.util.List;
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.crafting.SingleRecipeInput;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.biome.Biomes;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.HopperBlock;
+import net.minecraft.world.level.levelgen.GenerationStep;
+
+public class TechnologyTests {
+	private static final BlockPos MILL = new BlockPos(2, 1, 2);
+
+	private static RotationBlockEntity rotation(GameTestHelper helper, BlockPos pos) {
+		return helper.getBlockEntity(pos, RotationBlockEntity.class);
+	}
+
+	private static MillstoneBlockEntity millstone(GameTestHelper helper) {
+		return helper.getBlockEntity(MILL, MillstoneBlockEntity.class);
+	}
+
+	/** Millstone, two shafts on top of it, and a crank on top of those. Returns the crank's position. */
+	private static BlockPos buildMill(GameTestHelper helper) {
+		helper.setBlock(MILL, ModBlocks.MILLSTONE);
+		helper.setBlock(MILL.above(1), ModBlocks.SHAFT);
+		helper.setBlock(MILL.above(2), ModBlocks.SHAFT);
+		helper.setBlock(MILL.above(3), ModBlocks.HAND_CRANK);
+		return MILL.above(3);
+	}
+
+	private static void keepTurning(GameTestHelper helper, BlockPos crank, int ticks) {
+		for (int t = 1; t < ticks; t += 4) {
+			helper.runAtTickTime(t, () -> helper.useBlock(crank));
+		}
+	}
+
+	private static void assertSpeed(GameTestHelper helper, BlockPos pos, float expected) {
+		float speed = rotation(helper, pos).speed();
+		helper.assertTrue(speed == expected, "speed at " + pos + " is " + speed + ", expected " + expected);
+	}
+
+	@GameTest(maxTicks = 60)
+	public void crankTurnsTheLineAndStopsWhenLetGo(GameTestHelper helper) {
+		BlockPos crank = buildMill(helper);
+		helper.runAtTickTime(2, () -> assertSpeed(helper, MILL, 0));
+		helper.runAtTickTime(5, () -> helper.useBlock(crank));
+		helper.runAtTickTime(8, () -> {
+			for (int i = 0; i <= 3; i++) {
+				assertSpeed(helper, MILL.above(i), HandCrankBlockEntity.SPEED);
+			}
+			long now = helper.getLevel().getGameTime();
+			helper.assertTrue(rotation(helper, crank).angle(now) == rotation(helper, MILL).angle(now), "angles differ");
+		});
+		helper.runAtTickTime(25, () -> {
+			assertSpeed(helper, crank, 0);
+			assertSpeed(helper, MILL, 0);
+			helper.assertTrue(Math.abs(rotation(helper, MILL).angle(helper.getLevel().getGameTime())) > 1, "the millstone jumped back to its start");
+			helper.succeed();
+		});
+	}
+
+	@GameTest(maxTicks = 60)
+	public void brokenShaftStopsTheMillstoneAndRepairStartsIt(GameTestHelper helper) {
+		BlockPos crank = buildMill(helper);
+		keepTurning(helper, crank, 40);
+		helper.runAtTickTime(10, () -> helper.destroyBlock(MILL.above()));
+		helper.runAtTickTime(14, () -> {
+			assertSpeed(helper, MILL, 0);
+			assertSpeed(helper, crank, HandCrankBlockEntity.SPEED);
+			helper.setBlock(MILL.above(), ModBlocks.SHAFT.defaultBlockState().setValue(ShaftBlock.AXIS, Direction.Axis.X));
+		});
+		helper.runAtTickTime(18, () -> {
+			assertSpeed(helper, MILL, 0);
+			helper.setBlock(MILL.above(), ModBlocks.SHAFT.defaultBlockState());
+		});
+		helper.runAtTickTime(22, () -> {
+			assertSpeed(helper, MILL, HandCrankBlockEntity.SPEED);
+			helper.succeed();
+		});
+	}
+
+	@GameTest(maxTicks = 60)
+	public void twoMillstonesOverloadOneCrankButNotTwo(GameTestHelper helper) {
+		// From below: crank, millstone, millstone, crank.
+		BlockPos lower = MILL;
+		BlockPos upper = MILL.above();
+		BlockPos below = MILL.below();
+		BlockPos above = MILL.above(2);
+		helper.setBlock(below, ModBlocks.HAND_CRANK.defaultBlockState().setValue(HandCrankBlock.FACING, Direction.DOWN));
+		helper.setBlock(lower, ModBlocks.MILLSTONE);
+		helper.setBlock(upper, ModBlocks.MILLSTONE);
+		helper.setBlock(above, ModBlocks.HAND_CRANK);
+		keepTurning(helper, below, 30);
+		helper.runAtTickTime(8, () -> {
+			assertSpeed(helper, upper, 0);
+			helper.assertTrue(rotation(helper, upper).isOverloaded(), "should be overloaded");
+			helper.useBlock(above);
+		});
+		helper.runAtTickTime(11, () -> {
+			assertSpeed(helper, upper, HandCrankBlockEntity.SPEED);
+			assertSpeed(helper, lower, HandCrankBlockEntity.SPEED);
+			helper.assertFalse(rotation(helper, upper).isOverloaded(), "should not be overloaded");
+			helper.succeed();
+		});
+	}
+
+	@GameTest(maxTicks = 300)
+	public void millstoneGrindsOreByHand(GameTestHelper helper) {
+		BlockPos crank = buildMill(helper);
+		Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.RAW_IRON, 2));
+		helper.useBlock(MILL, player);
+		helper.assertTrue(player.getMainHandItem().isEmpty(), "the ore was not taken from the hand");
+		keepTurning(helper, crank, 230);
+		helper.runAtTickTime(90, () -> helper.assertTrue(millstone(helper).getItem(MillstoneBlockEntity.OUTPUT).isEmpty(), "done too early"));
+		helper.runAtTickTime(230, () -> {
+			ItemStack output = millstone(helper).getItem(MillstoneBlockEntity.OUTPUT);
+			helper.assertTrue(output.is(ModItems.IRON_DUST) && output.getCount() >= 2 && output.getCount() <= 4, "unexpected output " + output);
+			helper.assertTrue(millstone(helper).getItem(MillstoneBlockEntity.INPUT).isEmpty(), "input left over");
+			int ground = output.getCount();
+			helper.useBlock(MILL, player);
+			helper.assertTrue(player.getInventory().countItem(ModItems.IRON_DUST) == ground, "dust not handed over");
+			helper.assertTrue(millstone(helper).isEmpty(), "millstone should be empty");
+			helper.succeed();
+		});
+	}
+
+	@GameTest(maxTicks = 40)
+	public void millstoneRefusesItemsItCannotGrind(GameTestHelper helper) {
+		buildMill(helper);
+		Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.DIAMOND, 3));
+		helper.useBlock(MILL, player);
+		helper.assertTrue(player.getMainHandItem().getCount() == 3 && millstone(helper).isEmpty(), "diamonds went in");
+		helper.succeed();
+	}
+
+	@GameTest(maxTicks = 300)
+	public void hoppersFeedAndEmptyTheMillstone(GameTestHelper helper) {
+		BlockPos crank = buildMill(helper);
+		BlockPos feeder = MILL.east();
+		BlockPos drain = MILL.below();
+		helper.setBlock(feeder, Blocks.HOPPER.defaultBlockState().setValue(HopperBlock.FACING, Direction.WEST));
+		helper.setBlock(drain, Blocks.HOPPER);
+		net.minecraft.world.Container hopper = (net.minecraft.world.Container)helper.getBlockEntity(feeder, net.minecraft.world.level.block.entity.HopperBlockEntity.class);
+		hopper.setItem(0, new ItemStack(Items.DIAMOND));
+		hopper.setItem(1, new ItemStack(Items.COAL));
+		keepTurning(helper, crank, 200);
+		helper.succeedWhen(() -> {
+			helper.assertContainerContains(drain, ModItems.COAL_DUST);
+			helper.assertContainerContains(feeder, Items.DIAMOND);
+		});
+	}
+
+	@GameTest
+	public void everyBlockDropsSomethingAndBreakingSpillsContents(GameTestHelper helper) {
+		buildMill(helper);
+		millstone(helper).setItem(MillstoneBlockEntity.INPUT, new ItemStack(Items.RAW_COPPER, 5));
+		helper.destroyBlock(MILL);
+		helper.assertItemEntityPresent(Items.RAW_COPPER);
+		for (net.minecraft.world.level.block.Block block : List.of(
+			ModBlocks.TIMBER_FRAME, ModBlocks.SHAFT, ModBlocks.HAND_CRANK, ModBlocks.MILLSTONE, ModBlocks.TIN_ORE, ModBlocks.DEEPSLATE_TIN_ORE
+		)) {
+			List<ItemStack> drops = net.minecraft.world.level.block.Block.getDrops(
+				block.defaultBlockState(), helper.getLevel(), helper.absolutePos(MILL), null, null, new ItemStack(Items.STONE_PICKAXE)
+			);
+			helper.assertTrue(drops.size() == 1 && !drops.getFirst().isEmpty(), block + " drops " + drops);
+		}
+		helper.assertTrue(new ItemStack(Items.STONE_PICKAXE).isCorrectToolForDrops(ModBlocks.TIN_ORE.defaultBlockState()), "stone pickaxe should mine tin");
+		helper.assertFalse(new ItemStack(Items.WOODEN_PICKAXE).isCorrectToolForDrops(ModBlocks.TIN_ORE.defaultBlockState()), "wooden pickaxe should not mine tin");
+		helper.succeed();
+	}
+
+	private static ItemStack craft(GameTestHelper helper, int width, int height, Item... grid) {
+		List<ItemStack> stacks = java.util.Arrays.stream(grid).map(item -> item == null ? ItemStack.EMPTY : new ItemStack(item)).toList();
+		CraftingInput input = CraftingInput.of(width, height, stacks);
+		return helper.getLevel().recipeAccess().getRecipeFor(RecipeType.CRAFTING, input, helper.getLevel()).map(r -> r.value().assemble(input)).orElse(ItemStack.EMPTY);
+	}
+
+	private static void assertStack(GameTestHelper helper, ItemStack stack, Item item, int count) {
+		helper.assertTrue(stack.is(item) && stack.getCount() == count, "got " + stack + ", expected " + count + " " + item);
+	}
+
+	/** Walks the whole way from raw ore to the millstone, so that no step can be missing. */
+	@GameTest
+	public void everythingUpToTheMillstoneCanBeCrafted(GameTestHelper helper) {
+		Item copper = Items.RAW_COPPER;
+		Item bronze = ModItems.BRONZE_INGOT;
+		Item plank = Items.OAK_PLANKS;
+		Item log = Items.STRIPPED_SPRUCE_LOG;
+		assertStack(helper, craft(helper, 2, 2, copper, copper, copper, ModItems.RAW_TIN), ModItems.BRONZE_BLEND, 4);
+		SingleRecipeInput blend = new SingleRecipeInput(new ItemStack(ModItems.BRONZE_BLEND));
+		assertStack(
+			helper,
+			helper.getLevel().recipeAccess().getRecipeFor(RecipeType.SMELTING, blend, helper.getLevel()).orElseThrow().value().assemble(blend),
+			bronze,
+			1
+		);
+		assertStack(helper, craft(helper, 3, 3, null, bronze, null, bronze, Items.IRON_NUGGET, bronze, null, bronze, null), ModItems.BRONZE_GEAR, 1);
+		assertStack(helper, craft(helper, 1, 2, bronze, bronze), ModItems.SHAFT, 4);
+		assertStack(helper, craft(helper, 3, 3, log, plank, log, plank, ModItems.BRONZE_GEAR, plank, log, plank, log), ModItems.TIMBER_FRAME, 1);
+		assertStack(helper, craft(helper, 3, 2, Items.STICK, plank, Items.STICK, null, ModItems.SHAFT, null), ModItems.HAND_CRANK, 1);
+		assertStack(
+			helper, craft(helper, 3, 2, Items.SMOOTH_STONE_SLAB, ModItems.SHAFT, Items.SMOOTH_STONE_SLAB, null, ModItems.TIMBER_FRAME, null), ModItems.MILLSTONE, 1
+		);
+		assertStack(
+			helper,
+			craft(helper, 3, 3, Items.IRON_INGOT, Items.IRON_INGOT, Items.IRON_INGOT, null, Items.STICK, null, null, Items.STICK, null),
+			ModItems.FORGE_HAMMER,
+			1
+		);
+		assertStack(helper, craft(helper, 3, 1, bronze, bronze, ModItems.FORGE_HAMMER), ModItems.BRONZE_PLATE, 1);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void forgeHammerWearsDownAndBreaks(GameTestHelper helper) {
+		ItemStack hammer = new ItemStack(ModItems.FORGE_HAMMER);
+		int uses = 0;
+		while (!hammer.isEmpty()) {
+			net.minecraft.world.item.ItemStackTemplate left = hammer.getCraftingRemainder();
+			hammer = left == null ? ItemStack.EMPTY : left.create();
+			uses++;
+		}
+		helper.assertTrue(uses == 128, "hammer lasted " + uses + " uses");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void tinOreGeneratesInTheOverworld(GameTestHelper helper) {
+		var access = helper.getLevel().registryAccess();
+		var features = access.lookupOrThrow(Registries.BIOME).getOrThrow(Biomes.PLAINS).value().getGenerationSettings().features();
+		boolean found = features.get(GenerationStep.Decoration.UNDERGROUND_ORES.ordinal())
+			.stream()
+			.anyMatch(feature -> feature.unwrapKey().map(key -> key.identifier().toString().equals("bigfatmod:ore_tin")).orElse(false));
+		helper.assertTrue(found, "plains has no tin ore");
+		helper.succeed();
+	}
+}

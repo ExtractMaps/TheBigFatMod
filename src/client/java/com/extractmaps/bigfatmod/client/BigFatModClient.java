@@ -1,0 +1,40 @@
+package com.extractmaps.bigfatmod.client;
+
+import com.extractmaps.bigfatmod.registry.ModBlockEntities;
+import com.extractmaps.bigfatmod.rotation.RotationBlockEntity;
+import com.extractmaps.bigfatmod.tech.HandCrankBlock;
+import com.extractmaps.bigfatmod.tech.ShaftBlock;
+import java.util.function.Function;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.model.loading.v1.ExtraModelKey;
+import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
+
+public class BigFatModClient implements ClientModInitializer {
+	@Override
+	public void onInitializeClient() {
+		ModelLoadingPlugin.register(RotatingModels::register);
+
+		register(
+			ModBlockEntities.SHAFT,
+			RotatingModels.SHAFT,
+			state -> Direction.fromAxisAndDirection(state.getValue(ShaftBlock.AXIS), Direction.AxisDirection.POSITIVE)
+		);
+		register(ModBlockEntities.HAND_CRANK, RotatingModels.HAND_CRANK, state -> state.getValue(HandCrankBlock.FACING));
+		register(ModBlockEntities.MILLSTONE, RotatingModels.MILLSTONE_ROTOR, state -> Direction.UP);
+	}
+
+	private static <T extends RotationBlockEntity> void register(
+		BlockEntityType<T> type, ExtraModelKey<BlockStateModel> model, Function<BlockState, Direction> up
+	) {
+		BlockEntityRendererProvider<T, RotatingBlockRenderer.State> provider = context -> new RotatingBlockRenderer<>(model, up);
+		Registry.register(BuiltInClientRegistries.BLOCK_ENTITY_RENDERER, BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(type), provider);
+	}
+}

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "LHL",
+    " F "
+  ],
+  "key": {
+    "H": "bigfatmod:shaft",
+    "L": "minecraft:smooth_stone_slab",
+    "F": "bigfatmod:timber_frame"
+  },
+  "result": {
+    "id": "bigfatmod:millstone"
+  }
+}

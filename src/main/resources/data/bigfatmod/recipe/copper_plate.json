@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "#c:ingots/copper",
+    "#c:ingots/copper",
+    "bigfatmod:forge_hammer"
+  ],
+  "result": {
+    "id": "bigfatmod:copper_plate"
+  }
+}

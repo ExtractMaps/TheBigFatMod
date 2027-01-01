@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "group": "tin_ingot",
+  "ingredient": "#c:ores/tin",
+  "result": {
+    "id": "bigfatmod:tin_ingot"
+  },
+  "experience": 0.7,
+  "cookingtime": 100
+}

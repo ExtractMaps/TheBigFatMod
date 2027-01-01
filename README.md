@@ -1,0 +1,35 @@
+# The Big Fat Mod
+
+Technology, magic, mobs and world generation that all work together, in one Fabric mod for Minecraft 26.4.1. The only other mod it needs is Fabric API.
+
+## What is in it so far
+
+- Tin ore, bronze, plates, gears and dusts
+- A rotation network: shafts carry the turning of a hand crank to machines, and stop when too much hangs on one source
+- The millstone: 25% chance of an extra dust from each raw ore, coal dust and flour
+
+## Building
+
+Needs Java 25.
+
+```
+./gradlew build
+```
+
+The mod is `build/libs/thebigfatmod-<version>.jar`.
+
+## Testing
+
+| Command | What it does |
+| --- | --- |
+| `./gradlew runGameTest` | Checks machines and recipes on a server, in about 15 seconds |
+| `./gradlew runClientGameTest` | Plays the mod in a real game window and saves pictures to `build/run/clientGameTest/screenshots` |
+| `./gradlew runClient` | Starts the game with the mod, to play it yourself |
+
+## Where things are
+
+- `src/main/java/.../rotation`: the power network. New machines extend `RotationBlockEntity`.
+- `src/main/java/.../tech`: the blocks and items of the technology part
+- `src/client`: how turning parts are drawn
+- `src/main/resources/data`: recipes, drops, tags and ore generation
+- `tools/textures.py`: draws all textures, with one colour palette per material

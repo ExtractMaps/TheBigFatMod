@@ -1,0 +1,7 @@
+{
+  "type": "bigfatmod:milling",
+  "ingredient": "minecraft:coal",
+  "result": {
+    "id": "bigfatmod:coal_dust"
+  }
+}

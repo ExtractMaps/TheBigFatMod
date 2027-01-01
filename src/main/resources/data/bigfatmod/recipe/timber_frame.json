@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "LPL",
+    "PGP",
+    "LPL"
+  ],
+  "key": {
+    "L": "#c:stripped_logs",
+    "P": "#minecraft:planks",
+    "G": "#c:gears/bronze"
+  },
+  "result": {
+    "id": "bigfatmod:timber_frame"
+  }
+}

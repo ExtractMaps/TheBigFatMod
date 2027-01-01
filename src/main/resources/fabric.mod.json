@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "bigfatmod",
+  "version": "${version}",
+  "name": "The Big Fat Mod",
+  "description": "Technology, magic, mobs and world generation that all work together, in one mod.",
+  "authors": ["Callum"],
+  "contact": {
+    "sources": "https://github.com/ExtractMaps/TheBigFatMod"
+  },
+  "license": "All-Rights-Reserved",
+  "icon": "assets/bigfatmod/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.extractmaps.bigfatmod.BigFatMod"],
+    "client": ["com.extractmaps.bigfatmod.client.BigFatModClient"]
+  },
+  "depends": {
+    "fabricloader": ">=${loader}",
+    "minecraft": "~${minecraft}",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}

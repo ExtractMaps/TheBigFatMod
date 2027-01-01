@@ -1,0 +1,48 @@
+package com.extractmaps.bigfatmod.registry;
+
+import com.extractmaps.bigfatmod.BigFatMod;
+import com.extractmaps.bigfatmod.tech.HandCrankBlock;
+import com.extractmaps.bigfatmod.tech.MillstoneBlock;
+import com.extractmaps.bigfatmod.tech.ShaftBlock;
+import java.util.function.Function;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
+import net.minecraft.world.level.material.MapColor;
+
+public final class ModBlocks {
+	public static final Block TIN_ORE = register("tin_ore", Block::new, stone(MapColor.STONE).strength(3.0F, 3.0F));
+	public static final Block DEEPSLATE_TIN_ORE = register(
+		"deepslate_tin_ore", Block::new, stone(MapColor.DEEPSLATE).strength(4.5F, 3.0F).sound(BlockSoundSets.DEEPSLATE)
+	);
+	public static final Block TIMBER_FRAME = register("timber_frame", Block::new, wood());
+	public static final Block SHAFT = register("shaft", ShaftBlock::new, metal().strength(1.5F).noOcclusion());
+	public static final Block HAND_CRANK = register("hand_crank", HandCrankBlock::new, wood().strength(1.5F).noOcclusion());
+	public static final Block MILLSTONE = register("millstone", MillstoneBlock::new, wood().strength(2.5F).noOcclusion());
+
+	private ModBlocks() {
+	}
+
+	public static void init() {
+	}
+
+	private static BlockBehaviour.Properties stone(MapColor color) {
+		return BlockBehaviour.Properties.of().mapColor(color).instrument(NoteBlockInstrument.BASEDRUM).requiresCorrectToolForDrops();
+	}
+
+	private static BlockBehaviour.Properties wood() {
+		return BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).instrument(NoteBlockInstrument.BASS).strength(2.0F, 3.0F).sound(BlockSoundSets.WOOD);
+	}
+
+	private static BlockBehaviour.Properties metal() {
+		return BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).sound(BlockSoundSets.COPPER);
+	}
+
+	private static Block register(String name, Function<BlockBehaviour.Properties, Block> factory, BlockBehaviour.Properties properties) {
+		return Blocks.register(ResourceKey.create(Registries.BLOCK, BigFatMod.id(name)), factory, properties);
+	}
+}

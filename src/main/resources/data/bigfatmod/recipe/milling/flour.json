@@ -1,0 +1,7 @@
+{
+  "type": "bigfatmod:milling",
+  "ingredient": "minecraft:wheat",
+  "result": {
+    "id": "bigfatmod:flour"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "bigfatmod:block/hand_crank_static"
+    }
+  }
+}

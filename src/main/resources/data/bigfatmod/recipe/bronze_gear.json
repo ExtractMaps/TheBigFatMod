@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " B ",
+    "BNB",
+    " B "
+  ],
+  "key": {
+    "B": "#c:ingots/bronze",
+    "N": "#c:nuggets/iron"
+  },
+  "result": {
+    "id": "bigfatmod:bronze_gear"
+  }
+}
