@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " P ",
+    "PFP",
+    " P "
+  ],
+  "key": {
+    "P": "#c:plates/steel",
+    "F": "bigfatmod:timber_frame"
+  },
+  "result": {
+    "id": "bigfatmod:steel_frame"
+  }
+}

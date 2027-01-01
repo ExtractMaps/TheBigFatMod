@@ -1,0 +1,26 @@
+{
+  "parent": "bigfatmod:technology/bronze_ingot",
+  "criteria": {
+    "tapper": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:tapper"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:tapper"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.technology.tapper.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.technology.tapper.description"
+    }
+  }
+}

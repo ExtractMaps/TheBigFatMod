@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "bigfatmod:block/windmill_hub_static"
+    }
+  }
+}

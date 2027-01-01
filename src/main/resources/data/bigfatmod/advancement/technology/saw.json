@@ -1,0 +1,26 @@
+{
+  "parent": "bigfatmod:technology/timber_frame",
+  "criteria": {
+    "saw": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:saw"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:saw"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.technology.saw.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.technology.saw.description"
+    }
+  }
+}

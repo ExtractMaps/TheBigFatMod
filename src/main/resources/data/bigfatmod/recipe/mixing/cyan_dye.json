@@ -1,0 +1,15 @@
+{
+  "type": "bigfatmod:mixing",
+  "ingredients": [
+    {
+      "ingredient": "minecraft:green_dye"
+    },
+    {
+      "ingredient": "minecraft:blue_dye"
+    }
+  ],
+  "result": {
+    "id": "minecraft:cyan_dye",
+    "count": 3
+  }
+}

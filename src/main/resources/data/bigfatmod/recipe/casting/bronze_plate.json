@@ -1,0 +1,10 @@
+{
+  "type": "bigfatmod:casting",
+  "metal": "bigfatmod:molten_bronze",
+  "ingots": 1,
+  "mould": "plate",
+  "result": {
+    "id": "bigfatmod:bronze_plate"
+  },
+  "time": 60
+}

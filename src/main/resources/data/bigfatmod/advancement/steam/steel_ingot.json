@@ -1,0 +1,26 @@
+{
+  "parent": "bigfatmod:steam/crucible",
+  "criteria": {
+    "steel_ingot": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:steel_ingot"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:steel_ingot"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.steam.steel_ingot.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.steam.steel_ingot.description"
+    }
+  }
+}

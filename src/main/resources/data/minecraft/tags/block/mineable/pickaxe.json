@@ -2,6 +2,20 @@
   "values": [
     "bigfatmod:tin_ore",
     "bigfatmod:deepslate_tin_ore",
-    "bigfatmod:shaft"
+    "bigfatmod:shaft",
+    "bigfatmod:small_cog",
+    "bigfatmod:hatch",
+    "bigfatmod:tapper",
+    "bigfatmod:firebox",
+    "bigfatmod:boiler_casing",
+    "bigfatmod:fluid_pipe",
+    "bigfatmod:valve",
+    "bigfatmod:pump",
+    "bigfatmod:tank",
+    "bigfatmod:crucible",
+    "bigfatmod:casting_table",
+    "bigfatmod:steel_frame",
+    "bigfatmod:steam_engine",
+    "bigfatmod:steam_hammer"
   ]
 }

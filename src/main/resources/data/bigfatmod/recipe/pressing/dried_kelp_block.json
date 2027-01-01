@@ -1,0 +1,13 @@
+{
+  "type": "bigfatmod:pressing",
+  "ingredients": [
+    {
+      "ingredient": "minecraft:dried_kelp",
+      "count": 9
+    }
+  ],
+  "result": {
+    "id": "minecraft:dried_kelp_block"
+  },
+  "time": 80
+}

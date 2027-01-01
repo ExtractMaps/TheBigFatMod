@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " P ",
+    "PCP",
+    " P "
+  ],
+  "key": {
+    "P": "#minecraft:planks",
+    "C": "bigfatmod:small_cog"
+  },
+  "result": {
+    "id": "bigfatmod:large_cog"
+  }
+}

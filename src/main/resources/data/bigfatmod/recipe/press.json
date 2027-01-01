@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " H ",
+    "IFI",
+    " I "
+  ],
+  "key": {
+    "H": "bigfatmod:shaft",
+    "F": "bigfatmod:timber_frame",
+    "I": "#c:ingots/iron"
+  },
+  "result": {
+    "id": "bigfatmod:press"
+  }
+}

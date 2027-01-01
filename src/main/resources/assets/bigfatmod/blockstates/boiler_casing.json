@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "part=loose": {
+      "model": "bigfatmod:block/boiler_loose"
+    },
+    "part=bottom": {
+      "model": "bigfatmod:block/boiler_bottom"
+    },
+    "part=middle": {
+      "model": "bigfatmod:block/boiler_middle"
+    },
+    "part=top": {
+      "model": "bigfatmod:block/boiler_top"
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "type": "bigfatmod:melting",
+  "ingredients": [
+    {
+      "ingredient": "#c:ingots/steel"
+    }
+  ],
+  "metal": "bigfatmod:molten_steel",
+  "ingots": 1,
+  "time": 100
+}

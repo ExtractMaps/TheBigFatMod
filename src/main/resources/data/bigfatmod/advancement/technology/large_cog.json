@@ -1,0 +1,26 @@
+{
+  "parent": "bigfatmod:technology/small_cog",
+  "criteria": {
+    "large_cog": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:large_cog"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:large_cog"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.technology.large_cog.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.technology.large_cog.description"
+    }
+  }
+}

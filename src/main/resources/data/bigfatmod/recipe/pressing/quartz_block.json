@@ -1,0 +1,13 @@
+{
+  "type": "bigfatmod:pressing",
+  "ingredients": [
+    {
+      "ingredient": "minecraft:quartz",
+      "count": 4
+    }
+  ],
+  "result": {
+    "id": "minecraft:quartz_block"
+  },
+  "time": 80
+}

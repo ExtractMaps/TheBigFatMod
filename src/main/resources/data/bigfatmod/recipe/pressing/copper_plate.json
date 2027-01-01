@@ -1,0 +1,12 @@
+{
+  "type": "bigfatmod:pressing",
+  "ingredients": [
+    {
+      "ingredient": "#c:ingots/copper"
+    }
+  ],
+  "result": {
+    "id": "bigfatmod:copper_plate"
+  },
+  "time": 80
+}

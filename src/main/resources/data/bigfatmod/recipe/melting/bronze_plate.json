@@ -1,0 +1,11 @@
+{
+  "type": "bigfatmod:melting",
+  "ingredients": [
+    {
+      "ingredient": "#c:plates/bronze"
+    }
+  ],
+  "metal": "bigfatmod:molten_bronze",
+  "ingots": 1,
+  "time": 100
+}

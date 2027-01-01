@@ -1,0 +1,11 @@
+{
+  "type": "bigfatmod:melting",
+  "ingredients": [
+    {
+      "ingredient": "#c:dusts/gold"
+    }
+  ],
+  "metal": "bigfatmod:molten_gold",
+  "ingots": 1,
+  "time": 100
+}

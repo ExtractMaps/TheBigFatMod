@@ -1,0 +1,13 @@
+{
+  "type": "bigfatmod:pressing",
+  "ingredients": [
+    {
+      "ingredient": "minecraft:lapis_lazuli",
+      "count": 9
+    }
+  ],
+  "result": {
+    "id": "minecraft:lapis_block"
+  },
+  "time": 80
+}

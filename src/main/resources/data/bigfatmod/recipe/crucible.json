@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "P P",
+    "BCB",
+    "BBB"
+  ],
+  "key": {
+    "P": "#c:plates/iron",
+    "B": "minecraft:bricks",
+    "C": "minecraft:cauldron"
+  },
+  "result": {
+    "id": "bigfatmod:crucible"
+  }
+}

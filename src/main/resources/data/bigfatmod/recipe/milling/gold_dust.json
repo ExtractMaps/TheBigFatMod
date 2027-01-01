@@ -1,6 +1,10 @@
 {
   "type": "bigfatmod:milling",
-  "ingredient": "#c:raw_materials/gold",
+  "ingredients": [
+    {
+      "ingredient": "#c:raw_materials/gold"
+    }
+  ],
   "result": {
     "id": "bigfatmod:gold_dust"
   },

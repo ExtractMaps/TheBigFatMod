@@ -1,0 +1,13 @@
+{
+  "type": "bigfatmod:sawing",
+  "ingredients": [
+    {
+      "ingredient": "#minecraft:dark_oak_logs"
+    }
+  ],
+  "result": {
+    "id": "minecraft:dark_oak_planks",
+    "count": 6
+  },
+  "time": 60
+}

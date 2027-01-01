@@ -4,6 +4,15 @@
     "bigfatmod:hand_crank",
     "bigfatmod:millstone",
     "bigfatmod:water_wheel",
-    "bigfatmod:gearbox"
+    "bigfatmod:gearbox",
+    "bigfatmod:large_cog",
+    "bigfatmod:clutch",
+    "bigfatmod:windmill_hub",
+    "bigfatmod:windmill_sail",
+    "bigfatmod:press",
+    "bigfatmod:mixer",
+    "bigfatmod:saw",
+    "bigfatmod:drill",
+    "bigfatmod:belt"
   ]
 }

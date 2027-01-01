@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ISI",
+    "IFI"
+  ],
+  "key": {
+    "I": "#c:ingots/steel",
+    "S": "minecraft:piston",
+    "F": "bigfatmod:steel_frame"
+  },
+  "result": {
+    "id": "bigfatmod:steam_hammer"
+  }
+}

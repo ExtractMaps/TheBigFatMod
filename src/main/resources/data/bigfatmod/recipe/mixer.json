@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "H",
+    "F",
+    "C"
+  ],
+  "key": {
+    "H": "bigfatmod:shaft",
+    "F": "bigfatmod:timber_frame",
+    "C": "minecraft:cauldron"
+  },
+  "result": {
+    "id": "bigfatmod:mixer"
+  }
+}

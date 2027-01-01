@@ -1,0 +1,13 @@
+{
+  "type": "bigfatmod:pressing",
+  "ingredients": [
+    {
+      "ingredient": "minecraft:wheat",
+      "count": 9
+    }
+  ],
+  "result": {
+    "id": "minecraft:hay_block"
+  },
+  "time": 80
+}

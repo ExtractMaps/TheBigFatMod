@@ -1,0 +1,13 @@
+{
+  "type": "bigfatmod:pressing",
+  "ingredients": [
+    {
+      "ingredient": "minecraft:redstone",
+      "count": 9
+    }
+  ],
+  "result": {
+    "id": "minecraft:redstone_block"
+  },
+  "time": 80
+}

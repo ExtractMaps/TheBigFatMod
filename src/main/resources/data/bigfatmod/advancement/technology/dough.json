@@ -1,0 +1,26 @@
+{
+  "parent": "bigfatmod:technology/flour",
+  "criteria": {
+    "dough": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:dough"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:dough"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.technology.dough.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.technology.dough.description"
+    }
+  }
+}

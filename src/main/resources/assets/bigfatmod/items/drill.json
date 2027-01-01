@@ -1,0 +1,15 @@
+{
+  "model": {
+    "type": "minecraft:composite",
+    "models": [
+      {
+        "type": "minecraft:model",
+        "model": "bigfatmod:block/drill"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "bigfatmod:block/drill_head"
+      }
+    ]
+  }
+}

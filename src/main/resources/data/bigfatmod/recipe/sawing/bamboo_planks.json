@@ -1,0 +1,13 @@
+{
+  "type": "bigfatmod:sawing",
+  "ingredients": [
+    {
+      "ingredient": "#minecraft:bamboo_blocks"
+    }
+  ],
+  "result": {
+    "id": "minecraft:bamboo_planks",
+    "count": 3
+  },
+  "time": 60
+}

@@ -1,0 +1,26 @@
+{
+  "parent": "bigfatmod:steam/root",
+  "criteria": {
+    "fluid_pipe": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:fluid_pipe"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:fluid_pipe"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.steam.fluid_pipe.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.steam.fluid_pipe.description"
+    }
+  }
+}

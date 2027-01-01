@@ -3,6 +3,7 @@ package com.extractmaps.bigfatmod;
 import com.extractmaps.bigfatmod.registry.ModBlockEntities;
 import com.extractmaps.bigfatmod.registry.ModBlocks;
 import com.extractmaps.bigfatmod.registry.ModCreativeTab;
+import com.extractmaps.bigfatmod.registry.ModFluids;
 import com.extractmaps.bigfatmod.registry.ModItems;
 import com.extractmaps.bigfatmod.registry.ModMenus;
 import com.extractmaps.bigfatmod.registry.ModRecipes;
@@ -19,6 +20,7 @@ public class BigFatMod implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
+		ModFluids.init();
 		ModBlocks.init();
 		ModItems.init();
 		ModBlockEntities.init();

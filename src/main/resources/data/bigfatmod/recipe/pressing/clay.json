@@ -1,0 +1,13 @@
+{
+  "type": "bigfatmod:pressing",
+  "ingredients": [
+    {
+      "ingredient": "minecraft:clay_ball",
+      "count": 4
+    }
+  ],
+  "result": {
+    "id": "minecraft:clay"
+  },
+  "time": 80
+}

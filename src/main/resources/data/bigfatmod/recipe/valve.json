@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "bigfatmod:fluid_pipe",
+    "minecraft:lever"
+  ],
+  "result": {
+    "id": "bigfatmod:valve"
+  }
+}

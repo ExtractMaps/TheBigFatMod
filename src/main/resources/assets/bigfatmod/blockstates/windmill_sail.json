@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "axis=x,attached=false": {
+      "model": "bigfatmod:block/windmill_sail",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z,attached=false": {
+      "model": "bigfatmod:block/windmill_sail",
+      "x": 90
+    },
+    "axis=x,attached=true": {
+      "model": "bigfatmod:block/windmill_sail_attached"
+    },
+    "axis=z,attached=true": {
+      "model": "bigfatmod:block/windmill_sail_attached"
+    }
+  }
+}

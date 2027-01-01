@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "facing=north,filling=0": {
+      "model": "bigfatmod:block/tapper"
+    },
+    "facing=east,filling=0": {
+      "model": "bigfatmod:block/tapper",
+      "y": 90
+    },
+    "facing=south,filling=0": {
+      "model": "bigfatmod:block/tapper",
+      "y": 180
+    },
+    "facing=west,filling=0": {
+      "model": "bigfatmod:block/tapper",
+      "y": 270
+    },
+    "facing=north,filling=1": {
+      "model": "bigfatmod:block/tapper_1"
+    },
+    "facing=east,filling=1": {
+      "model": "bigfatmod:block/tapper_1",
+      "y": 90
+    },
+    "facing=south,filling=1": {
+      "model": "bigfatmod:block/tapper_1",
+      "y": 180
+    },
+    "facing=west,filling=1": {
+      "model": "bigfatmod:block/tapper_1",
+      "y": 270
+    },
+    "facing=north,filling=2": {
+      "model": "bigfatmod:block/tapper_2"
+    },
+    "facing=east,filling=2": {
+      "model": "bigfatmod:block/tapper_2",
+      "y": 90
+    },
+    "facing=south,filling=2": {
+      "model": "bigfatmod:block/tapper_2",
+      "y": 180
+    },
+    "facing=west,filling=2": {
+      "model": "bigfatmod:block/tapper_2",
+      "y": 270
+    },
+    "facing=north,filling=3": {
+      "model": "bigfatmod:block/tapper_3"
+    },
+    "facing=east,filling=3": {
+      "model": "bigfatmod:block/tapper_3",
+      "y": 90
+    },
+    "facing=south,filling=3": {
+      "model": "bigfatmod:block/tapper_3",
+      "y": 180
+    },
+    "facing=west,filling=3": {
+      "model": "bigfatmod:block/tapper_3",
+      "y": 270
+    }
+  }
+}
