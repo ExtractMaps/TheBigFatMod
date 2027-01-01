@@ -119,7 +119,7 @@ public class StationScreen extends AbstractContainerScreen<StationMenu> {
 	@Override
 	protected void extractLabels(GuiGraphicsExtractor graphics) {
 		super.extractLabels(graphics);
-		Component status = this.status();
+		Component status = this.station.statusText(this.menu.status(), this.menu.extra());
 		graphics.text(this.font, status, (this.imageWidth - this.font.width(status)) / 2, STATUS_Y, TEXT_COLOR, false);
 		if (this.station == Station.CASTING_TABLE) {
 			for (int i = 0; i < MOULD_ICONS.size(); i++) {
@@ -167,14 +167,6 @@ public class StationScreen extends AbstractContainerScreen<StationMenu> {
 	private static String number(float value) {
 		String text = String.format(Locale.ROOT, "%.1f", value);
 		return text.endsWith(".0") ? text.substring(0, text.length() - 2) : text;
-	}
-
-	private Component status() {
-		if (this.station == Station.BOILER && this.menu.status() == BoilerCasingBlockEntity.STATUS_BOILING) {
-			return Component.translatable("gui.bigfatmod.boiler.making", number(this.menu.extra() * 20 / 1000.0F));
-		}
-
-		return Component.translatable("gui.bigfatmod." + name(this.station) + "." + this.menu.status());
 	}
 
 	public boolean isOverArrow(int mouseX, int mouseY) {

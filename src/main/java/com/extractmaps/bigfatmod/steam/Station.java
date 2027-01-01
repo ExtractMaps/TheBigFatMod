@@ -1,9 +1,13 @@
 package com.extractmaps.bigfatmod.steam;
 
+import com.extractmaps.bigfatmod.fluid.TankBlockEntity;
 import com.extractmaps.bigfatmod.registry.ModBlocks;
 import com.extractmaps.bigfatmod.registry.ModMenus;
 import com.extractmaps.bigfatmod.registry.ModRecipes;
+import java.util.Locale;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidConstants;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -45,6 +49,15 @@ public enum Station {
 			case STEAM_HAMMER -> ModRecipes.PRESSING.uses(level, stack);
 			case BOILER, CASTING_TABLE -> false;
 		};
+	}
+
+	/** What the block is doing, from the numbers of its {@link StationMenu}. */
+	public Component statusText(int status, int extra) {
+		if (this == BOILER && status == BoilerCasingBlockEntity.STATUS_BOILING) {
+			return Component.translatable("gui.bigfatmod.boiler.making", TankBlockEntity.buckets(extra * 20 * FluidConstants.BUCKET / 1000));
+		}
+
+		return Component.translatable("gui.bigfatmod." + this.name().toLowerCase(Locale.ROOT) + "." + status);
 	}
 
 	public Block block() {

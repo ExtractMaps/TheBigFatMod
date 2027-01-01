@@ -198,5 +198,6 @@
   "gui.bigfatmod.steam_hammer.2": "Working",
   "gui.bigfatmod.steam_hammer.3": "No room or items",
   "gui.bigfatmod.metal_amount": "Ingots of metal: %s",
-  "container.bigfatmod.boiler": "Boiler"
+  "container.bigfatmod.boiler": "Boiler",
+  "gui.bigfatmod.boiler.unfinished": "Not a full boiler yet"
 }

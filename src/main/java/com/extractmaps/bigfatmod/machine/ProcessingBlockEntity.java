@@ -190,6 +190,11 @@ public class ProcessingBlockEntity extends RotationBlockEntity implements Worldl
 		return new ProcessingMenu(this.machine, containerId, inventory, this, this.menuData);
 	}
 
+	/** How far the work is, from 0 to 1, or a negative number without work. The quality of life mod finds this by name. */
+	public float progress() {
+		return this.recipe == null ? -1.0F : Math.min(1.0F, this.progress / this.recipe.time());
+	}
+
 	private int progressForMenu() {
 		return this.recipe == null ? 0 : (int)Math.min(ProcessingMenu.PROGRESS_STEPS, this.progress * ProcessingMenu.PROGRESS_STEPS / this.recipe.time());
 	}

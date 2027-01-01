@@ -138,6 +138,11 @@ public class CrucibleBlockEntity extends StationBlockEntity implements HeatUser 
 	}
 
 	@Override
+	protected boolean hasWork() {
+		return this.recipe != null;
+	}
+
+	@Override
 	protected int menuNumber(int id) {
 		return switch (id) {
 			case StationMenu.DATA_PROGRESS -> this.recipe == null ? 0 : this.progress * StationMenu.STEPS / this.recipe.time();

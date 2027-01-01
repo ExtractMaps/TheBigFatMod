@@ -234,7 +234,13 @@ public class SteamTests {
 		helper.setBlock(CORNER, ModBlocks.STEAM_HAMMER);
 		station(helper, CORNER).setItem(0, new ItemStack(ModItems.STEEL_INGOT, 64));
 		helper.assertTrue(insert(helper, CORNER, ModFluids.STEAM, 3 * BUCKET) == 3 * BUCKET, "no room for steam");
+		helper.assertTrue(station(helper, CORNER).progress() < 0.0F, "an idle hammer has no progress");
+		helper.runAtTickTime(30, () -> {
+			float progress = station(helper, CORNER).progress();
+			helper.assertTrue(progress > 0.3F && progress < 0.7F, "halfway the progress is " + progress);
+		});
 		helper.runAtTickTime(80, () -> {
+			helper.assertTrue(station(helper, CORNER).progress() < 0.0F, "still has progress with nothing to press");
 			ItemStack output = station(helper, CORNER).getItem(1);
 			helper.assertTrue(output.is(ModItems.STEEL_PLATE) && output.getCount() == 64, "pressed " + output);
 			helper.assertTrue(stored(helper, CORNER, ModFluids.STEAM) == BUCKET, "one strike should use 2 buckets");

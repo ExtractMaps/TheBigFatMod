@@ -96,7 +96,7 @@ public class TankBlockEntity extends SyncedBlockEntity {
 		}
 	}
 
-	Component status() {
+	public Component status() {
 		Column column = this.column();
 		FluidVariant fluid = column.fluid();
 		return fluid.isBlank()

@@ -686,6 +686,7 @@ def steam_age():
         "gui.bigfatmod.firebox.1": "Needs fuel",
         "gui.bigfatmod.firebox.2": "Burning",
         "container.bigfatmod.boiler": "Boiler",
+        "gui.bigfatmod.boiler.unfinished": "Not a full boiler yet",
         "gui.bigfatmod.boiler.0": "Needs lit fireboxes",
         "gui.bigfatmod.boiler.1": "Needs water",
         "gui.bigfatmod.boiler.2": "Full of steam",

@@ -83,6 +83,11 @@ public class CastingTableBlockEntity extends StationBlockEntity {
 	}
 
 	@Override
+	protected boolean hasWork() {
+		return this.status == STATUS_COOLING;
+	}
+
+	@Override
 	protected int menuNumber(int id) {
 		return switch (id) {
 			case StationMenu.DATA_PROGRESS -> this.progress * StationMenu.STEPS / this.time;
