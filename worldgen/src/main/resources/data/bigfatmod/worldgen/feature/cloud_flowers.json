@@ -1,0 +1,32 @@
+{
+  "type": "minecraft:simple_block",
+  "to_place": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": "minecraft:oxeye_daisy",
+        "weight": 3
+      },
+      {
+        "data": "minecraft:azure_bluet",
+        "weight": 3
+      },
+      {
+        "data": "minecraft:pink_tulip",
+        "weight": 2
+      },
+      {
+        "data": "minecraft:white_tulip",
+        "weight": 2
+      },
+      {
+        "data": "minecraft:cornflower",
+        "weight": 2
+      },
+      {
+        "data": "bigfatmod:bluebells",
+        "weight": 1
+      }
+    ]
+  }
+}

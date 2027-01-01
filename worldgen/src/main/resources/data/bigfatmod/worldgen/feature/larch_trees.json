@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:random_selector",
+  "default": {
+    "feature": "bigfatmod:larch_tree",
+    "placement": []
+  },
+  "features": [
+    {
+      "chance": 0.02,
+      "feature": {
+        "feature": "bigfatmod:fallen_larch_tree",
+        "placement": []
+      }
+    },
+    {
+      "chance": 0.08,
+      "feature": {
+        "feature": "minecraft:spruce",
+        "placement": []
+      }
+    }
+  ]
+}

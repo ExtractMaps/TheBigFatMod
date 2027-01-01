@@ -1,0 +1,5 @@
+{
+  "type": "bigfatmod:waterfall",
+  "min_drop": 5,
+  "tries": 20
+}

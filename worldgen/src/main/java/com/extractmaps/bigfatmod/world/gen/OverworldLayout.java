@@ -5,6 +5,7 @@ import com.mojang.datafixers.util.Pair;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Consumer;
+import java.util.stream.Stream;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.biome.Biome;
@@ -13,7 +14,8 @@ import net.minecraft.world.level.biome.Climate;
 
 /**
  * Gives our biomes their place in the Overworld. The game lists which biome belongs to which climate. We go through that list and
- * hand the mild climate to the Hearthlands, where the biome also changes from one side of a river or ridge to the other.
+ * hand the mild climate to the Hearthlands, the cool one to Amberwood, and the mountains of both to Highcrown. The biome also changes from one
+ * side of a river or ridge to the other.
  */
 public final class OverworldLayout {
 	public static final ResourceKey<Biome> HEDGEROW_VALE = key("hedgerow_vale");
@@ -22,12 +24,32 @@ public final class OverworldLayout {
 	public static final ResourceKey<Biome> WILLOWMERE = key("willowmere");
 	public static final ResourceKey<Biome> THATCH_DOWNS = key("thatch_downs");
 	public static final List<ResourceKey<Biome>> HEARTHLANDS = List.of(HEDGEROW_VALE, OLD_ORCHARD, BLUEBELL_WOOD, WILLOWMERE, THATCH_DOWNS);
+	public static final ResourceKey<Biome> COPPERLEAF_FOREST = key("copperleaf_forest");
+	public static final ResourceKey<Biome> LARCH_SLOPES = key("larch_slopes");
+	public static final ResourceKey<Biome> CRANBERRY_BOG = key("cranberry_bog");
+	public static final ResourceKey<Biome> SMOKY_HOLLOW = key("smoky_hollow");
+	public static final List<ResourceKey<Biome>> AMBERWOOD = List.of(COPPERLEAF_FOREST, LARCH_SLOPES, CRANBERRY_BOG, SMOKY_HOLLOW);
+	public static final ResourceKey<Biome> HEATHER_MOOR = key("heather_moor");
+	public static final ResourceKey<Biome> TERRACE_FALLS = key("terrace_falls");
+	public static final ResourceKey<Biome> CLOUDREST_MEADOWS = key("cloudrest_meadows");
+	public static final ResourceKey<Biome> GREYWALL_PEAKS = key("greywall_peaks");
+	public static final List<ResourceKey<Biome>> HIGHCROWN = List.of(HEATHER_MOOR, TERRACE_FALLS, CLOUDREST_MEADOWS, GREYWALL_PEAKS);
+	public static final List<ResourceKey<Biome>> ALL = Stream.of(HEARTHLANDS, AMBERWOOD, HIGHCROWN).flatMap(List::stream).toList();
 
 	private static final Climate.Parameter COOL = Climate.Parameter.span(-0.45F, -0.15F);
 	private static final Climate.Parameter MILD = Climate.Parameter.span(-0.15F, 0.2F);
 	private static final long MID_INLAND = Climate.quantizeCoord(0.03F);
 	private static final long FLAT = Climate.quantizeCoord(0.05F);
 	private static final long LOWLAND = Climate.quantizeCoord(0.27F);
+	private static final Climate.Parameter DRY = Climate.Parameter.span(-1.0F, -0.1F);
+	private static final Climate.Parameter WET = Climate.Parameter.span(-0.1F, 1.0F);
+	private static final Set<ResourceKey<Biome>> COOL_WOODS = Set.of(
+		Biomes.PLAINS, Biomes.FOREST, Biomes.TAIGA, Biomes.OLD_GROWTH_SPRUCE_TAIGA, Biomes.OLD_GROWTH_PINE_TAIGA, Biomes.DAPPLED_FOREST
+	);
+	private static final Set<ResourceKey<Biome>> HIGH_MEADOWS = Set.of(Biomes.MEADOW, Biomes.CHERRY_GROVE);
+	private static final Set<ResourceKey<Biome>> WINDSWEPT = Set.of(Biomes.WINDSWEPT_HILLS, Biomes.WINDSWEPT_GRAVELLY_HILLS);
+	private static final Set<ResourceKey<Biome>> SLOPES = Set.of(Biomes.GROVE, Biomes.SNOWY_SLOPES);
+	private static final Set<ResourceKey<Biome>> PEAKS = Set.of(Biomes.JAGGED_PEAKS, Biomes.FROZEN_PEAKS);
 	private static final Set<ResourceKey<Biome>> REPLACED = Set.of(
 		Biomes.FLOWER_FOREST, Biomes.SUNFLOWER_PLAINS, Biomes.PLAINS, Biomes.FOREST, Biomes.BIRCH_FOREST, Biomes.OLD_GROWTH_BIRCH_FOREST, Biomes.DARK_FOREST
 	);
@@ -40,22 +62,61 @@ public final class OverworldLayout {
 			Climate.ParameterPoint point = entry.getFirst();
 			ResourceKey<Biome> biome = entry.getSecond();
 			if (biome == Biomes.SWAMP) {
-				// One entry covers cool and mild, so it is split between the swamp and Willowmere.
-				output.accept(Pair.of(withTemperature(point, COOL), biome));
-				output.accept(Pair.of(withTemperature(point, MILD), WILLOWMERE));
-			} else if (point.temperature().equals(MILD) && REPLACED.contains(biome)) {
-				output.accept(Pair.of(point, hearthland(point, biome)));
+				// One entry covers cool and mild land, dry and wet, so it is split between the swamp and our two wetlands.
+				output.accept(Pair.of(with(point, COOL, DRY), biome));
+				output.accept(Pair.of(with(point, COOL, WET), CRANBERRY_BOG));
+				output.accept(Pair.of(with(point, MILD, point.humidity()), WILLOWMERE));
+			} else if (point.temperature().equals(MILD)) {
+				output.accept(Pair.of(point, mild(point, biome)));
+			} else if (point.temperature().equals(COOL)) {
+				output.accept(Pair.of(point, cool(point, biome)));
 			} else {
 				output.accept(entry);
 			}
 		};
 	}
 
+	private static ResourceKey<Biome> mild(Climate.ParameterPoint point, ResourceKey<Biome> vanilla) {
+		if (REPLACED.contains(vanilla)) {
+			return hearthland(point, vanilla);
+		} else if (vanilla == Biomes.MEADOW) {
+			return nearSide(point) && humidity(point) > Climate.quantizeCoord(0.1F) ? vanilla : CLOUDREST_MEADOWS;
+		} else if (SLOPES.contains(vanilla)) {
+			return TERRACE_FALLS;
+		} else {
+			return PEAKS.contains(vanilla) ? GREYWALL_PEAKS : vanilla;
+		}
+	}
+
+	private static ResourceKey<Biome> cool(Climate.ParameterPoint point, ResourceKey<Biome> vanilla) {
+		if (COOL_WOODS.contains(vanilla)) {
+			return amberwood(point, vanilla);
+		} else {
+			return HIGH_MEADOWS.contains(vanilla) || WINDSWEPT.contains(vanilla) ? HEATHER_MOOR : vanilla;
+		}
+	}
+
+	private static ResourceKey<Biome> amberwood(Climate.ParameterPoint point, ResourceKey<Biome> vanilla) {
+		boolean flat = point.erosion().min() >= FLAT;
+		long humidity = humidity(point);
+		if (flat && lowland(point) && humidity > Climate.quantizeCoord(0.1F)) {
+			return CRANBERRY_BOG;
+		} else if (humidity < Climate.quantizeCoord(-0.35F)) {
+			return flat ? vanilla : LARCH_SLOPES;
+		} else if (humidity < Climate.quantizeCoord(0.1F)) {
+			return flat || nearSide(point) ? COPPERLEAF_FOREST : LARCH_SLOPES;
+		} else if (humidity < Climate.quantizeCoord(0.3F)) {
+			return nearSide(point) ? SMOKY_HOLLOW : vanilla;
+		} else {
+			return nearSide(point) ? vanilla : SMOKY_HOLLOW;
+		}
+	}
+
 	private static ResourceKey<Biome> hearthland(Climate.ParameterPoint point, ResourceKey<Biome> vanilla) {
-		boolean nearSide = point.weirdness().max() <= 0L;
+		boolean nearSide = nearSide(point);
 		boolean midInland = point.continentalness().min() >= MID_INLAND;
 		boolean flat = point.erosion().min() >= FLAT;
-		long humidity = (point.humidity().min() + point.humidity().max()) / 2L;
+		long humidity = humidity(point);
 		if (flat && lowland(point) && humidity > Climate.quantizeCoord(0.1F)) {
 			return WILLOWMERE;
 		} else if (humidity < Climate.quantizeCoord(-0.35F)) {
@@ -71,15 +132,22 @@ public final class OverworldLayout {
 		}
 	}
 
+	/** Crossing a river or a ridge leads from the near side to the far side. */
+	private static boolean nearSide(Climate.ParameterPoint point) {
+		return point.weirdness().max() <= 0L;
+	}
+
+	private static long humidity(Climate.ParameterPoint point) {
+		return (point.humidity().min() + point.humidity().max()) / 2L;
+	}
+
 	/** The low ground on both sides of a river. */
 	private static boolean lowland(Climate.ParameterPoint point) {
 		return Math.max(Math.abs(point.weirdness().min()), Math.abs(point.weirdness().max())) <= LOWLAND;
 	}
 
-	private static Climate.ParameterPoint withTemperature(Climate.ParameterPoint point, Climate.Parameter temperature) {
-		return new Climate.ParameterPoint(
-			temperature, point.humidity(), point.continentalness(), point.erosion(), point.depth(), point.weirdness(), point.offset()
-		);
+	private static Climate.ParameterPoint with(Climate.ParameterPoint point, Climate.Parameter temperature, Climate.Parameter humidity) {
+		return new Climate.ParameterPoint(temperature, humidity, point.continentalness(), point.erosion(), point.depth(), point.weirdness(), point.offset());
 	}
 
 	private static ResourceKey<Biome> key(String name) {

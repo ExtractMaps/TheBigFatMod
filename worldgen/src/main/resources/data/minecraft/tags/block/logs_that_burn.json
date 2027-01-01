@@ -1,5 +1,7 @@
 {
   "values": [
-    "#bigfatmod:willow_logs"
+    "#bigfatmod:willow_logs",
+    "#bigfatmod:maple_logs",
+    "#bigfatmod:larch_logs"
   ]
 }

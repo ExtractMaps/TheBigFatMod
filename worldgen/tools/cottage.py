@@ -1,4 +1,4 @@
-"""Builds the empty cottage block by block and saves it as a structure file."""
+"""Builds the empty cottage block by block, and saves buildings as structure files."""
 import gzip
 import random
 import struct
@@ -133,8 +133,7 @@ def payload(value):
     return 9, bytes([parts[0][0] if parts else 0]) + struct.pack(">i", len(parts)) + b"".join(raw for _, raw in parts)
 
 
-def write_cottage(path):
-    world, data = build()
+def write_structure(path, world, data, size):
     states = sorted(set(world.values()))
     palette = [{"id": name, **({"properties": dict(properties)} if properties else {})} for name, properties in states]
     blocks = []
@@ -143,6 +142,10 @@ def write_cottage(path):
         if pos in data:
             entry["nbt"] = data[pos]
         blocks.append(entry)
-    root = {"DataVersion": WORLD_VERSION, "size": [WIDTH, HEIGHT, DEPTH], "palette": palette, "blocks": blocks, "entities": []}
+    root = {"DataVersion": WORLD_VERSION, "size": list(size), "palette": palette, "blocks": blocks, "entities": []}
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(gzip.compress(b"\x0a\0\0" + payload(root)[1], mtime=0))
+
+
+def write_cottage(path):
+    write_structure(path, *build(), (WIDTH, HEIGHT, DEPTH))

@@ -1,0 +1,55 @@
+{
+  "variants": {
+    "age=0": [
+      {
+        "model": "bigfatmod:block/cranberry_mat_0"
+      },
+      {
+        "model": "bigfatmod:block/cranberry_mat_0",
+        "y": 90
+      },
+      {
+        "model": "bigfatmod:block/cranberry_mat_0",
+        "y": 180
+      },
+      {
+        "model": "bigfatmod:block/cranberry_mat_0",
+        "y": 270
+      }
+    ],
+    "age=1": [
+      {
+        "model": "bigfatmod:block/cranberry_mat_1"
+      },
+      {
+        "model": "bigfatmod:block/cranberry_mat_1",
+        "y": 90
+      },
+      {
+        "model": "bigfatmod:block/cranberry_mat_1",
+        "y": 180
+      },
+      {
+        "model": "bigfatmod:block/cranberry_mat_1",
+        "y": 270
+      }
+    ],
+    "age=2": [
+      {
+        "model": "bigfatmod:block/cranberry_mat_2"
+      },
+      {
+        "model": "bigfatmod:block/cranberry_mat_2",
+        "y": 90
+      },
+      {
+        "model": "bigfatmod:block/cranberry_mat_2",
+        "y": 180
+      },
+      {
+        "model": "bigfatmod:block/cranberry_mat_2",
+        "y": 270
+      }
+    ]
+  }
+}

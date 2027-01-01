@@ -28,31 +28,15 @@ public final class WorldItems {
 	private static final List<Item> ALL = new ArrayList<>();
 
 	static {
-		block("willow_log", WorldBlocks.WILLOW_LOG);
-		block("willow_wood", WorldBlocks.WILLOW_WOOD);
-		block("stripped_willow_log", WorldBlocks.STRIPPED_WILLOW_LOG);
-		block("stripped_willow_wood", WorldBlocks.STRIPPED_WILLOW_WOOD);
-		block("willow_planks", WorldBlocks.WILLOW_PLANKS);
-		block("willow_stairs", WorldBlocks.WILLOW_STAIRS);
-		block("willow_slab", WorldBlocks.WILLOW_SLAB);
-		block("willow_fence", WorldBlocks.WILLOW_FENCE);
-		block("willow_fence_gate", WorldBlocks.WILLOW_FENCE_GATE);
-		block("willow_door", WorldBlocks.WILLOW_DOOR, DoubleHighBlockItem::new, new Item.Properties());
-		block("willow_trapdoor", WorldBlocks.WILLOW_TRAPDOOR);
-		block("willow_pressure_plate", WorldBlocks.WILLOW_PRESSURE_PLATE);
-		block("willow_button", WorldBlocks.WILLOW_BUTTON);
-		block("willow_shelf", WorldBlocks.WILLOW_SHELF, BlockItem::new, new Item.Properties().component(DataComponents.CONTAINER, ItemContainerContents.EMPTY));
-		block(
-			"willow_sign", WorldBlocks.WILLOW_SIGN,
-			(b, p) -> new StandingAndWallBlockItem(b, WorldBlocks.WILLOW_WALL_SIGN, Direction.DOWN, p), new Item.Properties().stacksTo(16).signText()
-		);
-		block(
-			"willow_hanging_sign", WorldBlocks.WILLOW_HANGING_SIGN,
-			(b, p) -> new HangingSignItem(b, WorldBlocks.WILLOW_WALL_HANGING_SIGN, p), new Item.Properties().stacksTo(16).signText()
-		);
+		WorldBlocks.WOODS.forEach(WorldItems::wood);
 		plant("willow_leaves", WorldBlocks.WILLOW_LEAVES);
 		plant("willow_strands", WorldBlocks.WILLOW_STRANDS);
 		plant("willow_sapling", WorldBlocks.WILLOW_SAPLING);
+		plant("red_maple_leaves", WorldBlocks.RED_MAPLE_LEAVES);
+		plant("orange_maple_leaves", WorldBlocks.ORANGE_MAPLE_LEAVES);
+		plant("maple_sapling", WorldBlocks.MAPLE_SAPLING);
+		plant("larch_leaves", WorldBlocks.LARCH_LEAVES);
+		plant("larch_sapling", WorldBlocks.LARCH_SAPLING);
 		plant("apple_leaves", WorldBlocks.APPLE_LEAVES);
 		plant("pear_leaves", WorldBlocks.PEAR_LEAVES);
 		plant("plum_leaves", WorldBlocks.PLUM_LEAVES);
@@ -63,12 +47,17 @@ public final class WorldItems {
 
 	public static final Item PEAR = register("pear", Item::new, new Item.Properties().food(Foods.APPLE).compostable(ContextIntProviders.COMPOSTABLE_MEDIUM));
 	public static final Item PLUM = register("plum", Item::new, new Item.Properties().food(Foods.APPLE).compostable(ContextIntProviders.COMPOSTABLE_MEDIUM));
+	/** Planting the berries grows a new mat. */
+	public static final Item CRANBERRIES = block(
+		"cranberries", WorldBlocks.CRANBERRY_MAT, BlockItem::new, new Item.Properties().food(Foods.SWEET_BERRIES).compostable(ContextIntProviders.COMPOSTABLE_LOW)
+	);
 	public static final Item HEDGE = plant("hedge", WorldBlocks.HEDGE);
 
 	static {
 		plant("flowering_hedge", WorldBlocks.FLOWERING_HEDGE);
 		block("low_stone_wall", WorldBlocks.LOW_STONE_WALL);
 		plant("bluebells", WorldBlocks.BLUEBELLS);
+		plant("heather", WorldBlocks.HEATHER);
 		plant("clover", WorldBlocks.CLOVER);
 		plant("reeds", WorldBlocks.REEDS);
 		plant("thatch_grass", WorldBlocks.THATCH_GRASS);
@@ -94,6 +83,17 @@ public final class WorldItems {
 
 	public static List<Item> all() {
 		return Collections.unmodifiableList(ALL);
+	}
+
+	private static void wood(WoodSet set) {
+		set.simpleBlocks().forEach(block -> block(BuiltInRegistries.BLOCK.getKey(block).getPath(), block));
+		block(set.name + "_door", set.door, DoubleHighBlockItem::new, new Item.Properties());
+		block(set.name + "_shelf", set.shelf, BlockItem::new, new Item.Properties().component(DataComponents.CONTAINER, ItemContainerContents.EMPTY));
+		block(
+			set.name + "_sign", set.sign,
+			(b, p) -> new StandingAndWallBlockItem(b, set.wallSign, Direction.DOWN, p), new Item.Properties().stacksTo(16).signText()
+		);
+		block(set.name + "_hanging_sign", set.hangingSign, (b, p) -> new HangingSignItem(b, set.wallHangingSign, p), new Item.Properties().stacksTo(16).signText());
 	}
 
 	private static Item block(String name, Block block) {

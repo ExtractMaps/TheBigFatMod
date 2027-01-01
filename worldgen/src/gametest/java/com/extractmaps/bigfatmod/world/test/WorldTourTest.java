@@ -5,6 +5,7 @@ import com.extractmaps.bigfatmod.world.WorldBlocks;
 import com.extractmaps.bigfatmod.world.WorldItems;
 import com.extractmaps.bigfatmod.world.gen.OverworldLayout;
 import java.util.List;
+import java.util.Map;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -20,6 +21,8 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -55,7 +58,7 @@ public class WorldTourTest implements FabricClientGameTest {
 				client.options.broadcastOptions();
 				client.gui.hud.toggle();
 			});
-			for (ResourceKey<Biome> biome : OverworldLayout.HEARTHLANDS) {
+			for (ResourceKey<Biome> biome : OverworldLayout.ALL) {
 				String name = biome.identifier().getPath();
 				if (wanted(name)) {
 					BlockPos pos = server.computeOnServer(s -> inside(s.overworld(), biome));
@@ -80,8 +83,21 @@ public class WorldTourTest implements FabricClientGameTest {
 				shoot(context, world, door.relative(in, -9).relative(in.getClockWise(), 10).above(6), yaw - 50, 20, "cottage_side");
 				shoot(context, world, door.relative(in, 1), yaw + 20, 15, "cottage_inside");
 			}
+			for (var place : Map.of("windmill", Blocks.GRINDSTONE, "standing_stones", Blocks.CHISELED_STONE_BRICKS).entrySet()) {
+				if (wanted(place.getKey())) {
+					BlockPos pos = server.computeOnServer(s -> nearest(s.overworld(), place.getKey(), place.getValue()));
+					shoot(context, world, pos.offset(-5, 13, 20), 195, 22, place.getKey());
+				}
+			}
+			if (wanted("waterfall")) {
+				BlockPos pos = server.computeOnServer(s -> waterfall(s.overworld(), inside(s.overworld(), OverworldLayout.TERRACE_FALLS)));
+				shoot(context, world, pos.offset(45, 25, 45), 135, 25, "terraces");
+				for (Direction side : Direction.Plane.HORIZONTAL) {
+					shoot(context, world, pos.relative(side, 16).above(4), (int)side.getOpposite().toYRot(), 15, "waterfall_" + side.getName());
+				}
+			}
 			if (wanted("signs")) {
-				for (var block : List.of(WorldBlocks.WILLOW_SIGN, WorldBlocks.WILLOW_HANGING_SIGN)) {
+				for (var block : List.of(WorldBlocks.WILLOW.sign, WorldBlocks.WILLOW.hangingSign)) {
 					server.runOnServer(s -> {
 						var player = s.getPlayerList().getPlayers().getFirst();
 						BlockPos pos = player.blockPosition().above(2);
@@ -160,6 +176,46 @@ public class WorldTourTest implements FabricClientGameTest {
 		return from.atY(level.getHeight(Heightmap.Types.MOTION_BLOCKING, from.getX(), from.getZ()) + 2);
 	}
 
+	/** Finds the tallest column of falling water near a place. */
+	private static BlockPos waterfall(ServerLevel level, BlockPos near) {
+		BlockPos best = near;
+		int tallest = 0;
+		int streams = 0;
+		for (BlockPos column : BlockPos.betweenClosed(near.offset(-112, 0, -112), near.offset(112, 0, 112))) {
+			level.getChunk(column);
+			int top = level.getHeight(Heightmap.Types.WORLD_SURFACE, column.getX(), column.getZ()) - 1;
+			int fall = 0;
+			if (top > 70 && level.getBlockState(column.atY(top)).is(Blocks.WATER)) {
+				streams++;
+				for (Direction side : Direction.Plane.HORIZONTAL) {
+					BlockPos next = column.relative(side, 2);
+					fall = Math.max(fall, top - level.getHeight(Heightmap.Types.OCEAN_FLOOR, next.getX(), next.getZ()));
+				}
+			}
+			if (fall > tallest) {
+				tallest = fall;
+				best = column.atY(top);
+			}
+		}
+		BigFatWorld.LOGGER.info("waterfall of {} at {}, {} columns with high water", tallest, best, streams);
+		return best;
+	}
+
+	private static BlockPos nearest(ServerLevel level, String place, Block middle) {
+		var structure = level.registryAccess().lookupOrThrow(Registries.STRUCTURE).getOrThrow(ResourceKey.create(Registries.STRUCTURE, BigFatWorld.id(place)));
+		var found = level.getChunkSource().getGenerator().findNearestMapStructure(level, HolderSet.direct(structure), BlockPos.ZERO, 100, false);
+		if (found == null) {
+			throw new AssertionError("no " + place + " in this world");
+		}
+		BlockPos start = found.getFirst();
+		for (BlockPos pos : BlockPos.betweenClosed(start.getX() - 20, 50, start.getZ() - 20, start.getX() + 36, 250, start.getZ() + 36)) {
+			if (level.getBlockState(pos).is(middle)) {
+				return pos.immutable();
+			}
+		}
+		throw new AssertionError(place + " at " + start + " has no " + middle);
+	}
+
 	/** Returns the door of the nearest cottage. */
 	private static BlockPos cottageDoor(ServerLevel level) {
 		var cottage = level.registryAccess().lookupOrThrow(Registries.STRUCTURE).getOrThrow(ResourceKey.create(Registries.STRUCTURE, BigFatWorld.id("cottage")));
@@ -169,7 +225,7 @@ public class WorldTourTest implements FabricClientGameTest {
 		}
 		BlockPos start = found.getFirst();
 		for (BlockPos pos : BlockPos.betweenClosed(start.getX() - 16, 40, start.getZ() - 16, start.getX() + 32, 250, start.getZ() + 32)) {
-			if (level.getBlockState(pos).is(WorldBlocks.WILLOW_DOOR)) {
+			if (level.getBlockState(pos).is(WorldBlocks.WILLOW.door)) {
 				BigFatWorld.LOGGER.info("cottage door at {}", pos);
 				return pos.immutable();
 			}

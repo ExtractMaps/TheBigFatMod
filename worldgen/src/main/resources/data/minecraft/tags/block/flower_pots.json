@@ -1,9 +1,12 @@
 {
   "values": [
     "bigfatmod:potted_willow_sapling",
+    "bigfatmod:potted_maple_sapling",
+    "bigfatmod:potted_larch_sapling",
     "bigfatmod:potted_apple_sapling",
     "bigfatmod:potted_pear_sapling",
     "bigfatmod:potted_plum_sapling",
-    "bigfatmod:potted_bluebells"
+    "bigfatmod:potted_bluebells",
+    "bigfatmod:potted_heather"
   ]
 }

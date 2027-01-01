@@ -1,5 +1,7 @@
 {
   "values": [
-    "bigfatmod:willow_pressure_plate"
+    "bigfatmod:willow_pressure_plate",
+    "bigfatmod:maple_pressure_plate",
+    "bigfatmod:larch_pressure_plate"
   ]
 }

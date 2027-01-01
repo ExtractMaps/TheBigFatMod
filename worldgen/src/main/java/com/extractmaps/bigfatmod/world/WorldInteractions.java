@@ -1,5 +1,6 @@
 package com.extractmaps.bigfatmod.world;
 
+import java.util.HashMap;
 import java.util.Map;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.registry.FlammableBlockRegistry;
@@ -12,14 +13,17 @@ import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
 final class WorldInteractions {
-	private static final Map<Block, Block> STRIPPED = Map.of(
-		WorldBlocks.WILLOW_LOG, WorldBlocks.STRIPPED_WILLOW_LOG, WorldBlocks.WILLOW_WOOD, WorldBlocks.STRIPPED_WILLOW_WOOD
-	);
+	private static final Map<Block, Block> STRIPPED = new HashMap<>();
 
 	private WorldInteractions() {
 	}
 
 	static void init() {
+		for (WoodSet set : WorldBlocks.WOODS) {
+			STRIPPED.put(set.log, set.strippedLog);
+			STRIPPED.put(set.wood, set.strippedWood);
+		}
+
 		// The game keeps its own list of strippable logs in one data file, which mods would overwrite for each other. So ours is separate.
 		UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
 			var stack = player.getItemInHand(hand);
@@ -39,21 +43,22 @@ final class WorldInteractions {
 		});
 
 		FlammableBlockRegistry fire = FlammableBlockRegistry.getDefaultInstance();
-		for (Block block : new Block[] {WorldBlocks.WILLOW_LOG, WorldBlocks.WILLOW_WOOD, WorldBlocks.STRIPPED_WILLOW_LOG, WorldBlocks.STRIPPED_WILLOW_WOOD}) {
-			fire.add(block, 5, 5);
+		for (WoodSet set : WorldBlocks.WOODS) {
+			for (Block block : new Block[] {set.log, set.wood, set.strippedLog, set.strippedWood}) {
+				fire.add(block, 5, 5);
+			}
+			for (Block block : new Block[] {set.planks, set.stairs, set.slab, set.fence, set.fenceGate}) {
+				fire.add(block, 5, 20);
+			}
 		}
 		for (Block block : new Block[] {
-			WorldBlocks.WILLOW_PLANKS, WorldBlocks.WILLOW_STAIRS, WorldBlocks.WILLOW_SLAB, WorldBlocks.WILLOW_FENCE, WorldBlocks.WILLOW_FENCE_GATE
-		}) {
-			fire.add(block, 5, 20);
-		}
-		for (Block block : new Block[] {
-			WorldBlocks.WILLOW_LEAVES, WorldBlocks.APPLE_LEAVES, WorldBlocks.PEAR_LEAVES, WorldBlocks.PLUM_LEAVES, WorldBlocks.HEDGE, WorldBlocks.FLOWERING_HEDGE,
+			WorldBlocks.WILLOW_LEAVES, WorldBlocks.RED_MAPLE_LEAVES, WorldBlocks.ORANGE_MAPLE_LEAVES, WorldBlocks.LARCH_LEAVES,
+			WorldBlocks.APPLE_LEAVES, WorldBlocks.PEAR_LEAVES, WorldBlocks.PLUM_LEAVES, WorldBlocks.HEDGE, WorldBlocks.FLOWERING_HEDGE,
 			WorldBlocks.THATCH, WorldBlocks.THATCH_STAIRS, WorldBlocks.THATCH_SLAB
 		}) {
 			fire.add(block, 30, 60);
 		}
-		for (Block block : new Block[] {WorldBlocks.WILLOW_STRANDS, WorldBlocks.BLUEBELLS, WorldBlocks.CLOVER, WorldBlocks.THATCH_GRASS}) {
+		for (Block block : new Block[] {WorldBlocks.WILLOW_STRANDS, WorldBlocks.BLUEBELLS, WorldBlocks.CLOVER, WorldBlocks.THATCH_GRASS, WorldBlocks.HEATHER}) {
 			fire.add(block, 60, 100);
 		}
 	}

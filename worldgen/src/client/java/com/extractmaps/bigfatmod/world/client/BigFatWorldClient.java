@@ -2,17 +2,22 @@ package com.extractmaps.bigfatmod.world.client;
 
 import com.extractmaps.bigfatmod.world.WorldBlocks;
 import java.util.List;
+import java.util.Map;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.rendering.v1.BlockColorRegistry;
 import net.minecraft.client.color.block.BlockTintSources;
+import net.minecraft.world.level.block.Block;
 
 public class BigFatWorldClient implements ClientModInitializer {
-	/** Keep in step with the item tint in tools/data.py. */
-	private static final int WILLOW = 0xFF9DB858;
+	/** Keep in step with the item tints in tools/data.py. */
+	private static final Map<Block, Integer> LEAF_COLORS = Map.of(
+		WorldBlocks.WILLOW_LEAVES, 0xFF9DB858, WorldBlocks.WILLOW_STRANDS, 0xFF9DB858,
+		WorldBlocks.RED_MAPLE_LEAVES, 0xFFD0432B, WorldBlocks.ORANGE_MAPLE_LEAVES, 0xFFEE8A2C, WorldBlocks.LARCH_LEAVES, 0xFFE3B23A
+	);
 
 	@Override
 	public void onInitializeClient() {
-		BlockColorRegistry.register(List.of(BlockTintSources.constant(WILLOW)), WorldBlocks.WILLOW_LEAVES, WorldBlocks.WILLOW_STRANDS);
+		LEAF_COLORS.forEach((block, color) -> BlockColorRegistry.register(List.of(BlockTintSources.constant(color)), block));
 		BlockColorRegistry.register(
 			List.of(BlockTintSources.foliage()),
 			WorldBlocks.APPLE_LEAVES, WorldBlocks.PEAR_LEAVES, WorldBlocks.PLUM_LEAVES, WorldBlocks.HEDGE, WorldBlocks.FLOWERING_HEDGE

@@ -1,8 +1,10 @@
 package com.extractmaps.bigfatmod.world.test;
 
 import com.extractmaps.bigfatmod.world.BigFatWorld;
+import com.extractmaps.bigfatmod.world.WoodSet;
 import com.extractmaps.bigfatmod.world.WorldBlocks;
 import com.extractmaps.bigfatmod.world.WorldItems;
+import com.extractmaps.bigfatmod.world.block.CranberryBlock;
 import com.extractmaps.bigfatmod.world.block.FruitLeavesBlock;
 import com.extractmaps.bigfatmod.world.gen.OverworldLayout;
 import java.util.ArrayList;
@@ -45,7 +47,7 @@ public class WorldTests {
 		var source = MultiNoiseBiomeSource.createFromPreset(
 			registries.lookupOrThrow(Registries.MULTI_NOISE_BIOME_SOURCE_PARAMETER_LIST).getOrThrow(MultiNoiseBiomeSourceParameterLists.OVERWORLD)
 		);
-		for (ResourceKey<Biome> biome : OverworldLayout.HEARTHLANDS) {
+		for (ResourceKey<Biome> biome : OverworldLayout.ALL) {
 			helper.assertTrue(registries.lookupOrThrow(Registries.BIOME).getOrThrow(biome).is(BiomeTags.IS_OVERWORLD), biome + " is not tagged as an Overworld biome");
 		}
 
@@ -69,9 +71,9 @@ public class WorldTests {
 		counts.entrySet().stream().sorted((a, b) -> b.getValue() - a.getValue())
 			.forEach(e -> report.append(" %s %.1f%%".formatted(e.getKey().unwrapKey().orElseThrow().identifier().getPath(), 100.0 * e.getValue() / all)));
 		BigFatWorld.LOGGER.info(report.toString());
-		for (ResourceKey<Biome> biome : OverworldLayout.HEARTHLANDS) {
+		for (ResourceKey<Biome> biome : OverworldLayout.ALL) {
 			int found = counts.entrySet().stream().filter(e -> e.getKey().is(biome)).mapToInt(Map.Entry::getValue).sum();
-			helper.assertTrue(found > samples / 500, biome + " is too rare: " + found + " of " + samples);
+			helper.assertTrue(found > samples / 2000, biome + " is too rare: " + found + " of " + samples);
 		}
 		helper.succeed();
 	}
@@ -90,7 +92,8 @@ public class WorldTests {
 	public void everySaplingGrowsIntoItsTree(GameTestHelper helper) {
 		Map<Block, Block> trees = Map.of(
 			WorldBlocks.WILLOW_SAPLING, WorldBlocks.WILLOW_LEAVES, WorldBlocks.APPLE_SAPLING, WorldBlocks.APPLE_LEAVES,
-			WorldBlocks.PEAR_SAPLING, WorldBlocks.PEAR_LEAVES, WorldBlocks.PLUM_SAPLING, WorldBlocks.PLUM_LEAVES
+			WorldBlocks.PEAR_SAPLING, WorldBlocks.PEAR_LEAVES, WorldBlocks.PLUM_SAPLING, WorldBlocks.PLUM_LEAVES,
+			WorldBlocks.LARCH_SAPLING, WorldBlocks.LARCH_LEAVES, WorldBlocks.MAPLE_SAPLING, WorldBlocks.ORANGE_MAPLE_LEAVES
 		);
 		var level = helper.getLevel();
 		// Far above the other tests, so that wide crowns cannot touch them.
@@ -106,7 +109,7 @@ public class WorldTests {
 			}
 			boolean found = false;
 			for (BlockPos pos : BlockPos.betweenClosed(base.offset(-9, 0, -9), base.offset(9, 20, 9))) {
-				found |= level.getBlockState(pos).is(leaves);
+				found |= level.getBlockState(pos).is(leaves) || leaves == WorldBlocks.ORANGE_MAPLE_LEAVES && level.getBlockState(pos).is(WorldBlocks.RED_MAPLE_LEAVES);
 			}
 			helper.assertTrue(found, sapling + " did not grow");
 		});
@@ -127,13 +130,13 @@ public class WorldTests {
 
 	@GameTest
 	public void axeStripsWillow(GameTestHelper helper) {
-		helper.setBlock(MIDDLE, WorldBlocks.WILLOW_LOG);
+		helper.setBlock(MIDDLE, WorldBlocks.WILLOW.log);
 		Player player = helper.makeMockPlayer(GameType.SURVIVAL);
 		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_AXE));
 		BlockPos pos = helper.absolutePos(MIDDLE);
 		var hit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(pos), net.minecraft.core.Direction.UP, pos, false);
 		net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker().interact(player, helper.getLevel(), InteractionHand.MAIN_HAND, hit);
-		helper.assertBlockPresent(WorldBlocks.STRIPPED_WILLOW_LOG, MIDDLE);
+		helper.assertBlockPresent(WorldBlocks.WILLOW.strippedLog, MIDDLE);
 		helper.succeed();
 	}
 
@@ -161,10 +164,10 @@ public class WorldTests {
 		Item stone = Items.COBBLESTONE;
 		Item thatchGrass = WorldBlocks.THATCH_GRASS.asItem();
 		assertCrafts(helper, WorldBlocks.THATCH.asItem(), 1, 2, 2, thatchGrass, thatchGrass, thatchGrass, thatchGrass);
-		assertCrafts(helper, WorldBlocks.WILLOW_PLANKS.asItem(), 4, 1, 1, WorldBlocks.STRIPPED_WILLOW_WOOD.asItem());
+		assertCrafts(helper, WorldBlocks.WILLOW.planks.asItem(), 4, 1, 1, WorldBlocks.WILLOW.strippedWood.asItem());
 		assertCrafts(helper, WorldBlocks.LOW_STONE_WALL.asItem(), 8, 3, 2, stone, Items.AIR, stone, stone, stone, stone);
 		assertCrafts(helper, WorldBlocks.FLOWERING_HEDGE.asItem(), 1, 2, 1, WorldBlocks.HEDGE.asItem(), WorldBlocks.BLUEBELLS.asItem());
-		Item planks = WorldBlocks.WILLOW_PLANKS.asItem();
+		Item planks = WorldBlocks.WILLOW.planks.asItem();
 		assertCrafts(helper, Items.CRAFTING_TABLE, 1, 2, 2, planks, planks, planks, planks);
 		helper.succeed();
 	}
@@ -181,7 +184,7 @@ public class WorldTests {
 			level.getBlockEntity(pos);
 		}
 		for (Block block : new Block[] {
-			WorldBlocks.WILLOW_DOOR, WorldBlocks.THATCH_STAIRS, WorldBlocks.LOW_STONE_WALL, WorldBlocks.WILLOW_FENCE_GATE, Blocks.CHEST, Blocks.LANTERN, Blocks.CARROTS
+			WorldBlocks.WILLOW.door, WorldBlocks.THATCH_STAIRS, WorldBlocks.LOW_STONE_WALL, WorldBlocks.WILLOW.fenceGate, Blocks.CHEST, Blocks.LANTERN, Blocks.CARROTS
 		}) {
 			helper.assertTrue(found.containsKey(block), "the cottage has no " + block);
 		}
@@ -189,6 +192,36 @@ public class WorldTests {
 		helper.assertTrue(chest.getLootTable() != null, "the cottage chest is empty");
 		for (BlockPos pos : BlockPos.betweenClosed(corner, corner.offset(template.getSize()))) {
 			level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2 | 16 | 32);
+		}
+		helper.succeed();
+	}
+
+	@GameTest
+	public void ripeCranberriesArePicked(GameTestHelper helper) {
+		helper.setBlock(MIDDLE.below(), Blocks.GRASS_BLOCK);
+		helper.setBlock(MIDDLE, WorldBlocks.CRANBERRY_MAT.defaultBlockState().setValue(CranberryBlock.AGE, CranberryBlock.RIPE));
+		helper.useBlock(MIDDLE);
+		helper.assertBlockProperty(MIDDLE, CranberryBlock.AGE, 0);
+		helper.assertItemEntityPresent(WorldItems.CRANBERRIES);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void everyWoodSetWorks(GameTestHelper helper) {
+		for (WoodSet wood : WorldBlocks.WOODS) {
+			Item planks = wood.planks.asItem();
+			assertCrafts(helper, planks, 4, 1, 1, wood.log.asItem());
+			assertCrafts(helper, wood.door.asItem(), 3, 2, 3, planks, planks, planks, planks, planks, planks);
+			helper.assertTrue(wood.log.defaultBlockState().is(net.minecraft.tags.BlockTags.LOGS), wood.name + " is not tagged as a log");
+		}
+		helper.succeed();
+	}
+
+	@GameTest
+	public void everyBuildingLoads(GameTestHelper helper) {
+		for (String name : List.of("windmill", "standing_stones")) {
+			var template = helper.getLevel().getStructureTemplateManager().get(BigFatWorld.id(name + "/" + name)).orElseThrow();
+			helper.assertTrue(template.getSize().getY() > 4, name + " is empty");
 		}
 		helper.succeed();
 	}

@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "bigfatmod:block/larch_slab"
+    },
+    "type=double": {
+      "model": "bigfatmod:block/larch_planks"
+    },
+    "type=top": {
+      "model": "bigfatmod:block/larch_slab_top"
+    }
+  }
+}
