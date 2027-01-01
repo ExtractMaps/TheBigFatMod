@@ -14,7 +14,7 @@ const GUIDES = [
 <p>Find [[tin_ore]] underground, most of it around height 30. Three copper and one tin in the alloy smelter make four [[bronze_ingot]]. One iron and two [[coal_dust]] make a [[steel_ingot]].</p>
 <p>Press both into plates. Bronze plates lead to <a href="#steam">steam power</a>, and steel plates to the white hull that later machines need.</p>
 <h2>4. Find a meteorite</h2>
-<p>Look for a crater on the surface. Bring an iron pickaxe, and one with silk touch if you have it. Take the [[novium_ore]], and every [[fine_seed_block]] and [[perfect_seed_block]] you can find. <a href="#finding-things">More on finding things.</a></p>
+<p>Make a [[meteor_compass]] and follow it to a crater. Bring an iron pickaxe, and one with silk touch if you have it. Take the [[novium_ore]], and every [[fine_seed_block]] and [[perfect_seed_block]] you can find. <a href="#finding-things">More on finding things.</a></p>
 <h2>5. Build a machine hull</h2>
 <p>One [[novium_ingot]] and four steel plates make 4 [[hull_plating]]. Four of those, four more steel plates and a block of redstone make a [[machine_hull]]. In all that is 8 steel and 1 novium for each hull.</p>
 <p>Your first hull is best spent on an [[etcher]] for chips, or an [[electric_furnace]] if you have a lot to smelt.</p>
@@ -27,8 +27,8 @@ const GUIDES = [
 {{chains}}
 <h2>Where the lines meet</h2>
 <ul>
-<li><b>Power</b> runs all of them. You start with fuel generators and move on to steam.</li>
-<li><b>Steel and novium</b> meet in the [[machine_hull]], which the etcher, electric furnace, matter compactor and large battery need.</li>
+<li><b>Power</b> runs all of them. You start with fuel generators and move on to steam and solar panels.</li>
+<li><b>Steel and novium</b> meet in the [[machine_hull]], which the etcher, electric furnace, matter compactor, large battery, solar panels and laser drill need.</li>
 <li><b>Crystals and chips</b> meet in the etcher: novium crystals become memory circuits, and novium dust becomes silicon.</li>
 <li><b>Nexite</b> goes into cores and pearls now, and will carry the network later.</li>
 </ul>`},
@@ -46,6 +46,11 @@ const GUIDES = [
 {{layout:power-around-corners}}
 <h2>What makes it and what uses it</h2>
 {{powerbars}}
+<h2>Power for nothing</h2>
+<p>[[solar_panel]] need open sky and a battery for the night. Over a whole day and night, an array makes about a third of what it makes at noon.</p>
+{{layout:solar-field}}
+<p>A [[resonance_generator]] works day and night, but only one in each group of connected blocks. To use a second one, keep a gap between the two groups.</p>
+<h2>Good to know</h2>
 <p>A machine only uses power while it works. The electric furnace uses 10 NV/t for each of its four lanes that is busy.</p>
 <h2>How much do I need?</h2>
 {{calculator}}
@@ -114,6 +119,10 @@ const GUIDES = [
 <div class="chain"><a class="slot" href="#perfect-seed-block" data-s="perfect_seed_block"></a> <span>never wears out</span></div>
 <div class="chain"><a class="slot" data-s="fine_seed_block"></a><span class="arrow"></span><a class="slot" data-s="worn_seed_block"></a><span class="arrow"></span><a class="slot" data-s="spent_seed_block"></a> <span>grows nothing</span></div>
 <p>More seed blocks side by side give you more crystals, but keep a gap so that they have room.</p>
+<h2>Make them grow faster</h2>
+<p>A [[growth_accelerator]] against a seed block makes its crystals grow about 8 times as fast. Every further one adds as much again. It takes up one side of the seed block, so leave some sides free for crystals.</p>
+{{layout:fast-crystals}}
+<p>It works the same way on crops and saplings. A single [[resonance_generator]] is enough to run one.</p>
 <h2>Mix things in water</h2>
 <p>A [[charged_crystal]] reacts with other items when they float together. It makes [[nexite_crystal]], and it mends seed blocks one step, up to fine.</p>
 {{layout:water-mixing}}
@@ -132,7 +141,7 @@ const GUIDES = [
 <div class="scroll"><table class="stack"><thead><tr><th>Chip</th><th>Template</th><th>Material</th><th>For</th></tr></thead><tbody>
 <tr><td>[[signal_chip]]</td><td>[[signal_template]]</td><td>[[gold_plate]]</td><td>Cores now, most network devices later</td></tr>
 <tr><td>[[memory_chip]]</td><td>[[memory_template]]</td><td>[[novium_crystal]]</td><td>Storage, later</td></tr>
-<tr><td>[[quantum_chip]]</td><td>[[quantum_template]]</td><td>[[mc-diamond]]</td><td>The largest machines, later</td></tr></tbody></table></div>
+<tr><td>[[quantum_chip]]</td><td>[[quantum_template]]</td><td>[[mc-diamond]]</td><td>The [[laser_drill]] now, the largest machines later</td></tr></tbody></table></div>
 <h2>Getting templates</h2>
 <p>Wrecks sometimes hold one. If you are missing one, put a [[strange_circuit]] and a [[steel_block]] in the etcher, and click the third button on the left until it shows the template you want. Once you have one, you can copy it with another block of steel.</p>
 <p>Templates are never used up, so one of each is enough for one etcher. Make copies when you build more.</p>
@@ -156,9 +165,13 @@ const GUIDES = [
 <p class="lead">New things only appear in parts of the world you haven’t visited yet, so start a new world or travel far.</p>
 <h2>Tin</h2>
 <p>[[tin_ore]] is in every part of the Overworld, between heights -20 and 80. Dig around height 30, where there is most of it.</p>
+<h2>Let a laser drill do it</h2>
+<p>A [[laser_drill]] brings up every ore below it, from your base. Each ore costs 400 NV. Move it when its screen says that all is mined.</p>
+{{layout:drill-site}}
 <h2>Meteorites</h2>
 <figure><img class="screen" src="img/meteorite.jpg" alt="A dark crater in the snow with a ball of rock and blue crystals in the middle"><figcaption>A meteorite in a snowy field, seen from above.</figcaption></figure>
 <ul>
+<li>A [[meteor_compass]] points to the nearest one. Use it to see how far it is, and sneak and use it to find another.</li>
 <li>They lie on land, about one every 250 blocks. The crater is 10 to 18 blocks wide.</li>
 <li>Bring an iron pickaxe for [[novium_ore]], and silk touch for a [[perfect_seed_block]].</li>
 <li>About one in three has a perfect seed block in the very middle. The others have a fine one there.</li>
@@ -198,6 +211,8 @@ const GUIDES = [
 <ul>
 <li><b>Redstone:</b> always work, work with a signal, or work without one.</li>
 <li><b>Chest:</b> push finished items into chests and machines that touch it.</li>
+<li><b>Map,</b> only on the laser drill: how large the area is.</li>
+<li><b>Block,</b> only on the laser drill: take only ores, or everything.</li>
 <li><b>Template,</b> only on the etcher: which template to make. It shows up when a strange circuit and a block of steel are inside.</li>
 </ul>
 <figure><img class="screen" src="img/screen-battery.png" alt="The large battery’s screen with power in, power out and the time until it is full"><figcaption>Batteries show what goes in and out, and how long until they are full or empty.</figcaption></figure>
@@ -213,6 +228,10 @@ const GUIDES = [
 <tr><td>Needs fuel</td><td>Anything that burns in a furnace works.</td></tr>
 <tr><td>Full of power</td><td>That is fine. Nothing needs power right now, and no fuel is wasted.</td></tr>
 <tr><td>Needs steam</td><td>Put the turbine against a boiler that is running, or bring steam with pipes.</td></tr>
+<tr><td>No sunlight</td><td>It is night, or something is above the solar panels. Glass is fine.</td></tr>
+<tr><td>Only one can work here</td><td>Two resonance generators are in the same group of connected blocks. Take one away, or leave a gap.</td></tr>
+<tr><td>Nothing grows here</td><td>A growth accelerator has to touch a seed block or a plant that isn’t full-grown.</td></tr>
+<tr><td>All mined</td><td>The laser drill has reached the bottom. Move it, or choose a larger area with the map button.</td></tr>
 <tr><td>Not a full boiler yet</td><td>It has to be a solid box, 3 by 3 and 2 to 5 tall. Check the middle for a hole, and the outside for an extra casing.</td></tr>
 <tr><td>Needs lit fireboxes</td><td>Put fuel in the fireboxes, and check that they are right under the casings.</td></tr>
 <tr><td>Needs water</td><td>Use a water bucket on the boiler, or a pump.</td></tr>
@@ -246,12 +265,11 @@ const GUIDES = [
 {id: 'coming-next', n: 'What is still to come', i: 'nexite_pearl', line: 'Planned, and not in the game yet.', body: `
 <p class="lead">This wiki only describes what is in version ${WIKI.version}. These parts are planned and may still change.</p>
 <ul>
-<li><b>Crystals:</b> the growth accelerator and the meteor compass.</li>
 <li><b>Network and storage:</b> cables, the Nexus core, drives, storage cells and terminals.</li>
 <li><b>Moving items:</b> importers, exporters, and machines that craft by themselves.</li>
 <li><b>The far end:</b> wormholes, quantum gates, the pocket realm, the Quantum Ring and the Starforge.</li>
 </ul>
-<p>Some things you can make already are waiting for these: [[rubber]], [[sender_core]], [[receiver_core]], [[memory_chip]], [[quantum_chip]] and [[linked_singularity]].</p>
+<p>Some things you can make already are waiting for these: [[rubber]], [[sender_core]], [[receiver_core]], [[memory_chip]] and [[linked_singularity]].</p>
 <p><a href="https://claude.ai/artifact/VhW2TkhuCQerycfwXrQ6NS">Open the technology plan</a> to see all of it, with a tick next to everything that is done.</p>`},
 ];
 
@@ -266,13 +284,17 @@ const CHAINS = [
 ].map(([n, line, ...rest]) => [n, line, rest.map(x => Array.isArray(x) ? x.map(mc) : x && mc(x))]);
 function mc(x) { return x.endsWith('>mc') ? 'mc-' + x.slice(0, -3) : x; }
 
-const POWER = [['steam_turbine', 120, 1], ['fuel_generator', 40, 1], ['charger', 50], ['matter_compactor', 40], ['electric_furnace', 40], ['alloy_smelter', 30], ['etcher', 30], ['crusher', 20], ['plate_press', 20], ['pump', 5]];
+const POWER = [['steam_turbine', 120, 1], ['fuel_generator', 40, 1], ['resonance_generator', 10, 1], ['solar_panel', 8, 1], ['laser_drill', 100], ['charger', 50], ['matter_compactor', 40], ['electric_furnace', 40], ['alloy_smelter', 30], ['etcher', 30], ['crusher', 20], ['plate_press', 20], ['growth_accelerator', 10], ['pump', 5]];
 
 const MATRIX = [
   [['fuel_generator'], 'Gives', 'Fuel in, empty buckets out', 0, 'With the button', 'How much fuel is inside'],
   [['steam_turbine'], 'Gives', 0, 'Steam in', 'With the button', 0],
+  [['solar_panel'], 'Gives', 0, 0, 0, 0],
+  [['resonance_generator'], 'Gives', 0, 0, 'With the button', 0],
   [['small_battery', 'large_battery'], 'Stores', 0, 0, 'With the button', 'How much power is inside'],
   [['crusher', 'plate_press', 'alloy_smelter', 'electric_furnace', 'charger', 'etcher', 'matter_compactor'], 'Uses', 'In from any side, finished items out', 0, 'With the button', 'How many items are inside'],
+  [['growth_accelerator'], 'Uses', 0, 0, 'With the button', 0],
+  [['laser_drill'], 'Uses', 'Mined items out', 0, 'With the button', 'How many items are inside'],
   [['firebox'], 0, 'Fuel in, empty buckets out', 0, 0, 'How much fuel is inside'],
   [['boiler_casing'], 0, 0, 'Water in, steam out', 0, 0],
   [['pump'], 'Uses', 0, 'In at the back, out at the front', 'Stops it', 0],

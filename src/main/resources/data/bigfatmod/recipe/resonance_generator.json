@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "NPN",
+    " H ",
+    "N N"
+  ],
+  "key": {
+    "N": "bigfatmod:nexite_crystal",
+    "P": "bigfatmod:nexite_pearl",
+    "H": "bigfatmod:machine_hull"
+  },
+  "result": {
+    "id": "bigfatmod:resonance_generator"
+  }
+}

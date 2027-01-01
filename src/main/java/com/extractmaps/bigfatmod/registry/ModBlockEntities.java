@@ -10,6 +10,10 @@ import com.extractmaps.bigfatmod.tech.TapperBlockEntity;
 import com.extractmaps.bigfatmod.machine.BatteryBlockEntity;
 import com.extractmaps.bigfatmod.machine.CompactorBlockEntity;
 import com.extractmaps.bigfatmod.machine.FuelGeneratorBlockEntity;
+import com.extractmaps.bigfatmod.machine.SolarPanelBlockEntity;
+import com.extractmaps.bigfatmod.machine.ResonanceGeneratorBlockEntity;
+import com.extractmaps.bigfatmod.machine.AcceleratorBlockEntity;
+import com.extractmaps.bigfatmod.machine.LaserDrillBlockEntity;
 import com.extractmaps.bigfatmod.machine.MachineBlockEntity;
 import com.extractmaps.bigfatmod.machine.SteamTurbineBlockEntity;
 import java.util.Set;
@@ -30,6 +34,12 @@ public final class ModBlockEntities {
 		"machine", MachineBlockEntity::new, ModBlocks.CRUSHER, ModBlocks.PLATE_PRESS, ModBlocks.ALLOY_SMELTER, ModBlocks.ELECTRIC_FURNACE, ModBlocks.CHARGER, ModBlocks.ETCHER
 	);
 	public static final BlockEntityType<CompactorBlockEntity> MATTER_COMPACTOR = register("matter_compactor", CompactorBlockEntity::new, ModBlocks.MATTER_COMPACTOR);
+	public static final BlockEntityType<SolarPanelBlockEntity> SOLAR_PANEL = register("solar_panel", SolarPanelBlockEntity::new, ModBlocks.SOLAR_PANEL);
+	public static final BlockEntityType<ResonanceGeneratorBlockEntity> RESONANCE_GENERATOR = register(
+		"resonance_generator", ResonanceGeneratorBlockEntity::new, ModBlocks.RESONANCE_GENERATOR
+	);
+	public static final BlockEntityType<AcceleratorBlockEntity> GROWTH_ACCELERATOR = register("growth_accelerator", AcceleratorBlockEntity::new, ModBlocks.GROWTH_ACCELERATOR);
+	public static final BlockEntityType<LaserDrillBlockEntity> LASER_DRILL = register("laser_drill", LaserDrillBlockEntity::new, ModBlocks.LASER_DRILL);
 	public static final BlockEntityType<TapperBlockEntity> TAPPER = register("tapper", TapperBlockEntity::new, ModBlocks.TAPPER);
 	public static final BlockEntityType<FireboxBlockEntity> FIREBOX = register("firebox", FireboxBlockEntity::new, ModBlocks.FIREBOX);
 	public static final BlockEntityType<BoilerCasingBlockEntity> BOILER_CASING = register("boiler_casing", BoilerCasingBlockEntity::new, ModBlocks.BOILER_CASING);

@@ -1,0 +1,36 @@
+{
+  "parent": "bigfatmod:power/machine_hull",
+  "criteria": {
+    "laser_drill": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:laser_drill"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:laser_drill"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.power.laser_drill.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.power.laser_drill.description",
+      "extra": [
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.bigfatmod.power.laser_drill.tip",
+          "color": "gold"
+        }
+      ]
+    },
+    "frame": "goal"
+  }
+}

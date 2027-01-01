@@ -1,0 +1,35 @@
+{
+  "parent": "bigfatmod:crystals/root",
+  "criteria": {
+    "meteor_compass": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:meteor_compass"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:meteor_compass"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.crystals.meteor_compass.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.crystals.meteor_compass.description",
+      "extra": [
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.bigfatmod.crystals.meteor_compass.tip",
+          "color": "gold"
+        }
+      ]
+    }
+  }
+}

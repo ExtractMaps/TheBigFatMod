@@ -1,0 +1,35 @@
+{
+  "parent": "bigfatmod:power/machine_hull",
+  "criteria": {
+    "resonance_generator": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:resonance_generator"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:resonance_generator"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.power.resonance_generator.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.power.resonance_generator.description",
+      "extra": [
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.bigfatmod.power.resonance_generator.tip",
+          "color": "gold"
+        }
+      ]
+    }
+  }
+}

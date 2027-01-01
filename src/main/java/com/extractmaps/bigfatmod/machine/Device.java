@@ -34,7 +34,12 @@ public enum Device {
 	ELECTRIC_FURNACE(PowerHolder.Role.USES, 4, 1, true, 8_000, 10),
 	CHARGER(PowerHolder.Role.USES, 1, 2, true, 20_000, 50),
 	ETCHER(PowerHolder.Role.USES, 1, 3, true, 8_000, 30),
-	MATTER_COMPACTOR(PowerHolder.Role.USES, 1, 1, true, 8_000, 40);
+	MATTER_COMPACTOR(PowerHolder.Role.USES, 1, 1, true, 8_000, 40),
+	SOLAR_PANEL(PowerHolder.Role.MAKES, 0, 0, false, 4_000, 8),
+	RESONANCE_GENERATOR(PowerHolder.Role.MAKES, 0, 0, false, 20_000, 10),
+	GROWTH_ACCELERATOR(PowerHolder.Role.USES, 0, 0, false, 4_000, 10),
+	/** Has no input, and nine slots for what it mines. */
+	LASER_DRILL(PowerHolder.Role.USES, 9, 0, true, 40_000, 100);
 
 	private final PowerHolder.Role role;
 	private final int lanes;
@@ -78,6 +83,11 @@ public enum Device {
 
 	public long capacity() {
 		return this.capacity;
+	}
+
+	/** Panels work as one group, and nothing tells which of them a signal would have to reach. */
+	public boolean hasMode() {
+		return this != SOLAR_PANEL;
 	}
 
 	/** NV a tick: what a generator makes, what each lane of a machine uses, or the most that goes into and out of a battery. */
@@ -135,6 +145,10 @@ public enum Device {
 			case CHARGER -> ModBlocks.CHARGER;
 			case ETCHER -> ModBlocks.ETCHER;
 			case MATTER_COMPACTOR -> ModBlocks.MATTER_COMPACTOR;
+			case SOLAR_PANEL -> ModBlocks.SOLAR_PANEL;
+			case RESONANCE_GENERATOR -> ModBlocks.RESONANCE_GENERATOR;
+			case GROWTH_ACCELERATOR -> ModBlocks.GROWTH_ACCELERATOR;
+			case LASER_DRILL -> ModBlocks.LASER_DRILL;
 		};
 	}
 
@@ -149,6 +163,10 @@ public enum Device {
 			case SMALL_BATTERY, LARGE_BATTERY, CREATIVE_BATTERY -> ModBlockEntities.BATTERY;
 			case CRUSHER, PLATE_PRESS, ALLOY_SMELTER, ELECTRIC_FURNACE, CHARGER, ETCHER -> ModBlockEntities.MACHINE;
 			case MATTER_COMPACTOR -> ModBlockEntities.MATTER_COMPACTOR;
+			case SOLAR_PANEL -> ModBlockEntities.SOLAR_PANEL;
+			case RESONANCE_GENERATOR -> ModBlockEntities.RESONANCE_GENERATOR;
+			case GROWTH_ACCELERATOR -> ModBlockEntities.GROWTH_ACCELERATOR;
+			case LASER_DRILL -> ModBlockEntities.LASER_DRILL;
 		};
 	}
 }

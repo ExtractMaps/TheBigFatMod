@@ -21,6 +21,16 @@ add('Power', 'steam_turbine', 'Turns steam into power, three times as much as a 
      'Each lit firebox under the boiler makes enough steam for one turbine.'],
     [('Makes', '120 NV/t at full speed'), ('Uses', '20 mB of steam a tick'), ('Holds', '20,000 NV and 4 buckets of steam'), ('Enough for', 'Six crushers')],
     ['small-boiler'], ['steam', 'power'])
+add('Power', 'solar_panel', 'Makes power from sunlight, for nothing.',
+    ['One recipe gives 4 panels. Put them side by side and they join into one array of up to 256, with one screen for all of them.',
+     'Each panel needs open sky above it. It makes the most at noon, less in the morning, evening and rain, and nothing at night. So give an array a battery.'],
+    [('Makes', '8 NV/t in full sun'), ('Holds', '4,000 NV a panel'), ('Five panels', 'As much as one fuel generator at noon')],
+    ['solar-field'], ['power'])
+add('Power', 'resonance_generator', 'Makes a little power forever, from nothing.',
+    ['It needs no fuel, no water and no sun. Only one works in every group of connected blocks, so building more of them in one base doesn’t help.',
+     'It is just enough for a growth accelerator, or to keep a pump going.'],
+    [('Makes', '10 NV/t'), ('Holds', '20,000 NV'), ('In one group', 'Only one works')],
+    [], ['power'])
 add('Power', 'small_battery', 'Stores power for later. Stack them to make one tall battery.',
     ['Batteries fill with what the machines leave over, and give it back when generators can’t keep up. The bars on the side show how full it is.',
      'Batteries of the same kind on top of each other join up, fill from the bottom and share one screen. They keep their power when you break and move them.',
@@ -65,6 +75,18 @@ add('Machines', 'matter_compactor', 'Squeezes 256 items of anything into dense m
      'If you put in dense matter, it makes a singularity instead. It counts the two apart, so switching never loses what was already squeezed.'],
     [('Uses', '40 NV/t'), ('Speed', '4 items a tick'), ('One dense matter', '256 items and 2,560 NV'), ('One singularity', '64 dense matter')],
     [], ['dense-matter-guide'])
+add('Machines', 'growth_accelerator', 'Makes crystals and plants beside it grow about 8 times as fast.',
+    ['It helps every seed block and plant that touches one of its six sides. Put several against the same seed block to make it faster still.',
+     'It works on crops, saplings, sugar cane, cactus, bamboo, nether wart, cocoa, berries and kelp too. It rests when nothing beside it can grow.',
+     'Seed blocks also wear down sooner, because they do the same work in less time. A perfect seed block never does.'],
+    [('Uses', '10 NV/t'), ('Speed', 'About 8 times with one'), ('Holds', '4,000 NV')],
+    ['fast-crystals'], ['crystals'])
+add('Machines', 'laser_drill', 'Mines all the ore below it, down to the bottom of the world.',
+    ['Put it on the ground above the place you want to mine. It starts right under itself and works down one layer at a time. You get the same as a netherite pickaxe without enchantments.',
+     'At first it takes only ores and puts plain rock in their place, so the ground stays safe to walk on. The button with the block switches to everything, which leaves a pit. It never touches chests, machines, fluids or bedrock.',
+     'The button with the map makes the area larger. Put a chest against it and turn on the chest button, or put a hopper underneath, so that it never fills up.'],
+    [('Uses', '100 NV/t'), ('Area', '9 by 9, 17 by 17 or 33 by 33'), ('Speed', 'Up to 5 blocks a second'), ('Power for one block', '400 NV'), ('Holds', '40,000 NV and 9 stacks')],
+    ['drill-site'], ['finding-things', 'power'])
 
 add('Steam and fluids', 'firebox', 'Burns fuel under a boiler.',
     ['It has to be directly under a boiler casing of a finished boiler. Fuel burns twice as long as in a furnace, and it only lights new fuel while the boiler needs heat.',
@@ -96,7 +118,7 @@ add('Frames and hull', 'basic_frame', 'The start of every early machine. It also
 add('Frames and hull', 'hull_plating', 'White plating from novium and steel. It carries power.',
     ['One novium ingot makes 4. Wrecks are built from it, so you can also just mine it there.'], [('Carries power', 'Yes')], [], ['power'])
 add('Frames and hull', 'machine_hull', 'The start of every later machine.',
-    ['The electric furnace, etcher, matter compactor and large battery all need one. It carries power too.'], [('Carries power', 'Yes')], [], ['getting-started'])
+    ['The electric furnace, etcher, matter compactor, large battery, solar panels, resonance generator and laser drill all need one. It carries power too.'], [('Carries power', 'Yes')], [], ['getting-started'])
 add('Frames and hull', 'steel_block', 'Nine steel ingots. The etcher turns it into templates.', ['Mine it with a stone pickaxe or better.'], [('Carries power', 'No')], [], ['chips'])
 
 for name, line, facts in (
@@ -126,7 +148,7 @@ for kind, use, material in (('signal', 'everyday devices', 'gold plates'), ('mem
     add('Chips and cores', kind + '_chip', f'The chip for {use}.',
         {'signal': ['You need it for sender and receiver cores now. Terminals, drives and most other network devices will need it too.'],
          'memory': ['Nothing uses it yet. It is for the storage that comes with the network.'],
-         'quantum': ['Nothing uses it yet. It is for the core, wormholes and the pocket realm.']}[kind], [], ['chip-line'] if kind == 'signal' else [], ['chips'])
+         'quantum': ['You need 2 for a laser drill. Later it is also for the core, wormholes and the pocket realm.']}[kind], [], ['chip-line'] if kind == 'signal' else [], ['chips'])
 add('Templates and circuits', 'wafer_template', 'Cuts silicon into wafers. It is never used up.', ['You need this one first, because every chip starts with a wafer.'], [], [], ['chips'])
 add('Chips and cores', 'silicon', 'Smelted from novium dust or nether quartz dust.', ['Quartz is the easy way if you have been to the Nether.'], [], [], ['chips'])
 add('Chips and cores', 'silicon_wafer', 'The base of every chip.', ['One silicon makes one wafer, and every chip takes one.'], [], ['chip-line'], ['chips'])
@@ -138,6 +160,11 @@ add('Dense matter', 'singularity', 'Everything you threw away, in one point.', [
 add('Dense matter', 'linked_singularity', 'Comes as a pair, and only those two belong together.',
     ['Each pair has its own number, which you can see when you point at it. Nothing uses them yet. They will join quantum gates and power the Quantum Ring.'], [('Costs', '32,768 items for a pair')], [], ['dense-matter-guide'])
 
+add('Found in the world', 'meteor_compass', 'Points to the nearest meteorite.',
+    ['Use it to see how far away the meteorite is. When you have emptied a crater, sneak and use it, and it points to the next one.',
+     'Sometimes the needle jumps to another place when you get close. Then there was no room for a meteorite at the first one.',
+     'It only works in the Overworld, and finds nothing when our world generation mod is installed.'],
+    [('Works in', 'The Overworld'), ('Looks', 'About 1,000 blocks around you')], [], ['finding-things'])
 add('Found in the world', 'tin_ore', 'Found underground in the Overworld.', ['Mine it with a stone pickaxe or better. It gives raw tin, and more with fortune.'], [('Height', '-20 to 80, most around 30'), ('Tool', 'Stone pickaxe')], [], ['finding-things'])
 add('Found in the world', 'deepslate_tin_ore', 'Tin ore in deepslate.', ['It gives the same as normal tin ore.'], [('Height', '-20 to about 8'), ('Tool', 'Stone pickaxe')], [], ['finding-things'])
 add('Found in the world', 'novium_ore', 'Glows inside meteorites.', ['Most of it is near the middle. It gives raw novium, and more with fortune.'], [('Found in', 'Meteorites'), ('Tool', 'Iron pickaxe')], [], ['finding-things'])
@@ -162,7 +189,7 @@ add('Dusts', 'novium_dust', 'Smelt it into silicon.', ['You also get some when y
 add('Dusts', 'nexite_dust', 'For cores and nexite pearls.', [], [], [], ['chips'])
 add('Parts', 'grinding_wheel', 'The part that makes a crusher.', [], [], [], ['getting-started'])
 add('Parts', 'heating_coil', 'The hot part of the fuel generator and alloy smelter.', [], [], [], ['getting-started'])
-add('Parts', 'motor', 'For everything that moves.', ['You need one for each pump and steam turbine.'], [], [], ['steam'])
+add('Parts', 'motor', 'For everything that moves.', ['You need one for each pump, steam turbine and laser drill.'], [], [], ['steam'])
 add('Sap and food', 'tapper', 'Collects sap from spruce trees.',
     ['Hang it on a spruce log or spruce wood. Right-click it to take the sap, or put a hopper underneath.'], [('Speed', 'One sap every 30 seconds'), ('Holds', '16')], ['sap-tap'], ['getting-started'])
 add('Sap and food', 'sap', 'Drips into a tapper. Smelt it into rubber.', [], [], ['sap-tap'], [])
@@ -201,4 +228,5 @@ FOUND = {
     'creative_battery': 'In the creative inventory',
 }
 SCREENS = {'fuel_generator': 'generator', 'crusher': 'crusher', 'alloy_smelter': 'smelter', 'electric_furnace': 'furnace', 'steam_turbine': 'turbine', 'large_battery': 'battery', 'small_battery': None,
-           'boiler_casing': 'boiler', 'firebox': 'firebox', 'charger': 'charger', 'matter_compactor': 'compactor', 'etcher': 'etcher'}
+           'boiler_casing': 'boiler', 'firebox': 'firebox', 'charger': 'charger', 'matter_compactor': 'compactor', 'etcher': 'etcher',
+           'solar_panel': 'solar', 'resonance_generator': 'resonance', 'growth_accelerator': 'accelerator', 'laser_drill': 'drill'}

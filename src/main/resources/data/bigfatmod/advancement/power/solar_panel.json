@@ -1,0 +1,35 @@
+{
+  "parent": "bigfatmod:power/machine_hull",
+  "criteria": {
+    "solar_panel": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:solar_panel"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:solar_panel"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.power.solar_panel.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.power.solar_panel.description",
+      "extra": [
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.bigfatmod.power.solar_panel.tip",
+          "color": "gold"
+        }
+      ]
+    }
+  }
+}

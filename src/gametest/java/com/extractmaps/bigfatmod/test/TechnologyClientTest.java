@@ -9,6 +9,7 @@ import com.extractmaps.bigfatmod.machine.RedstoneMode;
 import com.extractmaps.bigfatmod.registry.ModBlocks;
 import com.extractmaps.bigfatmod.registry.ModItems;
 import com.mojang.blaze3d.platform.InputConstants;
+import com.extractmaps.bigfatmod.gen.MeteorCompassItem;
 import com.extractmaps.bigfatmod.gen.SpreadPlacement;
 import java.util.List;
 import java.util.Locale;
@@ -38,6 +39,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.material.Fluids;
 
 /** Builds a small power plant in a real game, uses its screens like a player, and takes pictures to look at. */
@@ -56,10 +58,16 @@ public class TechnologyClientTest implements FabricClientGameTest {
 				this.server.runCommand("gamemode spectator @a");
 				this.server.runCommand("time set noon");
 				this.origin = this.server.computeOnServer(s -> s.getPlayerList().getPlayers().getFirst().blockPosition()).offset(0, 0, 10);
+				if ("new".equals(part)) {
+					this.showNewest();
+					return;
+				}
+
 				if ("wiki".equals(part)) {
 					this.buildPlant();
 					this.showScreens();
 					this.showCrystalScreens();
+					this.showNewest();
 					return;
 				}
 
@@ -220,6 +228,41 @@ public class TechnologyClientTest implements FabricClientGameTest {
 		this.fill("4 1 -12", 0, "cobblestone 64");
 		this.screen("4 1 -12", "screen_compactor", DeviceScreen.class);
 		this.screen("2 1 -12", "screen_etcher", DeviceScreen.class);
+	}
+
+	/** Solar panels, a laser drill at work, an accelerator between crops, and the compass in the hand. */
+	private void showNewest() {
+		for (int x = -1; x <= 1; x++) {
+			for (int z = -12; z <= -10; z++) {
+				this.set("%d 0 %d".formatted(x - 6, z), "bigfatmod:solar_panel");
+			}
+		}
+
+		this.set("-4 0 -12", "bigfatmod:resonance_generator[facing=north]");
+		this.set("-3 0 -12", "bigfatmod:small_battery");
+		this.set("-2 0 -12", "bigfatmod:growth_accelerator[facing=north]");
+		this.set("-1 -1 -12", "farmland[moisture=7]");
+		this.set("-1 0 -12", "wheat[age=3]");
+		this.set("-2 1 -12", "bigfatmod:fine_seed_block");
+		this.set("8 1 -12", "bigfatmod:laser_drill[facing=north]");
+		this.set("8 2 -12", "bigfatmod:creative_battery");
+		for (String ore : List.of("6 -1 -13 diamond_ore", "9 -1 -11 gold_ore", "8 -2 -12 iron_ore", "10 -2 -10 redstone_ore", "7 -2 -9 bigfatmod:tin_ore")) {
+			this.set(ore.substring(0, ore.lastIndexOf(' ')), ore.substring(ore.lastIndexOf(' ') + 1));
+		}
+
+		this.context.waitTicks(30);
+		this.server.runCommand("gamemode creative @a");
+		this.server.runCommand("item replace entity @a weapon.mainhand with bigfatmod:meteor_compass");
+		this.look(-3.5, 2.6, -17, 10, 28);
+		this.context.waitTicks(40);
+		this.context.getInput().pressKey(options -> options.keyUse);
+		this.context.waitTicks(3);
+		this.context.runOnClient(client -> client.gui.toastManager().clear());
+		this.context.takeScreenshot("new_blocks");
+		this.screen("-6 0 -12", "screen_solar", DeviceScreen.class);
+		this.screen("-4 0 -12", "screen_resonance", DeviceScreen.class);
+		this.screen("-2 0 -12", "screen_accelerator", DeviceScreen.class);
+		this.screen("8 1 -12", "screen_drill", DeviceScreen.class);
 	}
 
 	private void showScreens() {
@@ -471,7 +514,34 @@ public class TechnologyClientTest implements FabricClientGameTest {
 		});
 		System.out.println("zzz " + tries[1] + " of " + tries[0] + " squares have a meteorite, one at " + found);
 		check(found != null, "no meteorite was generated");
+		this.followCompass();
 		this.visit(found.above(17).north(11), 0, 58, "meteorite");
+	}
+
+	/** Goes where the needle points, as often as it changes its mind. */
+	private void followCompass() {
+		String way = this.server.computeOnServer(s -> {
+			ServerLevel level = s.overworld();
+			ItemStack compass = new ItemStack(ModItems.METEOR_COMPASS);
+			BlockPos here = s.getPlayerList().getPlayers().getFirst().blockPosition();
+			for (int visits = 1; visits <= 12; visits++) {
+				MeteorCompassItem.update(compass, level, here);
+				BlockPos target = MeteorCompassItem.target(compass);
+				if (target == null) {
+					return null;
+				} else if (target.equals(here)) {
+					return findSeed(level, ChunkPos.containing(here)) == null ? null : visits - 1 + " visits to " + here;
+				}
+
+				ChunkPos chunk = ChunkPos.containing(target);
+				level.getChunk(chunk.x(), chunk.z());
+				here = target;
+			}
+
+			return null;
+		});
+		System.out.println("zzz the compass needed " + way);
+		check(way != null, "the compass led to no meteorite");
 	}
 
 	private static BlockPos findSeed(ServerLevel level, ChunkPos chunk) {

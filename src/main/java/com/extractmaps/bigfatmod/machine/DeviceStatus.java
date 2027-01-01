@@ -10,9 +10,15 @@ public enum DeviceStatus {
 	OFF,
 	NO_FUEL,
 	NO_STEAM,
-	POWER_FULL;
+	POWER_FULL,
+	/** It is night, or something is in the way of the sun. */
+	NO_SUN,
+	/** Another resonance generator is already part of the group. */
+	NOT_ALONE,
+	/** Everything in the area is mined. */
+	DONE;
 
 	public boolean isProblem() {
-		return this == NO_POWER || this == OUTPUT_FULL || this == NO_FUEL || this == NO_STEAM;
+		return this == NO_POWER || this == OUTPUT_FULL || this == NO_FUEL || this == NO_STEAM || this == NOT_ALONE;
 	}
 }

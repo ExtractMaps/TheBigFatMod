@@ -24,6 +24,7 @@ public final class PowerReach {
 	private final BlockPos from;
 	private final List<BlockPos> users = new ArrayList<>();
 	private final List<BlockPos> stores = new ArrayList<>();
+	private final List<BlockPos> makers = new ArrayList<>();
 	private long nextSearch = Long.MIN_VALUE;
 
 	public PowerReach(BlockPos from) {
@@ -36,18 +37,27 @@ public final class PowerReach {
 	 * @return how much went out
 	 */
 	public long give(ServerLevel level, long amount, boolean fillBatteries) {
-		long now = level.getGameTime();
-		if (now >= this.nextSearch || now < this.nextSearch - SEARCH_INTERVAL) {
-			this.nextSearch = now + SEARCH_INTERVAL;
-			this.search(level);
-		}
-
+		this.refresh(level);
 		long left = amount - share(level, this.users, amount);
 		if (fillBatteries) {
 			left -= share(level, this.stores, left);
 		}
 
 		return amount - left;
+	}
+
+	/** The other generators in the group. */
+	public List<BlockPos> makers(ServerLevel level) {
+		this.refresh(level);
+		return this.makers;
+	}
+
+	private void refresh(ServerLevel level) {
+		long now = level.getGameTime();
+		if (now >= this.nextSearch || now < this.nextSearch - SEARCH_INTERVAL) {
+			this.nextSearch = now + SEARCH_INTERVAL;
+			this.search(level);
+		}
 	}
 
 	private static long share(ServerLevel level, List<BlockPos> places, long amount) {
@@ -67,6 +77,7 @@ public final class PowerReach {
 	private void search(ServerLevel level) {
 		this.users.clear();
 		this.stores.clear();
+		this.makers.clear();
 		Set<BlockPos> seen = new HashSet<>(Set.of(this.from));
 		ArrayDeque<BlockPos> open = new ArrayDeque<>(seen);
 		while (!open.isEmpty()) {
@@ -82,8 +93,7 @@ public final class PowerReach {
 					switch (holder.role()) {
 						case USES -> this.users.add(next);
 						case STORES -> this.stores.add(next);
-						case MAKES -> {
-						}
+						case MAKES -> this.makers.add(next);
 					}
 				} else if (!state.is(CONDUCTS)) {
 					continue;

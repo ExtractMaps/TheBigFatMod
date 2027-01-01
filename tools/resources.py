@@ -275,7 +275,7 @@ def device(name):
 
 
 def devices():
-    for name in "fuel_generator steam_turbine crusher plate_press alloy_smelter electric_furnace charger etcher matter_compactor".split():
+    for name in "fuel_generator steam_turbine crusher plate_press alloy_smelter electric_furnace charger etcher matter_compactor resonance_generator growth_accelerator laser_drill".split():
         device(name)
     shaped("fuel_generator", ["C", "F"], {"C": M + "heating_coil", "F": FRAME}, FRAME)
     shaped("steam_turbine", ["PMP", "BFB", "BBB"], {"P": PIPE, "M": MOTOR, "B": "#c:plates/bronze", "F": FRAME}, MOTOR)
@@ -286,6 +286,14 @@ def devices():
     shaped("etcher", ["PCP", " H "], {"C": M + "novium_crystal", "H": HULL, "P": "minecraft:sticky_piston"}, HULL)
     shaped("matter_compactor", ["P", "H", "N"], {"P": "minecraft:piston", "H": HULL, "N": M + "nexite_crystal"}, HULL)
     shaped("electric_furnace", [" U ", "UHU", " U "], {"U": "minecraft:furnace", "H": HULL}, HULL)
+
+    shaped("resonance_generator", ["NPN", " H ", "N N"], {"N": M + "nexite_crystal", "P": M + "nexite_pearl", "H": HULL}, M + "nexite_pearl")
+    shaped("growth_accelerator", ["INI", "GPG", "INI"], {"I": IRON, "N": M + "nexite_crystal", "G": "minecraft:glass", "P": "#c:plates/copper"}, M + "nexite_crystal")
+    shaped("laser_drill", ["QMQ", " H ", " D "], {"Q": M + "quantum_chip", "M": MOTOR, "H": HULL, "D": "minecraft:diamond_block"}, M + "quantum_chip")
+    tag("block/accelerated", *[f"{M}{wear}_seed_block" for wear in ("perfect", "fine", "worn")], "minecraft:budding_amethyst", "#minecraft:crops", "#minecraft:saplings",
+        "minecraft:sugar_cane", "minecraft:cactus", "minecraft:bamboo", "minecraft:nether_wart", "minecraft:cocoa", "minecraft:sweet_berry_bush", "minecraft:kelp", ns="bigfatmod")
+    solar_panel()
+    meteor_compass()
 
     parts = {(False, False): "single", (True, False): "bottom", (True, True): "middle", (False, True): "top"}
     for kind in ("small", "large", "creative"):
@@ -301,6 +309,34 @@ def devices():
         block_data(name, keeps=None if kind == "creative" else M + "power")
     shaped("small_battery", ["RPR", "PFP", "RPR"], {"R": REDSTONE, "P": "#c:plates/copper", "F": FRAME}, FRAME)
     shaped("large_battery", [" B ", "BHB", " B "], {"B": M + "small_battery", "H": HULL}, HULL)
+
+
+def solar_panel():
+    textures = {"side": "machine_side", "end": "machine_end", "cells": "solar_cells"}
+    cells = box((0, 0, 0), (16, 5, 16), "side", "end", cull=True)
+    cells["faces"]["up"]["texture"] = "#cells"
+    edges = {"north": box((0, 5, 0), (16, 6, 1), "side"), "east": box((15, 5, 0), (16, 6, 16), "side"), "south": box((0, 5, 15), (16, 6, 16), "side"), "west": box((0, 5, 0), (1, 6, 16), "side")}
+    model("solar_panel", textures, [cells])
+    for side, edge in edges.items():
+        model(f"solar_panel_{side}", textures, [edge])
+    model("solar_panel_item", textures, [cells, *edges.values()])
+    write(A / "blockstates/solar_panel.json", {"multipart": [
+        {"apply": variant("solar_panel")}, *[{"when": {side: "false"}, "apply": variant(f"solar_panel_{side}")} for side in edges],
+    ]})
+    item_from_block("solar_panel", "solar_panel_item")
+    block_data("solar_panel")
+    shaped("solar_panel", ["GGG", "WHW"], {"G": "minecraft:glass", "W": M + "silicon_wafer", "H": HULL}, M + "silicon_wafer", 4)
+
+
+def meteor_compass():
+    """Vanilla turns the needle, towards the place that is saved as its lodestone."""
+    for step in range(32):
+        write(A / f"models/item/meteor_compass_{step:02}.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"{M}item/meteor_compass_{step:02}"}})
+    # As in the vanilla compass, the first picture is half a turn on.
+    entries = [{"model": {"type": "minecraft:model", "model": f"{M}item/meteor_compass_{(k + 16) % 32:02}"}, "threshold": max(0.0, k - 0.5)} for k in range(33)]
+    write(A / "items/meteor_compass.json", {"model": {"type": "minecraft:range_dispatch", "property": "minecraft:compass", "target": "lodestone", "scale": 32.0, "entries": entries}})
+    LANG["item.bigfatmod.meteor_compass"] = "Meteor Compass"
+    shaped("meteor_compass", ["PRP", " C ", "P P"], {"P": "#c:plates/iron", "R": REDSTONE, "C": "minecraft:compass"}, "#c:plates/iron")
 
 
 def drops(name, *children):
@@ -596,6 +632,21 @@ TEXTS = {
     "gui.bigfatmod.status.no_steam": "Needs steam",
     "gui.bigfatmod.status.no_steam.hint": "Put it against a working boiler, or bring steam with fluid pipes",
     "gui.bigfatmod.status.power_full": "Full of power",
+    "gui.bigfatmod.status.no_sun": "No sunlight",
+    "gui.bigfatmod.status.not_alone": "Only one can work here",
+    "gui.bigfatmod.status.not_alone.hint": "Another resonance generator is connected to this one. Every group of connected blocks can have one that works",
+    "gui.bigfatmod.status.done": "All mined",
+    "gui.bigfatmod.solar.making": "%s panels: %s NV/t",
+    "gui.bigfatmod.solar.sunlight": "Sunlight: %s%%",
+    "gui.bigfatmod.accelerator.helping": "Helping: %s",
+    "gui.bigfatmod.accelerator.idle": "Nothing grows here",
+    "gui.bigfatmod.drill.height": "At height %s",
+    "gui.bigfatmod.drill.layer": "This layer: %s%%",
+    "gui.bigfatmod.drill.area": "Mines %s by %s blocks. Click for the next size, which starts again from the top",
+    "gui.bigfatmod.drill.ores": "Takes only ores, and fills the holes with rock",
+    "gui.bigfatmod.drill.everything": "Takes everything, and leaves a pit",
+    "message.bigfatmod.compass.distance": "About %s blocks away. Sneak and use for another one",
+    "message.bigfatmod.compass.nothing": "It finds no meteorite here",
     "gui.bigfatmod.redstone.always": "Always works",
     "gui.bigfatmod.redstone.with_signal": "Works with a redstone signal",
     "gui.bigfatmod.redstone.without_signal": "Works without a redstone signal",
@@ -683,6 +734,9 @@ def progression():
     step("electric_furnace", "machine_hull", "Hot Stuff", "Craft a machine hull with 4 furnaces around it", "It smelts four stacks side by side, each twice as fast as a furnace")
     step("large_battery", "machine_hull", "Power Bank", "Craft a machine hull with 4 small batteries around it", "It holds as much as 20 small ones")
 
+    step("solar_panel", "machine_hull", "Here Comes the Sun", "Craft a machine hull with 3 glass and 2 silicon wafers", "You get 4. Panels side by side join up. Keep the sky above them clear")
+    step("resonance_generator", "machine_hull", "Good Vibrations", "Craft a machine hull with 4 nexite crystals and a nexite pearl", "It never needs anything, but only one works in every group of connected blocks")
+    step("laser_drill", "machine_hull", "Core Values", "Craft a machine hull with a motor, 2 quantum chips and a diamond block", "It takes only ores at first. Put a chest against it and turn on the chest button", frame="goal")
     step("matter_compactor", "machine_hull", "Waste Not", "Craft a machine hull between a piston and a nexite crystal", "Send it your spare cobblestone")
     step("dense_matter", "matter_compactor", "Heavy Stuff", "Make dense matter in a matter compactor", "Each one takes 256 items. Cobblestone works well")
     step("singularity", "dense_matter", "Point of No Return", "Compact 64 dense matter", "Leave it running overnight", frame="goal")
@@ -690,7 +744,8 @@ def progression():
 
     tab("crystals", "Crystals and Chips", "What fell from the sky, and what you can make of it", "charged_crystal")
     crystal = lambda *args, **more: step(*args, tab="crystals", **more)
-    crystal("raw_novium", "root", "Not of This World", "Mine novium ore in a meteorite", "Look for craters, about one every 250 blocks. Bring an iron pickaxe and a way back up")
+    crystal("meteor_compass", "root", "Follow the Needle", "Craft a compass with 4 iron plates and 1 redstone", "Use it to see how far it is. Sneak and use it to find another one")
+    crystal("raw_novium", "meteor_compass", "Not of This World", "Mine novium ore in a meteorite", "Follow your meteor compass to a crater. Bring an iron pickaxe and a way back up")
     crystal("seed_block", "raw_novium", "Good Seed", "Find a seed block inside a meteorite", "Pick up perfect ones with silk touch. They never wear out",
             any_of=["perfect_seed_block", "fine_seed_block", "worn_seed_block", "spent_seed_block"])
     crystal("novium_crystal", "seed_block", "Growing Pains", "Break a full-grown crystal on a seed block", "Wait until it is full-grown. Small ones only give dust")
@@ -698,6 +753,7 @@ def progression():
     crystal("charged_crystal", "charger", "Fully Charged", "Charge a novium crystal", "Charge a whole stack. Nexite takes a lot of them")
     crystal("good_as_new", "charged_crystal", "Good as New", "Drop a worn seed block and a charged crystal in water", "It mends one step each time, from spent to worn to fine", ["fine_seed_block"])
     crystal("nexite_crystal", "charged_crystal", "Just Add Water", "Drop a charged crystal, redstone and amethyst in water", "They only need to touch. One block of water is enough")
+    crystal("growth_accelerator", "nexite_crystal", "Growth Spurt", "Craft 4 iron, 2 nexite crystals, 2 glass and a copper plate", "Put it against the seed block. More of them grow crystals faster, and it works on crops too")
     crystal("nexite_pearl", "nexite_crystal", "Pearl of Wisdom", "Craft an ender pearl with 4 nexite dust and 4 nexite crystals", "Save these for the far end of the tree")
     crystal("strange_circuit", "root", "Space Junk", "Find a strange circuit in a crashed spacecraft", "Check the chest and the barrel. Wrecks also hold templates")
     crystal("etcher", "novium_crystal", "Etched in Memory", "Craft a machine hull with 2 sticky pistons and a novium crystal", "Templates are never used up, so leave them in the slot", frame="goal")
@@ -713,6 +769,7 @@ def progression():
 def categories():
     """For the tooltips of the quality of life part."""
     machines = ("fuel_generator steam_turbine small_battery large_battery creative_battery crusher plate_press alloy_smelter electric_furnace charger etcher matter_compactor "
+                "solar_panel resonance_generator growth_accelerator laser_drill "
                 "firebox boiler_casing fluid_pipe valve pump tank tapper").split()
     stuff = ("raw_tin tin_ingot bronze_ingot steel_ingot iron_plate copper_plate gold_plate bronze_plate steel_plate iron_dust copper_dust gold_dust tin_dust "
              "coal_dust flour dough sap rubber grinding_wheel heating_coil motor basic_frame machine_hull steel_block novium_dust nexite_dust quartz_dust novium_crystal charged_crystal nexite_crystal nexite_pearl silicon silicon_wafer "
@@ -721,6 +778,8 @@ def categories():
     tag("item/category/machine", *[M + m for m in machines], ns="bigfatmod")
     tag("item/category/material", *[M + m for m in stuff], ns="bigfatmod")
     rare = "nexite_crystal nexite_pearl quantum_template quantum_circuit quantum_chip perfect_seed_block dense_matter".split()
+    tag("item/category/tool", M + "meteor_compass", ns="bigfatmod")
+    tag("item/tier/uncommon", M + "meteor_compass", ns="bigfatmod")
     tag("item/tier/rare", *[M + m for m in rare], ns="bigfatmod")
     tag("item/tier/epic", M + "singularity", M + "linked_singularity", ns="bigfatmod")
     tag("item/tier/uncommon", *[M + m for m in machines], ns="bigfatmod")

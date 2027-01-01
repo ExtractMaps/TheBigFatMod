@@ -179,4 +179,19 @@ public class WikiTests {
 	public void sapTap(GameTestHelper helper) {
 		build(helper, "sap-tap");
 	}
+
+	@GameTest(maxTicks = 400)
+	public void solarField(GameTestHelper helper) {
+		build(helper, "solar-field");
+	}
+
+	@GameTest(maxTicks = 300)
+	public void fastCrystals(GameTestHelper helper) {
+		build(helper, "fast-crystals");
+	}
+
+	@GameTest(maxTicks = 500)
+	public void drillSite(GameTestHelper helper) {
+		build(helper, "drill-site");
+	}
 }

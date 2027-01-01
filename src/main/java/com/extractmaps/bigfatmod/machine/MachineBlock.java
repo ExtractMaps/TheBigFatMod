@@ -74,6 +74,8 @@ public class MachineBlock extends DeviceBlock {
 			case CHARGER -> SoundEvents.AMETHYST_BLOCK_RESONATE;
 			case ETCHER -> SoundEvents.UI_STONECUTTER_TAKE_RESULT;
 			case MATTER_COMPACTOR -> SoundEvents.PISTON_CONTRACT;
+			case RESONANCE_GENERATOR, GROWTH_ACCELERATOR -> SoundEvents.AMETHYST_BLOCK_CHIME;
+			case LASER_DRILL -> SoundEvents.BEACON_AMBIENT;
 			default -> SoundEvents.BLASTFURNACE_FIRE_CRACKLE;
 		};
 	}
@@ -92,7 +94,9 @@ public class MachineBlock extends DeviceBlock {
 			case CRUSHER -> ParticleTypes.WHITE_ASH;
 			case PLATE_PRESS -> ParticleTypes.CRIT;
 			case STEAM_TURBINE -> ParticleTypes.CLOUD;
-			case CHARGER, ETCHER -> ParticleTypes.ELECTRIC_SPARK;
+			case CHARGER, ETCHER, LASER_DRILL -> ParticleTypes.ELECTRIC_SPARK;
+			case RESONANCE_GENERATOR -> ParticleTypes.PORTAL;
+			case GROWTH_ACCELERATOR -> ParticleTypes.HAPPY_VILLAGER;
 			case MATTER_COMPACTOR -> ParticleTypes.PORTAL;
 			default -> ParticleTypes.SMOKE;
 		};

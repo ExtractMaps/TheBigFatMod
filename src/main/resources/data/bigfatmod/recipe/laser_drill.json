@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "QMQ",
+    " H ",
+    " D "
+  ],
+  "key": {
+    "Q": "bigfatmod:quantum_chip",
+    "M": "bigfatmod:motor",
+    "H": "bigfatmod:machine_hull",
+    "D": "minecraft:diamond_block"
+  },
+  "result": {
+    "id": "bigfatmod:laser_drill"
+  }
+}

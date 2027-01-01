@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "INI",
+    "GPG",
+    "INI"
+  ],
+  "key": {
+    "I": "#c:ingots/iron",
+    "N": "bigfatmod:nexite_crystal",
+    "G": "minecraft:glass",
+    "P": "#c:plates/copper"
+  },
+  "result": {
+    "id": "bigfatmod:growth_accelerator"
+  }
+}

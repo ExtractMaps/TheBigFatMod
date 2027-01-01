@@ -1,6 +1,7 @@
 package com.extractmaps.bigfatmod.registry;
 
 import com.extractmaps.bigfatmod.BigFatMod;
+import java.util.List;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -20,6 +21,13 @@ public final class ModComponents {
 		BuiltInRegistries.DATA_COMPONENT_TYPE,
 		BigFatMod.id("link"),
 		DataComponentType.<Long>builder().persistent(Codec.LONG).networkSynchronized(ByteBufCodecs.VAR_LONG).build()
+	);
+
+	/** Chunks that a meteor compass no longer points to. */
+	public static final DataComponentType<List<Long>> SKIPPED = Registry.register(
+		BuiltInRegistries.DATA_COMPONENT_TYPE,
+		BigFatMod.id("skipped_chunks"),
+		DataComponentType.<List<Long>>builder().persistent(Codec.LONG.listOf()).networkSynchronized(ByteBufCodecs.VAR_LONG.apply(ByteBufCodecs.list())).build()
 	);
 
 	private ModComponents() {

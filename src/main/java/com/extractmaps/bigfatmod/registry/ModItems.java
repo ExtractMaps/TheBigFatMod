@@ -2,6 +2,7 @@ package com.extractmaps.bigfatmod.registry;
 
 import com.extractmaps.bigfatmod.BigFatMod;
 import com.extractmaps.bigfatmod.crystal.LinkedSingularityItem;
+import com.extractmaps.bigfatmod.gen.MeteorCompassItem;
 import com.extractmaps.bigfatmod.machine.BatteryItem;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -22,6 +23,8 @@ public final class ModItems {
 
 	public static final Item FUEL_GENERATOR = block("fuel_generator", ModBlocks.FUEL_GENERATOR);
 	public static final Item STEAM_TURBINE = block("steam_turbine", ModBlocks.STEAM_TURBINE);
+	public static final Item SOLAR_PANEL = block("solar_panel", ModBlocks.SOLAR_PANEL);
+	public static final Item RESONANCE_GENERATOR = block("resonance_generator", ModBlocks.RESONANCE_GENERATOR);
 	public static final Item SMALL_BATTERY = register("small_battery", p -> new BatteryItem(ModBlocks.SMALL_BATTERY, p), new Item.Properties().useBlockDescriptionPrefix());
 	public static final Item LARGE_BATTERY = register("large_battery", p -> new BatteryItem(ModBlocks.LARGE_BATTERY, p), new Item.Properties().useBlockDescriptionPrefix());
 	public static final Item CREATIVE_BATTERY = register("creative_battery", p -> new BatteryItem(ModBlocks.CREATIVE_BATTERY, p), new Item.Properties().useBlockDescriptionPrefix());
@@ -33,6 +36,10 @@ public final class ModItems {
 	public static final Item CHARGER = block("charger", ModBlocks.CHARGER);
 	public static final Item ETCHER = block("etcher", ModBlocks.ETCHER);
 	public static final Item MATTER_COMPACTOR = block("matter_compactor", ModBlocks.MATTER_COMPACTOR);
+
+	public static final Item GROWTH_ACCELERATOR = block("growth_accelerator", ModBlocks.GROWTH_ACCELERATOR);
+	public static final Item LASER_DRILL = block("laser_drill", ModBlocks.LASER_DRILL);
+	public static final Item METEOR_COMPASS = register("meteor_compass", MeteorCompassItem::new, new Item.Properties().stacksTo(1));
 
 	public static final Item FIREBOX = block("firebox", ModBlocks.FIREBOX);
 	public static final Item BOILER_CASING = block("boiler_casing", ModBlocks.BOILER_CASING);

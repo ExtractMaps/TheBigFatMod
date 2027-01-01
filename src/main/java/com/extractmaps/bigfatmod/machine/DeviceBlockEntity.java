@@ -120,7 +120,7 @@ public abstract class DeviceBlockEntity extends BlockEntity implements WorldlyCo
 	}
 
 	boolean pressButton(int button) {
-		if (button == DeviceMenu.BUTTON_MODE) {
+		if (button == DeviceMenu.BUTTON_MODE && this.device.hasMode()) {
 			this.mode = this.mode.next();
 		} else if (button == DeviceMenu.BUTTON_EJECT && this.device.hasOutput()) {
 			this.eject = !this.eject;

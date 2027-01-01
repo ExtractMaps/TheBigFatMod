@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PRP",
+    " C ",
+    "P P"
+  ],
+  "key": {
+    "P": "#c:plates/iron",
+    "R": "minecraft:redstone",
+    "C": "minecraft:compass"
+  },
+  "result": {
+    "id": "bigfatmod:meteor_compass"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GGG",
+    "WHW"
+  ],
+  "key": {
+    "G": "minecraft:glass",
+    "W": "bigfatmod:silicon_wafer",
+    "H": "bigfatmod:machine_hull"
+  },
+  "result": {
+    "id": "bigfatmod:solar_panel",
+    "count": 4
+  }
+}

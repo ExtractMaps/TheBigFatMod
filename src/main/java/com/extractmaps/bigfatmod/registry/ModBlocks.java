@@ -11,6 +11,10 @@ import com.extractmaps.bigfatmod.machine.CompactorBlockEntity;
 import com.extractmaps.bigfatmod.machine.Device;
 import com.extractmaps.bigfatmod.machine.DeviceBlockEntity;
 import com.extractmaps.bigfatmod.machine.FuelGeneratorBlockEntity;
+import com.extractmaps.bigfatmod.machine.SolarPanelBlock;
+import com.extractmaps.bigfatmod.machine.ResonanceGeneratorBlockEntity;
+import com.extractmaps.bigfatmod.machine.AcceleratorBlockEntity;
+import com.extractmaps.bigfatmod.machine.LaserDrillBlockEntity;
 import com.extractmaps.bigfatmod.machine.MachineBlock;
 import com.extractmaps.bigfatmod.machine.MachineBlockEntity;
 import com.extractmaps.bigfatmod.machine.SteamTurbineBlockEntity;
@@ -61,6 +65,11 @@ public final class ModBlocks {
 	public static final Block CHARGER = machine("charger", Device.CHARGER, MachineBlockEntity::new);
 	public static final Block ETCHER = machine("etcher", Device.ETCHER, MachineBlockEntity::new);
 	public static final Block MATTER_COMPACTOR = machine("matter_compactor", Device.MATTER_COMPACTOR, CompactorBlockEntity::new);
+
+	public static final Block SOLAR_PANEL = register("solar_panel", SolarPanelBlock::new, steel().noOcclusion());
+	public static final Block RESONANCE_GENERATOR = machine("resonance_generator", Device.RESONANCE_GENERATOR, ResonanceGeneratorBlockEntity::new);
+	public static final Block GROWTH_ACCELERATOR = machine("growth_accelerator", Device.GROWTH_ACCELERATOR, AcceleratorBlockEntity::new);
+	public static final Block LASER_DRILL = machine("laser_drill", Device.LASER_DRILL, LaserDrillBlockEntity::new);
 
 	public static final Block SMALL_NOVIUM_BUD = crystal("small_novium_bud", 3.0F, 8.0F, 2, BlockSoundSets.SMALL_AMETHYST_BUD);
 	public static final Block MEDIUM_NOVIUM_BUD = crystal("medium_novium_bud", 4.0F, 10.0F, 4, BlockSoundSets.MEDIUM_AMETHYST_BUD);

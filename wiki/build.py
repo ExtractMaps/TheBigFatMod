@@ -145,12 +145,12 @@ atlas.save(SITE / 'img/blocks.png', optimize=True)
 if SHOTS:
     for shot in set(filter(None, content.SCREENS.values())):
         im = Image.open(next(SHOTS.glob(f'*_screen_{shot}.png'))).convert('RGB')
-        tall = shot == 'furnace'
+        tall = shot in ('furnace', 'drill')
         top = 56 if tall else 74
         # The world behind the window goes, and only the buttons beside it stay.
         out = Image.new('RGB', (398, 480 - 2 * top + 2), '#eceff3')
         out.paste(im.crop((250, top, 602, 482 - top)), (46, 0))
-        for k in range(3):
+        for k in range(4):
             y = top + 12 + k * 44
             button = im.crop((206, y, 246, y + 40))
             if min(button.getpixel((20, 2))) > 125:

@@ -1,5 +1,5 @@
 {
-  "parent": "bigfatmod:crystals/root",
+  "parent": "bigfatmod:crystals/meteor_compass",
   "criteria": {
     "raw_novium": {
       "trigger": "minecraft:inventory_changed",

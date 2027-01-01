@@ -32,12 +32,13 @@ public class DeviceMenu extends AbstractContainerMenu {
 		LANE_1,
 		LANE_2,
 		LANE_3,
-		/** Steam in a turbine, in millibuckets. */
+		/** Steam in a turbine, in millibuckets. For a laser drill, 1 if it takes everything. */
 		FLUID,
-		/** Counts up with each press of the button. An etcher uses it to pick a recipe. */
+		/** Counts up with each press of the button. An etcher uses it to pick a recipe, and a laser drill for its area. */
 		CHOICE,
-		/** What a matter compactor has squeezed, and how much it needs. */
+		/** What a matter compactor has squeezed, how many panels or helped blocks there are, or the height a drill is at. */
 		AMOUNT,
+		/** How much a matter compactor needs. */
 		NEEDED
 	}
 
@@ -45,10 +46,15 @@ public class DeviceMenu extends AbstractContainerMenu {
 	public static final int BUTTON_MODE = 0;
 	public static final int BUTTON_EJECT = 1;
 	public static final int BUTTON_CHOICE = 2;
+	/** Whether a laser drill takes only ores. */
+	public static final int BUTTON_WHAT = 3;
 	/** Can be divided evenly by any small number of recipes, so that none comes up twice in a row. */
 	static final int CHOICES = 60;
 	public static final int SLOT_Y = 44;
 	public static final int OUTPUT_X = 134;
+	/** The nine slots of a laser drill. */
+	static final int DRILL_X = 114;
+	static final int DRILL_Y = 20;
 	/** The electric furnace is taller, for its second row. */
 	public static final int TALL = 18;
 	/** The game sends 16 bits of each number, so every value is sent in two halves. */
@@ -84,8 +90,10 @@ public class DeviceMenu extends AbstractContainerMenu {
 
 		if (device.hasOutput()) {
 			for (int lane = 0; lane < device.lanes(); lane++) {
-				int x = device.lanes() == 1 ? OUTPUT_X : inputX(device, lane) + 46;
-				this.addSlot(new Slot(container, device.inputs() + lane, x, slotY(device, lane), Slot.Section.RESULT) {
+				boolean drill = device == Device.LASER_DRILL;
+				int x = drill ? DRILL_X + lane % 3 * 18 : device.lanes() == 1 ? OUTPUT_X : inputX(device, lane) + 46;
+				int y = drill ? DRILL_Y + lane / 3 * 18 : slotY(device, lane);
+				this.addSlot(new Slot(container, device.inputs() + lane, x, y, Slot.Section.RESULT) {
 					@Override
 					public boolean mayPlace(ItemStack stack) {
 						return false;

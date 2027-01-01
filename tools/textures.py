@@ -836,6 +836,83 @@ def compactor(frame, lit=True):
     return img
 
 
+def resonance(frame, lit=True):
+    """A nexite crystal that hums between two rings."""
+    c = RAMPS["nexite"]
+    img = plate(31)
+    draw = inset(img, 2, 2, 13, 13, 7)
+    for side in (-1, 1):
+        for ring in (3, 5):
+            bright = lit and (frame // 2 == (0 if ring == 3 else 1))
+            x = 7.5 + side * ring
+            draw.line((x, 7 - ring // 2, x, 8 + ring // 2), c[4 if bright else 1])
+    draw.polygon([(7, 4), (9, 7), (8, 11), (7, 11), (6, 7)], c[3 if lit else 1])
+    draw.line((7, 5, 7, 10), c[5 if lit else 2])
+    return img
+
+
+def accelerator(frame, lit=True):
+    """Arrows that climb."""
+    c = [tuple(bytes.fromhex(h)) + (255,) for h in "1d5a33 2f8a4a 58c46c a8f0ae".split()]
+    img = plate(32)
+    inset(img, 2, 2, 13, 13)
+    for k in range(3):
+        y = 11 - k * 3
+        color = c[3 if lit and k == frame % 3 else 2 if lit else 1]
+        for dx in range(4):
+            img.putpixel((7 - dx, y - 2 + dx if y - 2 + dx < 13 else 12), color)
+            img.putpixel((8 + dx, y - 2 + dx if y - 2 + dx < 13 else 12), color)
+    return img
+
+
+def drill(frame, lit=True):
+    """A lens that sends a beam down."""
+    img, copper = plate(33), RAMPS["copper"]
+    draw = inset(img, 2, 2, 13, 13, 7)
+    draw.rectangle((4, 3, 11, 5), STEEL[2])
+    draw.line((4, 3, 11, 3), STEEL[0])
+    draw.rectangle((6, 6, 9, 6), copper[3])
+    if lit:
+        draw.rectangle((7, 7, 8, 12), "#ff5a4a")
+        draw.point((7 + frame % 2, 7 + frame), "#ffd9d0")
+        draw.point((8 - frame % 2, 10 + frame % 3), "#ffd9d0")
+        for x in ((5, 10), (6, 9), (4, 11), (6, 10))[frame]:
+            draw.point((x, 12), GLOW[3])
+    return img
+
+
+def solar_cells():
+    """Runs on without a seam."""
+    c = [tuple(bytes.fromhex(h)) + (255,) for h in "16305f 1f4585 2c5fae 5b93dc".split()]
+    img = Image.new("RGBA", (16, 16), c[1])
+    draw = ImageDraw.Draw(img)
+    for x in (0, 8):
+        for y in (0, 8):
+            draw.rectangle((x, y, x + 7, y + 7), c[1], c[0])
+            draw.line((x + 1, y + 1, x + 6, y + 1), c[2])
+            draw.line((x + 1, y + 1, x + 1, y + 6), c[2])
+            draw.line((x + 3, y + 5, x + 5, y + 3), c[3])
+    return img
+
+
+def meteor_compass(step):
+    """The needle turns by a 32nd of a circle with each step, and points down at 0."""
+    img = blank()
+    draw = ImageDraw.Draw(img)
+    draw.ellipse((1, 1, 14, 14), STEEL[2], STEEL[5])
+    draw.arc((2, 2, 13, 13), 150, 300, STEEL[0])
+    draw.ellipse((3, 3, 12, 12), STEEL[7], STEEL[4])
+    angle = math.tau * step / 32
+    dx, dy = -math.sin(angle), math.cos(angle)
+    for k in range(8):
+        r = k * 0.5
+        img.putpixel((round(7.5 - dx * r), round(7.5 - dy * r)), STEEL[2])
+    for k in range(9):
+        r = k * 0.5
+        img.putpixel((round(7.5 + dx * r), round(7.5 + dy * r)), POWER[5 if k > 6 else 4])
+    return img
+
+
 def tab_background():
     """Dim plates, so that the steps of the tab stand out."""
     return rivets(plate(1)).convert("RGB").point(lambda v: int(v * 0.55))
@@ -962,6 +1039,12 @@ def main():
     front("etcher", etcher, 4, 4, etcher(0, False))
     front("charger", charger, 2, 3, charger(0, False))
     front("matter_compactor", compactor, 4, 3, compactor(0, False))
+    front("resonance_generator", resonance, 4, 6, resonance(0, False))
+    front("growth_accelerator", accelerator, 3, 5, accelerator(0, False))
+    front("laser_drill", drill, 4, 2, drill(0, False))
+    save(solar_cells(), "block/solar_cells")
+    for step in range(32):
+        save(meteor_compass(step), f"item/meteor_compass_{step:02}")
     for kind in CHARGE_RAMPS:
         for part, up, down in (("single", False, False), ("bottom", True, False), ("middle", True, True), ("top", False, True)):
             for charge in range(5):

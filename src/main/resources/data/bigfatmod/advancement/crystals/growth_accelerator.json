@@ -1,0 +1,35 @@
+{
+  "parent": "bigfatmod:crystals/nexite_crystal",
+  "criteria": {
+    "growth_accelerator": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:growth_accelerator"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:growth_accelerator"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.crystals.growth_accelerator.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.crystals.growth_accelerator.description",
+      "extra": [
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.bigfatmod.crystals.growth_accelerator.tip",
+          "color": "gold"
+        }
+      ]
+    }
+  }
+}
