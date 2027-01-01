@@ -146,21 +146,21 @@ def shapeless(name, ingredients, unlock, count=1, out=None):
     recipe(name, {"type": "minecraft:crafting_shapeless", "category": "misc", "ingredients": ingredients, "result": result(out or name, count)}, unlock)
 
 
-def step(name, parent, title, description, items=None, icon=None, frame=None):
-    """One step of the technology tab. With several items, all of them are needed."""
+def step(name, parent, title, description, items=None, icon=None, frame=None, tab="technology"):
+    """One step of a tab. With several items, all of them are needed."""
     criteria = {
         i: {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": M + i}]}} for i in items or [name]
     }
     display = {
         "icon": {"id": M + (icon or (items or [name])[0])},
-        "title": {"translate": f"advancements.bigfatmod.technology.{name}.title"},
-        "description": {"translate": f"advancements.bigfatmod.technology.{name}.description"},
+        "title": {"translate": f"advancements.bigfatmod.{tab}.{name}.title"},
+        "description": {"translate": f"advancements.bigfatmod.{tab}.{name}.description"},
     }
     if frame:
         display["frame"] = frame
-    write(D / f"advancement/technology/{name}.json", {"parent": f"{M}technology/{parent}", "criteria": criteria, "display": display})
-    LANG[f"advancements.bigfatmod.technology.{name}.title"] = title
-    LANG[f"advancements.bigfatmod.technology.{name}.description"] = description
+    write(D / f"advancement/{tab}/{name}.json", {"parent": f"{M}{tab}/{parent}", "criteria": criteria, "display": display})
+    LANG[f"advancements.bigfatmod.{tab}.{name}.title"] = title
+    LANG[f"advancements.bigfatmod.{tab}.{name}.description"] = description
 
 
 FRAME, ROD, GEAR = M + "timber_frame", M + "shaft", "#c:gears/bronze"
@@ -455,6 +455,256 @@ def machine_recipes():
     work("sawing", "sticks", "minecraft:stick", 3, time=30, a="#minecraft:planks")
 
 
+def steam(*args, **kwargs):
+    step(*args, tab="steam", **kwargs)
+
+
+def steam_tab():
+    write(D / "advancement/steam/root.json", {
+        "criteria": {"joined": {"trigger": "minecraft:tick"}},
+        "display": {
+            "icon": {"id": M + "boiler_casing"},
+            "title": {"translate": "advancements.bigfatmod.steam.root.title"},
+            "description": {"translate": "advancements.bigfatmod.steam.root.description"},
+            "background": "bigfatmod:gui/advancements/backgrounds/steam",
+            "show_toast": False, "announce_to_chat": False,
+        },
+    })
+    LANG["advancements.bigfatmod.steam.root.title"] = "The Big Fat Mod: Steam"
+    LANG["advancements.bigfatmod.steam.root.description"] = "Heat makes steam, and steam turns everything"
+
+
+BRICKS = "minecraft:bricks"
+PIPE, STEEL, STEEL_PLATE = M + "fluid_pipe", "#c:ingots/steel", "#c:plates/steel"
+
+
+def steel():
+    flat_item("steel_ingot")
+    flat_item("steel_plate")
+    for kind in ("ingots", "plates"):
+        tag(f"item/{kind}/steel", f"{M}steel_{kind[:-1]}")
+        tag(f"item/{kind}", f"#c:{kind}/steel")
+    shapeless("steel_plate", [STEEL] * 2 + [M + "forge_hammer"], STEEL)
+    work("pressing", "steel_plate", "steel_plate", time=80, a=STEEL)
+    model("steel_frame", {"all": "steel_frame"}, [box((0, 0, 0), (16, 16, 16), "all", cull=True)])
+    blockstate("steel_frame", {"": variant("steel_frame")})
+    item_from_block("steel_frame")
+    block_data("steel_frame", "Steel Frame", "pickaxe")
+    shaped("steel_frame", [" P ", "PFP", " P "], {"P": STEEL_PLATE, "F": FRAME}, STEEL_PLATE)
+    steam("steel_ingot", "crucible", "Nerves of Steel", "Put coal dust in a crucible first and iron ingots next to it, or the iron melts on its own. Then cast the steel as ingots")
+    steam("steel_plate", "steel_ingot", "Plated", "Cast steel as a plate, press a steel ingot, or hammer two of them")
+    steam("steel_frame", "steel_plate", "Frame by Frame", "Craft a timber frame with 4 steel plates around it")
+
+
+def melt(name, metal, count=1, time=100, **ingredients):
+    data = {"type": M + "melting", "ingredients": []}
+    for what in ingredients.values():
+        what, n = what if isinstance(what, tuple) else (what, 1)
+        data["ingredients"].append({"ingredient": what, **({"count": n} if n > 1 else {})})
+    data |= {"metal": M + "molten_" + metal, "ingots": count, "time": time}
+    write(D / f"recipe/melting/{name}.json", data)
+
+
+def cast(metal, mould, out, ingots=1, time=60):
+    write(D / f"recipe/casting/{metal}_{mould}.json", {
+        "type": M + "casting", "metal": M + "molten_" + metal, "ingots": ingots, "mould": mould, "result": result(out), "time": time,
+    })
+
+
+def metal_recipes():
+    for metal in ("iron", "copper", "gold", "tin", "bronze", "steel"):
+        LANG[f"fluid.bigfatmod.molten_{metal}"] = f"Molten {metal.title()}"
+        melt(f"{metal}_ingot", metal, a=f"#c:ingots/{metal}")
+        if metal != "tin":
+            melt(f"{metal}_plate", metal, a=f"#c:plates/{metal}")
+            cast(metal, "plate", f"{metal}_plate")
+        if metal not in ("bronze", "steel"):
+            melt(f"raw_{metal}", metal, a=f"#c:raw_materials/{metal}")
+            melt(f"{metal}_dust", metal, a=f"#c:dusts/{metal}")
+        cast(metal, "ingot", f"{'minecraft:' if metal in ('iron', 'copper', 'gold') else ''}{metal}_ingot")
+    melt("bronze_gear", "bronze", 2, a=GEAR)
+    cast("bronze", "gear", "bronze_gear", 2, 100)
+    melt("steel", "steel", a="#c:ingots/iron", b="#c:dusts/coal")
+    melt("steel_from_dust", "steel", a="#c:dusts/iron", b="#c:dusts/coal")
+    melt("bronze", "bronze", 4, 200, a=("#c:ingots/copper", 3), b="#c:ingots/tin")
+    melt("bronze_from_dust", "bronze", 4, 200, a=("#c:dusts/copper", 3), b="#c:dusts/tin")
+    LANG["fluid.bigfatmod.steam"] = "Steam"
+
+
+def firebox():
+    for name, front in (("firebox", "firebox_front"), ("firebox_lit", "firebox_front_lit")):
+        e = box((0, 0, 0), (16, 16, 16), "side", "end", cull=True)
+        e["faces"]["north"]["texture"] = "#front"
+        model(name, {"side": "firebox_side", "end": "steel_metal", "front": front}, [e])
+    blockstate("firebox", {f"{k},lit={lit}": v for lit, n in (("false", "firebox"), ("true", "firebox_lit")) for k, v in horizontal_variants(n).items()})
+    item_from_block("firebox")
+    block_data("firebox", "Firebox", "pickaxe")
+    shaped("firebox", ["PBP", "BFB", "PBP"], {"P": "#c:plates/bronze", "B": BRICKS, "F": "minecraft:furnace"}, "#c:plates/bronze")
+    steam("firebox", "root", "Feel the Burn", "Craft a furnace with 4 brick blocks and 4 bronze plates around it. It heats a boiler or a crucible on top of it, and only burns when they need heat")
+
+
+def boiler():
+    for part in ("loose", "bottom", "middle", "top"):
+        end = "boiler_loose" if part == "loose" else "iron_metal"
+        model("boiler_" + part, {"side": "boiler_" + part, "end": end}, [box((0, 0, 0), (16, 16, 16), "side", "end", cull=True)])
+    blockstate("boiler_casing", {f"part={p}": variant("boiler_" + p) for p in ("loose", "bottom", "middle", "top")})
+    item_from_block("boiler_casing", "boiler_loose")
+    block_data("boiler_casing", "Boiler Casing", "pickaxe")
+    shaped("boiler_casing", ["BIB", "I I", "BIB"], {"B": "#c:plates/bronze", "I": "#c:plates/iron"}, "#c:plates/bronze", 4)
+    steam("boiler_casing", "firebox", "Boiling Point", "Craft 4 bronze and 4 iron plates in a ring. Build a solid block of them, 3 by 3 and 2 to 5 tall, with fireboxes underneath. Fill it with water")
+
+
+def pipes():
+    model("fluid_pipe", {"metal": "copper_metal"}, [box((5, 5, 5), (11, 11, 11), "metal")])
+    model("fluid_pipe_arm", {"metal": "copper_metal"}, [box((5.5, 11, 5.5), (10.5, 14, 10.5), "metal", skip=("down", "up")), box((5, 14, 5), (11, 16, 11), "metal")])
+    model("fluid_pipe_item", {"metal": "copper_metal"}, [box((5.5, 2, 5.5), (10.5, 14, 10.5), "metal"), box((5, 0, 5), (11, 2, 11), "metal"), box((5, 14, 5), (11, 16, 11), "metal")])
+    write(A / "blockstates/fluid_pipe.json", {"multipart": [
+        {"apply": variant("fluid_pipe")}, *({"when": {d: "true"}, "apply": variant("fluid_pipe_arm", **turn)} for d, turn in UP_FIRST.items()),
+    ]})
+    item_from_block("fluid_pipe", "fluid_pipe_item")
+    block_data("fluid_pipe", "Fluid Pipe", "pickaxe")
+    shaped("fluid_pipe", ["PPP"], {"P": "#c:plates/copper"}, "#c:plates/copper", 6)
+    steam("fluid_pipe", "root", "Series of Tubes", "Craft 3 copper plates in a row. Pipes carry water, steam and molten metal, and join up by themselves")
+
+    for name, wheel, turned in (("valve", "cog_metal", False), ("valve_closed", "valve_closed", True)):
+        rim = [((4.5, 4.5), (11.5, 5.5)), ((4.5, 10.5), (11.5, 11.5)), ((4.5, 5.5), (5.5, 10.5)), ((10.5, 5.5), (11.5, 10.5)), ((7.5, 5.5), (8.5, 10.5))]
+        parts = [box((5.5, 0, 5.5), (10.5, 16, 10.5), "metal"), box((5, 0, 5), (11, 2, 11), "metal"), box((5, 14, 5), (11, 16, 11), "metal"),
+                 box((4.5, 5, 4.5), (11.5, 11, 11.5), "body"), box((7.5, 7.5, 2), (8.5, 8.5, 4.5), "body")]
+        parts += [box((x0, y0, 1.5), (x1, y1, 2.5), "wheel", turn=("z", 45) if turned else None) for (x0, y0), (x1, y1) in rim]
+        model(name, {"metal": "copper_metal", "body": "iron_metal", "wheel": wheel}, parts)
+    blockstate("valve", {f"{k},open={o}": v for o, n in (("true", "valve"), ("false", "valve_closed")) for k, v in axis_variants(n).items()})
+    item_from_block("valve")
+    block_data("valve", "Valve", "pickaxe")
+    shapeless("valve", [PIPE, "minecraft:lever"], PIPE)
+    steam("valve", "fluid_pipe", "Turn It Off", "Craft a fluid pipe with a lever. Right-click or a redstone signal closes it")
+
+    model("pump", {"wood": "timber", "beam": "timber_frame", "metal": "copper_metal", "iron": "iron_metal"}, [
+        box((2, 3, 2), (14, 13, 14), "beam"), box((5, 13, 5), (11, 16, 11), "metal"), box((3.5, 13, 3.5), (12.5, 14, 12.5), "iron"),
+        box((3, 0, 3), (13, 3, 13), "iron"), box((4.5, 4.5, 1), (11.5, 11.5, 15), "iron"), box((1, 4.5, 4.5), (15, 11.5, 11.5), "iron"),
+    ])
+    blockstate("pump", all_variants("pump"))
+    item_from_block("pump")
+    block_data("pump", "Pump", "pickaxe")
+    shaped("pump", [" P ", "GF ", " P "], {"P": PIPE, "F": FRAME, "G": GEAR}, PIPE)
+    steam("pump", "fluid_pipe", "Under the Pump", "Craft a timber frame between 2 fluid pipes, with a bronze gear beside it. It takes from a water source, a tank or a pipe behind it, and uses 4 power")
+
+    textures = {"frame": "copper_metal", "glass": "tank_glass"}
+    for up in (False, True):
+        for down in (False, True):
+            y0, y1 = (0 if down else 1), (16 if up else 15)
+            parts = [box((x, y0, z), (x + 1.5, y1, z + 1.5), "frame") for x in (1, 13.5) for z in (1, 13.5)]
+            # Seen from both sides, or the far wall of an empty tank would be missing.
+            for a, b in (((2.5, y0, 1.5), (13.5, y1, 1.5)), ((2.5, y0, 14.5), (13.5, y1, 14.5)), ((1.5, y0, 2.5), (1.5, y1, 13.5)), ((14.5, y0, 2.5), (14.5, y1, 13.5))):
+                flat = ("north", "south") if a[2] == b[2] else ("west", "east")
+                parts.append(box(a, b, "glass", skip=[d for d in DIRS if d not in flat]))
+            parts += [] if down else [box((1, 0, 1), (15, 1, 15), "frame")]
+            parts += [] if up else [box((1, 15, 1), (15, 16, 15), "frame")]
+            model("tank" + "_up" * up + "_down" * down, textures, parts)
+    blockstate("tank", {f"up={str(u).lower()},down={str(d).lower()}": variant("tank" + "_up" * u + "_down" * d) for u in (False, True) for d in (False, True)})
+    item_from_block("tank")
+    block_data("tank", "Tank", "pickaxe")
+    shaped("tank", ["PGP", "G G", "PGP"], {"P": "#c:plates/copper", "G": "minecraft:glass"}, "#c:plates/copper")
+    steam("tank", "fluid_pipe", "Think Tank", "Craft 4 glass and 4 copper plates in a ring. Each tank holds 8 buckets, and tanks on top of each other become one")
+
+
+def crucible():
+    walls = [box((1, 0, 1), (15, 3, 15), "iron"), box((1, 3, 1), (15, 14, 3), "brick"), box((1, 3, 13), (15, 14, 15), "brick"), box((1, 3, 3), (3, 14, 13), "brick"), box((13, 3, 3), (15, 14, 13), "brick")]
+    rim = [box((0.5, 14, 0.5), (15.5, 15, 3), "iron"), box((0.5, 14, 13), (15.5, 15, 15.5), "iron"), box((0.5, 14, 3), (3, 15, 13), "iron"), box((13, 14, 3), (15.5, 15, 13), "iron")]
+    spouts = [box((6, 4, 0), (10, 7, 1), "iron"), box((6, 4, 15), (10, 7, 16), "iron"), box((0, 4, 6), (1, 7, 10), "iron"), box((15, 4, 6), (16, 7, 10), "iron")]
+    model("crucible", {"brick": "firebox_side", "iron": "steel_metal"}, walls + rim + spouts)
+    blockstate("crucible", {"": variant("crucible")})
+    item_from_block("crucible")
+    block_data("crucible", "Crucible", "pickaxe")
+    shaped("crucible", ["P P", "BCB", "BBB"], {"P": "#c:plates/iron", "B": BRICKS, "C": "minecraft:cauldron"}, "#c:plates/iron")
+    steam("crucible", "firebox", "Meltdown", "Craft a cauldron with 5 brick blocks around it and an iron plate in both top corners. Put it on a firebox to melt metal")
+
+    model("casting_table", {"brick": "firebox_side", "stone": "millstone_stone"}, [
+        box((0, 0, 0), (16, 3, 16), "brick", cull=True), box((2, 3, 2), (14, 7, 14), "brick"), box((0, 7, 0), (16, 9, 16), "stone"),
+        box((0, 9, 0), (16, 12, 3), "stone"), box((0, 9, 13), (16, 12, 16), "stone"), box((0, 9, 3), (3, 12, 13), "stone"), box((13, 9, 3), (16, 12, 13), "stone"),
+    ])
+    blockstate("casting_table", {"": variant("casting_table")})
+    item_from_block("casting_table")
+    block_data("casting_table", "Casting Table", "pickaxe")
+    shaped("casting_table", ["BSB", "B B"], {"B": BRICKS, "S": "minecraft:smooth_stone_slab"}, BRICKS)
+    steam("casting_table", "crucible", "Cast Away", "Craft a smooth stone slab between 4 brick blocks. Put it beside a crucible or on a pipe, and choose an ingot, a plate or a gear")
+
+
+def steam_machines():
+    model("steam_engine", {"steel": "steel_frame", "iron": "steel_metal", "bronze": "cog_metal", "copper": "copper_metal"}, [
+        box((1, 0, 1), (15, 7, 15), "steel"), box((3, 7, 3), (13, 9, 13), "iron"),
+        box((0, 1, 5), (16, 5, 11), "copper"), box((5, 1, 0), (11, 5, 16), "copper"),
+        box((1, 7, 1), (3.5, 15, 3.5), "bronze"), box((12.5, 7, 12.5), (15, 15, 15), "bronze"),
+    ])
+    wheel = [box((7.9 - 1.9, 8, 6), (10, 12.6, 10), "iron")]
+    for i, a in enumerate((0, 45, 90, -45)):
+        t = i * 0.015
+        wheel.append(box((1.6, 10 - t, 5.4), (14.4, 12 + t, 10.6), "iron", turn=("y", a)))
+    model("steam_engine_wheel", {"iron": "cog_metal"}, wheel)
+    blockstate("steam_engine", all_variants("steam_engine"))
+    item_from_block("steam_engine", "steam_engine", "steam_engine_wheel", "shaft")
+    block_data("steam_engine", "Steam Engine", "pickaxe")
+    shaped("steam_engine", ["PHP", "IFI", " P "], {"P": STEEL_PLATE, "H": ROD, "I": PIPE, "F": FRAME}, STEEL_PLATE)
+    steam("steam_engine", "steel_plate", "Full Steam Ahead", "Craft a timber frame with a shaft above it, a fluid pipe on both sides, and 3 steel plates. It gives 256 power, and needs 2 fireboxes under its boiler", frame="goal")
+
+    posts = [box((x, 3, z), (x + 2.5, 13, z + 2.5), "iron") for x in (0.5, 13) for z in (0.5, 13)]
+    model("steam_hammer", {"steel": "steel_frame", "iron": "steel_metal", "bronze": "cog_metal"}, [
+        box((0, 0, 0), (16, 3, 16), "steel", cull=True), box((4, 3, 4), (12, 5, 12), "iron"), *posts, box((0, 13, 0), (16, 16, 16), "steel", cull=True), box((5, 12, 5), (11, 13, 11), "bronze"),
+    ])
+    model("steam_hammer_head", {"iron": "steel_metal", "bronze": "cog_metal"}, [box((6.5, 11, 6.5), (9.5, 15, 9.5), "bronze"), box((4, 9, 4), (12, 12, 12), "iron")])
+    blockstate("steam_hammer", {"": variant("steam_hammer")})
+    item_from_block("steam_hammer", "steam_hammer", "steam_hammer_head")
+    block_data("steam_hammer", "Steam Hammer", "pickaxe")
+    shaped("steam_hammer", ["ISI", "IFI"], {"I": STEEL, "S": "minecraft:piston", "F": M + "steel_frame"}, STEEL)
+    steam("steam_hammer", "steel_frame", "Hammer Time", "Craft a steel frame with a piston above it and 4 steel ingots at their sides. One strike presses a whole stack, and uses 2 buckets of steam", frame="goal")
+
+
+def steam_age():
+    steam_tab()
+    firebox()
+    boiler()
+    pipes()
+    crucible()
+    steel()
+    metal_recipes()
+    steam_machines()
+    LANG.update({
+        "message.bigfatmod.pump.idle": "Turning, but it has nothing to pump or nowhere to put it",
+        "message.bigfatmod.tank": "%s: %s of %s buckets",
+        "message.bigfatmod.tank.empty": "Empty, with room for %s buckets",
+        "message.bigfatmod.boiler.loose": "A boiler is a solid block of casings, 3 by 3 and 2 to 5 tall, that touches no other casings",
+        "message.bigfatmod.steam_engine.no_steam": "Needs more steam",
+        "gui.bigfatmod.buckets": "%s buckets",
+        "gui.bigfatmod.ingots": "%s ingots",
+        "gui.bigfatmod.metal_amount": "Ingots of metal: %s",
+        "gui.bigfatmod.empty": "Empty",
+        "gui.bigfatmod.pour_away": "Throw the metal away",
+        "gui.bigfatmod.mould.ingot": "Cast ingots: 1 ingot of metal each",
+        "gui.bigfatmod.mould.plate": "Cast plates: 1 ingot of metal each",
+        "gui.bigfatmod.mould.gear": "Cast gears: 2 ingots of bronze each",
+        "gui.bigfatmod.boiler.making": "Steam: %s buckets a second",
+        "gui.bigfatmod.firebox.0": "Nothing above needs heat",
+        "gui.bigfatmod.firebox.1": "Needs fuel",
+        "gui.bigfatmod.firebox.2": "Burning",
+        "container.bigfatmod.boiler": "Boiler",
+        "gui.bigfatmod.boiler.0": "Needs lit fireboxes",
+        "gui.bigfatmod.boiler.1": "Needs water",
+        "gui.bigfatmod.boiler.2": "Full of steam",
+        "gui.bigfatmod.crucible.0": "Nothing to melt",
+        "gui.bigfatmod.crucible.1": "Needs a lit firebox",
+        "gui.bigfatmod.crucible.2": "Melting",
+        "gui.bigfatmod.crucible.3": "Full",
+        "gui.bigfatmod.crucible.4": "Holds other metal",
+        "gui.bigfatmod.casting_table.0": "Needs metal",
+        "gui.bigfatmod.casting_table.1": "Cooling",
+        "gui.bigfatmod.casting_table.2": "Output is full",
+        "gui.bigfatmod.casting_table.3": "No such shape",
+        "gui.bigfatmod.steam_hammer.0": "Nothing to press",
+        "gui.bigfatmod.steam_hammer.1": "Needs steam",
+        "gui.bigfatmod.steam_hammer.2": "Working",
+        "gui.bigfatmod.steam_hammer.3": "No room or items",
+    })
+
+
 def main():
     cogs()
     clutch()
@@ -469,8 +719,10 @@ def main():
     hatch()
     tapper()
     step("all_plates", "plate", "Full Plate", "Make a bronze, an iron, a copper and a gold plate", ["bronze_plate", "iron_plate", "copper_plate", "gold_plate"], "copper_plate", "goal")
-    machines = ("hand_crank water_wheel windmill_hub windmill_sail shaft small_cog large_cog gearbox clutch millstone press mixer saw drill belt hatch tapper").split()
-    materials = "gold_plate rubber sap dough flour bronze_blend".split()
+    steam_age()
+    machines = ("hand_crank water_wheel windmill_hub windmill_sail shaft small_cog large_cog gearbox clutch millstone press mixer saw drill belt hatch tapper "
+                "firebox boiler_casing fluid_pipe valve pump tank crucible casting_table steam_engine steam_hammer").split()
+    materials = "gold_plate rubber sap dough flour bronze_blend steel_ingot steel_plate steel_frame".split()
     # For the tooltips of the quality of life part.
     tag("item/category/machine", *[M + m for m in machines], ns="bigfatmod")
     tag("item/category/material", *[M + m for m in materials], ns="bigfatmod")

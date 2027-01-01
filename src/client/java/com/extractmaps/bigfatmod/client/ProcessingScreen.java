@@ -11,6 +11,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
 
 /** Input, a long arrow that fills up with the machine above it, and output. */
 public class ProcessingScreen extends AbstractContainerScreen<ProcessingMenu> {
@@ -47,7 +48,7 @@ public class ProcessingScreen extends AbstractContainerScreen<ProcessingMenu> {
 		graphics.blit(GuiPipeline.TEXTURED, texture, x, y, 0.0F, 0.0F, this.imageWidth, this.imageHeight, 256, 256);
 
 		drawArrow(graphics, x + ARROW_X, y + ARROW_Y, (float)this.menu.progress() / ProcessingMenu.PROGRESS_STEPS);
-		drawIcon(graphics, this.machine, x + this.imageWidth / 2, y + 17);
+		drawIcon(graphics, this.machine.block(), x + this.imageWidth / 2, y + 17);
 	}
 
 	public boolean isOverArrow(int mouseX, int mouseY) {
@@ -63,11 +64,11 @@ public class ProcessingScreen extends AbstractContainerScreen<ProcessingMenu> {
 	}
 
 	/** The machine at one and a half times its usual size. */
-	public static void drawIcon(GuiGraphicsExtractor graphics, Machine machine, int centerX, int y) {
+	public static void drawIcon(GuiGraphicsExtractor graphics, Block machine, int centerX, int y) {
 		graphics.pose().pushMatrix();
 		graphics.pose().translate(centerX - 12, y);
 		graphics.pose().scale(1.5F, 1.5F);
-		graphics.fakeItem(new ItemStack(machine.block()), 0, 0);
+		graphics.fakeItem(new ItemStack(machine), 0, 0);
 		graphics.pose().popMatrix();
 	}
 

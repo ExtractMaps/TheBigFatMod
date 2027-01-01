@@ -80,6 +80,11 @@ public abstract class RotationBlockEntity extends BlockEntity {
 		return this.jammed;
 	}
 
+	/** How much of the power in the network is used, where 1 is all of it. */
+	protected final float load() {
+		return this.networkProvided == 0 ? 0.0F : (float)this.networkUsed / this.networkProvided;
+	}
+
 	/** One line for the player: how fast this turns and how much power is left, or why it stands still. */
 	public Component status() {
 		if (this.jammed) {

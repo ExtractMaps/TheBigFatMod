@@ -1,0 +1,11 @@
+{
+  "type": "bigfatmod:melting",
+  "ingredients": [
+    {
+      "ingredient": "#c:dusts/tin"
+    }
+  ],
+  "metal": "bigfatmod:molten_tin",
+  "ingots": 1,
+  "time": 100
+}

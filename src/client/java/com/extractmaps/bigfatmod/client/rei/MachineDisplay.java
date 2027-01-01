@@ -31,7 +31,7 @@ class MachineDisplay extends BasicDisplay {
 	}
 
 	@SuppressWarnings("deprecation")
-	private static EntryIngredient entries(CountedIngredient ingredient) {
+	static EntryIngredient entries(CountedIngredient ingredient) {
 		return EntryIngredients.ofItemStacks(ingredient.ingredient().items().map(item -> new net.minecraft.world.item.ItemStack(item, ingredient.count())).toList());
 	}
 

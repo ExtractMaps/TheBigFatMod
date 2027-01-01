@@ -1,11 +1,17 @@
 package com.extractmaps.bigfatmod.client;
 
 import com.extractmaps.bigfatmod.client.RotatingBlockRenderer.Part;
+import com.extractmaps.bigfatmod.client.FluidBlockRenderer.Room;
+import com.extractmaps.bigfatmod.fluid.PumpBlock;
+import com.extractmaps.bigfatmod.fluid.TankBlock;
 import com.extractmaps.bigfatmod.machine.Machine;
 import com.extractmaps.bigfatmod.machine.ProcessingMenu;
 import com.extractmaps.bigfatmod.registry.ModBlockEntities;
 import com.extractmaps.bigfatmod.registry.ModBlocks;
 import com.extractmaps.bigfatmod.rotation.RotationBlockEntity;
+import com.extractmaps.bigfatmod.steam.Station;
+import com.extractmaps.bigfatmod.steam.StationMenu;
+import com.extractmaps.bigfatmod.steam.SteamEngineBlock;
 import com.extractmaps.bigfatmod.tech.BeltBlock;
 import com.extractmaps.bigfatmod.tech.ClutchBlock;
 import com.extractmaps.bigfatmod.tech.DrillBlock;
@@ -35,6 +41,7 @@ public class BigFatModClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		ModelLoadingPlugin.register(RotatingModels::register);
+		FluidSprites.register();
 
 		register(ModBlockEntities.SHAFT, false, state -> List.of(new Part(RotatingModels.SHAFT, positive(state.getValue(ShaftBlock.AXIS)))));
 		register(
@@ -66,6 +73,31 @@ public class BigFatModClient implements ClientModInitializer {
 		});
 		register(ModBlockEntities.DRILL, true, state -> List.of(new Part(RotatingModels.DRILL_HEAD, state.getValue(DrillBlock.FACING))));
 		register(ModBlockEntities.BELT, false, state -> List.of(new Part(RotatingModels.SHAFT, state.getValue(BeltBlock.FACING).getClockWise())));
+
+		register(
+			ModBlockEntities.PUMP,
+			false,
+			state -> Stream.of(Direction.EAST, Direction.UP, Direction.SOUTH)
+				.filter(up -> up.getAxis() != state.getValue(PumpBlock.FACING).getAxis())
+				.map(up -> new Part(RotatingModels.SHAFT, up))
+				.toList()
+		);
+		register(ModBlockEntities.STEAM_ENGINE, false, state -> {
+			Direction facing = state.getValue(SteamEngineBlock.FACING);
+			return List.of(new Part(RotatingModels.HALF_SHAFT, facing.getOpposite()), new Part(RotatingModels.STEAM_ENGINE_WHEEL, facing));
+		});
+		register(ModBlockEntities.STEAM_HAMMER, context -> new SteamHammerRenderer());
+		register(
+			ModBlockEntities.TANK,
+			context -> new FluidBlockRenderer<>(state -> new Room(1.6F, state.getValue(TankBlock.DOWN) ? 0.0F : 1.0F, state.getValue(TankBlock.UP) ? 16.0F : 15.0F), false)
+		);
+		register(ModBlockEntities.CRUCIBLE, context -> new FluidBlockRenderer<>(state -> new Room(3.0F, 3.0F, 13.5F), true));
+		register(ModBlockEntities.CASTING_TABLE, context -> new FluidBlockRenderer<>(state -> new Room(3.0F, 9.0F, 11.5F), true));
+
+		for (Station station : Station.values()) {
+			MenuScreens.ScreenConstructor<StationMenu, StationScreen> screen = (menu, inventory, title) -> new StationScreen(station, menu, inventory, title);
+			MenuScreens.register((WritableRegistry<MenuScreens.ScreenConstructor<?, ?>>)BuiltInClientRegistries.MENU_SCREEN, station.menu(), screen);
+		}
 
 		for (Machine machine : Machine.values()) {
 			// The registry wants a separate object for each menu, which a plain method reference is not.

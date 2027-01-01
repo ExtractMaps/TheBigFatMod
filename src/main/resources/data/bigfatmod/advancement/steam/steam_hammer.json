@@ -1,0 +1,27 @@
+{
+  "parent": "bigfatmod:steam/steel_frame",
+  "criteria": {
+    "steam_hammer": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:steam_hammer"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:steam_hammer"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.steam.steam_hammer.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.steam.steam_hammer.description"
+    },
+    "frame": "goal"
+  }
+}

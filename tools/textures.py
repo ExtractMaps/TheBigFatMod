@@ -21,6 +21,8 @@ RAMPS = {
     "dough": "9a7447 c49f6a dcbd8a ead2a6 f5e6c6 fffaf0",
     "sap": "6b3305 9a4f0a c87414 e69a2c f7c05c ffe9a8",
     "rubber": "141416 222226 32323a 454550 5d5d6b 82828f",
+    "steel": "23272e 3d444e 5c6570 7b8692 9ba6b1 c8d0d8",
+    "brick": "4a241c 6b3428 8a4535 a05643 b56d57 c98a74",
     "stone": "4b4a48 666563 7d7c79 93918d a8a6a1 bebbb5",
 }
 RAMPS = {k: [tuple(bytes.fromhex(c)) + (255,) for c in v.split()] for k, v in RAMPS.items()}
@@ -323,8 +325,8 @@ def arrow(draw, x, y, face, light, shadow):
             draw.point((x + dx, y + dy), color)
 
 
-def screen(slots):
-    """The 176 by 166 window, in vanilla's greys. To the right of it is the filled arrow."""
+def screen(slots, arrows=True, gauges=(), flame=None):
+    """The 176 by 166 window, in vanilla's greys. To the right of it are the filled arrow and the burning flame."""
     img = Image.new("RGBA", (256, 256))
     draw = ImageDraw.Draw(img)
     panel, white, dark, slot, slot_dark = "#c6c6c6", "#ffffff", "#555555", "#8b8b8b", "#373737"
@@ -347,9 +349,163 @@ def screen(slots):
         draw.line((x, y + 16, x + 16, y + 16), white)
         draw.line((x + 16, y, x + 16, y + 16), white)
 
-    arrow(draw, 57, 43, slot, slot, slot)
+    for x, y, w, h in gauges:
+        draw.rectangle((x - 1, y - 1, x + w, y + h), "#2b2b30")
+        draw.line((x - 1, y - 1, x + w - 1, y - 1), slot_dark)
+        draw.line((x - 1, y - 1, x - 1, y + h - 1), slot_dark)
+        draw.line((x, y + h, x + w, y + h), white)
+        draw.line((x + w, y, x + w, y + h), white)
+    if arrows:
+        arrow(draw, 57, 43, slot, slot, slot)
     arrow(draw, 176, 0, "#f4f4f4", white, "#b9b9b9")
+    for i, row in enumerate(FLAME.strip("\n").split("\n")):
+        for j, ch in enumerate(row):
+            if ch != ".":
+                draw.point((176 + j, 16 + i), ["#b8320a", "#f07818", "#ffc53a", "#fff3b0"][int(ch)])
+                if flame:
+                    draw.point((flame[0] + j, flame[1] + i), slot)
     return img
+
+
+FLAME = """
+......0.......
+......00......
+..0..010...0..
+..0..0110..0..
+.00.01110.00..
+.010011210010.
+.011112210110.
+0111222221110.
+01122232222110
+01223333322210
+01223333332210
+.012233332210.
+..0122222210..
+...00000000...
+"""
+
+
+def bricks(seed=2):
+    """Staggered bricks, 8 by 4."""
+    rng = random.Random(seed)
+    img = blank()
+    for y in range(16):
+        row, line = divmod(y, 4)
+        shade = {}
+        for x in range(16):
+            u = (x + 4 * (row % 2)) % 16
+            brick = u // 8
+            if line == 3 or u % 8 == 7:
+                img.putpixel((x, y), RAMPS["stone"][1])
+                continue
+            shade.setdefault(brick, random.Random(seed * 100 + row * 7 + brick).choice([2, 3, 3]))
+            s = shade[brick] + (1 if line == 0 and u % 8 < 6 else 0) - (1 if rng.random() < 0.15 else 0)
+            img.putpixel((x, y), RAMPS["brick"][s])
+    return img
+
+
+def firebox_front(lit):
+    """Bricks around an opening with bars."""
+    img = bricks()
+    fire = ["#7a1c06", "#c94a0c", "#f78a1d", "#ffc84a", "#fff0a8"]
+    draw = ImageDraw.Draw(img)
+    for y in range(4, 14):
+        for x in range(3, 13):
+            if x in (3, 12) or y in (4, 13):
+                draw.point((x, y), RAMPS["steel"][2 if y == 4 else 1])
+            elif x in (6, 9):
+                draw.point((x, y), RAMPS["steel"][1 if lit else 2])
+            elif lit:
+                heat = (y - 5) * 0.45 + 1.1 * math.sin(x * 1.7 + y * 0.6)
+                draw.point((x, y), fire[max(0, min(4, int(heat)))])
+            else:
+                draw.point((x, y), RAMPS["coal"][1 if y > 10 and (x + y) % 2 else 0])
+    return img
+
+
+def riveted(ramp, seed, edges=(), rivets=True, border=None):
+    """A metal plate. Edges get a raised band in the border's colours."""
+    rng = random.Random(seed)
+    img = blank()
+    for y in range(16):
+        for x in range(0, 16, 4):
+            # Short brush strokes, and only slightly darker ones, so that a wall of these stays calm.
+            s = 3 if rng.random() > 0.18 else 2
+            for i in range(4):
+                img.putpixel((x + i, y), RAMPS[ramp][s])
+    d = {"top": lambda x, y: y, "bottom": lambda x, y: 15 - y, "left": lambda x, y: x, "right": lambda x, y: 15 - x}
+    for y in range(16):
+        for x in range(16):
+            near = [(d[e](x, y), e) for e in edges]
+            if near and min(near)[0] < 3:
+                depth, e = min(near)
+                light = e in ("top", "left")
+                s = (4 if light else 3, 3, 1)[depth]
+                img.putpixel((x, y), RAMPS[border or ramp][s])
+                along = x if e in ("top", "bottom") else y
+                if rivets and depth == 1 and along % 4 == 1:
+                    img.putpixel((x, y), RAMPS[border or ramp][5])
+    return img
+
+
+def boiler_wall(*edges):
+    """Plates that overlap at the left, held by a row of rivets."""
+    img = riveted("iron", 3)
+    for y in range(16):
+        img.putpixel((0, y), RAMPS["iron"][1])
+        img.putpixel((1, y), RAMPS["iron"][4])
+        if y % 4 == 2:
+            img.putpixel((3, y), RAMPS["iron"][5])
+            img.putpixel((3, y + 1), RAMPS["iron"][1])
+    for x in range(16):
+        img.putpixel((x, 15), RAMPS["iron"][1])
+    band = riveted("iron", 3, edges, border="bronze")
+    for e in edges:
+        box = (0, 0, 16, 3) if e == "top" else (0, 13, 16, 16)
+        img.paste(band.crop(box), box[:2])
+    return img
+
+
+def steel_frame():
+    img = riveted("steel", 5, ("top", "bottom", "left", "right"))
+    for i in range(3, 13):
+        for x in (i, 15 - i):
+            for w in (0, 1):
+                img.putpixel((min(12, x + w), i), RAMPS["steel"][4 if w == 0 else 1])
+    for cx, cy in ((0, 0), (12, 0), (0, 12), (12, 12)):
+        for y in range(4):
+            for x in range(4):
+                img.putpixel((cx + x, cy + y), RAMPS["bronze"][4 if x == 0 or y == 0 else 1 if x == 3 or y == 3 else 3])
+        img.putpixel((cx + 1, cy + 1), RAMPS["bronze"][5])
+    return img
+
+
+def tank_glass():
+    """Clear apart from a few glints."""
+    img = blank()
+    for x, y in ((4, 5), (5, 4), (6, 3), (4, 6), (5, 5), (10, 11), (11, 10), (10, 12), (11, 11)):
+        img.putpixel((x, y), (225, 240, 245, 255))
+    return img
+
+
+def liquid(name, colors, seed):
+    """Slow swirls that repeat on every side. Colours go from dark to light."""
+    colors = [tuple(bytes.fromhex(c)) + (255,) for c in colors.split()]
+    img = Image.new("RGBA", (16, 16 * 16))
+    rng = random.Random(seed)
+    waves = [(rng.choice((1, 2)), rng.choice((-1, 1, 2)), rng.random() * 6.28, rng.choice((1, -1))) for _ in range(4)]
+    for frame in range(16):
+        for y in range(16):
+            for x in range(16):
+                v = sum(math.sin((a * x + b * y) * math.tau / 16 + p + d * frame * math.tau / 16) for a, b, p, d in waves) / 4
+                img.putpixel((x, y + 16 * frame), colors[max(0, min(len(colors) - 1, int((v + 0.8) / 1.6 * len(colors))))])
+    save(img, f"block/{name}")
+    (OUT / f"textures/block/{name}.png.mcmeta").write_text('{\n  "animation": {\n    "frametime": 5\n  }\n}\n')
+
+
+def steam_background():
+    """Dim bricks for the second tab."""
+    return bricks(6).convert("RGB").point(lambda v: int(v * 0.6))
 
 
 def wheel_beam():
@@ -439,7 +595,7 @@ def technology_background():
 
 
 def main():
-    for metal in ("tin", "bronze"):
+    for metal in ("tin", "bronze", "steel"):
         save(ascii_sprite(INGOT, metal), f"item/{metal}_ingot")
     save(ascii_sprite(RAW, "tin"), "item/raw_tin")
     for dust in ("tin", "iron", "copper", "gold", "coal"):
@@ -452,7 +608,7 @@ def main():
             if (x * 7 + y * 5) % 4 == 0 and blend.getpixel((x, y))[3]:
                 blend.putpixel((x, y), grains.getpixel((x, y)))
     save(blend, "item/bronze_blend")
-    for plate in ("bronze", "iron", "copper", "gold"):
+    for plate in ("bronze", "iron", "copper", "gold", "steel"):
         save(ascii_sprite(PLATE, plate), f"item/{plate}_plate")
     save(gear("bronze"), "item/bronze_gear")
     save(hammer(), "item/forge_hammer")
@@ -480,6 +636,33 @@ def main():
     save(clutch(False), "block/clutch")
     save(clutch(True), "block/clutch_on")
     save(technology_background(), "gui/advancements/backgrounds/technology")
+
+    save(bricks(), "block/firebox_side")
+    save(firebox_front(False), "block/firebox_front")
+    save(firebox_front(True), "block/firebox_front_lit")
+    save(steel_frame(), "block/steel_frame")
+    every = ("top", "bottom", "left", "right")
+    save(riveted("iron", 3, every, border="bronze"), "block/boiler_loose")
+    save(boiler_wall("bottom"), "block/boiler_bottom")
+    save(boiler_wall(), "block/boiler_middle")
+    save(boiler_wall("top"), "block/boiler_top")
+    save(brushed("copper"), "block/copper_metal")
+    save(brushed("steel"), "block/steel_metal")
+    save(brushed("brick"), "block/valve_closed")
+    save(tank_glass(), "block/tank_glass")
+    liquid("steam", "c3cbd1 d3dade e2e7ea f0f3f5 ffffff", 1)
+    liquid("molten_iron", "c2380c e0560f f57a1b ffa53a ffd277", 2)
+    liquid("molten_copper", "b8340f d9501c ef6c33 ff9257 ffc08f", 3)
+    liquid("molten_gold", "d97a08 f09c12 fbbd2a ffd955 fff29c", 4)
+    liquid("molten_tin", "8f9aa6 a9b4be c3ccd4 dce3e8 f6f9fa", 5)
+    liquid("molten_bronze", "a8560f c87218 e0912c f2b04c ffd583", 6)
+    liquid("molten_steel", "b5401e d96a3a ee9562 fcc091 ffe7c8", 7)
+    save(screen([(80, 42)], False, flame=(81, 24)), "gui/container/firebox")
+    save(screen([], gauges=[(34, 17, 16, 41), (126, 17, 16, 41)]), "gui/container/boiler")
+    save(screen([(16, 42), (34, 42)], gauges=[(126, 17, 16, 41)]), "gui/container/crucible")
+    save(screen([(126, 42)], gauges=[(34, 17, 16, 41)]), "gui/container/casting_table")
+    save(screen([(34, 42), (126, 42)], gauges=[(12, 17, 10, 41)]), "gui/container/steam_hammer")
+    save(steam_background(), "gui/advancements/backgrounds/steam")
 
     icon = Image.new("RGBA", (128, 128))
     icon.alpha_composite(timber_frame().resize((128, 128), Image.Resampling.NEAREST))

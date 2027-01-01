@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "axis=x,open=true": {
+      "model": "bigfatmod:block/valve",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y,open=true": {
+      "model": "bigfatmod:block/valve"
+    },
+    "axis=z,open=true": {
+      "model": "bigfatmod:block/valve",
+      "x": 90
+    },
+    "axis=x,open=false": {
+      "model": "bigfatmod:block/valve_closed",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y,open=false": {
+      "model": "bigfatmod:block/valve_closed"
+    },
+    "axis=z,open=false": {
+      "model": "bigfatmod:block/valve_closed",
+      "x": 90
+    }
+  }
+}

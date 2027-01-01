@@ -1,0 +1,27 @@
+{
+  "parent": "bigfatmod:steam/steel_plate",
+  "criteria": {
+    "steam_engine": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:steam_engine"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:steam_engine"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.steam.steam_engine.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.steam.steam_engine.description"
+    },
+    "frame": "goal"
+  }
+}

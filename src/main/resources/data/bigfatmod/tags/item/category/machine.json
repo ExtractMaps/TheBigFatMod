@@ -16,6 +16,16 @@
     "bigfatmod:drill",
     "bigfatmod:belt",
     "bigfatmod:hatch",
-    "bigfatmod:tapper"
+    "bigfatmod:tapper",
+    "bigfatmod:firebox",
+    "bigfatmod:boiler_casing",
+    "bigfatmod:fluid_pipe",
+    "bigfatmod:valve",
+    "bigfatmod:pump",
+    "bigfatmod:tank",
+    "bigfatmod:crucible",
+    "bigfatmod:casting_table",
+    "bigfatmod:steam_engine",
+    "bigfatmod:steam_hammer"
   ]
 }

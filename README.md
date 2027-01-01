@@ -6,10 +6,12 @@ Technology, magic, mobs and world generation that all work together, in one Fabr
 
 - Tin ore, bronze, plates, gears and dusts
 - A rotation network: shafts carry the turning of a hand crank to machines, and stop when too much hangs on one source
-- An advancement tab that shows your progress and tells you how to make each next part
+- Advancement tabs that show your progress and tell you how to make each next part
 - Power from a hand crank, the water wheel and the windmill, passed on by shafts, cogs, gearboxes and clutches. Cogs trade speed for load
 - Machines with a screen: millstone, press, mixer and saw
 - The drill, belts, hatches that move items, and the tapper, which collects sap for rubber
+- Steam: fireboxes, a boiler built from casings, pipes, valves, pumps and tanks, the steam engine and the steam hammer
+- Molten metal: the crucible melts metal and makes steel and bronze, and the casting table pours ingots, plates and gears
 - Pages for our machines in Roughly Enough Items, if the player has it
 
 ## Building
@@ -36,8 +38,10 @@ The mod is `build/libs/thebigfatmod-<version>.jar`.
 - `src/main/java/.../rotation`: the power network. New machines extend `RotationBlockEntity`.
 - `src/main/java/.../machine`: machines that work on items, with their recipes and screen. A new one is an entry in `Machine`.
 - `src/main/java/.../tech`: the blocks and items of the technology part
-- `src/client`: how turning parts are drawn
+- `src/main/java/.../fluid`: pipes and what belongs to them. Pipes hold nothing: `FluidPipes` finds everything a fluid can reach
+- `src/main/java/.../steam`: the steam age. A block with a screen is an entry in `Station`
+- `src/client`: how turning parts, fluids and screens are drawn
 - `src/main/resources/data`: recipes, drops, tags and ore generation
-- `src/main/resources/data/bigfatmod/advancement/technology`: the steps of the advancement tab. Every new machine or part gets one.
+- `src/main/resources/data/bigfatmod/advancement`: one folder for each advancement tab, with its steps. Every new machine or part gets one.
 - `tools/resources.py`: writes the models, recipes, drops and advancement steps of everything after the gearbox
 - `tools/textures.py`: draws all textures, with one colour palette per material

@@ -1,8 +1,19 @@
 package com.extractmaps.bigfatmod.registry;
 
 import com.extractmaps.bigfatmod.BigFatMod;
+import com.extractmaps.bigfatmod.fluid.PipeBlock;
+import com.extractmaps.bigfatmod.fluid.PumpBlock;
+import com.extractmaps.bigfatmod.fluid.TankBlock;
+import com.extractmaps.bigfatmod.fluid.ValveBlock;
 import com.extractmaps.bigfatmod.machine.Machine;
 import com.extractmaps.bigfatmod.machine.ProcessingBlock;
+import com.extractmaps.bigfatmod.steam.BoilerCasingBlock;
+import com.extractmaps.bigfatmod.steam.CastingTableBlockEntity;
+import com.extractmaps.bigfatmod.steam.CrucibleBlockEntity;
+import com.extractmaps.bigfatmod.steam.FireboxBlock;
+import com.extractmaps.bigfatmod.steam.StationBlock;
+import com.extractmaps.bigfatmod.steam.SteamEngineBlock;
+import com.extractmaps.bigfatmod.steam.SteamHammerBlockEntity;
 import com.extractmaps.bigfatmod.tech.BeltBlock;
 import com.extractmaps.bigfatmod.tech.ClutchBlock;
 import com.extractmaps.bigfatmod.tech.CogBlock;
@@ -55,6 +66,26 @@ public final class ModBlocks {
 	public static final Block HATCH = register("hatch", HatchBlock::new, metal().strength(2.0F).noOcclusion());
 	public static final Block TAPPER = register("tapper", TapperBlock::new, metal().strength(1.0F).noOcclusion());
 
+	public static final Block STEEL_FRAME = register("steel_frame", Block::new, steel());
+	public static final Block FIREBOX = register(
+		"firebox", FireboxBlock::new, stone(MapColor.COLOR_RED).strength(3.0F).lightLevel(state -> state.getValue(FireboxBlock.LIT) ? 13 : 0)
+	);
+	public static final Block BOILER_CASING = register("boiler_casing", BoilerCasingBlock::new, steel());
+	public static final Block FLUID_PIPE = register("fluid_pipe", PipeBlock::new, metal().strength(1.0F).noOcclusion());
+	public static final Block VALVE = register("valve", ValveBlock::new, metal().strength(1.0F).noOcclusion());
+	public static final Block PUMP = register("pump", PumpBlock::new, metal().strength(2.0F).noOcclusion());
+	public static final Block TANK = register("tank", TankBlock::new, metal().strength(1.0F).noOcclusion());
+	public static final Block CRUCIBLE = register(
+		"crucible",
+		p -> new StationBlock(CrucibleBlockEntity::new, Shapes.or(Block.box(1, 0, 1, 15, 3, 15), Block.box(1, 3, 1, 3, 15, 15), Block.box(13, 3, 1, 15, 15, 15), Block.box(3, 3, 1, 13, 15, 3), Block.box(3, 3, 13, 13, 15, 15)), p),
+		stone(MapColor.COLOR_RED).strength(2.5F).noOcclusion()
+	);
+	public static final Block CASTING_TABLE = register(
+		"casting_table", p -> new StationBlock(CastingTableBlockEntity::new, Block.box(0, 0, 0, 16, 12, 16), p), stone(MapColor.COLOR_RED).strength(2.5F).noOcclusion()
+	);
+	public static final Block STEAM_ENGINE = register("steam_engine", SteamEngineBlock::new, steel().noOcclusion());
+	public static final Block STEAM_HAMMER = register("steam_hammer", p -> new StationBlock(SteamHammerBlockEntity::new, Shapes.block(), p), steel().noOcclusion());
+
 	private ModBlocks() {
 	}
 
@@ -71,6 +102,10 @@ public final class ModBlocks {
 
 	private static BlockBehaviour.Properties metal() {
 		return BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).sound(BlockSoundSets.COPPER);
+	}
+
+	private static BlockBehaviour.Properties steel() {
+		return BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.0F, 6.0F).sound(BlockSoundSets.METAL);
 	}
 
 	private static Block register(String name, Function<BlockBehaviour.Properties, Block> factory, BlockBehaviour.Properties properties) {

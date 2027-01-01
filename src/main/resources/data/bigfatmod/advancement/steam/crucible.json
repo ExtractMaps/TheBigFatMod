@@ -1,0 +1,26 @@
+{
+  "parent": "bigfatmod:steam/firebox",
+  "criteria": {
+    "crucible": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:crucible"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:crucible"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.steam.crucible.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.steam.crucible.description"
+    }
+  }
+}

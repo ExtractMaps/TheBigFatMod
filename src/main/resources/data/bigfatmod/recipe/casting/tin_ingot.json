@@ -1,0 +1,10 @@
+{
+  "type": "bigfatmod:casting",
+  "metal": "bigfatmod:molten_tin",
+  "ingots": 1,
+  "mould": "ingot",
+  "result": {
+    "id": "bigfatmod:tin_ingot"
+  },
+  "time": 60
+}

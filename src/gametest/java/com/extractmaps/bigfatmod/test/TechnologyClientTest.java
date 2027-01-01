@@ -27,7 +27,7 @@ import net.minecraft.world.item.Items;
 public class TechnologyClientTest implements FabricClientGameTest {
 	@Override
 	public void runTest(ClientGameTestContext context) {
-		if ("scene".equals(System.getenv("CLIENT_TEST"))) {
+		if ("scene".equals(System.getenv("CLIENT_TEST")) || "steam".equals(System.getenv("CLIENT_TEST"))) {
 			return;
 		}
 
@@ -55,7 +55,7 @@ public class TechnologyClientTest implements FabricClientGameTest {
 			server.runCommand("tp @a %f %d %f 0 22".formatted(x + 0.5, y + 1, z - 3.6));
 			context.waitTicks(40);
 			context.takeScreenshot("scene_still");
-			check(finishedSteps(server) == 1, "a new player should only have the first step");
+			check(finishedSteps(server) == 2, "a new player should only have the first step of both tabs");
 			showAdvancements(context, "advancements_new");
 
 			for (int i = 0; i < 12; i++) {
@@ -87,7 +87,7 @@ public class TechnologyClientTest implements FabricClientGameTest {
 			int given = 0;
 			for (Item item : ModItems.all()) {
 				// All of them together do not fit into the inventory.
-				if (given++ == 30) {
+				if (given++ % 30 == 29) {
 					context.waitTicks(5);
 					server.runCommand("clear @a");
 				}
@@ -103,6 +103,7 @@ public class TechnologyClientTest implements FabricClientGameTest {
 
 			check(finishedSteps(server) == steps, "only " + finishedSteps(server) + " of the " + steps + " steps were finished");
 			showAdvancements(context, "advancements_done");
+			showAdvancements(context, "advancements_steam", "steam/root");
 
 			// The normal Minecraft tabs appear next to ours once the player has started them.
 			server.runCommand("give @a crafting_table");
@@ -226,15 +227,19 @@ public class TechnologyClientTest implements FabricClientGameTest {
 	}
 
 	private static boolean isStep(AdvancementHolder step) {
-		return step.id().getNamespace().equals("bigfatmod") && step.id().getPath().startsWith("technology/");
+		return step.id().getNamespace().equals("bigfatmod") && step.id().getPath().matches("(technology|steam)/.*");
 	}
 
 	private static void showAdvancements(ClientGameTestContext context, String picture) {
+		showAdvancements(context, picture, "technology/root");
+	}
+
+	private static void showAdvancements(ClientGameTestContext context, String picture, String tab) {
 		context.setScreen(() -> new AdvancementsScreen(net.minecraft.client.Minecraft.getInstance().player.connection.getAdvancements()));
 		context.runOnClient(client -> {
 			client.gui.toastManager().clear();
 			ClientAdvancements advancements = client.player.connection.getAdvancements();
-			advancements.setSelectedTab(advancements.get(BigFatMod.id("technology/root")), true);
+			advancements.setSelectedTab(advancements.get(BigFatMod.id(tab)), true);
 		});
 		context.getInput().setCursorPos(1, 1);
 		context.waitTicks(3);

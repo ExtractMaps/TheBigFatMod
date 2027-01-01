@@ -1,0 +1,26 @@
+{
+  "parent": "bigfatmod:steam/crucible",
+  "criteria": {
+    "casting_table": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:casting_table"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:casting_table"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.steam.casting_table.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.steam.casting_table.description"
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "parent": "bigfatmod:steam/steel_ingot",
+  "criteria": {
+    "steel_plate": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:steel_plate"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:steel_plate"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.steam.steel_plate.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.steam.steel_plate.description"
+    }
+  }
+}

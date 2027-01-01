@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "up=false,down=false": {
+      "model": "bigfatmod:block/tank"
+    },
+    "up=false,down=true": {
+      "model": "bigfatmod:block/tank_down"
+    },
+    "up=true,down=false": {
+      "model": "bigfatmod:block/tank_up"
+    },
+    "up=true,down=true": {
+      "model": "bigfatmod:block/tank_up_down"
+    }
+  }
+}

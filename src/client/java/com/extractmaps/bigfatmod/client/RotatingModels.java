@@ -25,6 +25,8 @@ final class RotatingModels {
 	static final ExtraModelKey<BlockStateModel> MIXER_PADDLES = key("mixer_paddles");
 	static final ExtraModelKey<BlockStateModel> SAW_BLADE = key("saw_blade");
 	static final ExtraModelKey<BlockStateModel> DRILL_HEAD = key("drill_head");
+	static final ExtraModelKey<BlockStateModel> STEAM_ENGINE_WHEEL = key("steam_engine_wheel");
+	static final ExtraModelKey<BlockStateModel> STEAM_HAMMER_HEAD = key("steam_hammer_head");
 
 	private RotatingModels() {
 	}

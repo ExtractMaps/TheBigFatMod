@@ -1,7 +1,16 @@
 package com.extractmaps.bigfatmod.registry;
 
 import com.extractmaps.bigfatmod.BigFatMod;
+import com.extractmaps.bigfatmod.fluid.PumpBlockEntity;
+import com.extractmaps.bigfatmod.fluid.TankBlockEntity;
 import com.extractmaps.bigfatmod.machine.ProcessingBlockEntity;
+import com.extractmaps.bigfatmod.steam.BoilerCasingBlockEntity;
+import com.extractmaps.bigfatmod.steam.CastingTableBlockEntity;
+import com.extractmaps.bigfatmod.steam.CrucibleBlockEntity;
+import com.extractmaps.bigfatmod.steam.FireboxBlockEntity;
+import com.extractmaps.bigfatmod.steam.StationBlockEntity;
+import com.extractmaps.bigfatmod.steam.SteamEngineBlockEntity;
+import com.extractmaps.bigfatmod.steam.SteamHammerBlockEntity;
 import com.extractmaps.bigfatmod.tech.BeltBlockEntity;
 import com.extractmaps.bigfatmod.tech.ClutchBlockEntity;
 import com.extractmaps.bigfatmod.tech.CogBlockEntity;
@@ -15,6 +24,7 @@ import com.extractmaps.bigfatmod.tech.TapperBlockEntity;
 import com.extractmaps.bigfatmod.tech.WaterWheelBlockEntity;
 import com.extractmaps.bigfatmod.tech.WindmillHubBlockEntity;
 import java.util.Set;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.Block;
@@ -37,11 +47,25 @@ public final class ModBlockEntities {
 	public static final BlockEntityType<BeltBlockEntity> BELT = register("belt", BeltBlockEntity::new, ModBlocks.BELT);
 	public static final BlockEntityType<HatchBlockEntity> HATCH = register("hatch", HatchBlockEntity::new, ModBlocks.HATCH);
 	public static final BlockEntityType<TapperBlockEntity> TAPPER = register("tapper", TapperBlockEntity::new, ModBlocks.TAPPER);
+	public static final BlockEntityType<FireboxBlockEntity> FIREBOX = register("firebox", FireboxBlockEntity::new, ModBlocks.FIREBOX);
+	public static final BlockEntityType<BoilerCasingBlockEntity> BOILER_CASING = register("boiler_casing", BoilerCasingBlockEntity::new, ModBlocks.BOILER_CASING);
+	public static final BlockEntityType<CrucibleBlockEntity> CRUCIBLE = register("crucible", CrucibleBlockEntity::new, ModBlocks.CRUCIBLE);
+	public static final BlockEntityType<CastingTableBlockEntity> CASTING_TABLE = register("casting_table", CastingTableBlockEntity::new, ModBlocks.CASTING_TABLE);
+	public static final BlockEntityType<SteamHammerBlockEntity> STEAM_HAMMER = register("steam_hammer", SteamHammerBlockEntity::new, ModBlocks.STEAM_HAMMER);
+	public static final BlockEntityType<SteamEngineBlockEntity> STEAM_ENGINE = register("steam_engine", SteamEngineBlockEntity::new, ModBlocks.STEAM_ENGINE);
+	public static final BlockEntityType<TankBlockEntity> TANK = register("tank", TankBlockEntity::new, ModBlocks.TANK);
+	public static final BlockEntityType<PumpBlockEntity> PUMP = register("pump", PumpBlockEntity::new, ModBlocks.PUMP);
 
 	private ModBlockEntities() {
 	}
 
 	public static void init() {
+		FluidStorage.SIDED.registerForBlockEntity((tank, side) -> tank.column(), TANK);
+		FluidStorage.SIDED.registerForBlockEntity(SteamEngineBlockEntity::fluidStorage, STEAM_ENGINE);
+		FluidStorage.SIDED.registerForBlockEntity(StationBlockEntity::fluidStorage, BOILER_CASING);
+		FluidStorage.SIDED.registerForBlockEntity(StationBlockEntity::fluidStorage, CRUCIBLE);
+		FluidStorage.SIDED.registerForBlockEntity(StationBlockEntity::fluidStorage, CASTING_TABLE);
+		FluidStorage.SIDED.registerForBlockEntity(StationBlockEntity::fluidStorage, STEAM_HAMMER);
 	}
 
 	private static <T extends BlockEntity> BlockEntityType<T> register(String name, BlockEntityType.BlockEntitySupplier<T> factory, Block... blocks) {

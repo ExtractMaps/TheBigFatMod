@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BIB",
+    "I I",
+    "BIB"
+  ],
+  "key": {
+    "B": "#c:plates/bronze",
+    "I": "#c:plates/iron"
+  },
+  "result": {
+    "id": "bigfatmod:boiler_casing",
+    "count": 4
+  }
+}

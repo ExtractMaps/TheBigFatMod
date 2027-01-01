@@ -1,0 +1,15 @@
+{
+  "type": "bigfatmod:melting",
+  "ingredients": [
+    {
+      "ingredient": "#c:dusts/copper",
+      "count": 3
+    },
+    {
+      "ingredient": "#c:dusts/tin"
+    }
+  ],
+  "metal": "bigfatmod:molten_bronze",
+  "ingots": 4,
+  "time": 200
+}

@@ -65,7 +65,7 @@ class MachineCategory implements DisplayCategory<MachineDisplay> {
 		widgets.add(Widgets.createDrawableWidget((graphics, mouseX, mouseY, delta) -> {
 			float progress = (float)(Util.getMillis() % duration) / duration;
 			ProcessingScreen.drawArrow(graphics, arrowX, slotY + 1, progress);
-			ProcessingScreen.drawIcon(graphics, this.machine, centerX, bounds.y + 2);
+			ProcessingScreen.drawIcon(graphics, this.machine.block(), centerX, bounds.y + 2);
 		}));
 		if (display.bonusChance > 0.0F) {
 			Component bonus = Component.translatable("gui.bigfatmod.bonus_chance", Math.round(display.bonusChance * 100.0F));

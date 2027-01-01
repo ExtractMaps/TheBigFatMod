@@ -5,7 +5,8 @@
   "name": "The Big Fat Mod tests",
   "environment": "*",
   "entrypoints": {
-    "fabric-gametest": ["com.extractmaps.bigfatmod.test.TechnologyTests"],
+    "fabric-gametest": ["com.extractmaps.bigfatmod.test.TechnologyTests",
+      "com.extractmaps.bigfatmod.test.SteamTests"],
     "fabric-client-gametest": ["com.extractmaps.bigfatmod.test.TechnologyClientTest", "com.extractmaps.bigfatmod.test.MachineSceneTest"]
   }
 }

@@ -3,6 +3,7 @@
     "#c:plates/bronze",
     "#c:plates/iron",
     "#c:plates/copper",
-    "#c:plates/gold"
+    "#c:plates/gold",
+    "#c:plates/steel"
   ]
 }

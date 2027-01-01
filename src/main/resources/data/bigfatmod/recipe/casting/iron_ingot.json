@@ -1,0 +1,10 @@
+{
+  "type": "bigfatmod:casting",
+  "metal": "bigfatmod:molten_iron",
+  "ingots": 1,
+  "mould": "ingot",
+  "result": {
+    "id": "minecraft:iron_ingot"
+  },
+  "time": 60
+}

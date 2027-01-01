@@ -25,11 +25,14 @@ public final class ModItems {
 	public static final Item BRONZE_BLEND = item("bronze_blend");
 	public static final Item BRONZE_INGOT = item("bronze_ingot");
 
+	public static final Item STEEL_INGOT = item("steel_ingot");
+
 	public static final Item FORGE_HAMMER = register("forge_hammer", ForgeHammerItem::new, new Item.Properties().durability(128));
 	public static final Item BRONZE_PLATE = item("bronze_plate");
 	public static final Item IRON_PLATE = item("iron_plate");
 	public static final Item COPPER_PLATE = item("copper_plate");
 	public static final Item GOLD_PLATE = item("gold_plate");
+	public static final Item STEEL_PLATE = item("steel_plate");
 	public static final Item BRONZE_GEAR = item("bronze_gear");
 
 	public static final Item TIMBER_FRAME = block("timber_frame", ModBlocks.TIMBER_FRAME);
@@ -50,6 +53,18 @@ public final class ModItems {
 	public static final Item BELT = block("belt", ModBlocks.BELT);
 	public static final Item HATCH = block("hatch", ModBlocks.HATCH);
 	public static final Item TAPPER = block("tapper", ModBlocks.TAPPER);
+
+	public static final Item STEEL_FRAME = block("steel_frame", ModBlocks.STEEL_FRAME);
+	public static final Item FIREBOX = block("firebox", ModBlocks.FIREBOX);
+	public static final Item BOILER_CASING = block("boiler_casing", ModBlocks.BOILER_CASING);
+	public static final Item FLUID_PIPE = block("fluid_pipe", ModBlocks.FLUID_PIPE);
+	public static final Item VALVE = block("valve", ModBlocks.VALVE);
+	public static final Item PUMP = block("pump", ModBlocks.PUMP);
+	public static final Item TANK = block("tank", ModBlocks.TANK);
+	public static final Item CRUCIBLE = block("crucible", ModBlocks.CRUCIBLE);
+	public static final Item CASTING_TABLE = block("casting_table", ModBlocks.CASTING_TABLE);
+	public static final Item STEAM_ENGINE = block("steam_engine", ModBlocks.STEAM_ENGINE);
+	public static final Item STEAM_HAMMER = block("steam_hammer", ModBlocks.STEAM_HAMMER);
 
 	public static final Item TIN_DUST = item("tin_dust");
 	public static final Item IRON_DUST = item("iron_dust");

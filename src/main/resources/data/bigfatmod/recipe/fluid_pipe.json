@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PPP"
+  ],
+  "key": {
+    "P": "#c:plates/copper"
+  },
+  "result": {
+    "id": "bigfatmod:fluid_pipe",
+    "count": 6
+  }
+}

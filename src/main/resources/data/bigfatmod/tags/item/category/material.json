@@ -5,6 +5,9 @@
     "bigfatmod:sap",
     "bigfatmod:dough",
     "bigfatmod:flour",
-    "bigfatmod:bronze_blend"
+    "bigfatmod:bronze_blend",
+    "bigfatmod:steel_ingot",
+    "bigfatmod:steel_plate",
+    "bigfatmod:steel_frame"
   ]
 }

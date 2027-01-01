@@ -5,6 +5,7 @@ import com.extractmaps.bigfatmod.machine.ProcessingBlockEntity;
 import com.extractmaps.bigfatmod.registry.ModBlocks;
 import com.extractmaps.bigfatmod.registry.ModItems;
 import com.extractmaps.bigfatmod.rotation.RotationBlockEntity;
+import com.extractmaps.bigfatmod.steam.CastingRecipe;
 import com.extractmaps.bigfatmod.tech.BeltBlock;
 import com.extractmaps.bigfatmod.tech.DrillBlock;
 import com.extractmaps.bigfatmod.tech.HandCrankBlock;
@@ -493,6 +494,9 @@ public class TechnologyTests {
 				if (holder.value() instanceof MachineRecipe recipe) {
 					return recipe.result().create().is(item);
 				}
+				if (holder.value() instanceof CastingRecipe recipe) {
+					return recipe.result().create().is(item);
+				}
 				var context = SlotDisplayContext.fromLevel(helper.getLevel());
 				return holder.value().display().stream().anyMatch(display -> display.result().resolveForStacks(context).stream().anyMatch(stack -> stack.is(item)));
 			});
@@ -526,7 +530,9 @@ public class TechnologyTests {
 		helper.assertItemEntityPresent(Items.RAW_COPPER);
 		for (net.minecraft.world.level.block.Block block : List.of(
 			ModBlocks.TIMBER_FRAME, ModBlocks.SHAFT, ModBlocks.HAND_CRANK, ModBlocks.WATER_WHEEL, ModBlocks.GEARBOX, ModBlocks.MILLSTONE, ModBlocks.SMALL_COG, ModBlocks.LARGE_COG,
-			ModBlocks.PRESS, ModBlocks.MIXER, ModBlocks.SAW, ModBlocks.DRILL, ModBlocks.BELT, ModBlocks.HATCH, ModBlocks.TAPPER, ModBlocks.CLUTCH, ModBlocks.WINDMILL_HUB, ModBlocks.WINDMILL_SAIL, ModBlocks.TIN_ORE, ModBlocks.DEEPSLATE_TIN_ORE
+			ModBlocks.PRESS, ModBlocks.MIXER, ModBlocks.SAW, ModBlocks.DRILL, ModBlocks.BELT, ModBlocks.HATCH, ModBlocks.TAPPER, ModBlocks.CLUTCH, ModBlocks.WINDMILL_HUB, ModBlocks.WINDMILL_SAIL, ModBlocks.TIN_ORE, ModBlocks.DEEPSLATE_TIN_ORE,
+			ModBlocks.STEEL_FRAME, ModBlocks.FIREBOX, ModBlocks.BOILER_CASING, ModBlocks.FLUID_PIPE, ModBlocks.VALVE, ModBlocks.PUMP, ModBlocks.TANK, ModBlocks.CRUCIBLE,
+			ModBlocks.CASTING_TABLE, ModBlocks.STEAM_ENGINE, ModBlocks.STEAM_HAMMER
 		)) {
 			List<ItemStack> drops = net.minecraft.world.level.block.Block.getDrops(
 				block.defaultBlockState(), helper.getLevel(), helper.absolutePos(MILL), null, null, new ItemStack(Items.STONE_PICKAXE)
