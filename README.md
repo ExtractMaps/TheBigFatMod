@@ -13,7 +13,7 @@ Technology, magic, mobs and world generation that all work together, in one Fabr
 - Pages for our machines in Roughly Enough Items, if the player has it
 - A Technology tab in the settings of the quality of life mod, if the player has it
 
-Hull plating and novium come from the world generation mod. Without it, this mod adds the two items itself, but the world has no novium yet.
+Novium and circuits come from meteorites and crashed spacecraft, which this mod generates itself. With the world generation mod installed, its own are used instead, and the built-in pack `with_world_mod` adds our seed blocks and templates to them.
 
 ## Building
 
