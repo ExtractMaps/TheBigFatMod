@@ -557,29 +557,26 @@ def tank(name, frame):
 
 
 def pipes():
-    model("fluid_pipe", {"metal": "pale_metal"}, [box((5, 5, 5), (11, 11, 11), "metal")])
-    model("fluid_pipe_arm", {"metal": "pale_metal", "collar": "copper_metal"}, [box((5.5, 11, 5.5), (10.5, 14, 10.5), "metal", skip=("down", "up")), box((5, 14, 5), (11, 16, 11), "collar")])
-    model("fluid_pipe_item", {"metal": "pale_metal", "collar": "copper_metal"}, [box((5.5, 2, 5.5), (10.5, 14, 10.5), "metal"), box((5, 0, 5), (11, 2, 11), "collar"), box((5, 14, 5), (11, 16, 11), "collar")])
-    write(A / "blockstates/fluid_pipe.json", {"multipart": [
-        {"apply": variant("fluid_pipe")}, *({"when": {d: "true"}, "apply": variant("fluid_pipe_arm", **turn)} for d, turn in UP_FIRST.items()),
-    ]})
+    # NetworkModels draws the pipe itself, so its model only says what its particles look like.
+    write(A / "models/block/fluid_pipe.json", {"textures": {"particle": M + "block/fluid_pipe"}})
+    blockstate("fluid_pipe", {"": variant("fluid_pipe")})
+    model("fluid_pipe_item", {"pipe": "pipe_straight", "flange": "pipe_flange"}, [box((4, 2, 4), (12, 14, 12), "pipe"), box((2, 0, 2), (14, 2, 14), "flange"), box((2, 14, 2), (14, 16, 14), "flange")])
     item_from_block("fluid_pipe", "fluid_pipe_item")
     block_data("fluid_pipe")
     shaped("fluid_pipe", ["PPP"], {"P": "#c:plates/copper"}, "#c:plates/copper", 6)
 
     for name, wheel, turned in (("valve", "copper_metal", False), ("valve_closed", "valve_closed", True)):
         rim = [((4.5, 4.5), (11.5, 5.5)), ((4.5, 10.5), (11.5, 11.5)), ((4.5, 5.5), (5.5, 10.5)), ((10.5, 5.5), (11.5, 10.5)), ((7.5, 5.5), (8.5, 10.5))]
-        parts = [box((5.5, 0, 5.5), (10.5, 16, 10.5), "metal"), box((5, 0, 5), (11, 2, 11), "metal"), box((5, 14, 5), (11, 16, 11), "metal"),
-                 box((4.5, 5, 4.5), (11.5, 11, 11.5), "body"), box((7.5, 7.5, 2), (8.5, 8.5, 4.5), "body")]
+        parts = [box((4, 0, 4), (12, 16, 12), "pipe"), box((3, 5, 3), (13, 11, 13), "body"), box((7.5, 7.5, 2), (8.5, 8.5, 3), "body")]
         parts += [box((x0, y0, 1.5), (x1, y1, 2.5), "wheel", turn=("z", 45) if turned else None) for (x0, y0), (x1, y1) in rim]
-        model(name, {"metal": "pale_metal", "body": "steel_metal", "wheel": wheel}, parts)
+        model(name, {"pipe": "pipe_straight", "body": "steel_metal", "wheel": wheel}, parts)
     blockstate("valve", {f"{k},open={o}": v for o, n in (("true", "valve"), ("false", "valve_closed")) for k, v in axis_variants(n).items()})
     item_from_block("valve")
     block_data("valve")
     shapeless("valve", [PIPE, "minecraft:lever"], PIPE)
 
     model("pump", {"pale": "pale_metal", "copper": "copper_metal", "steel": "steel_metal"}, [
-        box((2, 3, 2), (14, 13, 14), "pale"), box((5, 13, 5), (11, 16, 11), "copper"), box((3.5, 13, 3.5), (12.5, 14, 12.5), "steel"),
+        box((2, 3, 2), (14, 13, 14), "pale"), box((4, 13, 4), (12, 16, 12), "copper"), box((3, 13, 3), (13, 14, 13), "steel"),
         box((3, 0, 3), (13, 3, 13), "steel"), box((4.5, 4.5, 1), (11.5, 11.5, 15), "steel"), box((1, 4.5, 4.5), (15, 11.5, 11.5), "steel"),
     ])
     blockstate("pump", all_variants("pump"))

@@ -27,9 +27,9 @@ import org.jspecify.annotations.Nullable;
 public class ValveBlock extends RotatedPillarBlock implements FluidConnector {
 	public static final BooleanProperty OPEN = BlockStateProperties.OPEN;
 	public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
-	private static final VoxelShape SHAPE_X = Block.box(0, 4, 4, 16, 12, 12);
-	private static final VoxelShape SHAPE_Y = Block.box(4, 0, 4, 12, 16, 12);
-	private static final VoxelShape SHAPE_Z = Block.box(4, 4, 0, 12, 12, 16);
+	private static final VoxelShape SHAPE_X = Block.box(0, 3, 3, 16, 13, 13);
+	private static final VoxelShape SHAPE_Y = Block.box(3, 0, 3, 13, 16, 13);
+	private static final VoxelShape SHAPE_Z = Block.box(3, 3, 0, 13, 13, 16);
 
 	public ValveBlock(BlockBehaviour.Properties properties) {
 		super(properties);
@@ -42,10 +42,12 @@ public class ValveBlock extends RotatedPillarBlock implements FluidConnector {
 		builder.add(OPEN, POWERED);
 	}
 
+	/** In line with the pipes beside it. */
 	@Override
 	public BlockState getStateForPlacement(BlockPlaceContext context) {
 		boolean powered = context.getLevel().hasNeighborSignal(context.getClickedPos());
-		return super.getStateForPlacement(context).setValue(OPEN, !powered).setValue(POWERED, powered);
+		Direction.Axis axis = PipeBlock.lineAt(context, context.getClickedFace().getAxis());
+		return this.defaultBlockState().setValue(AXIS, axis).setValue(OPEN, !powered).setValue(POWERED, powered);
 	}
 
 	@Override

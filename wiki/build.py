@@ -87,9 +87,11 @@ for name, d in json.loads((ROOT / 'src/gametest/resources/wiki_layouts.json').re
         """Adds what the looks of a block take from the blocks around it."""
         near = {side: final_of([a + b for a, b in zip(at, step)]) for side, step in S.SIDES.items()}
         more = {}
-        if '_cable[' in state:
+        if '_cable[' in state or '_pipe[' in state:
+            own = state.split('[')[0]
             sides = [side for side in near if f'{side}=true' in state]
-            more = {'plugs': '.'.join(x for x in sides if not near[x].endswith('_cable')), 'kinds': '.'.join(x for x in sides if near[x].endswith('_cable') and ('dense' in near[x]) != ('dense' in state))}
+            thin = [x for x in sides if 'dense' in own and near[x].endswith('_cable') and 'dense' not in near[x]]
+            more = {'plugs': '.'.join(x for x in sides if not near[x].endswith(own[-5:])), 'thin': '.'.join(f"{x}-{near[x].split(':')[1]}" + '_on' * ('switch' in near[x]) for x in thin)}
         elif state.startswith('bigfatmod:drive_bay['):
             more = {'beside': '.'.join(x for x in near if near[x] == 'bigfatmod:drive_bay'), 'cells': cells.get(tuple(at), 0)}
         elif state.startswith('bigfatmod:mainframe_') and 'formed=true' in state:

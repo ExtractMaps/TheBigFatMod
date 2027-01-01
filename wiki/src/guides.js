@@ -94,7 +94,7 @@ const GUIDES = [
 <li>If a pump’s pipes lead to several places, they share the water evenly.</li>
 <li>A pump moves 2 buckets a second. That is plenty for any boiler.</li>
 <li>Pipes join everything beside them by themselves. Leave a block of space between two lines that should stay apart.</li>
-<li>A [[valve]] sits in the line like a pipe. Place it against the end of a pipe, so that it points the right way.</li>
+<li>A [[valve]] sits in the line like a pipe. It turns to face the pipes beside it by itself, and so does a pump.</li>
 </ul>
 <h2>Tanks</h2>
 <p>Each [[tank]] block holds 8 buckets, and a stack of them counts as one. Click with a bucket to fill or empty it. A comparator beside it tells you how full it is, so you can switch a pump off when it is full.</p>`},

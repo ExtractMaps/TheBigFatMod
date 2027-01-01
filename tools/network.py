@@ -174,6 +174,20 @@ def textures(t):
     t.save(sheet(6, AMBER, (steel[2], steel[3], steel[5]), 2, True), "block/power_link")
     for name, line in (("switch_cable", ramp("3a3f4a 5a6272 717b90 98a2b4")), ("switch_cable_on", RED)):
         t.save(sheet(6, line, (steel[1], steel[2], steel[4]), 2, True), f"block/{name}")
+    # Pipes are made the same way, with a wide light band instead of a line.
+    pipe = (steel[1], steel[0], rgb("ffffff"), rgb("ffffff")), (steel[1], steel[2], steel[4]), 4
+    t.save(sheet(8, *pipe), "block/fluid_pipe")
+    straight = Image.new("RGBA", (16, 16), steel[2])
+    straight.paste(strip(8, 16, 12, *pipe), (4, 0))
+    t.save(straight, "block/pipe_straight")
+    copper = t.RAMPS["copper"][::-1]
+    flange = Image.new("RGBA", (16, 16), copper[2])
+    d = ImageDraw.Draw(flange)
+    for low in (0, 2):
+        d.rectangle((low, low, 15 - low, 15 - low), outline=copper[4])
+        d.line((low, low, 14 - low, low), copper[1])
+        d.line((low, low, low, 14 - low), copper[1])
+    t.save(flange, "block/pipe_flange")
     plug = Image.new("RGBA", (16, 16), steel[2])
     d = ImageDraw.Draw(plug)
     for low in (1, 3, 6):

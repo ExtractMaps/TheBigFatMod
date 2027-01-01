@@ -1,5 +1,7 @@
 package com.extractmaps.bigfatmod.test;
 
+import com.extractmaps.bigfatmod.fluid.ValveBlock;
+import com.extractmaps.bigfatmod.fluid.PumpBlock;
 import com.extractmaps.bigfatmod.crafting.MainframeBlockEntity;
 import com.extractmaps.bigfatmod.card.Card;
 import com.extractmaps.bigfatmod.client.network.AmountScreen;
@@ -78,6 +80,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
 
 /** Builds a small power plant in a real game, uses its screens like a player, and takes pictures to look at. */
@@ -104,6 +107,11 @@ public class TechnologyClientTest implements FabricClientGameTest {
 
 				if ("network".equals(part)) {
 					this.showNetwork();
+					return;
+				}
+
+				if ("cables".equals(part)) {
+					this.showCables();
 					return;
 				}
 
@@ -608,6 +616,107 @@ public class TechnologyClientTest implements FabricClientGameTest {
 	}
 
 	/** Everything that moves items, and a network that crafts. */
+	/** Every kind of cable and pipe, straight, around corners, crossing, standing up, and against other blocks. */
+	private void showCables() {
+		for (int x = -9; x <= 9; x++) {
+			for (int z = -34; z <= -20; z++) {
+				this.set("%d -1 %d".formatted(x, z), "oak_planks");
+			}
+		}
+
+		String[] kinds = {"network_cable", "red_network_cable", "smart_cable", "dense_cable", "power_link", "switch_cable", "fluid_pipe"};
+		for (int i = 0; i < kinds.length; i++) {
+			int x = -9 + i * 3;
+			for (String part : List.of("0 0 0", "0 0 1", "0 0 2", "1 0 1", "0 0 3", "0 1 3", "0 2 3", "1 2 3")) {
+				String[] d = part.split(" ");
+				this.set("%d %s %d".formatted(x + Integer.parseInt(d[0]), d[1], -30 + Integer.parseInt(d[2])), "bigfatmod:" + kinds[i]);
+			}
+		}
+
+		this.set("-9 0 -31", "bigfatmod:power_inlet");
+		this.set("-3 0 -31", "bigfatmod:drive_bay[facing=north]");
+		this.set("0 0 -31", "bigfatmod:nexus_core");
+		this.set("-6 0 -31", "bigfatmod:crusher[facing=north]");
+		// Different kinds that meet.
+		String[] row = {"network_cable", "network_cable", "dense_cable", "dense_cable", "smart_cable", "blue_network_cable", "blue_network_cable", "network_cable", "switch_cable", "network_cable", "power_link", "network_cable"};
+		for (int i = 0; i < row.length; i++) {
+			this.set("%d 0 -24".formatted(-9 + i), "bigfatmod:" + row[i]);
+		}
+
+		this.set("-7 1 -24", "bigfatmod:network_cable");
+		this.set("-6 1 -24", "bigfatmod:smart_cable");
+		this.set("4 0 -24", "bigfatmod:tank");
+		this.set("5 0 -24", "bigfatmod:fluid_pipe");
+		this.set("6 0 -24", "bigfatmod:valve[axis=x]");
+		this.set("7 0 -24", "bigfatmod:fluid_pipe");
+		this.set("8 0 -24", "bigfatmod:pump[facing=east]");
+		this.set("9 0 -24", "bigfatmod:fluid_pipe");
+		this.set("9 1 -24", "bigfatmod:fluid_pipe");
+		this.server.runCommand("gamemode creative @a");
+		this.server.runCommand("effect give @a night_vision infinite 1 true");
+		this.context.runOnClient(client -> client.gui.hud.toggle());
+		this.cablePicture("cables_left", -5.5, 3.2, -34, 0, 30);
+		this.cablePicture("cables_right", 4.5, 3.2, -34, 0, 30);
+		this.cablePicture("cables_close", -7.2, 1.9, -31.3, 25, 35);
+		this.cablePicture("cables_meet", -4, 2.2, -21, 180, 35);
+		this.cablePicture("pipes", 6.5, 2.2, -21, 180, 35);
+		this.cablePicture("pipes_close", 10.6, 1.9, -31, 20, 35);
+		this.context.runOnClient(client -> client.gui.hud.toggle());
+		this.placeCables();
+	}
+
+	/** Puts cables and pipes down by hand, and checks that the game and the server agree on how they join. */
+	private void placeCables() {
+		this.look(0.5, 2.7, -20.5, 180, 50);
+		this.context.waitTicks(10);
+		for (int i = 0; i < 4; i++) {
+			this.place("network_cable", -1.5 + i, 0, -22.5);
+			this.place("fluid_pipe", -1.5 + i, 0, -21.5);
+		}
+
+		// Against the side of what is already there.
+		this.place("dense_cable", 2, 0.5, -22.5);
+		this.place("fluid_pipe", 2, 0.5, -21.5);
+		for (String gone : List.of("0 0 -22", "-1 0 -22")) {
+			this.set(gone, "air");
+		}
+
+		this.place("valve", -0.5, 0, -21.5);
+		this.place("pump", 0.5, 0, -21.5);
+		this.context.waitTicks(10);
+		BlockPos valve = this.at("-1 0 -22");
+		BlockPos pump = this.at("0 0 -22");
+		check(this.server.computeOnServer(s -> s.overworld().getBlockState(valve).getValue(ValveBlock.AXIS) == Direction.Axis.X), "the valve is not in line with the pipes");
+		check(this.server.computeOnServer(s -> s.overworld().getBlockState(pump).getValue(PumpBlock.FACING).getAxis() == Direction.Axis.X), "the pump is not in line with the pipes");
+		check(this.server.computeOnServer(s -> s.overworld().getBlockState(this.at("2 0 -23")).is(ModBlocks.DENSE_CABLE)), "the dense cable was not placed");
+		for (BlockPos pos : BlockPos.betweenClosed(this.at("-9 0 -34"), this.at("9 3 -20"))) {
+			BlockPos here = pos.immutable();
+			BlockState real = this.server.computeOnServer(s -> s.overworld().getBlockState(here));
+			check(this.context.computeOnClient(client -> client.level.getBlockState(here) == real), "the client sees something else than " + real);
+		}
+
+		this.cablePicture("cables_placed", 0.5, 2.4, -19.8, 180, 42);
+	}
+
+	private void place(String item, double x, double y, double z) {
+		this.server.runCommand("item replace entity @a weapon.mainhand with bigfatmod:" + item);
+		double dx = x - 0.5;
+		double dy = y - 2.7;
+		double dz = z + 20.5;
+		this.look(0.5, 2.7, -20.5, (float)Math.toDegrees(Math.atan2(-dx, dz)), (float)Math.toDegrees(-Math.atan2(dy, Math.hypot(dx, dz))));
+		this.context.waitTicks(4);
+		this.context.getInput().pressKey(options -> options.keyUse);
+		this.context.waitTicks(4);
+	}
+
+	private void cablePicture(String name, double x, double y, double z, float yaw, float pitch) {
+		this.server.runCommand("execute as @a run attribute @s gravity base set 0");
+		this.look(x, y, z, yaw, pitch);
+		this.context.waitTicks(20);
+		this.context.runOnClient(client -> client.gui.toastManager().clear());
+		this.context.takeScreenshot(TestScreenshotOptions.of(name).withSize(1600, 900));
+	}
+
 	private void showCrafting() {
 		for (int x = -8; x <= 8; x++) {
 			for (int z = -54; z <= -41; z++) {

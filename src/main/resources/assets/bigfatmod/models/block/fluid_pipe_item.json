@@ -1,212 +1,212 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "metal": "bigfatmod:block/pale_metal",
-    "collar": "bigfatmod:block/copper_metal",
-    "particle": "bigfatmod:block/pale_metal"
+    "pipe": "bigfatmod:block/pipe_straight",
+    "flange": "bigfatmod:block/pipe_flange",
+    "particle": "bigfatmod:block/pipe_straight"
   },
   "elements": [
     {
       "from": [
-        5.5,
+        4,
         2,
-        5.5
+        4
       ],
       "to": [
-        10.5,
+        12,
         14,
-        10.5
+        12
       ],
       "faces": {
         "down": {
           "uv": [
-            5.5,
-            5.5,
-            10.5,
-            10.5
+            4,
+            4,
+            12,
+            12
           ],
-          "texture": "#metal"
+          "texture": "#pipe"
         },
         "up": {
           "uv": [
-            5.5,
-            5.5,
-            10.5,
-            10.5
+            4,
+            4,
+            12,
+            12
           ],
-          "texture": "#metal"
+          "texture": "#pipe"
         },
         "north": {
           "uv": [
-            5.5,
+            4,
             2,
-            10.5,
+            12,
             14
           ],
-          "texture": "#metal"
+          "texture": "#pipe"
         },
         "south": {
           "uv": [
-            5.5,
+            4,
             2,
-            10.5,
+            12,
             14
           ],
-          "texture": "#metal"
+          "texture": "#pipe"
         },
         "west": {
           "uv": [
-            5.5,
+            4,
             2,
-            10.5,
+            12,
             14
           ],
-          "texture": "#metal"
+          "texture": "#pipe"
         },
         "east": {
           "uv": [
-            5.5,
+            4,
             2,
-            10.5,
+            12,
             14
           ],
-          "texture": "#metal"
+          "texture": "#pipe"
         }
       }
     },
     {
       "from": [
-        5,
+        2,
         0,
-        5
+        2
       ],
       "to": [
-        11,
+        14,
         2,
-        11
+        14
       ],
       "faces": {
         "down": {
           "uv": [
-            5,
-            5,
-            11,
-            11
+            2,
+            2,
+            14,
+            14
           ],
-          "texture": "#collar"
+          "texture": "#flange"
         },
         "up": {
           "uv": [
-            5,
-            5,
-            11,
-            11
+            2,
+            2,
+            14,
+            14
           ],
-          "texture": "#collar"
+          "texture": "#flange"
         },
         "north": {
           "uv": [
-            5,
+            2,
             14,
-            11,
+            14,
             16
           ],
-          "texture": "#collar"
+          "texture": "#flange"
         },
         "south": {
           "uv": [
-            5,
+            2,
             14,
-            11,
+            14,
             16
           ],
-          "texture": "#collar"
+          "texture": "#flange"
         },
         "west": {
           "uv": [
-            5,
+            2,
             14,
-            11,
+            14,
             16
           ],
-          "texture": "#collar"
+          "texture": "#flange"
         },
         "east": {
           "uv": [
-            5,
+            2,
             14,
-            11,
+            14,
             16
           ],
-          "texture": "#collar"
+          "texture": "#flange"
         }
       }
     },
     {
       "from": [
-        5,
+        2,
         14,
-        5
+        2
       ],
       "to": [
-        11,
+        14,
         16,
-        11
+        14
       ],
       "faces": {
         "down": {
           "uv": [
-            5,
-            5,
-            11,
-            11
+            2,
+            2,
+            14,
+            14
           ],
-          "texture": "#collar"
+          "texture": "#flange"
         },
         "up": {
           "uv": [
-            5,
-            5,
-            11,
-            11
+            2,
+            2,
+            14,
+            14
           ],
-          "texture": "#collar"
+          "texture": "#flange"
         },
         "north": {
           "uv": [
-            5,
+            2,
             0,
-            11,
+            14,
             2
           ],
-          "texture": "#collar"
+          "texture": "#flange"
         },
         "south": {
           "uv": [
-            5,
+            2,
             0,
-            11,
+            14,
             2
           ],
-          "texture": "#collar"
+          "texture": "#flange"
         },
         "west": {
           "uv": [
-            5,
+            2,
             0,
-            11,
+            14,
             2
           ],
-          "texture": "#collar"
+          "texture": "#flange"
         },
         "east": {
           "uv": [
-            5,
+            2,
             0,
-            11,
+            14,
             2
           ],
-          "texture": "#collar"
+          "texture": "#flange"
         }
       }
     }

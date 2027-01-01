@@ -1,6 +1,7 @@
 package com.extractmaps.bigfatmod.fluid;
 
 import com.extractmaps.bigfatmod.registry.ModBlockEntities;
+import java.util.Arrays;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -37,10 +38,11 @@ public class PumpBlock extends BaseEntityBlock implements FluidConnector {
 		builder.add(FACING);
 	}
 
-	/** It pushes away from the player. Sneaking turns it around. */
+	/** In line with the pipes beside it, and pushing away from the player. Sneaking turns it around. */
 	@Override
 	public BlockState getStateForPlacement(BlockPlaceContext context) {
-		Direction look = context.getNearestLookingDirection();
+		Direction.Axis axis = PipeBlock.lineAt(context, context.getNearestLookingDirection().getAxis());
+		Direction look = Arrays.stream(context.getNearestLookingDirections()).filter(side -> side.getAxis() == axis).findFirst().orElseThrow();
 		return this.defaultBlockState().setValue(FACING, context.isSecondaryUseActive() ? look.getOpposite() : look);
 	}
 

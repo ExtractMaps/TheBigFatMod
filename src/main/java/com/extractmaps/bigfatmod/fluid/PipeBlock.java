@@ -23,11 +23,13 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 /** Joins up with pipes, and with everything that holds fluid. */
 public class PipeBlock extends Block implements FluidConnector {
 	public static final Map<Direction, BooleanProperty> SIDES = net.minecraft.world.level.block.PipeBlock.PROPERTY_BY_DIRECTION;
-	private static final VoxelShape MIDDLE = Block.box(5, 5, 5, 11, 11, 11);
+	/** How many pixels thinner than a block it is on every side. */
+	public static final int INSET = 4;
+	private static final VoxelShape MIDDLE = Block.box(4, 4, 4, 12, 12, 12);
 	private static final Map<Direction, VoxelShape> ARMS = Map.of(
-		Direction.DOWN, Block.box(5, 0, 5, 11, 5, 11), Direction.UP, Block.box(5, 11, 5, 11, 16, 11),
-		Direction.NORTH, Block.box(5, 5, 0, 11, 11, 5), Direction.SOUTH, Block.box(5, 5, 11, 11, 11, 16),
-		Direction.WEST, Block.box(0, 5, 5, 5, 11, 11), Direction.EAST, Block.box(11, 5, 5, 16, 11, 11)
+		Direction.DOWN, Block.box(4, 0, 4, 12, 4, 12), Direction.UP, Block.box(4, 12, 4, 12, 16, 12),
+		Direction.NORTH, Block.box(4, 4, 0, 12, 12, 4), Direction.SOUTH, Block.box(4, 4, 12, 12, 12, 16),
+		Direction.WEST, Block.box(0, 4, 4, 4, 12, 12), Direction.EAST, Block.box(12, 4, 4, 16, 12, 12)
 	);
 
 	public PipeBlock(BlockBehaviour.Properties properties) {
@@ -62,11 +64,25 @@ public class PipeBlock extends Block implements FluidConnector {
 		return level instanceof Level full ? state.setValue(SIDES.get(side), joinsNeighbor(full, pos, side)) : state;
 	}
 
-	private static boolean joinsNeighbor(Level level, BlockPos pos, Direction side) {
+	/** Whether there is something on this side that fluid can go to or come from. */
+	static boolean joinsNeighbor(Level level, BlockPos pos, Direction side) {
 		BlockPos next = pos.relative(side);
 		BlockState state = level.getBlockState(next);
 		Direction back = side.getOpposite();
 		return state.getBlock() instanceof FluidConnector other ? other.joins(state, back) : FluidStorage.SIDED.find(level, next, back) != null;
+	}
+
+	/** The line that something between pipes should follow: the preferred one, unless only others have something to join. */
+	static Direction.Axis lineAt(BlockPlaceContext context, Direction.Axis preferred) {
+		for (Direction.Axis axis : new Direction.Axis[] {preferred, Direction.Axis.X, Direction.Axis.Z, Direction.Axis.Y}) {
+			for (Direction side : axis.getDirections()) {
+				if (joinsNeighbor(context.getLevel(), context.getClickedPos(), side)) {
+					return axis;
+				}
+			}
+		}
+
+		return preferred;
 	}
 
 	/** Two pipes side by side always join, also while one of them has not been told yet. */

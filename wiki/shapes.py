@@ -106,33 +106,36 @@ class Shapes:
         w, h = right - left, bottom - top
         return self.quad(tile, [at(left, top), at(left, bottom), at(right, bottom), at(right, top)], [(u, v), (u, v + h), (u + w, v + h), (u + w, v)])
 
-    def cable(self, name, have):
-        sheet, low = name.replace(':', ':block/'), 3 if 'dense' in name else 5
+    def tube(self, name, have):
+        """A cable or pipe. Takes plugs=east.west, the sides with a plate, and thin=up-smart_cable, the sides where a thinner cable goes on."""
+        pipe = name.endswith('_pipe')
+        sheet, low = name.replace(':', ':block/'), 4 if pipe else 3 if 'dense' in name else 5
         high, width, out = 16 - low, 16 - 2 * low, []
         joined = lambda side: have.get(side) == 'true'
-        plugs, plug = have.get('plugs', '').split('.'), self.tile('bigfatmod:block/cable_plug')
+        plugs, plug, deep = have.get('plugs', '').split('.'), self.tile('bigfatmod:block/' + ('pipe_flange' if pipe else 'cable_plug')), 2 if pipe else 3
+        thin = dict(p.split('-') for p in have.get('thin', '').split('.') if p)
         for face in self.SIDES:
             left, top = self.LEFT[face], self.TOP.get(face, 'up')
-            if not joined(face):
+            if not joined(face) or face in thin:
                 ways = sum(bit for bit, side in ((1, left), (2, self.OTHER[left]), (4, top), (8, self.OTHER[top])) if joined(side))
                 out.append(self.rect(self.part(sheet, ways % 4 * width, ways // 4 * width), face, low, low, high, high, low))
-                if 'load' in have:
+                if have.get('load', '0') != '0' and not joined(face):
                     out.append(self.rect(self.tile('bigfatmod:block/cable_lights'), face, 6, high - 2, 10, high - 1, low - .1, 0, int(have['load'])))
             elif face in plugs:
                 a, b = low - 2, 18 - low
-                out.append(self.rect(plug, self.OTHER[face], a, a, b, b, 13, a, a))
+                out.append(self.rect(plug, self.OTHER[face], a, a, b, b, 16 - deep, a, a))
                 for side in self.SIDES:
                     if side not in (face, self.OTHER[face]):
                         l, t = self.LEFT[side], self.TOP.get(side, 'up')
                         across = face in (l, self.OTHER[l])
-                        start = 0 if face == (l if across else t) else 13
-                        out.append(self.rect(plug, side, *((start, a, start + 3, b) if across else (a, start, b, start + 3)), a, a, a))
-            elif have.get('kinds') and face in have['kinds'].split('.'):
-                out.append(self.rect(self.part(sheet, 0, 0), face, low, low, high, high, 0))
-            arm = width * 4
-            for side, box, v in ((left, (0, low, low, high), 0), (self.OTHER[left], (high, low, 16, high), 0), (top, (low, 0, high, low), width), (self.OTHER[top], (low, high, high, 16), width)):
+                        start = 0 if face == (l if across else t) else 16 - deep
+                        out.append(self.rect(plug, side, *((start, a, start + deep, b) if across else (a, start, b, start + deep)), a, a, a))
+            for side, start, across in ((left, 0, True), (self.OTHER[left], high, True), (top, 0, False), (self.OTHER[top], high, False)):
                 if joined(side):
-                    out.append(self.rect(self.part(sheet, arm, v), face, *box, low))
+                    a, skin = (5, 'bigfatmod:block/' + thin[side]) if side in thin else (low, sheet)
+                    w = 16 - 2 * a
+                    box = (start, a, start + low, 16 - a) if across else (a, start, 16 - a, start + low)
+                    out.append(self.rect(self.part(skin, w * 4, 0 if across else w), face, *box, a))
         return out
 
     def core(self, have):
@@ -215,8 +218,8 @@ class Shapes:
         water = (63, 118, 228)
         if name == 'minecraft:water':
             out = self.box(self.tile('minecraft:block/water_still', water), (0, 0, 0), (16, 14, 16))
-        elif name.startswith('bigfatmod:') and name.endswith('_cable'):
-            out = self.cable(name, have)
+        elif name.startswith('bigfatmod:') and name.endswith(('_cable', '_pipe')):
+            out = self.tube(name, have)
         elif name == 'bigfatmod:nexus_core' and have.get('complete') == 'true':
             out = self.core(have)
         elif name.startswith('item:'):

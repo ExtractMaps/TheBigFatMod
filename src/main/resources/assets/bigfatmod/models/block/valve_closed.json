@@ -1,278 +1,142 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "metal": "bigfatmod:block/pale_metal",
+    "pipe": "bigfatmod:block/pipe_straight",
     "body": "bigfatmod:block/steel_metal",
     "wheel": "bigfatmod:block/valve_closed",
-    "particle": "bigfatmod:block/pale_metal"
+    "particle": "bigfatmod:block/pipe_straight"
   },
   "elements": [
     {
       "from": [
-        5.5,
+        4,
         0,
-        5.5
+        4
       ],
       "to": [
-        10.5,
+        12,
         16,
-        10.5
+        12
       ],
       "faces": {
         "down": {
           "uv": [
-            5.5,
-            5.5,
-            10.5,
-            10.5
+            4,
+            4,
+            12,
+            12
           ],
-          "texture": "#metal"
+          "texture": "#pipe"
         },
         "up": {
           "uv": [
-            5.5,
-            5.5,
-            10.5,
-            10.5
+            4,
+            4,
+            12,
+            12
           ],
-          "texture": "#metal"
+          "texture": "#pipe"
         },
         "north": {
           "uv": [
-            5.5,
+            4,
             0,
-            10.5,
+            12,
             16
           ],
-          "texture": "#metal"
+          "texture": "#pipe"
         },
         "south": {
           "uv": [
-            5.5,
+            4,
             0,
-            10.5,
+            12,
             16
           ],
-          "texture": "#metal"
+          "texture": "#pipe"
         },
         "west": {
           "uv": [
-            5.5,
+            4,
             0,
-            10.5,
+            12,
             16
           ],
-          "texture": "#metal"
+          "texture": "#pipe"
         },
         "east": {
           "uv": [
-            5.5,
+            4,
             0,
-            10.5,
+            12,
             16
           ],
-          "texture": "#metal"
+          "texture": "#pipe"
         }
       }
     },
     {
       "from": [
+        3,
         5,
-        0,
-        5
+        3
       ],
       "to": [
+        13,
         11,
-        2,
-        11
+        13
       ],
       "faces": {
         "down": {
           "uv": [
-            5,
-            5,
-            11,
-            11
-          ],
-          "texture": "#metal"
-        },
-        "up": {
-          "uv": [
-            5,
-            5,
-            11,
-            11
-          ],
-          "texture": "#metal"
-        },
-        "north": {
-          "uv": [
-            5,
-            14,
-            11,
-            16
-          ],
-          "texture": "#metal"
-        },
-        "south": {
-          "uv": [
-            5,
-            14,
-            11,
-            16
-          ],
-          "texture": "#metal"
-        },
-        "west": {
-          "uv": [
-            5,
-            14,
-            11,
-            16
-          ],
-          "texture": "#metal"
-        },
-        "east": {
-          "uv": [
-            5,
-            14,
-            11,
-            16
-          ],
-          "texture": "#metal"
-        }
-      }
-    },
-    {
-      "from": [
-        5,
-        14,
-        5
-      ],
-      "to": [
-        11,
-        16,
-        11
-      ],
-      "faces": {
-        "down": {
-          "uv": [
-            5,
-            5,
-            11,
-            11
-          ],
-          "texture": "#metal"
-        },
-        "up": {
-          "uv": [
-            5,
-            5,
-            11,
-            11
-          ],
-          "texture": "#metal"
-        },
-        "north": {
-          "uv": [
-            5,
-            0,
-            11,
-            2
-          ],
-          "texture": "#metal"
-        },
-        "south": {
-          "uv": [
-            5,
-            0,
-            11,
-            2
-          ],
-          "texture": "#metal"
-        },
-        "west": {
-          "uv": [
-            5,
-            0,
-            11,
-            2
-          ],
-          "texture": "#metal"
-        },
-        "east": {
-          "uv": [
-            5,
-            0,
-            11,
-            2
-          ],
-          "texture": "#metal"
-        }
-      }
-    },
-    {
-      "from": [
-        4.5,
-        5,
-        4.5
-      ],
-      "to": [
-        11.5,
-        11,
-        11.5
-      ],
-      "faces": {
-        "down": {
-          "uv": [
-            4.5,
-            4.5,
-            11.5,
-            11.5
+            3,
+            3,
+            13,
+            13
           ],
           "texture": "#body"
         },
         "up": {
           "uv": [
-            4.5,
-            4.5,
-            11.5,
-            11.5
+            3,
+            3,
+            13,
+            13
           ],
           "texture": "#body"
         },
         "north": {
           "uv": [
-            4.5,
+            3,
             5,
-            11.5,
+            13,
             11
           ],
           "texture": "#body"
         },
         "south": {
           "uv": [
-            4.5,
+            3,
             5,
-            11.5,
+            13,
             11
           ],
           "texture": "#body"
         },
         "west": {
           "uv": [
-            4.5,
+            3,
             5,
-            11.5,
+            13,
             11
           ],
           "texture": "#body"
         },
         "east": {
           "uv": [
-            4.5,
+            3,
             5,
-            11.5,
+            13,
             11
           ],
           "texture": "#body"
@@ -288,13 +152,13 @@
       "to": [
         8.5,
         8.5,
-        4.5
+        3
       ],
       "faces": {
         "down": {
           "uv": [
             7.5,
-            11.5,
+            13,
             8.5,
             14
           ],
@@ -305,7 +169,7 @@
             7.5,
             2,
             8.5,
-            4.5
+            3
           ],
           "texture": "#body"
         },
@@ -331,14 +195,14 @@
           "uv": [
             2,
             7.5,
-            4.5,
+            3,
             8.5
           ],
           "texture": "#body"
         },
         "east": {
           "uv": [
-            11.5,
+            13,
             7.5,
             14,
             8.5

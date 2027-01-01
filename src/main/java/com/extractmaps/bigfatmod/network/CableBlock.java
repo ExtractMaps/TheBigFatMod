@@ -4,6 +4,7 @@ import com.extractmaps.bigfatmod.power.PowerHolder;
 import com.extractmaps.bigfatmod.power.PowerReach;
 import com.extractmaps.bigfatmod.registry.ModItems;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -60,6 +61,11 @@ public class CableBlock extends Block implements EntityBlock {
 		public int channels() {
 			return this.channels;
 		}
+
+		/** How many pixels thinner than a block it is on every side. */
+		public int inset() {
+			return this == DENSE ? 3 : 5;
+		}
 	}
 
 	public static final Map<Direction, BooleanProperty> SIDES = net.minecraft.world.level.block.PipeBlock.PROPERTY_BY_DIRECTION;
@@ -70,7 +76,8 @@ public class CableBlock extends Block implements EntityBlock {
 
 	private final Kind kind;
 	private final @Nullable DyeColor color;
-	private final VoxelShape[] shapes = new VoxelShape[64];
+	/** By which sides have an arm, and then which of those are thin. */
+	private final Map<Integer, VoxelShape> shapes = new ConcurrentHashMap<>();
 
 	public CableBlock(Kind kind, @Nullable DyeColor color, BlockBehaviour.Properties properties) {
 		super(properties);
@@ -82,28 +89,37 @@ public class CableBlock extends Block implements EntityBlock {
 		}
 
 		this.registerDefaultState(state.trySetValue(LOAD, 0));
-		double low = kind == Kind.DENSE ? 3 : 5;
-		double high = 16 - low;
-		for (int i = 0; i < this.shapes.length; i++) {
-			VoxelShape shape = Block.box(low, low, low, high, high, high);
-			for (Direction side : Direction.values()) {
-				if ((i >> side.ordinal() & 1) != 0) {
-					shape = Shapes.or(
-						shape,
-						Block.box(
-							side == Direction.WEST ? 0 : side == Direction.EAST ? high : low,
-							side == Direction.DOWN ? 0 : side == Direction.UP ? high : low,
-							side == Direction.NORTH ? 0 : side == Direction.SOUTH ? high : low,
-							side == Direction.EAST ? 16 : side == Direction.WEST ? low : high,
-							side == Direction.UP ? 16 : side == Direction.DOWN ? low : high,
-							side == Direction.SOUTH ? 16 : side == Direction.NORTH ? low : high
-						)
-					);
-				}
-			}
+	}
 
-			this.shapes[i] = shape.optimize();
+	/** An arm is as thin as the cable on its other end. */
+	private VoxelShape shapeOf(int key) {
+		int low = this.kind.inset();
+		int high = 16 - low;
+		VoxelShape shape = Block.box(low, low, low, high, high, high);
+		for (Direction side : Direction.values()) {
+			if ((key >> side.ordinal() & 1) != 0) {
+				double a = (key >> side.ordinal() + 6 & 1) != 0 ? Kind.NETWORK.inset() : low;
+				double b = 16 - a;
+				shape = Shapes.or(
+					shape,
+					Block.box(
+						side == Direction.WEST ? 0 : side == Direction.EAST ? high : a,
+						side == Direction.DOWN ? 0 : side == Direction.UP ? high : a,
+						side == Direction.NORTH ? 0 : side == Direction.SOUTH ? high : a,
+						side == Direction.EAST ? 16 : side == Direction.WEST ? low : b,
+						side == Direction.UP ? 16 : side == Direction.DOWN ? low : b,
+						side == Direction.SOUTH ? 16 : side == Direction.NORTH ? low : b
+					)
+				);
+			}
 		}
+
+		return shape.optimize();
+	}
+
+	/** Whether the other block is a cable too, but a thinner one. */
+	public boolean isThickerThan(BlockState other) {
+		return other.getBlock() instanceof CableBlock cable && cable.kind.inset() > this.kind.inset();
 	}
 
 	/** Shows how many of its channels are in use. */
@@ -308,14 +324,17 @@ public class CableBlock extends Block implements EntityBlock {
 			return Shapes.block();
 		}
 
-		int index = 0;
+		int key = 0;
 		for (Direction side : Direction.values()) {
 			if (state.getValue(SIDES.get(side))) {
-				index |= 1 << side.ordinal();
+				key |= 1 << side.ordinal();
+				if (this.kind == Kind.DENSE && this.isThickerThan(level.getBlockState(pos.relative(side)))) {
+					key |= 1 << side.ordinal() + 6;
+				}
 			}
 		}
 
-		return this.shapes[index];
+		return this.shapes.computeIfAbsent(key, this::shapeOf);
 	}
 
 	@Override
