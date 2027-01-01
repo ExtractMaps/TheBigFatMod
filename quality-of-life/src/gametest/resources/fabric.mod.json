@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "bigfatmod_qol-test",
+  "version": "1.0.0",
+  "name": "The Big Fat Mod: Quality of Life tests",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": [
+      "com.extractmaps.bigfatmod.qol.test.TooltipTests"
+    ],
+    "fabric-client-gametest": [
+      "com.extractmaps.bigfatmod.qol.test.TooltipClientTest"
+    ]
+  }
+}

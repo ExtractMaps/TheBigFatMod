@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "bigfatmod_qol",
+  "version": "${version}",
+  "name": "The Big Fat Mod: Quality of Life",
+  "description": "Animated tooltips that show how rare an item is and what it is for. Works on its own and with the rest of The Big Fat Mod.",
+  "authors": [
+    "Callum"
+  ],
+  "contact": {
+    "sources": "https://github.com/ExtractMaps/TheBigFatMod"
+  },
+  "license": "All-Rights-Reserved",
+  "icon": "assets/bigfatmod_qol/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "client": [
+      "com.extractmaps.bigfatmod.qol.client.QualityOfLifeClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=${loader}",
+    "minecraft": "~${minecraft}",
+    "java": ">=25",
+    "fabric-api": "*"
+  },
+  "mixins": [
+    {
+      "config": "bigfatmod_qol.client.mixins.json",
+      "environment": "client"
+    }
+  ]
+}

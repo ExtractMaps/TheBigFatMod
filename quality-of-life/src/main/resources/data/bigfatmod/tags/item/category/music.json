@@ -1,0 +1,11 @@
+{
+  "values": [
+    {
+      "id": "#c:music_discs",
+      "required": false
+    },
+    "minecraft:jukebox",
+    "minecraft:note_block",
+    "minecraft:disc_fragment_5"
+  ]
+}

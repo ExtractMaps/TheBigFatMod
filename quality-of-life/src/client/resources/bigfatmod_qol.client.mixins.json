@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "package": "com.extractmaps.bigfatmod.qol.mixin.client",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "GuiGraphicsExtractorMixin",
+    "SessionSearchTreesMixin",
+    "TooltipMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

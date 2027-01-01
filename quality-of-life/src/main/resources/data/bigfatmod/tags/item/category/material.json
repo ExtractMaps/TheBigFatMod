@@ -1,0 +1,103 @@
+{
+  "values": [
+    {
+      "id": "#c:ingots",
+      "required": false
+    },
+    {
+      "id": "#c:nuggets",
+      "required": false
+    },
+    {
+      "id": "#c:raw_materials",
+      "required": false
+    },
+    {
+      "id": "#c:dusts",
+      "required": false
+    },
+    {
+      "id": "#c:plates",
+      "required": false
+    },
+    {
+      "id": "#c:gears",
+      "required": false
+    },
+    {
+      "id": "#c:gems",
+      "required": false
+    },
+    {
+      "id": "#c:rods",
+      "required": false
+    },
+    {
+      "id": "#c:leathers",
+      "required": false
+    },
+    {
+      "id": "#c:strings",
+      "required": false
+    },
+    {
+      "id": "#c:feathers",
+      "required": false
+    },
+    {
+      "id": "#c:bones",
+      "required": false
+    },
+    {
+      "id": "#c:gunpowders",
+      "required": false
+    },
+    {
+      "id": "#c:slime_balls",
+      "required": false
+    },
+    "#minecraft:coals",
+    {
+      "id": "#c:bricks",
+      "required": false
+    },
+    "minecraft:netherite_scrap",
+    "minecraft:netherite_upgrade_smithing_template",
+    "minecraft:flint",
+    "minecraft:clay_ball",
+    "minecraft:paper",
+    "minecraft:book",
+    "minecraft:writable_book",
+    "minecraft:bowl",
+    "minecraft:glass_bottle",
+    "minecraft:honeycomb",
+    "minecraft:ink_sac",
+    "minecraft:glow_ink_sac",
+    "minecraft:rabbit_hide",
+    "minecraft:rabbit_foot",
+    "minecraft:phantom_membrane",
+    "minecraft:shulker_shell",
+    "minecraft:nautilus_shell",
+    "minecraft:turtle_scute",
+    "minecraft:armadillo_scute",
+    "minecraft:ghast_tear",
+    "minecraft:magma_cream",
+    "minecraft:blaze_powder",
+    "minecraft:fermented_spider_eye",
+    "minecraft:popped_chorus_fruit",
+    "minecraft:sugar",
+    "minecraft:bone_meal",
+    "minecraft:resin_clump",
+    "minecraft:fire_charge",
+    "minecraft:firework_star",
+    "minecraft:prismarine_shard",
+    {
+      "id": "bigfatmod:bronze_blend",
+      "required": false
+    },
+    {
+      "id": "bigfatmod:flour",
+      "required": false
+    }
+  ]
+}
