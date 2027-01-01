@@ -16,6 +16,9 @@
     "client": ["com.extractmaps.bigfatmod.client.BigFatModClient"],
     "rei_client": ["com.extractmaps.bigfatmod.client.rei.ReiPlugin"]
   },
+  "mixins": [
+    { "config": "bigfatmod.client.mixins.json", "environment": "client" }
+  ],
   "depends": {
     "fabricloader": ">=${loader}",
     "minecraft": "~${minecraft}",

@@ -1,5 +1,6 @@
 package com.extractmaps.bigfatmod.client;
 
+import com.extractmaps.bigfatmod.client.tooltip.Tooltips;
 import com.extractmaps.bigfatmod.registry.ModBlockEntities;
 import com.extractmaps.bigfatmod.registry.ModMenus;
 import com.extractmaps.bigfatmod.rotation.RotationBlockEntity;
@@ -25,6 +26,8 @@ import net.minecraft.world.level.block.state.BlockState;
 public class BigFatModClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
+		ClientSettings.load();
+		Tooltips.init();
 		ModelLoadingPlugin.register(RotatingModels::register);
 
 		register(ModBlockEntities.SHAFT, RotatingModels.SHAFT, state -> List.of(positive(state.getValue(ShaftBlock.AXIS))), false);

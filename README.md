@@ -10,6 +10,7 @@ Technology, magic, mobs and world generation that all work together, in one Fabr
 - The water wheel, which turns by itself in flowing water, and the gearbox, which takes rotation around corners
 - Pages for our machines in Roughly Enough Items, if the player has it
 - The millstone, with its own screen: 25% chance of an extra dust from each raw ore, coal dust and flour
+- Animated tooltips: every item shows its tier (common, uncommon, rare, epic, legendary, artifact) and its category, and enchantment levels sit on coloured plates
 
 ## Building
 
@@ -38,3 +39,8 @@ The mod is `build/libs/thebigfatmod-<version>.jar`.
 - `src/main/resources/data`: recipes, drops, tags and ore generation
 - `src/main/resources/data/bigfatmod/advancement/technology`: the steps of the advancement tab. Every new machine or part gets one.
 - `tools/textures.py`: draws all textures, with one colour palette per material
+- `src/main/resources/data/bigfatmod/tags/item/tier` and `.../category`: which tooltip an item gets. Every new item needs a category, or a test fails. Blocks get "Block" by themselves.
+- `src/client/java/.../client/tooltip`: the tags, the running lights and the specks of the tooltips
+- `tools/tooltips.py`: draws the tooltip frames and the letters of the tags
+
+Players can switch the tooltips or only their movement off in `config/bigfatmod-client.properties`.
