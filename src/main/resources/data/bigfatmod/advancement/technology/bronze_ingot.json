@@ -1,0 +1,26 @@
+{
+  "parent": "bigfatmod:technology/bronze_blend",
+  "criteria": {
+    "bronze_ingot": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:bronze_ingot"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:bronze_ingot"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.technology.bronze_ingot.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.technology.bronze_ingot.description"
+    }
+  }
+}

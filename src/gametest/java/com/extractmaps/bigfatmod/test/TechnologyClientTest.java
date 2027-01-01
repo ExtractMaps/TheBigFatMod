@@ -1,5 +1,6 @@
 package com.extractmaps.bigfatmod.test;
 
+import com.extractmaps.bigfatmod.BigFatMod;
 import com.extractmaps.bigfatmod.client.MillstoneScreen;
 import com.extractmaps.bigfatmod.registry.ModBlocks;
 import com.extractmaps.bigfatmod.registry.ModItems;
@@ -11,12 +12,17 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
+import net.minecraft.client.gui.screens.advancements.AdvancementsScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.multiplayer.ClientAdvancements;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 
 /** Builds a small scene in a real game, checks that the turning reaches the player's side, and takes pictures to look at. */
 public class TechnologyClientTest implements FabricClientGameTest {
+	/** Number of steps in the technology tab, with the first one. */
+	private static final int STEPS = 15;
+
 	@Override
 	public void runTest(ClientGameTestContext context) {
 		try (TestSingleplayerContext world = context.worldBuilder().create()) {
@@ -43,6 +49,8 @@ public class TechnologyClientTest implements FabricClientGameTest {
 			server.runCommand("tp @a %f %d %f 0 22".formatted(x + 0.5, y + 1, z - 3.6));
 			context.waitTicks(40);
 			context.takeScreenshot("scene_still");
+			check(finishedSteps(server) == 1, "a new player should only have the first step");
+			showAdvancements(context, "advancements_new");
 
 			for (int i = 0; i < 12; i++) {
 				server.runOnServer(s -> {
@@ -67,6 +75,7 @@ public class TechnologyClientTest implements FabricClientGameTest {
 
 			playWithRealInput(context, server, x - 1, y, z);
 
+			check(finishedSteps(server) < STEPS, "every step was finished before the items were given");
 			String[] items = {
 				"tin_ore", "deepslate_tin_ore", "raw_tin", "tin_ingot", "bronze_blend", "bronze_ingot", "forge_hammer", "bronze_plate", "iron_plate", "copper_plate",
 				"bronze_gear", "timber_frame", "shaft", "hand_crank", "millstone", "tin_dust", "iron_dust", "copper_dust", "gold_dust", "coal_dust", "flour"
@@ -79,6 +88,9 @@ public class TechnologyClientTest implements FabricClientGameTest {
 			context.waitTicks(5);
 			context.takeScreenshot("inventory");
 			context.setScreen(() -> null);
+
+			check(finishedSteps(server) == STEPS, "only " + finishedSteps(server) + " of the " + STEPS + " steps were finished");
+			showAdvancements(context, "advancements_done");
 		}
 
 		checkTinInNormalWorld(context);
@@ -119,6 +131,8 @@ public class TechnologyClientTest implements FabricClientGameTest {
 			server.runOnServer(s -> ((HandCrankBlockEntity)s.overworld().getBlockEntity(mill.above())).turn());
 			context.waitTicks(4);
 			if (i == 15) {
+				context.getInput().setCursorPos(1, 1);
+				context.waitTick();
 				context.takeScreenshot("screen_turning");
 			}
 		}
@@ -137,6 +151,31 @@ public class TechnologyClientTest implements FabricClientGameTest {
 		context.waitTicks(5);
 		boolean placed = server.computeOnServer(s -> s.overworld().getBlockState(mill.above()).is(ModBlocks.SHAFT));
 		check(placed, "a shaft cannot be placed on the millstone");
+	}
+
+	private static int finishedSteps(TestServerContext server) {
+		return server.computeOnServer(s -> {
+			var progress = s.getPlayerList().getPlayers().getFirst().getAdvancements();
+			return (int)s.getAdvancements()
+				.getAllAdvancements()
+				.stream()
+				.filter(step -> step.id().getNamespace().equals("bigfatmod") && step.id().getPath().startsWith("technology/"))
+				.filter(step -> progress.getOrStartProgress(step).isDone())
+				.count();
+		});
+	}
+
+	private static void showAdvancements(ClientGameTestContext context, String picture) {
+		context.setScreen(() -> new AdvancementsScreen(net.minecraft.client.Minecraft.getInstance().player.connection.getAdvancements()));
+		context.runOnClient(client -> {
+			client.gui.toastManager().clear();
+			ClientAdvancements advancements = client.player.connection.getAdvancements();
+			advancements.setSelectedTab(advancements.get(BigFatMod.id("technology/root")), true);
+		});
+		context.getInput().setCursorPos(1, 1);
+		context.waitTicks(3);
+		context.takeScreenshot(picture);
+		context.setScreen(() -> null);
 	}
 
 	/** Clicks a slot of the open 176 by 166 screen, given the slot's place on it. */

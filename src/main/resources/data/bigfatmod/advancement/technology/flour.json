@@ -1,0 +1,26 @@
+{
+  "parent": "bigfatmod:technology/millstone",
+  "criteria": {
+    "flour": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:flour"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:flour"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.technology.flour.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.technology.flour.description"
+    }
+  }
+}

@@ -332,6 +332,11 @@ def millstone_screen():
     return img
 
 
+def technology_background():
+    """Dim planks, so that the steps of the advancement tab stand out."""
+    return planks(11).convert("RGB").point(lambda v: int(v * 0.62))
+
+
 def main():
     for metal in ("tin", "bronze"):
         save(ascii_sprite(INGOT, metal), f"item/{metal}_ingot")
@@ -359,6 +364,7 @@ def main():
     save(noise_tile("stone", [2, 3, 3, 4], 21), "block/millstone_stone")
     save(shaft_side(), "block/shaft_side")
     save(shaft_end(), "block/shaft_end")
+    save(technology_background(), "gui/advancements/backgrounds/technology")
     save(millstone_screen(), "gui/container/millstone")
 
     icon = Image.new("RGBA", (128, 128))

@@ -1,0 +1,26 @@
+{
+  "parent": "bigfatmod:technology/root",
+  "criteria": {
+    "raw_tin": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:raw_tin"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:raw_tin"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.technology.raw_tin.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.technology.raw_tin.description"
+    }
+  }
+}
