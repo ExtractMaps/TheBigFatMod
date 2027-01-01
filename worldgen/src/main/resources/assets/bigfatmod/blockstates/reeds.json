@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "half=lower": {
+      "model": "bigfatmod:block/reeds_bottom"
+    },
+    "half=upper": {
+      "model": "bigfatmod:block/reeds_top"
+    }
+  }
+}

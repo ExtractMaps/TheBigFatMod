@@ -1,0 +1,191 @@
+package com.extractmaps.bigfatmod.world.test;
+
+import com.extractmaps.bigfatmod.world.BigFatWorld;
+import com.extractmaps.bigfatmod.world.WorldBlocks;
+import com.extractmaps.bigfatmod.world.WorldItems;
+import com.extractmaps.bigfatmod.world.block.FruitLeavesBlock;
+import com.extractmaps.bigfatmod.world.gen.OverworldLayout;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.QuartPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.tags.BiomeTags;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.MultiNoiseBiomeSource;
+import net.minecraft.world.level.biome.MultiNoiseBiomeSourceParameterLists;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.SaplingBlock;
+import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
+import net.minecraft.world.level.levelgen.RandomState;
+import net.minecraft.world.level.storage.loot.LootTable;
+
+public class WorldTests {
+	private static final BlockPos MIDDLE = new BlockPos(4, 1, 4);
+
+	@GameTest
+	public void everyBiomeAppearsAndIsReachable(GameTestHelper helper) {
+		var registries = helper.getLevel().registryAccess();
+		var source = MultiNoiseBiomeSource.createFromPreset(
+			registries.lookupOrThrow(Registries.MULTI_NOISE_BIOME_SOURCE_PARAMETER_LIST).getOrThrow(MultiNoiseBiomeSourceParameterLists.OVERWORLD)
+		);
+		for (ResourceKey<Biome> biome : OverworldLayout.HEARTHLANDS) {
+			helper.assertTrue(registries.lookupOrThrow(Registries.BIOME).getOrThrow(biome).is(BiomeTags.IS_OVERWORLD), biome + " is not tagged as an Overworld biome");
+		}
+
+		Map<Holder<Biome>, Integer> counts = new HashMap<>();
+		int samples = 0;
+		for (long seed = 1; seed <= 4; seed++) {
+			RandomState random = RandomState.createForTesting(
+				registries.lookupOrThrow(Registries.NOISE), seed, registries.lookupOrThrow(Registries.NOISE_SETTINGS).getOrThrow(NoiseGeneratorSettings.OVERWORLD).value()
+			);
+			var biomes = source.createUncachedResolver(random);
+			for (int x = -6000; x <= 6000; x += 100) {
+				for (int z = -6000; z <= 6000; z += 100) {
+					counts.merge(biomes.getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(70), QuartPos.fromBlock(z)), 1, Integer::sum);
+					samples++;
+				}
+			}
+		}
+
+		StringBuilder report = new StringBuilder("Biomes:");
+		int all = samples;
+		counts.entrySet().stream().sorted((a, b) -> b.getValue() - a.getValue())
+			.forEach(e -> report.append(" %s %.1f%%".formatted(e.getKey().unwrapKey().orElseThrow().identifier().getPath(), 100.0 * e.getValue() / all)));
+		BigFatWorld.LOGGER.info(report.toString());
+		for (ResourceKey<Biome> biome : OverworldLayout.HEARTHLANDS) {
+			int found = counts.entrySet().stream().filter(e -> e.getKey().is(biome)).mapToInt(Map.Entry::getValue).sum();
+			helper.assertTrue(found > samples / 500, biome + " is too rare: " + found + " of " + samples);
+		}
+		helper.succeed();
+	}
+
+	@GameTest
+	public void everySaplingGrowsIntoItsTree(GameTestHelper helper) {
+		Map<Block, Block> trees = Map.of(
+			WorldBlocks.WILLOW_SAPLING, WorldBlocks.WILLOW_LEAVES, WorldBlocks.APPLE_SAPLING, WorldBlocks.APPLE_LEAVES,
+			WorldBlocks.PEAR_SAPLING, WorldBlocks.PEAR_LEAVES, WorldBlocks.PLUM_SAPLING, WorldBlocks.PLUM_LEAVES
+		);
+		var level = helper.getLevel();
+		// Far above the other tests, so that wide crowns cannot touch them.
+		BlockPos base = helper.absolutePos(MIDDLE).above(60);
+		trees.forEach((sapling, leaves) -> {
+			for (BlockPos pos : BlockPos.betweenClosed(base.offset(-9, 0, -9), base.offset(9, 20, 9))) {
+				level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2);
+			}
+			level.setBlock(base.below(), Blocks.GRASS_BLOCK.defaultBlockState(), 2);
+			for (int attempt = 0; attempt < 40 && !level.getBlockState(base).is(net.minecraft.tags.BlockTags.LOGS); attempt++) {
+				level.setBlock(base, sapling.defaultBlockState().setValue(SaplingBlock.STAGE, 1), 2);
+				((SaplingBlock)sapling).advanceTree(level, base, level.getBlockState(base), level.getRandom());
+			}
+			boolean found = false;
+			for (BlockPos pos : BlockPos.betweenClosed(base.offset(-9, 0, -9), base.offset(9, 20, 9))) {
+				found |= level.getBlockState(pos).is(leaves);
+			}
+			helper.assertTrue(found, sapling + " did not grow");
+		});
+		for (BlockPos pos : BlockPos.betweenClosed(base.offset(-9, -1, -9), base.offset(9, 20, 9))) {
+			level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2);
+		}
+		helper.succeed();
+	}
+
+	@GameTest
+	public void ripeFruitIsPickedAndGrowsBack(GameTestHelper helper) {
+		helper.setBlock(MIDDLE, WorldBlocks.PEAR_LEAVES.defaultBlockState().setValue(FruitLeavesBlock.AGE, FruitLeavesBlock.RIPE));
+		helper.useBlock(MIDDLE);
+		helper.assertBlockProperty(MIDDLE, FruitLeavesBlock.AGE, 0);
+		helper.assertItemEntityPresent(WorldItems.PEAR);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void axeStripsWillow(GameTestHelper helper) {
+		helper.setBlock(MIDDLE, WorldBlocks.WILLOW_LOG);
+		Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_AXE));
+		BlockPos pos = helper.absolutePos(MIDDLE);
+		var hit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(pos), net.minecraft.core.Direction.UP, pos, false);
+		net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker().interact(player, helper.getLevel(), InteractionHand.MAIN_HAND, hit);
+		helper.assertBlockPresent(WorldBlocks.STRIPPED_WILLOW_LOG, MIDDLE);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void everyBlockHasDropsAndEveryItemAName(GameTestHelper helper) {
+		List<String> missing = new ArrayList<>();
+		for (Block block : BuiltInRegistries.BLOCK) {
+			if (BuiltInRegistries.BLOCK.getKey(block).getNamespace().equals("bigfatmod")) {
+				var table = block.getLootTable().map(key -> helper.getLevel().getServer().reloadableRegistries().getLootTable(key)).orElse(LootTable.EMPTY);
+				if (table == LootTable.EMPTY) {
+					missing.add(block.toString());
+				}
+			}
+		}
+		helper.assertTrue(missing.isEmpty(), "no drops: " + missing);
+		for (Item item : WorldItems.all()) {
+			String name = new ItemStack(item).getHoverName().getString();
+			helper.assertTrue(!name.contains("bigfatmod"), "no name: " + name);
+		}
+		helper.succeed();
+	}
+
+	@GameTest
+	public void recipesWork(GameTestHelper helper) {
+		Item stone = Items.COBBLESTONE;
+		Item thatchGrass = WorldBlocks.THATCH_GRASS.asItem();
+		assertCrafts(helper, WorldBlocks.THATCH.asItem(), 1, 2, 2, thatchGrass, thatchGrass, thatchGrass, thatchGrass);
+		assertCrafts(helper, WorldBlocks.WILLOW_PLANKS.asItem(), 4, 1, 1, WorldBlocks.STRIPPED_WILLOW_WOOD.asItem());
+		assertCrafts(helper, WorldBlocks.LOW_STONE_WALL.asItem(), 8, 3, 2, stone, Items.AIR, stone, stone, stone, stone);
+		assertCrafts(helper, WorldBlocks.FLOWERING_HEDGE.asItem(), 1, 2, 1, WorldBlocks.HEDGE.asItem(), WorldBlocks.BLUEBELLS.asItem());
+		Item planks = WorldBlocks.WILLOW_PLANKS.asItem();
+		assertCrafts(helper, Items.CRAFTING_TABLE, 1, 2, 2, planks, planks, planks, planks);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void cottageIsComplete(GameTestHelper helper) {
+		var level = helper.getLevel();
+		var template = level.getStructureTemplateManager().get(BigFatWorld.id("cottage/cottage")).orElseThrow();
+		BlockPos corner = helper.absolutePos(BlockPos.ZERO).above(100);
+		template.placeInWorld(level, corner, corner, new net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings(), level.getRandom(), 2);
+		Map<Block, BlockPos> found = new HashMap<>();
+		for (BlockPos pos : BlockPos.betweenClosed(corner, corner.offset(template.getSize()))) {
+			found.put(level.getBlockState(pos).getBlock(), pos.immutable());
+			level.getBlockEntity(pos);
+		}
+		for (Block block : new Block[] {
+			WorldBlocks.WILLOW_DOOR, WorldBlocks.THATCH_STAIRS, WorldBlocks.LOW_STONE_WALL, WorldBlocks.WILLOW_FENCE_GATE, Blocks.CHEST, Blocks.LANTERN, Blocks.CARROTS
+		}) {
+			helper.assertTrue(found.containsKey(block), "the cottage has no " + block);
+		}
+		var chest = (net.minecraft.world.level.block.entity.ChestBlockEntity)level.getBlockEntity(found.get(Blocks.CHEST));
+		helper.assertTrue(chest.getLootTable() != null, "the cottage chest is empty");
+		for (BlockPos pos : BlockPos.betweenClosed(corner, corner.offset(template.getSize()))) {
+			level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2 | 16 | 32);
+		}
+		helper.succeed();
+	}
+
+	private static void assertCrafts(GameTestHelper helper, Item expected, int count, int width, int height, Item... items) {
+		CraftingInput input = CraftingInput.of(width, height, java.util.Arrays.stream(items).map(ItemStack::new).toList());
+		ItemStack result = helper.getLevel().recipeAccess().getRecipeFor(RecipeType.CRAFTING, input, helper.getLevel()).map(r -> r.value().assemble(input)).orElse(ItemStack.EMPTY);
+		helper.assertTrue(result.is(expected) && result.getCount() == count, "crafted " + result + " instead of " + count + " " + expected);
+	}
+}

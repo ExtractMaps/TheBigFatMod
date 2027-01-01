@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "bigfatmod_world",
+  "version": "${version}",
+  "name": "The Big Fat Mod: World",
+  "description": "A cozy, detailed and vast Overworld. The world generation part of The Big Fat Mod.",
+  "authors": ["Callum"],
+  "contact": {
+    "sources": "https://github.com/ExtractMaps/TheBigFatMod"
+  },
+  "license": "All-Rights-Reserved",
+  "icon": "assets/bigfatmod_world/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.extractmaps.bigfatmod.world.BigFatWorld"],
+    "client": ["com.extractmaps.bigfatmod.world.client.BigFatWorldClient"]
+  },
+  "mixins": ["bigfatmod_world.mixins.json"],
+  "depends": {
+    "fabricloader": ">=${loader}",
+    "minecraft": "~${minecraft}",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}

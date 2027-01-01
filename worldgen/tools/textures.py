@@ -1,0 +1,514 @@
+"""Draws every texture of the world part. Run from the worldgen folder: python3 tools/textures.py [contact-sheet.png]
+
+Leaves and hedges are drawn in grey, because the game colours them by biome.
+"""
+import random
+import sys
+from pathlib import Path
+
+from PIL import Image
+
+OUT = Path("src/main/resources/assets/bigfatmod/textures")
+RAMPS = {
+    "willow": "4a4526 655f36 7d7646 918a55 a39c65 b5af78",
+    "bark": "2b2a22 3b392e 4c493b 5d5a49 6e6a57 807c67",
+    "grey": "4a4a4a 6e6e6e 8f8f8f adadad c9c9c9 e6e6e6",
+    "stone": "4b4a48 666563 7d7c79 93918d a8a6a1 bebbb5",
+    "moss": "36481f 4a6128 5f7a33 759341",
+    "thatch": "6b5320 8d6f2b ab8a39 c7a64c dcc067 eed88a",
+    "stem": "2f5a1e 3f7528 549236 6fae48",
+    "bluebell": "2f2f86 4444b4 5f62d8 8488ee b2b6fb",
+    "apple": "7a1414 b02020 d83a32 f0786a",
+    "pear": "6f7a1a 9aa82a c3cf48 e4ea86",
+    "plum": "35164f 542478 7638a3 a468cf",
+    "chain": "1f2433 343b50 4d5670 6b7590",
+    "reed": "4d5a24 687a32 879a45 a8b961",
+    "cattail": "4a2c16 6b4222 8a5a31",
+}
+RAMPS = {k: [tuple(bytes.fromhex(c)) + (255,) for c in v.split()] for k, v in RAMPS.items()}
+WHITE, CREAM = (250, 250, 250, 255), (255, 236, 200, 255)
+
+
+def image(w=16, h=16):
+    return Image.new("RGBA", (w, h))
+
+
+def save(img, name):
+    path = OUT / f"{name}.png"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    img.save(path)
+
+
+def put(img, x, y, color):
+    if 0 <= x < img.width and 0 <= y < img.height:
+        img.putpixel((int(x), int(y)), color)
+
+
+def grain(img, box, ramp, rng, low=2, high=4):
+    """Fills a box with streaks along the x axis, like the face of a board."""
+    colors = RAMPS[ramp]
+    x0, y0, x1, y1 = box
+    for y in range(y0, y1):
+        x, shade = x0, rng.randint(low, high)
+        while x < x1:
+            for _ in range(rng.randint(2, 6)):
+                if x < x1:
+                    img.putpixel((x, y), colors[shade])
+                    x += 1
+            shade = max(low, min(high, shade + rng.choice((-1, 0, 1))))
+
+
+def planks(w=16, h=16, seed=1):
+    rng = random.Random(seed)
+    img = image(w, h)
+    colors = RAMPS["willow"]
+    for top in range(0, h, 4):
+        grain(img, (0, top, w, min(h, top + 4)), "willow", rng, 2, 4)
+        for x in range(w):
+            put(img, x, top, colors[5 if rng.random() < 0.55 else 4])
+            put(img, x, top + 3, colors[1 if rng.random() < 0.75 else 0])
+        for seam in range((top * 5 // 4 + 3) % 16, w, 16):
+            for y in range(top, top + 3):
+                put(img, seam, y, colors[1])
+                put(img, seam + 1, y, colors[5])
+    return img
+
+
+def log_side(ramp, seed, rough=True):
+    rng = random.Random(seed)
+    img, colors = image(), RAMPS[ramp]
+    for x in range(16):
+        base = rng.choice((1, 2, 2, 3, 4) if rough else (3, 3, 4))
+        y = 0
+        while y < 16:
+            shade = max(0, min(5, base + rng.choice((-1, 0, 0, 1)))) if rough else max(2, min(5, base + rng.choice((-1, 0, 0, 0))))
+            for _ in range(rng.randint(3, 6)):
+                put(img, x, y, colors[shade])
+                y += 1
+    if rough:
+        # Long cracks, the thing that makes old willow bark easy to recognise.
+        for x in (2, 6, 11, 14):
+            for y in range(16):
+                if rng.random() < 0.25:
+                    x = max(0, min(15, x + rng.choice((-1, 1))))
+                put(img, x, y, colors[0])
+                if rng.random() < 0.6:
+                    put(img, x + 1, y, colors[4])
+    return img
+
+
+def log_top(rim):
+    rng = random.Random(5)
+    img, wood = image(), RAMPS["willow"]
+    for y in range(16):
+        for x in range(16):
+            ring = int(max(abs(x - 7.5), abs(y - 7.5)))
+            if ring == 7:
+                img.putpixel((x, y), RAMPS[rim][rng.choice((1, 2, 3)) if rim == "bark" else 2])
+            else:
+                img.putpixel((x, y), wood[(5, 3, 4, 2, 4, 3, 5)[ring] - (rng.random() < 0.15)])
+    return img
+
+
+def panel(img, x0, y0, x1, y1, ramp="willow"):
+    """A framed board: light on the top and left, dark on the bottom and right."""
+    colors = RAMPS[ramp]
+    for x in range(x0, x1):
+        put(img, x, y0, colors[5])
+        put(img, x, y1 - 1, colors[1])
+    for y in range(y0, y1):
+        put(img, x0, y, colors[4])
+        put(img, x1 - 1, y, colors[1])
+
+
+def door():
+    for half in ("top", "bottom"):
+        img = planks(seed=8)
+        img = img.rotate(90)
+        panel(img, 0, 0, 16, 16)
+        if half == "top":
+            # A round window split by a cross.
+            for y in range(3, 12):
+                for x in range(3, 13):
+                    r = ((x - 7.5) / 4.6) ** 2 + ((y - 7) / 4.2) ** 2
+                    if r < 0.62:
+                        put(img, x, y, (0, 0, 0, 0))
+                    elif r < 1.05:
+                        put(img, x, y, RAMPS["willow"][1 if y > 7 else 5])
+            for i in range(4, 12):
+                put(img, i, 7, RAMPS["willow"][2])
+            for i in range(4, 11):
+                put(img, 7, i, RAMPS["willow"][3])
+                put(img, 8, i, RAMPS["willow"][2])
+        else:
+            for x in range(1, 15):
+                put(img, x, 9, RAMPS["willow"][1])
+                put(img, x, 10, RAMPS["willow"][5])
+            for p in ((2, 2), (2, 3), (13, 2), (12, 2)):
+                put(img, *p, RAMPS["chain"][3])
+            put(img, 2, 1, RAMPS["chain"][1])
+        save(img, f"block/willow_door_{half}")
+
+    item = image()
+    top, bottom = (Image.open(OUT / f"block/willow_door_{h}.png").resize((8, 7), Image.NEAREST) for h in ("top", "bottom"))
+    item.paste(top, (4, 1), top)
+    item.paste(bottom, (4, 8), bottom)
+    panel(item, 4, 1, 12, 15)
+    put(item, 10, 8, RAMPS["chain"][3])
+    save(item, "item/willow_door")
+
+
+def trapdoor():
+    img = planks(seed=12)
+    panel(img, 0, 0, 16, 16)
+    for ox in (3, 9):
+        for oy in (3, 9):
+            for y in range(oy, oy + 4):
+                for x in range(ox, ox + 4):
+                    put(img, x, y, (0, 0, 0, 0))
+            panel(img, ox - 1, oy - 1, ox + 5, oy + 5)
+    save(img, "block/willow_trapdoor")
+
+
+def chain(img, x, y0, y1):
+    for y in range(y0, y1):
+        put(img, x + (y % 2), y, RAMPS["chain"][1 + y % 3])
+
+
+def signs():
+    sign = planks(32, 32, seed=21)
+    bark = log_side("bark", 22)
+    for y in range(32):
+        for x in range(28, 32):
+            sign.putpixel((x, y), bark.getpixel((x - 28, y % 16)))
+    save(sign, "block/willow_sign")
+
+    hanging = image(32, 32)
+    rng = random.Random(23)
+    grain(hanging, (0, 0, 20, 14), "willow", rng, 2, 4)
+    grain(hanging, (0, 14, 32, 28), "willow", rng, 3, 4)
+    panel(hanging, 2, 16, 16, 26)
+    panel(hanging, 18, 16, 32, 26)
+    for y in range(14):
+        for x in range(20, 32):
+            hanging.putpixel((x, y), (0, 0, 0, 0))
+    for x in (23, 29):
+        chain(hanging, x, 7, 13)
+    for i in range(6):
+        put(hanging, 26 - i, i, RAMPS["chain"][1 + i % 3])
+        put(hanging, 27 + i, i, RAMPS["chain"][1 + i % 3])
+    save(hanging, "block/willow_hanging_sign")
+
+    for name, source in (("sign", planks(seed=24)), ("hanging_sign", None)):
+        item = image()
+        if name == "sign":
+            for y in range(2, 10):
+                for x in range(1, 15):
+                    item.putpixel((x, y), source.getpixel((x, y)))
+            panel(item, 1, 2, 15, 10)
+            for y in range(10, 15):
+                put(item, 7, y, RAMPS["bark"][4])
+                put(item, 8, y, RAMPS["bark"][2])
+        else:
+            grain(item, (1, 1, 15, 3), "willow", rng, 3, 5)
+            chain(item, 4, 3, 6)
+            chain(item, 10, 3, 6)
+            grain(item, (2, 6, 14, 14), "willow", rng, 3, 4)
+            panel(item, 2, 6, 14, 14)
+        for x in range(4, 12):
+            for y in ((4, 6) if name == "sign" else (8, 10)):
+                if rng.random() < 0.7:
+                    put(item, x, y, RAMPS["willow"][0])
+        save(item, f"item/willow_{name}")
+
+    screen = image(24, 26)
+    screen.paste(planks(24, 12, seed=25), (0, 0))
+    panel(screen, 0, 0, 24, 12)
+    for y in range(12, 26):
+        put(screen, 11, y, RAMPS["bark"][4])
+        put(screen, 12, y, RAMPS["bark"][2])
+    save(screen, "gui/signs/willow")
+    screen = image()
+    grain(screen, (0, 0, 16, 2), "willow", rng, 3, 5)
+    chain(screen, 2, 2, 6)
+    chain(screen, 12, 2, 6)
+    grain(screen, (1, 6, 15, 16), "willow", rng, 3, 4)
+    panel(screen, 1, 6, 15, 16)
+    save(screen, "gui/hanging_signs/willow")
+
+
+def shelf():
+    img = planks(32, 32, seed=31)
+    rng = random.Random(32)
+    grain(img, (0, 0, 32, 16), "willow", rng, 3, 4)
+    for box in ((0, 0, 16, 4), (16, 0, 32, 16), (0, 12, 16, 16)):
+        panel(img, *box)
+    for box in ((0, 16, 32, 24), (0, 24, 16, 32), (16, 24, 32, 32), (0, 4, 16, 12)):
+        grain(img, box, "willow", rng, 1, 2)
+        for x in range(box[0], box[2]):
+            put(img, x, box[1], RAMPS["willow"][0])
+    save(img, "block/willow_shelf")
+
+
+def leaves(seed, cover=0.8, droop=False, dark=0):
+    """Small overlapping leaves, each with a light and a dark side."""
+    rng = random.Random(seed)
+    img, colors = image(), RAMPS["grey"]
+    for _ in range(int(110 * cover)):
+        x, y, shade = rng.randrange(16), rng.randrange(16), rng.randint(1, 4)
+        shape = ((0, 0), (0, 1), (0, 2), (1, 3)) if droop else ((0, 0), (1, 0), (0, 1))
+        for i, (dx, dy) in enumerate(shape):
+            img.putpixel(((x + dx) % 16, (y + dy) % 16), colors[max(0, min(5, shade + (1 if i == 0 else 0) - dark))])
+    return img
+
+
+def fruit_leaves():
+    for index, name in enumerate(("apple", "pear", "plum")):
+        base = leaves(40 + index, 0.82)
+        save(base, f"block/{name}_leaves")
+        rng = random.Random(50 + index)
+        blossom, ripe = image(), image()
+        petals = {"apple": ((255, 220, 228, 255), (250, 178, 196, 255)), "pear": (WHITE, (226, 232, 214, 255)), "plum": ((246, 214, 246, 255), (214, 158, 220, 255))}[name]
+        for x, y in ((2, 3), (9, 1), (13, 6), (5, 9), (11, 12), (1, 13)):
+            for dx, dy in ((0, 1), (1, 0), (2, 1), (1, 2)):
+                put(blossom, x + dx, y + dy, petals[rng.random() < 0.35])
+            put(blossom, x + 1, y + 1, (244, 200, 70, 255))
+        c = RAMPS[name]
+        for x, y in ((2, 2), (10, 4), (5, 9), (12, 11)):
+            tall = 4 if name == "pear" else 3
+            for dy in range(tall):
+                for dx in range(3):
+                    if name == "pear" and dy == 0 and dx != 1:
+                        continue
+                    put(ripe, x + dx, y + dy, c[2 if dx < 2 and dy < tall - 1 else 1])
+            put(ripe, x + (1 if name == "pear" else 0), y + (1 if name == "pear" else 0), c[3])
+            put(ripe, x + 2, y + tall - 1, c[0])
+            put(ripe, x + 1, y - 1, (74, 52, 24, 255))
+        save(blossom, f"block/{name}_leaves_blossom")
+        save(ripe, f"block/{name}_leaves_ripe")
+
+
+def fruit_items():
+    for name, widths in (("pear", (2, 4, 4, 6, 8, 10, 10, 10, 8, 6)), ("plum", (4, 8, 10, 10, 10, 10, 10, 8, 4))):
+        img, c = image(), RAMPS[name]
+        top = 15 - len(widths)
+        for row, w in enumerate(widths):
+            x0 = 8 - w // 2
+            for x in range(x0, x0 + w):
+                edge = x in (x0, x0 + w - 1) or row in (0, len(widths) - 1)
+                light = x - x0 < w * 0.45 and row < len(widths) * 0.7
+                put(img, x, top + row, c[0 if edge else 2 if light else 1])
+        for dx, dy in ((0, 0), (0, 1), (1, 0)):
+            put(img, 5 + dx, top + len(widths) // 2 - 1 + dy, c[3])
+        for x, y in ((8, top - 1), (8, top - 2), (9, top - 3)):
+            put(img, x, y, (84, 58, 28, 255))
+        for x, y, s in ((10, top - 2, 2), (11, top - 3, 3), (11, top - 2, 1), (12, top - 3, 2)):
+            put(img, x, y, RAMPS["stem"][s])
+        save(img, f"item/{name}")
+
+
+def saplings():
+    rng = random.Random(61)
+    for name, colors in (("willow", "9db858 86a047 b6cf72"), ("apple", "5b9a36 48802a 75b64c"), ("pear", "6fa53c 588a2e 8cc254"), ("plum", "6a8a45 557136 86a75e")):
+        tint = [tuple(bytes.fromhex(c)) + (255,) for c in colors.split()]
+        img = image()
+        for y in range(8, 16):
+            put(img, 7, y, RAMPS["bark"][4])
+            put(img, 8, y, RAMPS["bark"][2])
+        for x, y in ((6, 9), (5, 8), (9, 10), (10, 9)):
+            put(img, x, y, RAMPS["bark"][3])
+        for y in range(1, 11):
+            for x in range(2, 14):
+                if ((x - 7.5) / 5.4) ** 2 + ((y - 5) / 4.4) ** 2 < 1 and rng.random() < 0.8:
+                    put(img, x, y, rng.choice(tint))
+        if name == "willow":
+            for x in (2, 4, 11, 13):
+                for y in range(6, rng.randint(11, 14)):
+                    put(img, x, y, rng.choice(tint))
+        else:
+            for x, y in ((4, 3), (9, 2), (11, 6), (6, 7)):
+                put(img, x, y, RAMPS[name][2])
+                put(img, x + 1, y, RAMPS[name][1])
+        save(img, f"block/{name}_sapling")
+
+
+def strands():
+    colors = RAMPS["grey"]
+    for name, tip in (("willow_strands", False), ("willow_strands_tip", True)):
+        rng = random.Random(70)
+        img = image()
+        for i, x0 in enumerate((1, 4, 7, 10, 13)):
+            x = x0
+            end = (10, 15, 12, 16, 9)[i] if tip else 16
+            for y in range(end):
+                put(img, x, y, colors[2])
+                side = 1 if (y + i) % 4 < 2 else -1
+                if (y + i) % 2 == 0:
+                    put(img, x + side, y, colors[rng.choice((3, 4, 5))])
+                    put(img, x + side, y + 1, colors[3]) if y + 1 < end else None
+        save(img, f"block/{name}")
+
+
+def hedge():
+    base = leaves(80, 1.9, dark=0)
+    dark = RAMPS["grey"][0]
+    for y in range(16):
+        for x in range(16):
+            if base.getpixel((x, y))[3] == 0:
+                base.putpixel((x, y), dark)
+    save(base, "block/hedge")
+    flowers, rng = image(), random.Random(81)
+    for x, y in ((2, 2), (9, 4), (13, 10), (5, 11), (11, 14), (1, 7)):
+        for dx, dy in ((0, 0), (1, 0), (0, 1), (1, 1)):
+            put(flowers, x + dx, y + dy, WHITE if rng.random() < 0.6 else (246, 200, 214, 255))
+    save(flowers, "block/hedge_flowers")
+
+
+def low_wall():
+    rng = random.Random(90)
+    img, c = image(), RAMPS["stone"]
+    for y in range(16):
+        for x in range(16):
+            img.putpixel((x, y), c[0])
+    y = 0
+    for height in (3, 4, 3, 3, 3):
+        x = -rng.randint(0, 3)
+        while x < 16:
+            w, shade = rng.randint(4, 7), rng.randint(2, 3)
+            for dy in range(height - 1):
+                for dx in range(w - 1):
+                    corner = (dx in (0, w - 2)) and height == 4 and dy in (0, height - 2)
+                    if not corner:
+                        put(img, x + dx, y + dy, c[min(5, shade + (dy == 0) + (rng.random() < 0.2))])
+            x += w
+        y += height
+    for _ in range(26):
+        x, y = rng.randrange(16), rng.choice((0, 1, 2, 3, 5, 6, 9, 12))
+        put(img, x, y, RAMPS["moss"][rng.randint(1, 3)])
+        put(img, x + 1, y, RAMPS["moss"][rng.randint(0, 2)])
+    save(img, "block/low_stone_wall")
+
+
+def plants():
+    rng = random.Random(100)
+    stem = RAMPS["stem"]
+    # Bluebells: bending stems with bells along one side.
+    img, c = image(), RAMPS["bluebell"]
+    for x, top, lean in ((4, 5, -1), (8, 2, 1), (12, 6, 1)):
+        for y in range(top, 16):
+            put(img, x, y, stem[1 + (y % 2)])
+        put(img, x + lean, top, stem[2])
+        for i, y in enumerate(range(top, top + 7, 2)):
+            side = lean if i % 2 == 0 else -lean
+            bx = x + side * (2 if i == 0 else 1) + (-1 if side < 0 else 0)
+            put(img, bx, y + 1, c[3]), put(img, bx + 1, y + 1, c[2])
+            put(img, bx, y + 2, c[2]), put(img, bx + 1, y + 2, c[1])
+    for x, y in ((2, 13), (3, 14), (6, 12), (6, 13), (10, 12), (10, 13), (14, 13), (13, 14)):
+        put(img, x, y, stem[3]), put(img, x, y + 1, stem[1])
+    save(img, "block/bluebells")
+
+    # Clover seen from above, mixed with white and pink heads. The game cuts the texture into four quarters.
+    img = image()
+    for qx in (0, 8):
+        for qy in (0, 8):
+            for x, y in ((1, 1), (5, 2), (2, 5), (6, 6)):
+                cx, cy = qx + x - (qx > 0 and x > 5), qy + y
+                for dx, dy in ((0, 0), (1, 0), (0, 1)):
+                    put(img, min(cx + dx, qx + 7), min(cy + dy, qy + 7), stem[rng.randint(1, 3)])
+            x, y = qx + rng.randint(3, 4), qy + rng.randint(3, 4)
+            head = rng.choice((((250, 246, 250, 255), (222, 206, 222, 255)), ((240, 170, 206, 255), (214, 128, 172, 255))))
+            put(img, x, y, head[0]), put(img, x + 1, y, head[1]), put(img, x, y + 1, head[1]), put(img, x + 1, y + 1, head[0])
+    save(img, "block/clover")
+    item = image()
+    for cx, cy in ((5, 6), (10, 5), (8, 10)):
+        for dx, dy in ((-2, 0), (-1, 0), (1, 0), (2, 0), (0, -2), (0, -1), (0, 1), (-1, -1), (1, -1)):
+            put(item, cx + dx, cy + dy, stem[3 if dy < 0 else 2])
+        put(item, cx, cy, stem[1])
+    for y in range(11, 15):
+        put(item, 8, y, stem[1])
+    save(item, "item/clover")
+
+    # Reeds: two blocks tall with brown heads.
+    tall, c = image(16, 32), RAMPS["reed"]
+    for x, top, lean in ((3, 9, 0), (6, 4, 1), (9, 2, 0), (12, 7, -1), (14, 14, 0), (1, 16, 0)):
+        for y in range(top, 32):
+            put(tall, x + (lean if y < top + 6 else 0), y, c[1 + (x + y // 3) % 3])
+        if top < 10:
+            for y in range(top + 1, top + 7):
+                put(tall, x + lean, y, RAMPS["cattail"][1]), put(tall, x + lean + 1, y, RAMPS["cattail"][0 if y % 3 else 2])
+    for x, y0, d in ((4, 20, 1), (8, 16, -1), (11, 22, 1), (13, 18, -1)):
+        for i in range(5):
+            put(tall, x + d * (i // 2), y0 + 5 - i, c[3])
+    save(tall.crop((0, 0, 16, 16)), "block/reeds_top")
+    save(tall.crop((0, 16, 16, 32)), "block/reeds_bottom")
+    save(tall.resize((8, 16), Image.NEAREST).crop((0, 0, 8, 16)).resize((8, 16)), "item/reeds")
+    item = image()
+    item.paste(Image.open(OUT / "item/reeds.png"), (4, 0))
+    save(item, "item/reeds")
+
+    # Thatch grass: thin golden blades with heavier tips.
+    img, c = image(), RAMPS["thatch"]
+    for x, top, lean in ((1, 7, -1), (3, 3, 0), (5, 5, 1), (7, 1, 0), (9, 4, -1), (11, 2, 1), (13, 6, 0), (14, 8, 1)):
+        for y in range(top, 16):
+            put(img, x + (lean if y < top + 3 else 0), y, c[1 + min(3, (16 - y) // 4)])
+        put(img, x + lean, top, c[5]), put(img, x + lean, top + 1, c[4])
+    save(img, "block/thatch_grass")
+
+    # Thatch: bundles that overlap like shingles.
+    rng, img = random.Random(110), image()
+    for y in range(16):
+        for x in range(16):
+            row = (y + (x % 3 == 0)) % 8
+            shade = (1, 5, 4, 4, 3, 3, 2, 2)[row]
+            img.putpixel((x, y), c[max(0, min(5, shade + rng.choice((-1, 0, 0, 1))))])
+    save(img, "block/thatch")
+
+
+def icon():
+    """Rolling hills and a willow, for the mod list."""
+    img = image(32, 32)
+    for y in range(32):
+        for x in range(32):
+            img.putpixel((x, y), (130 + y * 3, 190 + y, 240, 255))
+    hill = lambda x, a, b, c: a + b * ((x - c) / 16) ** 2
+    for x in range(32):
+        for y in range(32):
+            if y > hill(x, 18, 5, 24):
+                img.putpixel((x, y), (126, 168, 88, 255))
+            if y > hill(x, 21, 6, 6):
+                img.putpixel((x, y), (96, 148, 66, 255))
+    for y in range(12, 24):
+        for x in (10, 11):
+            img.putpixel((x, y), RAMPS["bark"][4 if x == 10 else 2])
+    rng = random.Random(3)
+    for x in range(3, 19):
+        for y in range(5, 21):
+            inside = ((x - 10.5) / 7.5) ** 2 + ((y - 10) / 5) ** 2 < 1
+            hang = x in (3, 4, 6, 15, 17, 18) and 9 < y < 15 + x % 5
+            if inside or hang:
+                img.putpixel((x, y), rng.choice(((157, 184, 88, 255), (134, 160, 71, 255), (182, 207, 114, 255))))
+    path = OUT.parent.parent / "bigfatmod_world/icon.png"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    img.resize((128, 128), Image.NEAREST).save(path)
+
+
+def main():
+    save(planks(), "block/willow_planks")
+    save(log_side("bark", 3), "block/willow_log")
+    save(log_top("bark"), "block/willow_log_top")
+    save(log_side("willow", 4, rough=False), "block/stripped_willow_log")
+    save(log_top("willow"), "block/stripped_willow_log_top")
+    door(), trapdoor(), signs(), shelf()
+    save(leaves(33, 0.72, droop=True), "block/willow_leaves")
+    fruit_leaves(), fruit_items(), saplings(), strands(), hedge(), low_wall(), plants(), icon()
+    if len(sys.argv) > 1:
+        files = sorted(OUT.rglob("*.png"))
+        sheet = Image.new("RGBA", (10 * 150, (len(files) // 10 + 1) * 150), (120, 150, 190, 255))
+        for i, f in enumerate(files):
+            img = Image.open(f).convert("RGBA")
+            img = img.resize((img.width * 128 // max(img.size), img.height * 128 // max(img.size)), Image.NEAREST)
+            sheet.paste(img, (i % 10 * 150 + 10, i // 10 * 150 + 10), img)
+        sheet.save(sys.argv[1])
+
+
+main()

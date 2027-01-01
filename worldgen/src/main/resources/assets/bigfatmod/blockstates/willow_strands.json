@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "tip=false": {
+      "model": "bigfatmod:block/willow_strands"
+    },
+    "tip=true": {
+      "model": "bigfatmod:block/willow_strands_tip"
+    }
+  }
+}

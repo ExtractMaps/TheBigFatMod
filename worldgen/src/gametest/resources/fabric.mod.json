@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "bigfatmod-world-test",
+  "version": "1.0.0",
+  "name": "The Big Fat Mod world tests",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": ["com.extractmaps.bigfatmod.world.test.WorldTests"],
+    "fabric-client-gametest": ["com.extractmaps.bigfatmod.world.test.WorldTourTest"]
+  }
+}

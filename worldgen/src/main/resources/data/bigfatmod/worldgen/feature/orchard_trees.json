@@ -1,0 +1,9 @@
+{
+  "type": "bigfatmod:patchwork",
+  "features": [
+    "bigfatmod:orchard_apple_tree",
+    "bigfatmod:orchard_pear_tree",
+    "bigfatmod:orchard_plum_tree"
+  ],
+  "patch_size": 40
+}

@@ -1,0 +1,663 @@
+"""Writes every model, recipe, drop and world generation file of the world part.
+
+Run from the worldgen folder: python3 tools/data.py <vanilla data folder> <vanilla assets folder>
+Both are the "minecraft" folders from inside the game's own jar. The willow wood set follows the game's poplar set file by file.
+"""
+import json
+import re
+import shutil
+import sys
+from pathlib import Path
+
+from cottage import write_cottage
+
+VANILLA_DATA, VANILLA_ASSETS = Path(sys.argv[1]), Path(sys.argv[2])
+ROOT = Path("src/main/resources")
+ASSETS, DATA = ROOT / "assets/bigfatmod", ROOT / "data/bigfatmod"
+WILLOW = 0x9DB858 - 0x1000000
+FOLIAGE = 0x48B518 - 0x1000000
+FRUITS = ("apple", "pear", "plum")
+BIOMES = ("hedgerow_vale", "old_orchard", "bluebell_wood", "willowmere", "thatch_downs")
+
+
+def write(path, value):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(value, indent=2) + "\n")
+
+
+def vanilla(path):
+    return json.loads((VANILLA_DATA / f"{path}.json").read_text())
+
+
+def mod(name):
+    return f"bigfatmod:{name}"
+
+
+def mc(name):
+    return f"minecraft:{name}"
+
+
+# ---------------------------------------------------------------- the willow wood set
+
+def to_willow(text):
+    return re.sub(r"minecraft:([a-z_/]*poplar[a-z_]*)", lambda m: "bigfatmod:" + m[1].replace("poplar", "willow"), text).replace("has_stripped_poplar", "has_stripped_willow")
+
+
+def copy_wood():
+    sources = [(VANILLA_ASSETS, ASSETS, ("blockstates", "items", "models")), (VANILLA_DATA, DATA, ("advancement", "loot_table", "recipe", "tags"))]
+    for source, target, folders in sources:
+        for folder in folders:
+            for file in (source / folder).rglob("*poplar*.json"):
+                if re.search(r"boat|red_|yellow|orange|ambience|attached_rot$", file.name):
+                    continue
+                path = target / str(file.relative_to(source)).replace("poplar", "willow")
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(to_willow(file.read_text()))
+
+
+# ---------------------------------------------------------------- models
+
+def blockstate(name, variants):
+    write(ASSETS / f"blockstates/{name}.json", {"variants": variants})
+
+
+def model(name, parent, **textures):
+    write(ASSETS / f"models/{name}.json", {"parent": mc(parent), "textures": {k: mod(f"block/{v}") for k, v in textures.items()}})
+
+
+def item(name, target, tint=None):
+    value = {"type": "minecraft:model", "model": mod(target)}
+    if tint is not None:
+        value["tints"] = [{"type": "minecraft:constant", "value": tint}]
+    write(ASSETS / f"items/{name}.json", {"model": value})
+
+
+def flat_item(name, texture, tint=None):
+    write(ASSETS / f"models/item/{name}.json", {"parent": "minecraft:item/generated", "textures": {"layer0": mod(texture)}})
+    item(name, f"item/{name}", tint)
+
+
+def box(start, end, texture="#all", tint=None, cull=True, sides=("down", "up", "north", "south", "west", "east")):
+    faces = {}
+    for side in sides:
+        x0, y0, z0, x1, y1, z1 = *start, *end
+        uv = {"down": [x0, z0, x1, z1], "up": [x0, z0, x1, z1], "west": [z0, 16 - y1, z1, 16 - y0], "east": [z0, 16 - y1, z1, 16 - y0]}
+        face = {"uv": uv.get(side, [x0, 16 - y1, x1, 16 - y0]), "texture": texture}
+        edge = {"down": y0 == 0, "up": y1 == 16, "north": z0 == 0, "south": z1 == 16, "west": x0 == 0, "east": x1 == 16}
+        if cull and edge[side]:
+            face["cullface"] = side
+        if tint is not None:
+            face["tintindex"] = tint
+        faces[side] = face
+    return {"from": start, "to": end, "faces": faces}
+
+
+def overlaid(name, base, overlay):
+    """A coloured cube with an uncoloured picture on top of it."""
+    write(ASSETS / f"models/block/{name}.json", {
+        "parent": "minecraft:block/block",
+        "textures": {"particle": "#all", "all": mod(f"block/{base}"), "overlay": mod(f"block/{overlay}")},
+        "elements": [box([0, 0, 0], [16, 16, 16], tint=0), box([0, 0, 0], [16, 16, 16], "#overlay")],
+    })
+
+
+def models():
+    blockstate("willow_leaves", {"": {"model": mod("block/willow_leaves")}})
+    model("block/willow_leaves", "block/leaves", all="willow_leaves")
+    item("willow_leaves", "block/willow_leaves", WILLOW)
+    blockstate("willow_strands", {"tip=false": {"model": mod("block/willow_strands")}, "tip=true": {"model": mod("block/willow_strands_tip")}})
+    for name in ("willow_strands", "willow_strands_tip"):
+        model(f"block/{name}", "block/tinted_cross", cross=name)
+    flat_item("willow_strands", "block/willow_strands_tip", WILLOW)
+
+    for fruit in FRUITS:
+        leaves = f"{fruit}_leaves"
+        blockstate(leaves, {f"age={age}": {"model": mod(f"block/{leaves}{end}")} for age, end in enumerate(("", "_blossom", "_ripe"))})
+        model(f"block/{leaves}", "block/leaves", all=leaves)
+        for stage in ("blossom", "ripe"):
+            overlaid(f"{leaves}_{stage}", leaves, f"{leaves}_{stage}")
+        item(leaves, f"block/{leaves}_ripe", FOLIAGE)
+        cross_plant(f"{fruit}_sapling")
+    cross_plant("bluebells")
+    for fruit in ("pear", "plum"):
+        flat_item(fruit, f"item/{fruit}")
+
+    blockstate("hedge", {"": {"model": mod("block/hedge")}})
+    model("block/hedge", "block/leaves", all="hedge")
+    item("hedge", "block/hedge", FOLIAGE)
+    blockstate("flowering_hedge", {"": {"model": mod("block/flowering_hedge")}})
+    overlaid("flowering_hedge", "hedge", "hedge_flowers")
+    item("flowering_hedge", "block/flowering_hedge", FOLIAGE)
+
+    blockstate("thatch_grass", {"": {"model": mod("block/thatch_grass")}})
+    model("block/thatch_grass", "block/cross", cross="thatch_grass")
+    flat_item("thatch_grass", "block/thatch_grass")
+    blockstate("reeds", {"half=lower": {"model": mod("block/reeds_bottom")}, "half=upper": {"model": mod("block/reeds_top")}})
+    for half in ("reeds_bottom", "reeds_top"):
+        model(f"block/{half}", "block/cross", cross=half)
+    flat_item("reeds", "item/reeds")
+
+    clover = (VANILLA_ASSETS / "blockstates/pink_petals.json").read_text().replace("minecraft:block/pink_petals", "bigfatmod:block/clover")
+    write(ASSETS / "blockstates/clover.json", json.loads(clover))
+    for count in range(1, 5):
+        write(ASSETS / f"models/block/clover_{count}.json", {
+            "parent": f"minecraft:block/flowerbed_{count}",
+            "textures": {"flowerbed": "bigfatmod:block/clover", "stem": "minecraft:block/pink_petals_stem"},
+        })
+    flat_item("clover", "item/clover")
+
+    def wall(name, *boxes):
+        write(ASSETS / f"models/block/{name}.json", {
+            "parent": "minecraft:block/block", "textures": {"particle": "#all", "all": "bigfatmod:block/low_stone_wall"}, "elements": list(boxes),
+        })
+
+    wall("low_stone_wall_post", box([4, 0, 4], [12, 11, 12]))
+    wall("low_stone_wall_side", box([4.5, 0, 0], [11.5, 10, 4], sides=("down", "up", "north", "west", "east")))
+    wall("low_stone_wall_inventory", box([4, 0, 4], [12, 11, 12]), box([4.5, 0, 0], [11.5, 10, 4]), box([4.5, 0, 12], [11.5, 10, 16]))
+    parts = [{"apply": {"model": mod("block/low_stone_wall_post")}}]
+    for side, turn in (("north", 0), ("east", 90), ("south", 180), ("west", 270)):
+        apply = {"model": mod("block/low_stone_wall_side"), "uvlock": True}
+        parts.append({"apply": {**apply, "y": turn} if turn else apply, "when": {side: "true"}})
+    write(ASSETS / "blockstates/low_stone_wall.json", {"multipart": parts})
+    item("low_stone_wall", "block/low_stone_wall_inventory")
+
+    blockstate("thatch", {"": {"model": mod("block/thatch")}})
+    model("block/thatch", "block/cube_all", all="thatch")
+    item("thatch", "block/thatch")
+    for shape in ("stairs", "slab"):
+        for folder, file in (("blockstates", shape), ("items", shape), *(("models/block", s) for s in {"stairs": ("stairs", "stairs_inner", "stairs_outer"), "slab": ("slab", "slab_top")}[shape])):
+            text = to_willow((VANILLA_ASSETS / f"{folder}/poplar_{file}.json").read_text())
+            write(ASSETS / f"{folder}/thatch_{file}.json", json.loads(text.replace("willow_planks", "thatch").replace("willow_", "thatch_")))
+
+
+def cross_plant(name):
+    blockstate(name, {"": {"model": mod(f"block/{name}")}})
+    model(f"block/{name}", "block/cross", cross=name)
+    flat_item(name, f"block/{name}")
+    blockstate(f"potted_{name}", {"": {"model": mod(f"block/potted_{name}")}})
+    model(f"block/potted_{name}", "block/flower_pot_cross", plant=name)
+
+
+def language():
+    names = {
+        "itemGroup.bigfatmod.world": "The Big Fat Mod: World",
+        "item.bigfatmod.pear": "Pear", "item.bigfatmod.plum": "Plum",
+        "block.bigfatmod.stripped_willow_log": "Stripped Willow Log", "block.bigfatmod.stripped_willow_wood": "Stripped Willow Wood",
+    }
+    blocks = [f"willow_{p}" for p in (
+        "planks log wood leaves strands sapling stairs slab fence fence_gate door trapdoor pressure_plate button sign hanging_sign shelf"
+    ).split()]
+    blocks += [f"{f}_{p}" for f in FRUITS for p in ("leaves", "sapling")]
+    blocks += ["hedge", "flowering_hedge", "low_stone_wall", "bluebells", "clover", "reeds", "thatch_grass", "thatch", "thatch_stairs", "thatch_slab"]
+    blocks += [f"potted_{p}" for p in ("willow_sapling", "apple_sapling", "pear_sapling", "plum_sapling", "bluebells")]
+    for name in blocks:
+        names[f"block.bigfatmod.{name}"] = name.replace("_", " ").title()
+    for name in BIOMES:
+        names[f"biome.bigfatmod.{name}"] = name.replace("_", " ").title()
+    write(ASSETS / "lang/en_us.json", dict(sorted(names.items())))
+
+
+# ---------------------------------------------------------------- drops, recipes and tags
+
+SURVIVES = {"type": "minecraft:survives_explosion"}
+SHEARS = {"type": "minecraft:any_of", "terms": ["minecraft:tool/can_shear", "minecraft:tool/can_silk_touch"]}
+
+
+def loot(name, *pools):
+    write(DATA / f"loot_table/blocks/{name}.json", {"type": "minecraft:block", "pools": list(pools), "random_sequence": mod(f"blocks/{name}")})
+
+
+def drops(name, condition=SURVIVES):
+    return {"condition": condition, "entries": [{"type": "minecraft:item", "name": name}], "rolls": 1}
+
+
+def when_block(name, **state):
+    return {"type": "minecraft:match_block", "blocks": mod(name), "state": state}
+
+
+def drop_tables():
+    for name in ("low_stone_wall", "bluebells", "thatch", "thatch_stairs", "hedge", "flowering_hedge", "apple_sapling", "pear_sapling", "plum_sapling"):
+        loot(name, drops(mod(name)))
+    for name in ("willow_strands", "thatch_grass"):
+        loot(name, drops(mod(name), SHEARS if name == "willow_strands" else SURVIVES))
+    loot("reeds", drops(mod("reeds"), {"type": "minecraft:all_of", "terms": [SURVIVES, when_block("reeds", half="lower")]}))
+    for plant in ("apple_sapling", "pear_sapling", "plum_sapling", "bluebells"):
+        loot(f"potted_{plant}", drops("minecraft:flower_pot"), drops(mod(plant)))
+    for source, name in (("pink_petals", "clover"),):
+        write(DATA / f"loot_table/blocks/{name}.json", json.loads((VANILLA_DATA / f"loot_table/blocks/{source}.json").read_text().replace(f"minecraft:blocks/{source}", mod(f"blocks/{name}")).replace(f"minecraft:{source}", mod(name))))
+    slab = (DATA / "loot_table/blocks/willow_slab.json").read_text()
+    write(DATA / "loot_table/blocks/thatch_slab.json", json.loads(slab.replace("willow_slab", "thatch_slab")))
+
+    leaves = (VANILLA_DATA / "loot_table/blocks/yellow_poplar_leaves.json").read_text()
+    for tree in ("willow", *FRUITS):
+        table = json.loads(leaves.replace("minecraft:blocks/yellow_poplar_leaves", mod(f"blocks/{tree}_leaves")).replace("minecraft:yellow_poplar_leaves", mod(f"{tree}_leaves")).replace("minecraft:poplar_sapling", mod(f"{tree}_sapling")))
+        if tree in FRUITS:
+            fruit = "minecraft:apple" if tree == "apple" else mod(tree)
+            table["pools"].append(drops(fruit, {"type": "minecraft:all_of", "terms": [when_block(f"{tree}_leaves", age="2"), {"type": "minecraft:inverted", "term": SHEARS}]}))
+        write(DATA / f"loot_table/blocks/{tree}_leaves.json", table)
+
+
+def recipe(name, value, needs, category="decorations"):
+    write(DATA / f"recipe/{name}.json", value)
+    write(DATA / f"advancement/recipes/{category}/{name}.json", {
+        "parent": "minecraft:recipes/root",
+        "criteria": {
+            "has_item": {"conditions": {"items": [{"items": needs}]}, "trigger": "minecraft:inventory_changed"},
+            "has_the_recipe": {"conditions": {"recipes": mod(name)}, "trigger": "minecraft:recipe_unlocked"},
+        },
+        "requirements": [["has_the_recipe", "has_item"]],
+        "rewards": {"recipes": [mod(name)]},
+    })
+
+
+def shaped(pattern, key, result, count=1, **extra):
+    return {"type": "minecraft:crafting_shaped", **extra, "key": {"#": key}, "pattern": pattern, "result": {"count": count, "id": result}}
+
+
+def shapeless(ingredients, result, count=1):
+    return {"type": "minecraft:crafting_shapeless", "ingredients": ingredients, "result": {"count": count, "id": result}}
+
+
+def recipes():
+    thatch = mod("thatch")
+    for plant in ("thatch_grass", "reeds"):
+        recipe(f"thatch_from_{plant}", shaped(["##", "##"], mod(plant), thatch), mod(plant), "building_blocks")
+    recipe("thatch_stairs", shaped(["#  ", "## ", "###"], thatch, mod("thatch_stairs"), 4), thatch, "building_blocks")
+    recipe("thatch_slab", shaped(["###"], thatch, mod("thatch_slab"), 6), thatch, "building_blocks")
+    recipe("low_stone_wall", shaped(["# #", "###"], "minecraft:cobblestone", mod("low_stone_wall"), 8), "minecraft:cobblestone")
+    recipe("low_stone_wall_from_stonecutting", {
+        "type": "minecraft:stonecutting", "ingredient": "minecraft:cobblestone", "result": {"count": 2, "id": mod("low_stone_wall")},
+    }, "minecraft:cobblestone")
+    recipe("hedge", shaped(["##", "##"], "#minecraft:leaves", mod("hedge"), 2), "#minecraft:leaves")
+    recipe("flowering_hedge", shapeless([mod("hedge"), "#minecraft:small_flowers"], mod("flowering_hedge")), mod("hedge"))
+    recipe("blue_dye_from_bluebells", shapeless([mod("bluebells")], "minecraft:blue_dye"), mod("bluebells"))
+    recipe("pink_dye_from_clover", shapeless([mod("clover")], "minecraft:pink_dye"), mod("clover"))
+
+
+def tag(path, *names, namespace="minecraft"):
+    write(ROOT / f"data/{namespace}/tags/{path}.json", {"values": [n if ":" in n else mod(n) for n in names]})
+
+
+def tags():
+    extra = {
+        "leaves": [f"{f}_leaves" for f in FRUITS] + ["willow_leaves"],
+        "saplings": [f"{f}_sapling" for f in FRUITS],
+        "flower_pots": [f"potted_{f}_sapling" for f in FRUITS] + ["potted_bluebells"],
+    }
+    for kind in ("block", "item"):
+        members = {}
+        for file in (VANILLA_DATA / f"tags/{kind}").rglob("*.json"):
+            found = [v for v in json.loads(file.read_text())["values"] if isinstance(v, str) and "poplar" in v]
+            name = str(file.relative_to(VANILLA_DATA / f"tags/{kind}"))[:-5]
+            ours = [to_willow(v) for v in found if not re.search("boat|_leaves", v)]
+            ours += extra.get(name, []) if found else []
+            if ours and name != "poplar_logs":
+                members[name] = ours
+        for name in ("small_flowers",):
+            members[name] = ["bluebells"]
+        members["flowers"] = ["clover"]
+        if kind == "block":
+            members |= {
+                "bee_attractive": ["bluebells", "clover"],
+                "inside_step_sound_blocks": ["clover"],
+                "replaceable": ["thatch_grass"],
+                "replaceable_by_trees": ["thatch_grass", "reeds"],
+                "sword_efficient": ["hedge", "flowering_hedge", "willow_strands"],
+                "mineable/pickaxe": ["low_stone_wall"],
+                "mineable/hoe": ["hedge", "flowering_hedge", "thatch", "thatch_stairs", "thatch_slab"],
+            }
+        members["stairs"], members["slabs"] = ["thatch_stairs"], ["thatch_slab"]
+        for name, values in members.items():
+            tag(f"{kind}/{name}", *values)
+
+
+# ---------------------------------------------------------------- the shape of the land
+
+def add(left, right):
+    return {"type": "minecraft:add", "left": left, "right": right}
+
+
+def mul(left, right):
+    return {"type": "minecraft:mul", "left": left, "right": right}
+
+
+def curve(coordinate, *points):
+    """Goes smoothly through (input, output) points."""
+    return {"type": "minecraft:spline", "spline": {"coordinate": coordinate, "points": [{"derivative": 0.0, "location": x, "value": y} for x, y in points]}}
+
+
+def land_shape():
+    overworld = ROOT / "data/minecraft/worldgen/density_function/overworld"
+    # Smaller numbers make climates, continents and rivers wider. The game uses 0.25 for all of them.
+    for name, scale in (("temperature", 0.17), ("vegetation", 0.21), ("continents", 0.2), ("erosion", 0.21), ("ridges", 0.21)):
+        function = vanilla(f"worldgen/density_function/overworld/{name}")
+        function.get("input", function)["xz_scale"] = scale
+        write(overworld / f"{name}.json", function)
+
+    write(DATA / "worldgen/noise/hills.json", {"base_amplitude": 1.1, "base_octave": -7, "octave_count": 2})
+    rolling = add(0.018, mul(0.05, {"type": "minecraft:noise", "noise": mod("hills"), "xz_scale": 1.0, "y_scale": 0.0}))
+    # Hills fade out towards coasts, rivers and swamps, and are almost twice as high on dry land.
+    mask = mul(
+        mul(curve("minecraft:overworld/continents", (-0.12, 0.0), (0.04, 1.0)), curve("minecraft:overworld/ridges_folded", (-0.8, 0.0), (-0.25, 1.0))),
+        mul(curve("minecraft:overworld/erosion", (-0.5, 0.4), (-0.2, 1.0), (0.42, 1.0), (0.54, 0.0)), curve("minecraft:overworld/vegetation", (-0.45, 1.8), (-0.25, 1.0))),
+    )
+    write(DATA / "worldgen/density_function/overworld/offset.json", {"type": "minecraft:cache", "input": add("minecraft:overworld/offset", mul(mask, rolling))})
+    for name in ("depth", "preliminary_surface_level"):
+        text = (VANILLA_DATA / f"worldgen/density_function/overworld/{name}.json").read_text()
+        write(overworld / f"{name}.json", json.loads(text.replace("minecraft:overworld/offset", "bigfatmod:overworld/offset")))
+
+    settings = vanilla("worldgen/noise_settings/overworld")
+    settings["material_rule"] = "bigfatmod:overworld"
+    for target in settings["spawn_target"]:
+        target["minecraft:overworld/temperature"] = [-0.15, 0.2]
+    write(ROOT / "data/minecraft/worldgen/noise_settings/overworld.json", settings)
+    write(DATA / "worldgen/material_rule/overworld.json", ground())
+
+
+def ground():
+    def when(condition, *then):
+        return {"type": "minecraft:condition", "if_true": condition, "then_run": then[0] if len(then) == 1 else {"type": "minecraft:sequence", "sequence": list(then)}}
+
+    def biome(*names):
+        return {"type": "minecraft:biome", "biome_is": [mod(n) for n in names]}
+
+    def noise(low, high=1.0e9, name="minecraft:surface"):
+        return {"type": "minecraft:noise_threshold", "min_threshold": low, "max_threshold": high, "noise": name}
+
+    def above(y):
+        return {"type": "minecraft:y_above", "add_stone_depth": False, "anchor": {"absolute": y}, "surface_depth_multiplier": 0}
+
+    def block(name):
+        return {"type": "minecraft:block", "result_state": mc(name)}
+
+    swamp = "minecraft:surface_swamp"
+    patches = when({"type": "minecraft:above_preliminary_surface"}, when(
+        "minecraft:on_floor",
+        when(biome("willowmere"), when(above(62), when({"type": "minecraft:not", "invert": above(63)}, when(noise(0.0, name=swamp), block("water"))))),
+        when("minecraft:not_underwater", 
+            when(biome("willowmere"), when(noise(0.45), when({"type": "minecraft:not", "invert": above(66)}, block("mud")))),
+            when(biome("thatch_downs"), when(noise(0.5), block("coarse_dirt"))),
+            when(biome("old_orchard"), when(noise(0.62), block("coarse_dirt"))),
+            when(biome("bluebell_wood"), when(noise(0.42), block("podzol")), when(noise(-1.0e9, -0.6), block("moss_block"))),
+        ),
+    ))
+    return {"type": "minecraft:sequence", "sequence": [patches, "minecraft:overworld"]}
+
+
+# ---------------------------------------------------------------- what grows where
+
+AIR = {"type": "minecraft:matching_block_tag", "tag": "minecraft:air"}
+IN_BIOME, SQUARE = {"type": "minecraft:biome"}, {"type": "minecraft:in_square"}
+DRY = {"type": "minecraft:surface_water_depth_filter", "max_water_depth": 0}
+
+
+def height(kind):
+    return {"type": "minecraft:heightmap", "heightmap": kind}
+
+
+def count(n):
+    return {"type": "minecraft:count", "count": n}
+
+
+def sometimes(*options):
+    return count({"type": "minecraft:weighted_list", "distribution": [{"data": n, "weight": w} for n, w in options]})
+
+
+def rarity(n):
+    return {"type": "minecraft:rarity_filter", "chance": n}
+
+
+def only_if(predicate):
+    return {"type": "minecraft:block_predicate_filter", "predicate": predicate}
+
+
+def survives(state):
+    return {"type": "minecraft:would_survive", "state": state}
+
+
+def around(xz, y=3):
+    spread = lambda n: {"type": "minecraft:trapezoid", "max": n, "min": -n, "plateau": 0}
+    return {"type": "minecraft:offset", "x": spread(xz), "y": spread(y), "z": spread(xz)}
+
+
+def patches(amount, tries, xz=7, y=3):
+    """Patches of a plant. The amount is the number of patches, or the placements that pick it."""
+    start = amount if isinstance(amount, list) else [count(amount)]
+    return [*start, SQUARE, height("MOTION_BLOCKING"), IN_BIOME, count(tries), around(xz, y), only_if(AIR)]
+
+
+def trees(amount, sapling="minecraft:oak_sapling"):
+    return [amount, SQUARE, DRY, height("OCEAN_FLOOR"), IN_BIOME, only_if(survives(sapling))]
+
+
+def feature(name, value):
+    write(DATA / f"worldgen/feature/{name}.json", value)
+
+
+def placed(name, what, placement):
+    write(DATA / f"worldgen/placed_feature/{name}.json", {"feature": what, "placement": placement})
+
+
+def simple(state):
+    return {"type": "minecraft:simple_block", "to_place": {"id": state} if isinstance(state, str) else state}
+
+
+def mix(*options):
+    return {"type": "minecraft:weighted", "entries": [{"data": s, "weight": w} for s, w in options]}
+
+
+def one_of(default, *options):
+    inline = lambda f: {"feature": f, "placement": []}
+    return {"type": "minecraft:random_selector", "default": inline(default), "features": [{"chance": c, "feature": inline(f)} for c, f in options]}
+
+
+def tree(leaves, log, trunk, foliage, decorators=(), limit=1):
+    provider = leaves if isinstance(leaves, dict) else leaf_state(leaves)
+    return {
+        "type": "minecraft:tree", "below_trunk_provider": "minecraft:soil_beneath_tree", "decorators": list(decorators), "foliage_placer": foliage,
+        "foliage_provider": provider, "ignore_vines": True, "minimum_size": {"type": "minecraft:two_layers_feature_size", "limit": limit, "upper_size": 2 if limit > 1 else 1},
+        "trunk_placer": trunk, "trunk_provider": {"id": log, "properties": {"axis": "y"}},
+    }
+
+
+def leaf_state(name, **extra):
+    return {"id": name, "properties": {**extra, "distance": "7", "persistent": "false", "waterlogged": "false"}}
+
+
+def straight(base, rand):
+    return {"type": "minecraft:straight_trunk_placer", "base_height": base, "height_rand_a": rand, "height_rand_b": 0}
+
+
+def blob(radius, high):
+    return {"type": "minecraft:blob_foliage_placer", "height": high, "offset": 0, "radius": radius}
+
+
+def features():
+    litter = [d for d in vanilla("worldgen/feature/oak_bees_0002_leaf_litter")["decorators"] if d["type"] == "minecraft:place_on_ground"]
+    between = lambda low, high: {"type": "minecraft:uniform", "min_inclusive": low, "max_inclusive": high}
+
+    feature("willow_tree", tree(
+        mod("willow_leaves"), mod("willow_log"),
+        {
+            "type": "minecraft:cherry_trunk_placer", "base_height": 7, "height_rand_a": 2, "height_rand_b": 0,
+            "branch_count": {"type": "minecraft:weighted_list", "distribution": [{"data": n, "weight": w} for n, w in ((1, 1), (2, 2), (3, 3))]},
+            "branch_horizontal_length": between(2, 4), "branch_start_offset_from_top": {"min_inclusive": -4, "max_inclusive": -3},
+            "branch_end_offset_from_top": between(-1, 0),
+        },
+        {"type": "bigfatmod:willow_foliage_placer", "radius": between(3, 4), "offset": 0},
+        [{"type": "bigfatmod:hanging_strands", "block": mod("willow_strands"), "probability": 0.45, "max_length": 5}],
+    ))
+    for fruit in FRUITS:
+        name = mod(f"{fruit}_leaves")
+        bees = [{"type": "minecraft:beehive", "probability": 0.04}]
+        shape = (straight(4, 1), blob(2, 3))
+        # A tree from a sapling starts without fruit. Trees in the wild are at different stages.
+        feature(f"{fruit}_tree", tree(leaf_state(name, age="0"), "minecraft:oak_log", *shape))
+        feature(f"orchard_{fruit}_tree", tree(mix(*((leaf_state(name, age=str(a)), w) for a, w in enumerate((5, 3, 3)))), "minecraft:oak_log", *shape, bees))
+    feature("orchard_trees", {"type": "bigfatmod:patchwork", "features": [mod(f"orchard_{f}_tree") for f in FRUITS], "patch_size": 40})
+    feature("tall_oak", tree("minecraft:oak_leaves", "minecraft:oak_log", straight(9, 4), blob(3, 5), litter))
+    feature("bluebell_wood_trees", one_of(
+        mod("tall_oak"), (0.015, "minecraft:fallen_oak_tree"), (0.3, "minecraft:super_birch_bees_0002"), (0.15, "minecraft:birch_bees_0002"), (0.12, "minecraft:fancy_oak_bees_0002_leaf_litter"),
+    ))
+    feature("vale_trees", one_of("minecraft:oak_bees_002", (0.4, "minecraft:fancy_oak_bees_002"), (0.2, mod("orchard_apple_tree"))))
+
+    clover = mix(*(({"id": mod("clover"), "properties": {"facing": f, "flower_amount": str(n)}}, 1) for f in ("north", "east", "south", "west") for n in (2, 3, 4)))
+    feature("fields", {"type": "bigfatmod:fields", "crop_density": 0.62, "crops": [
+        clover,
+        mix((mod("thatch_grass"), 1)),
+        mix(("minecraft:poppy", 3), ("minecraft:short_grass", 2), ("minecraft:cornflower", 1)),
+        mix(("minecraft:oxeye_daisy", 2), ("minecraft:short_grass", 3), ("minecraft:dandelion", 1)),
+        mix(("minecraft:allium", 1)),
+        mix(("minecraft:short_grass", 1)),
+    ]})
+    feature("clover", simple(clover))
+    feature("bluebells", simple(mod("bluebells")))
+    feature("thatch_grass", simple(mod("thatch_grass")))
+    feature("reeds", simple({"id": mod("reeds"), "properties": {"half": "lower", "waterlogged": "false"}}))
+    feature("meadow_flowers", simple(mix(("minecraft:oxeye_daisy", 3), ("minecraft:cornflower", 2), ("minecraft:dandelion", 2), ("minecraft:poppy", 1), ("minecraft:allium", 1))))
+    feature("boulder", {"type": "minecraft:block_blob", "can_place_on": {"type": "minecraft:matching_block_tag", "tag": "minecraft:forest_rock_can_place_on"}, "state": "minecraft:andesite"})
+
+    pond = vanilla("worldgen/feature/lake_lava")
+    # Without a rim block the pond keeps the soil around it.
+    pond["barrier"], pond["fluid"]["id"] = {"id": "minecraft:air"}, "minecraft:water"
+    feature("pond", pond)
+
+    placed("ponds", mod("pond"), [rarity(3), SQUARE, height("WORLD_SURFACE_WG"), IN_BIOME])
+    placed("ponds_rare", mod("pond"), [rarity(30), SQUARE, height("WORLD_SURFACE_WG"), IN_BIOME])
+    placed("fields", mod("fields"), [])
+    placed("orchard_trees", mod("orchard_trees"), [{"type": "bigfatmod:rows", "spacing": 7, "missing": 0.14, "crooked": 0.3}, DRY, height("OCEAN_FLOOR"), IN_BIOME, only_if(survives("minecraft:oak_sapling"))])
+    placed("vale_trees", mod("vale_trees"), trees(sometimes((0, 3), (1, 2))))
+    placed("bluebell_wood_trees", mod("bluebell_wood_trees"), trees(sometimes((6, 3), (7, 1))))
+    placed("willow_trees", mod("willow_tree"), trees(sometimes((1, 2), (2, 2), (3, 1)), mod("willow_sapling")))
+    placed("lone_oaks", "minecraft:fancy_oak_bees_002", trees(rarity(5)))
+    placed("vale_hay", "minecraft:pile_hay", [rarity(14), SQUARE, DRY, height("OCEAN_FLOOR"), IN_BIOME])
+    placed("downs_boulders", mod("boulder"), [rarity(7), SQUARE, height("MOTION_BLOCKING"), IN_BIOME])
+    placed("bluebell_wood_rocks", "minecraft:forest_rock", [rarity(9), SQUARE, height("MOTION_BLOCKING"), IN_BIOME])
+
+    def water(x, y, z):
+        return {"type": "minecraft:matching_fluids", "fluids": "minecraft:water", "offset": [x, y, z]}
+
+    bank = {"type": "minecraft:all_of", "predicates": [AIR, {"type": "minecraft:any_of", "predicates": [water(1, -1, 0), water(-1, -1, 0), water(0, -1, 1), water(0, -1, -1)]}]}
+    shallow = {"type": "minecraft:all_of", "predicates": [water(0, 0, 0), {**AIR, "offset": [0, 1, 0]}]}
+    for name, amount in (("reeds_dense", [count(5)]), ("reeds_sparse", [rarity(3)])):
+        placed(name, mod("reeds"), [*amount, SQUARE, height("OCEAN_FLOOR"), IN_BIOME, count(30), around(5, 1), only_if({"type": "minecraft:any_of", "predicates": [bank, shallow]}), only_if(survives(mod("reeds")))])
+
+    placed("bluebells", mod("bluebells"), patches(10, 110, 8, 2))
+    placed("clover", mod("clover"), patches(2, 40, 6, 2))
+    placed("orchard_flowers", mod("meadow_flowers"), patches(2, 24, 7, 2))
+    placed("thatch_grass_dense", mod("thatch_grass"), patches(14, 64))
+    placed("thatch_grass_sparse", mod("thatch_grass"), patches([rarity(3)], 32))
+    placed("meadow_flowers_sparse", mod("meadow_flowers"), patches([rarity(3)], 20, 6, 2))
+    placed("grass_light", "minecraft:grass", patches(5, 32))
+    placed("grass_thick", "minecraft:grass", patches(9, 32))
+    placed("willowmere_lilies", "minecraft:waterlily", [count(4), SQUARE, height("WORLD_SURFACE_WG"), IN_BIOME, count(10), around(7), only_if(AIR)])
+
+
+# ---------------------------------------------------------------- the biomes
+
+def spawn(name, weight, low, high=None):
+    return {"type": mc(name), "count": low if high is None else {"type": "minecraft:uniform", "min_inclusive": low, "max_inclusive": high}, "weight": weight}
+
+
+# One shared order for everything that grows. The game refuses biomes that disagree on the order.
+GROWTH = (
+    "fields orchard_trees vale_trees bluebell_wood_trees willow_trees lone_oaks vale_hay downs_boulders bluebell_wood_rocks reeds_dense reeds_sparse "
+    "bluebells clover orchard_flowers thatch_grass_dense thatch_grass_sparse meadow_flowers_sparse grass_light grass_thick willowmere_lilies"
+).split()
+
+
+def biome(name, base, growth, creatures, temperature, downfall, sky, music=None, **effects):
+    value = vanilla(f"worldgen/biome/{base}")
+    spawns = value["attributes"]["minecraft:gameplay/natural_mob_spawns"]["argument"]["spawns_by_category"]
+    spawns["creature"] = creatures
+    spawns["monster"] = [m for m in spawns["monster"] if m["type"] not in ("minecraft:bogged", "minecraft:zombie_horse")]
+    value["attributes"]["minecraft:visual/sky_color"] = sky
+    if music:
+        value["attributes"]["minecraft:audio/background_music"] = {"default": {"max_delay": 24000, "min_delay": 12000, "sound": f"minecraft:music.overworld.{music}"}}
+    value["effects"] = {"water_color": "#3f86d8", **effects}
+    value["temperature"], value["downfall"] = temperature, downfall
+    plants = value["features"][9]
+    tail = plants[min(plants.index(p) for p in plants if "mushroom_normal" in p):]
+    assert set(growth) <= set(GROWTH), growth
+    value["features"][9] = ["minecraft:glow_lichen", *(mod(g) for g in GROWTH if g in growth), *tail]
+    # Ponds take the place of the lava lakes on the surface.
+    value["features"][1] = ["minecraft:lake_lava_underground", mod("ponds" if name == "willowmere" else "ponds_rare")]
+    value["features"][3] = [f for f in value["features"][3] if "fossil" not in f]
+    write(DATA / f"worldgen/biome/{name}.json", value)
+
+
+def biomes():
+    sheep, cow, pig, chicken = spawn("sheep", 12, 4), spawn("cow", 8, 4), spawn("pig", 10, 4), spawn("chicken", 10, 4)
+    rabbit = spawn("rabbit", 6, 2, 3)
+    biome("hedgerow_vale", "plains", ["fields", "vale_trees", "vale_hay", "reeds_sparse", "meadow_flowers_sparse", "grass_light"],
+          [spawn("sheep", 16, 4), spawn("cow", 10, 4), chicken, spawn("horse", 4, 2, 4), rabbit], 0.75, 0.6, "#7fb2ff", "meadow",
+          grass_color="#84b64f", foliage_color="#6ca03c")
+    biome("old_orchard", "plains", ["orchard_trees", "reeds_sparse", "clover", "orchard_flowers", "grass_thick"],
+          [spawn("pig", 14, 4), chicken, sheep, rabbit], 0.75, 0.7, "#82b4ff", "flower_forest", grass_color="#96bf56", foliage_color="#78ad42")
+    biome("bluebell_wood", "birch_forest", ["bluebell_wood_trees", "bluebell_wood_rocks", "reeds_sparse", "bluebells", "grass_light"],
+          [rabbit, spawn("fox", 6, 2, 3), spawn("wolf", 3, 2, 4), sheep, pig], 0.65, 0.8, "#7eaaff", "forest", grass_color="#6fb05a", foliage_color="#5c9e44")
+    biome("willowmere", "swamp", ["willow_trees", "reeds_dense", "clover", "grass_light", "willowmere_lilies"],
+          [spawn("frog", 12, 2, 5), sheep, cow, chicken, rabbit], 0.75, 0.9, "#86b4f5", "meadow",
+          water_color="#4f9aa0", grass_color="#86ab58", foliage_color="#7ba04a")
+    biome("thatch_downs", "plains", ["lone_oaks", "downs_boulders", "reeds_sparse", "thatch_grass_dense", "meadow_flowers_sparse", "grass_light"],
+          [sheep, spawn("horse", 8, 2, 6), spawn("donkey", 2, 1, 3), cow, rabbit], 0.85, 0.35, "#8bbcff", "meadow", grass_color="#b9b45c", foliage_color="#a0a84a")
+
+    vale, orchard, wood, mere, downs = BIOMES
+    groups = {
+        "is_overworld": BIOMES, "is_forest": (wood,), "stronghold_biased_to": (vale, orchard, wood, downs),
+        "allows_surface_slime_spawns": (mere,), "water_on_map_outlines": (mere,),
+        "has_structure/mineshaft": BIOMES, "has_structure/trial_chambers": BIOMES,
+        "has_structure/village_plains": (vale, orchard, downs), "has_structure/pillager_outpost": (downs,),
+        "has_structure/ruined_portal_standard": (vale, orchard, downs), "has_structure/ruined_portal_swamp": (mere,),
+        "has_structure/swamp_hut": (mere,), "has_structure/abandoned_camp_forest": (wood,),
+    }
+    for name, members in groups.items():
+        tag(f"worldgen/biome/{name}", *members)
+    tag("worldgen/biome/has_structure/cottage", vale, orchard, wood, downs, namespace="bigfatmod")
+
+
+# ---------------------------------------------------------------- the cottage
+
+def cottage():
+    write_cottage(DATA / "structure/cottage/cottage.nbt")
+    write(DATA / "worldgen/template_pool/cottage.json", {
+        "fallback": "minecraft:empty",
+        "elements": [{"weight": 1, "element": {"element_type": "minecraft:single_pool_element", "location": mod("cottage/cottage"), "processors": {"processors": []}, "projection": "rigid"}}],
+    })
+    write(DATA / "worldgen/structure/cottage.json", {
+        "type": "minecraft:jigsaw", "biomes": "#bigfatmod:has_structure/cottage", "max_distance_from_center": 80, "project_start_to_heightmap": "WORLD_SURFACE_WG",
+        "size": 1, "spawn_overrides": {}, "start_height": {"absolute": 0}, "start_pool": mod("cottage"), "step": "surface_structures",
+        "terrain_adaptation": "beard_thin", "use_expansion_hack": False,
+    })
+    write(DATA / "worldgen/structure_set/cottages.json", {
+        "placement": {"type": "minecraft:random_spread", "salt": 271828183, "spacing": 20, "separation": 7}, "structures": [{"structure": mod("cottage"), "weight": 1}],
+    })
+
+    def item_entry(name, weight, low, high):
+        return {"type": "minecraft:item", "name": name, "weight": weight, "modifier": {"type": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": low, "max": high}}}
+
+    write(DATA / "loot_table/chests/cottage.json", {"type": "minecraft:chest", "random_sequence": mod("chests/cottage"), "pools": [
+        {"rolls": {"type": "minecraft:uniform", "min": 4, "max": 7}, "entries": [
+            item_entry("minecraft:bread", 10, 1, 4), item_entry("minecraft:apple", 8, 1, 5), item_entry(mod("pear"), 8, 1, 5), item_entry(mod("plum"), 8, 1, 5),
+            item_entry("minecraft:honey_bottle", 4, 1, 2), item_entry("minecraft:string", 5, 1, 4), item_entry("minecraft:candle", 5, 1, 3), item_entry("minecraft:iron_ingot", 3, 1, 3),
+            item_entry("minecraft:emerald", 2, 1, 2),
+        ]},
+        {"rolls": 1, "entries": [item_entry(mod(f"{t}_sapling"), 1, 1, 2) for t in ("willow", *FRUITS)]},
+    ]})
+
+
+def check_models():
+    """Stops when a model points at a picture or model that does not exist."""
+    for file in ASSETS.rglob("*.json"):
+        for name in re.findall(r'"bigfatmod:((?:block|item)/[a-z_0-9]+)"', file.read_text()):
+            if not (ASSETS / f"models/{name}.json").exists() and not (ASSETS / f"textures/{name}.png").exists():
+                sys.exit(f"{file} needs {name}")
+    for file in (ASSETS / "blockstates").glob("*.json"):
+        for name in re.findall(r'"bigfatmod:(block/[a-z_0-9]+)"', file.read_text()):
+            assert (ASSETS / f"models/{name}.json").exists(), (file, name)
+
+
+for folder in (ASSETS / "blockstates", ASSETS / "items", ASSETS / "models", ROOT / "data"):
+    shutil.rmtree(folder, ignore_errors=True)
+copy_wood(), models(), language(), drop_tables(), recipes(), tags(), land_shape(), features(), biomes(), cottage(), check_models()
+print(sum(1 for _ in ROOT.rglob("*.json")), "files")

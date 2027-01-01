@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:random_selector",
+  "default": {
+    "feature": "minecraft:oak_bees_002",
+    "placement": []
+  },
+  "features": [
+    {
+      "chance": 0.4,
+      "feature": {
+        "feature": "minecraft:fancy_oak_bees_002",
+        "placement": []
+      }
+    },
+    {
+      "chance": 0.2,
+      "feature": {
+        "feature": "bigfatmod:orchard_apple_tree",
+        "placement": []
+      }
+    }
+  ]
+}

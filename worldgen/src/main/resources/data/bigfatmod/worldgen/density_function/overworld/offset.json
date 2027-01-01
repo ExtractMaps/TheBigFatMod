@@ -1,0 +1,115 @@
+{
+  "type": "minecraft:cache",
+  "input": {
+    "type": "minecraft:add",
+    "left": "minecraft:overworld/offset",
+    "right": {
+      "type": "minecraft:mul",
+      "left": {
+        "type": "minecraft:mul",
+        "left": {
+          "type": "minecraft:mul",
+          "left": {
+            "type": "minecraft:spline",
+            "spline": {
+              "coordinate": "minecraft:overworld/continents",
+              "points": [
+                {
+                  "derivative": 0.0,
+                  "location": -0.12,
+                  "value": 0.0
+                },
+                {
+                  "derivative": 0.0,
+                  "location": 0.04,
+                  "value": 1.0
+                }
+              ]
+            }
+          },
+          "right": {
+            "type": "minecraft:spline",
+            "spline": {
+              "coordinate": "minecraft:overworld/ridges_folded",
+              "points": [
+                {
+                  "derivative": 0.0,
+                  "location": -0.8,
+                  "value": 0.0
+                },
+                {
+                  "derivative": 0.0,
+                  "location": -0.25,
+                  "value": 1.0
+                }
+              ]
+            }
+          }
+        },
+        "right": {
+          "type": "minecraft:mul",
+          "left": {
+            "type": "minecraft:spline",
+            "spline": {
+              "coordinate": "minecraft:overworld/erosion",
+              "points": [
+                {
+                  "derivative": 0.0,
+                  "location": -0.5,
+                  "value": 0.4
+                },
+                {
+                  "derivative": 0.0,
+                  "location": -0.2,
+                  "value": 1.0
+                },
+                {
+                  "derivative": 0.0,
+                  "location": 0.42,
+                  "value": 1.0
+                },
+                {
+                  "derivative": 0.0,
+                  "location": 0.54,
+                  "value": 0.0
+                }
+              ]
+            }
+          },
+          "right": {
+            "type": "minecraft:spline",
+            "spline": {
+              "coordinate": "minecraft:overworld/vegetation",
+              "points": [
+                {
+                  "derivative": 0.0,
+                  "location": -0.45,
+                  "value": 1.8
+                },
+                {
+                  "derivative": 0.0,
+                  "location": -0.25,
+                  "value": 1.0
+                }
+              ]
+            }
+          }
+        }
+      },
+      "right": {
+        "type": "minecraft:add",
+        "left": 0.018,
+        "right": {
+          "type": "minecraft:mul",
+          "left": 0.05,
+          "right": {
+            "type": "minecraft:noise",
+            "noise": "bigfatmod:hills",
+            "xz_scale": 1.0,
+            "y_scale": 0.0
+          }
+        }
+      }
+    }
+  }
+}

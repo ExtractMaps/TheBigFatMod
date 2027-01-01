@@ -1,0 +1,29 @@
+{
+  "feature": "bigfatmod:orchard_trees",
+  "placement": [
+    {
+      "type": "bigfatmod:rows",
+      "spacing": 7,
+      "missing": 0.14,
+      "crooked": 0.3
+    },
+    {
+      "type": "minecraft:surface_water_depth_filter",
+      "max_water_depth": 0
+    },
+    {
+      "type": "minecraft:heightmap",
+      "heightmap": "OCEAN_FLOOR"
+    },
+    {
+      "type": "minecraft:biome"
+    },
+    {
+      "type": "minecraft:block_predicate_filter",
+      "predicate": {
+        "type": "minecraft:would_survive",
+        "state": "minecraft:oak_sapling"
+      }
+    }
+  ]
+}

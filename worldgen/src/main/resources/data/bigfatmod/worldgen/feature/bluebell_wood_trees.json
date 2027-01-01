@@ -1,0 +1,37 @@
+{
+  "type": "minecraft:random_selector",
+  "default": {
+    "feature": "bigfatmod:tall_oak",
+    "placement": []
+  },
+  "features": [
+    {
+      "chance": 0.015,
+      "feature": {
+        "feature": "minecraft:fallen_oak_tree",
+        "placement": []
+      }
+    },
+    {
+      "chance": 0.3,
+      "feature": {
+        "feature": "minecraft:super_birch_bees_0002",
+        "placement": []
+      }
+    },
+    {
+      "chance": 0.15,
+      "feature": {
+        "feature": "minecraft:birch_bees_0002",
+        "placement": []
+      }
+    },
+    {
+      "chance": 0.12,
+      "feature": {
+        "feature": "minecraft:fancy_oak_bees_0002_leaf_litter",
+        "placement": []
+      }
+    }
+  ]
+}
