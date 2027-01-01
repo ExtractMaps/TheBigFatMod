@@ -1,6 +1,6 @@
 package com.extractmaps.bigfatmod.qol.mixin.client;
 
-import com.extractmaps.bigfatmod.qol.client.glow.TierGlow;
+import com.extractmaps.bigfatmod.qol.client.sparkle.TierSparkle;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.ItemEntityRenderer;
@@ -19,14 +19,14 @@ abstract class ItemEntityRendererMixin {
 		at = @At("TAIL")
 	)
 	private void bigfatmod$readTier(ItemEntity entity, ItemEntityRenderState state, float partialTicks, CallbackInfo callback) {
-		((TierGlow.State)state).bigfatmod$setGlow(TierGlow.of(entity.getItem()));
+		((TierSparkle.State)state).bigfatmod$setSparkle(TierSparkle.of(entity.getItem()));
 	}
 
 	@Inject(
 		method = "submit(Lnet/minecraft/client/renderer/entity/state/ItemEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;)V",
 		at = @At("HEAD")
 	)
-	private void bigfatmod$glow(ItemEntityRenderState state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera, CallbackInfo callback) {
-		TierGlow.submit(state, poseStack, collector, camera);
+	private void bigfatmod$sparkle(ItemEntityRenderState state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera, CallbackInfo callback) {
+		TierSparkle.submit(state, poseStack, collector, camera);
 	}
 }

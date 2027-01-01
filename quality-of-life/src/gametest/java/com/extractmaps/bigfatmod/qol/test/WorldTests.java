@@ -20,6 +20,7 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CocoaBlock;
 import net.minecraft.world.level.block.CropBlock;
+import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -75,6 +76,7 @@ public class WorldTests {
 		}
 		helper.setBlock(new BlockPos(4, 6, 4), Blocks.OAK_WOOD);
 		helper.setBlock(new BlockPos(5, 5, 3), Blocks.BIRCH_LOG);
+		helper.setBlock(new BlockPos(3, 6, 3), Blocks.OAK_LEAVES);
 	}
 
 	@GameTest
@@ -82,9 +84,9 @@ public class WorldTests {
 		ServerPlayer player = player(helper);
 		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_AXE));
 		tree(helper);
-		VeinMining.setHolding(player, true);
+		VeinMining.setOn(player, true);
 		player.gameMode.destroyBlock(helper.absolutePos(new BlockPos(3, 1, 3)));
-		VeinMining.setHolding(player, false);
+		VeinMining.setOn(player, false);
 		helper.assertValueEqual(dropped(helper, Items.OAK_LOG), 5, "logs");
 		helper.assertValueEqual(dropped(helper, Items.OAK_WOOD), 1, "wood");
 		helper.assertBlockPresent(Blocks.BIRCH_LOG, new BlockPos(5, 5, 3));
@@ -93,16 +95,42 @@ public class WorldTests {
 	}
 
 	@GameTest
-	public void withoutTheKeyOrAnAxeOnlyOneLogFalls(GameTestHelper helper) {
+	public void switchedOffOrWithoutAnAxeOnlyOneLogFalls(GameTestHelper helper) {
 		ServerPlayer player = player(helper);
 		tree(helper);
 		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_AXE));
 		player.gameMode.destroyBlock(helper.absolutePos(new BlockPos(3, 1, 3)));
-		VeinMining.setHolding(player, true);
+		VeinMining.setOn(player, true);
 		player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
 		player.gameMode.destroyBlock(helper.absolutePos(new BlockPos(3, 2, 3)));
-		VeinMining.setHolding(player, false);
+		VeinMining.setOn(player, false);
 		helper.assertValueEqual(dropped(helper, Items.OAK_LOG), 2, "logs");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void sneakingTakesOnlyOneLog(GameTestHelper helper) {
+		ServerPlayer player = player(helper);
+		tree(helper);
+		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_AXE));
+		VeinMining.setOn(player, true);
+		player.setShiftKeyDown(true);
+		player.gameMode.destroyBlock(helper.absolutePos(new BlockPos(3, 1, 3)));
+		VeinMining.setOn(player, false);
+		helper.assertValueEqual(dropped(helper, Items.OAK_LOG), 1, "logs");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void logHousesStayUp(GameTestHelper helper) {
+		ServerPlayer player = player(helper);
+		tree(helper);
+		helper.setBlock(new BlockPos(3, 6, 3), Blocks.OAK_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT, true));
+		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_AXE));
+		VeinMining.setOn(player, true);
+		player.gameMode.destroyBlock(helper.absolutePos(new BlockPos(3, 1, 3)));
+		VeinMining.setOn(player, false);
+		helper.assertValueEqual(dropped(helper, Items.OAK_LOG), 1, "logs");
 		helper.succeed();
 	}
 
@@ -115,14 +143,14 @@ public class WorldTests {
 		}
 		ItemStack pickaxe = new ItemStack(Items.IRON_PICKAXE);
 		player.setItemInHand(InteractionHand.MAIN_HAND, pickaxe);
-		VeinMining.setHolding(player, true);
+		VeinMining.setOn(player, true);
 		player.gameMode.destroyBlock(helper.absolutePos(new BlockPos(2, 2, 2)));
 		helper.assertValueEqual(dropped(helper, Items.RAW_IRON), 4, "raw iron");
 		helper.assertValueEqual(dropped(helper, Items.COAL), 0, "coal");
 
 		pickaxe.setDamageValue(pickaxe.getMaxDamage() - 3);
 		player.gameMode.destroyBlock(helper.absolutePos(new BlockPos(2, 3, 2)));
-		VeinMining.setHolding(player, false);
+		VeinMining.setOn(player, false);
 		helper.assertValueEqual(dropped(helper, Items.COAL), 2, "coal");
 		helper.assertTrue(player.getMainHandItem().is(Items.IRON_PICKAXE), "the pickaxe broke");
 		helper.succeed();

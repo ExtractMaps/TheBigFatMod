@@ -20,13 +20,16 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
-/** While the key is held, one log takes the whole tree with it and one ore the whole vein. */
+/** For players who have it switched on, one log takes the whole tree with it and one ore the whole vein. */
 public final class VeinMining {
 	private static final int MOST_BLOCKS = 128;
 	/** Five times as tiring as mining the blocks one by one. */
 	private static final float EXTRA_EXHAUSTION = 0.02F;
-	private static final Set<UUID> HOLDING = new HashSet<>();
+	/** Trees are looked at further than they are cut, because the leaves of a big one are far from the ground. */
+	private static final int MOST_SEARCHED = 1024;
+	private static final Set<UUID> ON = new HashSet<>();
 	private static boolean working;
 
 	private VeinMining() {
@@ -34,23 +37,27 @@ public final class VeinMining {
 
 	public static void init() {
 		PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, blockEntity) -> {
-			if (!working && level instanceof ServerLevel serverLevel && player instanceof ServerPlayer serverPlayer && HOLDING.contains(player.getUUID())) {
+			if (!working && level instanceof ServerLevel serverLevel && player instanceof ServerPlayer serverPlayer && isOn(serverPlayer)) {
 				mine(serverLevel, serverPlayer, pos, state);
 			}
 		});
-		ServerPlayerEvents.LEAVE.register(player -> HOLDING.remove(player.getUUID()));
+		ServerPlayerEvents.LEAVE.register(player -> ON.remove(player.getUUID()));
 	}
 
-	public static void setHolding(ServerPlayer player, boolean holding) {
-		if (holding) {
-			HOLDING.add(player.getUUID());
+	public static void setOn(ServerPlayer player, boolean on) {
+		if (on) {
+			ON.add(player.getUUID());
 		} else {
-			HOLDING.remove(player.getUUID());
+			ON.remove(player.getUUID());
 		}
 	}
 
+	public static boolean isOn(ServerPlayer player) {
+		return ON.contains(player.getUUID());
+	}
+
 	private static void mine(ServerLevel level, ServerPlayer player, BlockPos start, BlockState mined) {
-		if (player.preventsBlockDrops() || player.isSpectator() || !WorldRules.isOn(level, WorldRules.VEIN_MINING)) {
+		if (player.preventsBlockDrops() || player.isSpectator() || player.isShiftKeyDown() || !WorldRules.isOn(level, WorldRules.VEIN_MINING)) {
 			return;
 		}
 		Set<TagKey<Block>> kinds = kinds(mined);
@@ -58,9 +65,14 @@ public final class VeinMining {
 			return;
 		}
 
+		List<BlockPos> blocks = connected(level, start, mined, kinds);
+		if (mined.is(BlockTags.LOGS) && !isTree(level, start, blocks)) {
+			return;
+		}
+
 		working = true;
 		try {
-			for (BlockPos pos : connected(level, start, mined, kinds)) {
+			for (BlockPos pos : blocks.subList(0, Math.min(blocks.size(), MOST_BLOCKS - 1))) {
 				if (!canGoOn(player, level.getBlockState(pos))) {
 					break;
 				}
@@ -72,6 +84,23 @@ public final class VeinMining {
 		} finally {
 			working = false;
 		}
+	}
+
+	/** Only logs with leaves that grew there are a tree. Otherwise one log would take a whole log house with it. */
+	private static boolean isTree(Level level, BlockPos start, List<BlockPos> logs) {
+		return hasLeaves(level, start) || logs.stream().anyMatch(pos -> hasLeaves(level, pos));
+	}
+
+	private static boolean hasLeaves(Level level, BlockPos log) {
+		for (BlockPos near : BlockPos.betweenClosed(log.offset(-1, -1, -1), log.offset(1, 1, 1))) {
+			if (level.isLoaded(near)) {
+				BlockState state = level.getBlockState(near);
+				if (state.is(BlockTags.LEAVES) && !state.getValueOrElse(BlockStateProperties.PERSISTENT, false) || state.is(BlockTags.WART_BLOCKS)) {
+					return true;
+				}
+			}
+		}
+		return false;
 	}
 
 	/** Stops before the tool breaks or the player gets too hungry to run. The first block has not worn the tool yet, so one more use is kept for it. */
@@ -110,7 +139,7 @@ public final class VeinMining {
 					seen.add(pos);
 					found.add(pos);
 					next.add(pos);
-					if (found.size() == MOST_BLOCKS - 1) {
+					if (found.size() == MOST_SEARCHED) {
 						return found;
 					}
 				}

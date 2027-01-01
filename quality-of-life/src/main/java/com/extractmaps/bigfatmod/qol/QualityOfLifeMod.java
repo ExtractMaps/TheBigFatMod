@@ -16,7 +16,7 @@ import com.extractmaps.bigfatmod.qol.waystone.TravelRequest;
 import com.extractmaps.bigfatmod.qol.waystone.WaystoneList;
 import com.extractmaps.bigfatmod.qol.waystone.Waystones;
 import com.extractmaps.bigfatmod.qol.world.EasyHarvest;
-import com.extractmaps.bigfatmod.qol.world.VeinKey;
+import com.extractmaps.bigfatmod.qol.world.VeinMode;
 import com.extractmaps.bigfatmod.qol.world.VeinMining;
 import com.extractmaps.bigfatmod.qol.world.WorldRules;
 import net.fabricmc.api.ModInitializer;
@@ -40,7 +40,7 @@ public class QualityOfLifeMod implements ModInitializer {
 		PayloadTypeRegistry.clientboundPlay().register(LookReply.TYPE, LookReply.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(SortRequest.TYPE, SortRequest.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(DepositRequest.TYPE, DepositRequest.CODEC);
-		PayloadTypeRegistry.serverboundPlay().register(VeinKey.TYPE, VeinKey.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(VeinMode.TYPE, VeinMode.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(OpenRequest.TYPE, OpenRequest.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(TravelRequest.TYPE, TravelRequest.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(WaystoneList.TYPE, WaystoneList.CODEC);
@@ -53,7 +53,7 @@ public class QualityOfLifeMod implements ModInitializer {
 		});
 		ServerPlayNetworking.registerGlobalReceiver(SortRequest.TYPE, (request, context) -> Sorting.sort(context.player(), request.menu(), request.ownItems()));
 		ServerPlayNetworking.registerGlobalReceiver(DepositRequest.TYPE, (request, context) -> Sorting.deposit(context.player(), request.menu()));
-		ServerPlayNetworking.registerGlobalReceiver(VeinKey.TYPE, (key, context) -> VeinMining.setHolding(context.player(), key.down()));
+		ServerPlayNetworking.registerGlobalReceiver(VeinMode.TYPE, (mode, context) -> VeinMining.setOn(context.player(), mode.on()));
 		ServerPlayNetworking.registerGlobalReceiver(OpenRequest.TYPE, (request, context) -> BackpackItem.openFirst(context.player()));
 		ServerPlayNetworking.registerGlobalReceiver(TravelRequest.TYPE, (request, context) -> Waystones.travel(context.player(), request));
 	}

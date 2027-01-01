@@ -56,6 +56,10 @@ public class ItemClientTest implements FabricClientGameTest {
 		context.getInput().pressKey(options -> options.keyInventory);
 		context.waitTicks(3);
 		picture(context, "item_inventory_empty");
+		for (TrinketSlot slot : TrinketSlot.values()) {
+			hover(context, 46 + slot.ordinal());
+			picture(context, "item_slot_" + slot.name().toLowerCase(java.util.Locale.ROOT));
+		}
 		for (int slot = 36; slot < 39; slot++) {
 			shiftClick(context, slot);
 		}

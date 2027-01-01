@@ -27,6 +27,8 @@
     "MinecraftMixin",
     "MouseHandlerMixin",
     "SessionSearchTreesMixin",
+    "SlotWidgetMixin",
+    "SlotWrapperAccessor",
     "TooltipMixin",
     "WorldListEntryMixin",
     "WorldSelectionListMixin"

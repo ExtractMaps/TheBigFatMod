@@ -1,8 +1,10 @@
 package com.extractmaps.bigfatmod.qol.test;
 
 import com.extractmaps.bigfatmod.qol.client.ClientSettings;
+import com.extractmaps.bigfatmod.qol.client.Keys;
 import com.extractmaps.bigfatmod.qol.client.Setting;
 import com.extractmaps.bigfatmod.qol.client.SettingsScreen;
+import com.extractmaps.bigfatmod.qol.world.VeinMining;
 import com.mojang.blaze3d.platform.InputConstants;
 import java.util.function.Predicate;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -43,7 +45,8 @@ public class FeatureClientTest implements FabricClientGameTest {
 
 			lookAt(context, server);
 			pickUp(context, server);
-			glow(context, server);
+			sparkle(context, server);
+			veinSwitch(context, server);
 			sort(context, server);
 			preview(context, server);
 			settings(context);
@@ -117,20 +120,31 @@ public class FeatureClientTest implements FabricClientGameTest {
 		server.runCommand("clear @a");
 	}
 
-	private static void glow(ClientGameTestContext context, TestServerContext server) {
+	private static void sparkle(ClientGameTestContext context, TestServerContext server) {
 		String[] items = {"bread", "gold_ingot", "diamond", "lodestone", "netherite_ingot", "dragon_egg"};
 		for (int i = 0; i < items.length; i++) {
 			server.runCommand("summon item %s 100 5.5 {PickupDelay:32767s,Item:{id:\"%s\",count:1}}".formatted(4 - 1.4 * i, items[i]));
 		}
 		server.runCommand("tp @a 0.5 100 0.5 0 10");
 		context.waitTicks(20);
-		picture(context, "glow_day");
+		picture(context, "sparkle_day");
 		server.runCommand("time set midnight");
 		server.runCommand("tp @a 0.5 102 0.5 0 35");
 		context.waitTicks(5);
-		picture(context, "glow_night");
+		picture(context, "sparkle_night");
 		server.runCommand("time set noon");
 		server.runCommand("kill @e[type=item]");
+	}
+
+	private static void veinSwitch(ClientGameTestContext context, TestServerContext server) {
+		check(server, "vein mining is on from the start", VeinMining::isOn);
+		context.getInput().pressKey(Keys.VEIN);
+		context.waitTicks(3);
+		picture(context, "vein_off");
+		check(server, "the key switches vein mining off", player -> !VeinMining.isOn(player));
+		context.getInput().pressKey(Keys.VEIN);
+		context.waitTicks(3);
+		check(server, "the key switches vein mining on again", VeinMining::isOn);
 	}
 
 	private static void sort(ClientGameTestContext context, TestServerContext server) {

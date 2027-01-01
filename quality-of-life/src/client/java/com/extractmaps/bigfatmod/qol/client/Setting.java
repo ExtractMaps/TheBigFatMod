@@ -10,7 +10,8 @@ public enum Setting {
 	CONTAINER_PREVIEW(Group.ITEMS),
 	SORT_BUTTONS(Group.ITEMS),
 	PICKUP_LIST(Group.ITEMS),
-	TIER_GLOW(Group.ITEMS),
+	TIER_SPARKLE(Group.ITEMS),
+	VEIN_MINING(Group.MINING),
 	LOOK_AT_PANEL(Group.VIEW),
 	ZOOM(Group.VIEW),
 	FREECAM(Group.VIEW),
@@ -22,6 +23,7 @@ public enum Setting {
 	/** The headings of the settings screen. */
 	public enum Group {
 		ITEMS,
+		MINING,
 		VIEW,
 		MENUS;
 
