@@ -19,7 +19,7 @@ The `worldgen` folder is a mod of its own for now, so the two parts can be made 
 - Willow wood, fruit trees with fruit to pick, hedges, low stone walls, thatch, reeds, bluebells and clover
 - Empty cottages with a garden
 
-It changes the normal world type, so make a new world for it, and do not use it together with another mod that replaces Overworld generation.
+It replaces the normal world type and removes the others, such as Superflat and Amplified, from the Create World screen. So make a new world for it, and do not use it together with another mod that replaces Overworld generation.
 
 ## Building
 

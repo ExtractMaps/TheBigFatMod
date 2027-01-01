@@ -77,6 +77,16 @@ public class WorldTests {
 	}
 
 	@GameTest
+	public void onlyOneWorldTypeIsOffered(GameTestHelper helper) {
+		var presets = helper.getLevel().registryAccess().lookupOrThrow(Registries.WORLD_PRESET);
+		for (var tag : List.of(net.minecraft.tags.WorldPresetTags.NORMAL, net.minecraft.tags.WorldPresetTags.EXTENDED)) {
+			var offered = presets.getOrThrow(tag).stream().map(p -> p.unwrapKey().orElseThrow()).toList();
+			helper.assertTrue(offered.equals(List.of(net.minecraft.world.level.levelgen.presets.WorldPresets.NORMAL)), tag + " offers " + offered);
+		}
+		helper.succeed();
+	}
+
+	@GameTest
 	public void everySaplingGrowsIntoItsTree(GameTestHelper helper) {
 		Map<Block, Block> trees = Map.of(
 			WorldBlocks.WILLOW_SAPLING, WorldBlocks.WILLOW_LEAVES, WorldBlocks.APPLE_SAPLING, WorldBlocks.APPLE_LEAVES,

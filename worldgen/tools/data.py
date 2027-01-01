@@ -309,6 +309,9 @@ def tags():
         members["stairs"], members["slabs"] = ["thatch_stairs"], ["thatch_slab"]
         for name, values in members.items():
             tag(f"{kind}/{name}", *values)
+    # The Create World screen offers what is in these lists, "extended" while Alt is held.
+    for name in ("normal", "extended"):
+        write(ROOT / f"data/minecraft/tags/worldgen/world_preset/{name}.json", {"replace": True, "values": ["minecraft:normal"]})
 
 
 # ---------------------------------------------------------------- the shape of the land

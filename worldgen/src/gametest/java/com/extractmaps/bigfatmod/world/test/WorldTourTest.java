@@ -31,6 +31,19 @@ public class WorldTourTest implements FabricClientGameTest {
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
+		if (wanted("menu")) {
+			context.clickScreenButton("menu.singleplayer");
+			context.waitForScreen(net.minecraft.client.gui.screens.worldselection.CreateWorldScreen.class);
+			// The middle one of the three tabs.
+			context.getInput().setCursorPos(428, 28);
+			context.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
+			context.waitTicks(5);
+			context.takeScreenshot("menu");
+			context.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
+			if (TOUR.equals("menu")) {
+				return;
+			}
+		}
 		try (TestSingleplayerContext world = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(s -> s.setSeed(SEED)).create()) {
 			var server = world.getServer();
 			server.runCommand("gamemode spectator @a");
