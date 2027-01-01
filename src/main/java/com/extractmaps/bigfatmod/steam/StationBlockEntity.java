@@ -77,6 +77,19 @@ public abstract class StationBlockEntity extends SyncedBlockEntity implements Wo
 	/** One of the numbers of {@link StationMenu} that are not about fluid. */
 	protected abstract int menuNumber(int id);
 
+	/** Whether {@link #progress()} means anything now. */
+	protected abstract boolean hasWork();
+
+	/** What it is doing, in the words of its screen. The quality of life mod finds this and {@link #progress()} by name. */
+	public Component status() {
+		return this.station.statusText(this.menuNumber(StationMenu.DATA_STATUS), this.menuNumber(StationMenu.DATA_EXTRA));
+	}
+
+	/** How far the work is, from 0 to 1, or a negative number without work. For a firebox it is the fuel that is left. */
+	public float progress() {
+		return this.hasWork() ? Math.min(1.0F, (float)this.menuNumber(StationMenu.DATA_PROGRESS) / StationMenu.STEPS) : -1.0F;
+	}
+
 	/** The tanks its screen shows, at most two. */
 	protected List<FluidTank> shownTanks() {
 		return List.of();

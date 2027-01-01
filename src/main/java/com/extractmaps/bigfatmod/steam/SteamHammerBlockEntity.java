@@ -111,6 +111,11 @@ public class SteamHammerBlockEntity extends StationBlockEntity {
 	}
 
 	@Override
+	protected boolean hasWork() {
+		return this.status != STATUS_IDLE;
+	}
+
+	@Override
 	protected int menuNumber(int id) {
 		return switch (id) {
 			case StationMenu.DATA_PROGRESS -> this.progress * StationMenu.STEPS / STRIKE_TIME;

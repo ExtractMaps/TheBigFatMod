@@ -87,6 +87,11 @@ public class FireboxBlockEntity extends StationBlockEntity {
 	}
 
 	@Override
+	protected boolean hasWork() {
+		return this.burnLeft > 0;
+	}
+
+	@Override
 	protected int menuNumber(int id) {
 		return switch (id) {
 			case StationMenu.DATA_PROGRESS -> this.burnTotal == 0 ? 0 : (int)((long)this.burnLeft * StationMenu.STEPS / this.burnTotal);

@@ -228,6 +228,17 @@ public class BoilerCasingBlockEntity extends StationBlockEntity implements HeatU
 	}
 
 	@Override
+	public Component status() {
+		return this.isFormed() ? super.status() : Component.translatable("gui.bigfatmod.boiler.unfinished");
+	}
+
+	/** A boiler never finishes anything, so it has no progress. */
+	@Override
+	protected boolean hasWork() {
+		return false;
+	}
+
+	@Override
 	protected int menuNumber(int id) {
 		BoilerCasingBlockEntity main = this.main();
 		if (main == null) {
