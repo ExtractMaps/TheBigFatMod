@@ -1,5 +1,14 @@
 {
   "values": [
-    "bigfatmod:low_stone_wall"
+    "bigfatmod:chalk_wall",
+    "bigfatmod:chalk",
+    "bigfatmod:chalk_stairs",
+    "bigfatmod:chalk_slab",
+    "bigfatmod:chalk_brick_wall",
+    "bigfatmod:chalk_bricks",
+    "bigfatmod:chalk_brick_stairs",
+    "bigfatmod:chalk_brick_slab",
+    "bigfatmod:low_stone_wall",
+    "bigfatmod:pebbles"
   ]
 }

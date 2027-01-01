@@ -1,0 +1,12 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "bigfatmod:block/hoarfrost_leaves",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -1773065
+      }
+    ]
+  }
+}

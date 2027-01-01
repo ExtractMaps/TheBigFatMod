@@ -34,10 +34,24 @@ public final class OverworldLayout {
 	public static final ResourceKey<Biome> CLOUDREST_MEADOWS = key("cloudrest_meadows");
 	public static final ResourceKey<Biome> GREYWALL_PEAKS = key("greywall_peaks");
 	public static final List<ResourceKey<Biome>> HIGHCROWN = List.of(HEATHER_MOOR, TERRACE_FALLS, CLOUDREST_MEADOWS, GREYWALL_PEAKS);
-	public static final List<ResourceKey<Biome>> ALL = Stream.of(HEARTHLANDS, AMBERWOOD, HIGHCROWN).flatMap(List::stream).toList();
+	public static final ResourceKey<Biome> PEBBLE_COVE = key("pebble_cove");
+	public static final ResourceKey<Biome> CHALK_HEADLAND = key("chalk_headland");
+	public static final ResourceKey<Biome> TIDEPOOL_SHORE = key("tidepool_shore");
+	public static final ResourceKey<Biome> SEA_STACK_COAST = key("sea_stack_coast");
+	public static final List<ResourceKey<Biome>> COASTS = List.of(PEBBLE_COVE, CHALK_HEADLAND, TIDEPOOL_SHORE, SEA_STACK_COAST);
+	public static final ResourceKey<Biome> HOARFROST_WOOD = key("hoarfrost_wood");
+	public static final ResourceKey<Biome> SNOWBOUND_PINES = key("snowbound_pines");
+	public static final ResourceKey<Biome> STILLWATER_TARNS = key("stillwater_tarns");
+	public static final ResourceKey<Biome> FROSTFERN_GLADE = key("frostfern_glade");
+	public static final List<ResourceKey<Biome>> NORTHREACH = List.of(HOARFROST_WOOD, SNOWBOUND_PINES, STILLWATER_TARNS, FROSTFERN_GLADE);
+	public static final List<ResourceKey<Biome>> ALL = Stream.of(HEARTHLANDS, AMBERWOOD, HIGHCROWN, COASTS, NORTHREACH).flatMap(List::stream).toList();
 
+	private static final Climate.Parameter FROZEN = Climate.Parameter.span(-1.0F, -0.45F);
+	private static final Climate.Parameter WARM = Climate.Parameter.span(0.2F, 1.0F);
 	private static final Climate.Parameter COOL = Climate.Parameter.span(-0.45F, -0.15F);
 	private static final Climate.Parameter MILD = Climate.Parameter.span(-0.15F, 0.2F);
+	private static final Climate.Parameter SHORE = Climate.Parameter.span(-0.19F, -0.11F);
+	private static final long CLIFFS = Climate.quantizeCoord(-0.22F);
 	private static final long MID_INLAND = Climate.quantizeCoord(0.03F);
 	private static final long FLAT = Climate.quantizeCoord(0.05F);
 	private static final long LOWLAND = Climate.quantizeCoord(0.27F);
@@ -66,17 +80,56 @@ public final class OverworldLayout {
 				output.accept(Pair.of(with(point, COOL, DRY), biome));
 				output.accept(Pair.of(with(point, COOL, WET), CRANBERRY_BOG));
 				output.accept(Pair.of(with(point, MILD, point.humidity()), WILLOWMERE));
-			} else if (point.temperature().equals(MILD)) {
-				output.accept(Pair.of(point, mild(point, biome)));
-			} else if (point.temperature().equals(COOL)) {
-				output.accept(Pair.of(point, cool(point, biome)));
+			} else if (biome == Biomes.STONY_SHORE) {
+				// One entry covers every temperature.
+				output.accept(Pair.of(with(point, FROZEN, point.humidity()), biome));
+				output.accept(Pair.of(with(point, COOL, point.humidity()), SEA_STACK_COAST));
+				output.accept(Pair.of(with(point, MILD, point.humidity()), CHALK_HEADLAND));
+				output.accept(Pair.of(with(point, WARM, point.humidity()), biome));
+			} else if (point.temperature().equals(MILD) || point.temperature().equals(COOL)) {
+				boolean mild = point.temperature().equals(MILD);
+				Climate.ParameterPoint inland = point;
+				if (point.continentalness().min() == SHORE.min() && point.erosion().max() <= CLIFFS) {
+					// The high ground right behind the beach. What is left of the entry lies further inland.
+					output.accept(Pair.of(between(point, SHORE), mild ? CHALK_HEADLAND : SEA_STACK_COAST));
+					if (point.continentalness().max() <= SHORE.max()) {
+						return;
+					}
+					inland = between(point, new Climate.Parameter(SHORE.max(), point.continentalness().max()));
+				}
+				output.accept(Pair.of(inland, mild ? mild(point, biome) : cool(point, biome)));
+			} else if (point.temperature().equals(FROZEN)) {
+				output.accept(Pair.of(point, frozen(point, biome)));
 			} else {
 				output.accept(entry);
 			}
 		};
 	}
 
+	private static ResourceKey<Biome> frozen(Climate.ParameterPoint point, ResourceKey<Biome> vanilla) {
+		boolean flat = point.erosion().min() >= FLAT;
+		long humidity = humidity(point);
+		if (vanilla != Biomes.SNOWY_PLAINS && vanilla != Biomes.SNOWY_TAIGA && vanilla != Biomes.TAIGA) {
+			return vanilla;
+		} else if (flat && lowland(point) && humidity > Climate.quantizeCoord(0.1F)) {
+			return FROSTFERN_GLADE;
+		} else if (humidity < Climate.quantizeCoord(-0.35F)) {
+			return vanilla;
+		} else if (humidity < Climate.quantizeCoord(-0.1F)) {
+			return flat ? STILLWATER_TARNS : vanilla;
+		} else if (humidity < Climate.quantizeCoord(0.1F)) {
+			return flat && nearSide(point) ? STILLWATER_TARNS : HOARFROST_WOOD;
+		} else if (humidity < Climate.quantizeCoord(0.3F)) {
+			return nearSide(point) ? HOARFROST_WOOD : SNOWBOUND_PINES;
+		} else {
+			return nearSide(point) ? SNOWBOUND_PINES : vanilla;
+		}
+	}
+
 	private static ResourceKey<Biome> mild(Climate.ParameterPoint point, ResourceKey<Biome> vanilla) {
+		if (vanilla == Biomes.BEACH) {
+			return humidity(point) > Climate.quantizeCoord(-0.1F) ? TIDEPOOL_SHORE : vanilla;
+		}
 		if (REPLACED.contains(vanilla)) {
 			return hearthland(point, vanilla);
 		} else if (vanilla == Biomes.MEADOW) {
@@ -89,7 +142,9 @@ public final class OverworldLayout {
 	}
 
 	private static ResourceKey<Biome> cool(Climate.ParameterPoint point, ResourceKey<Biome> vanilla) {
-		if (COOL_WOODS.contains(vanilla)) {
+		if (vanilla == Biomes.BEACH) {
+			return PEBBLE_COVE;
+		} else if (COOL_WOODS.contains(vanilla)) {
 			return amberwood(point, vanilla);
 		} else {
 			return HIGH_MEADOWS.contains(vanilla) || WINDSWEPT.contains(vanilla) ? HEATHER_MOOR : vanilla;
@@ -144,6 +199,12 @@ public final class OverworldLayout {
 	/** The low ground on both sides of a river. */
 	private static boolean lowland(Climate.ParameterPoint point) {
 		return Math.max(Math.abs(point.weirdness().min()), Math.abs(point.weirdness().max())) <= LOWLAND;
+	}
+
+	private static Climate.ParameterPoint between(Climate.ParameterPoint point, Climate.Parameter continentalness) {
+		return new Climate.ParameterPoint(
+			point.temperature(), point.humidity(), continentalness, point.erosion(), point.depth(), point.weirdness(), point.offset()
+		);
 	}
 
 	private static Climate.ParameterPoint with(Climate.ParameterPoint point, Climate.Parameter temperature, Climate.Parameter humidity) {

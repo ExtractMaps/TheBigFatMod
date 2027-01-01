@@ -1,6 +1,7 @@
 package com.extractmaps.bigfatmod.world.test;
 
 import com.extractmaps.bigfatmod.world.BigFatWorld;
+import com.extractmaps.bigfatmod.world.StoneSet;
 import com.extractmaps.bigfatmod.world.WoodSet;
 import com.extractmaps.bigfatmod.world.WorldBlocks;
 import com.extractmaps.bigfatmod.world.WorldItems;
@@ -219,9 +220,24 @@ public class WorldTests {
 
 	@GameTest
 	public void everyBuildingLoads(GameTestHelper helper) {
-		for (String name : List.of("windmill", "standing_stones")) {
+		for (String name : List.of("windmill", "standing_stones", "lighthouse")) {
 			var template = helper.getLevel().getStructureTemplateManager().get(BigFatWorld.id(name + "/" + name)).orElseThrow();
 			helper.assertTrue(template.getSize().getY() > 4, name + " is empty");
+		}
+		helper.succeed();
+	}
+
+	@GameTest
+	public void everyStoneSetWorks(GameTestHelper helper) {
+		for (StoneSet set : WorldBlocks.STONES) {
+			Item stone = set.stone.asItem();
+			assertCrafts(helper, set.bricks.asItem(), 4, 2, 2, stone, stone, stone, stone);
+			for (Block block : BuiltInRegistries.BLOCK) {
+				var id = BuiltInRegistries.BLOCK.getKey(block);
+				if (id.getNamespace().equals("bigfatmod") && id.getPath().startsWith(set.name)) {
+					helper.assertTrue(block.defaultBlockState().is(net.minecraft.tags.BlockTags.MINEABLE_WITH_PICKAXE), block + " cannot be mined with a pickaxe");
+				}
+			}
 		}
 		helper.succeed();
 	}

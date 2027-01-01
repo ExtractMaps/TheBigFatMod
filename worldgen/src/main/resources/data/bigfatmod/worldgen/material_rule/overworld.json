@@ -485,6 +485,258 @@
                         "if_true": {
                           "type": "minecraft:biome",
                           "biome_is": [
+                            "bigfatmod:hoarfrost_wood"
+                          ]
+                        },
+                        "then_run": {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
+                            "min_threshold": 0.5,
+                            "max_threshold": 1000000000.0,
+                            "noise": "minecraft:surface"
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": "minecraft:snow_block"
+                          }
+                        }
+                      },
+                      {
+                        "type": "minecraft:condition",
+                        "if_true": {
+                          "type": "minecraft:biome",
+                          "biome_is": [
+                            "bigfatmod:snowbound_pines"
+                          ]
+                        },
+                        "then_run": {
+                          "type": "minecraft:sequence",
+                          "sequence": [
+                            {
+                              "type": "minecraft:condition",
+                              "if_true": {
+                                "type": "minecraft:noise_threshold",
+                                "min_threshold": 0.25,
+                                "max_threshold": 1000000000.0,
+                                "noise": "minecraft:surface"
+                              },
+                              "then_run": {
+                                "type": "minecraft:block",
+                                "result_state": "minecraft:snow_block"
+                              }
+                            },
+                            {
+                              "type": "minecraft:condition",
+                              "if_true": {
+                                "type": "minecraft:noise_threshold",
+                                "min_threshold": -1000000000.0,
+                                "max_threshold": -0.3,
+                                "noise": "minecraft:surface"
+                              },
+                              "then_run": {
+                                "type": "minecraft:block",
+                                "result_state": "minecraft:podzol"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "type": "minecraft:condition",
+                        "if_true": {
+                          "type": "minecraft:biome",
+                          "biome_is": [
+                            "bigfatmod:stillwater_tarns"
+                          ]
+                        },
+                        "then_run": {
+                          "type": "minecraft:sequence",
+                          "sequence": [
+                            {
+                              "type": "minecraft:condition",
+                              "if_true": {
+                                "type": "bigfatmod:cliff",
+                                "rise": 3
+                              },
+                              "then_run": {
+                                "type": "minecraft:block",
+                                "result_state": "minecraft:stone"
+                              }
+                            },
+                            {
+                              "type": "minecraft:condition",
+                              "if_true": {
+                                "type": "minecraft:noise_threshold",
+                                "min_threshold": 0.45,
+                                "max_threshold": 1000000000.0,
+                                "noise": "minecraft:surface"
+                              },
+                              "then_run": {
+                                "type": "minecraft:block",
+                                "result_state": "minecraft:stone"
+                              }
+                            },
+                            {
+                              "type": "minecraft:condition",
+                              "if_true": {
+                                "type": "minecraft:noise_threshold",
+                                "min_threshold": -1000000000.0,
+                                "max_threshold": -0.55,
+                                "noise": "minecraft:surface"
+                              },
+                              "then_run": {
+                                "type": "minecraft:block",
+                                "result_state": "minecraft:gravel"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "type": "minecraft:condition",
+                        "if_true": {
+                          "type": "minecraft:biome",
+                          "biome_is": [
+                            "bigfatmod:frostfern_glade"
+                          ]
+                        },
+                        "then_run": {
+                          "type": "minecraft:sequence",
+                          "sequence": [
+                            {
+                              "type": "minecraft:condition",
+                              "if_true": {
+                                "type": "minecraft:noise_threshold",
+                                "min_threshold": 0.3,
+                                "max_threshold": 1000000000.0,
+                                "noise": "minecraft:surface"
+                              },
+                              "then_run": {
+                                "type": "minecraft:block",
+                                "result_state": "minecraft:moss_block"
+                              }
+                            },
+                            {
+                              "type": "minecraft:condition",
+                              "if_true": {
+                                "type": "minecraft:noise_threshold",
+                                "min_threshold": -1000000000.0,
+                                "max_threshold": -0.5,
+                                "noise": "minecraft:surface"
+                              },
+                              "then_run": {
+                                "type": "minecraft:block",
+                                "result_state": "minecraft:podzol"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "type": "minecraft:condition",
+                        "if_true": {
+                          "type": "minecraft:biome",
+                          "biome_is": [
+                            "bigfatmod:sea_stack_coast"
+                          ]
+                        },
+                        "then_run": {
+                          "type": "minecraft:sequence",
+                          "sequence": [
+                            {
+                              "type": "minecraft:condition",
+                              "if_true": {
+                                "type": "bigfatmod:cliff",
+                                "rise": 3
+                              },
+                              "then_run": {
+                                "type": "minecraft:block",
+                                "result_state": "minecraft:stone"
+                              }
+                            },
+                            {
+                              "type": "minecraft:condition",
+                              "if_true": {
+                                "type": "minecraft:not",
+                                "invert": {
+                                  "type": "minecraft:y_above",
+                                  "add_stone_depth": false,
+                                  "anchor": {
+                                    "absolute": 64
+                                  },
+                                  "surface_depth_multiplier": 0
+                                }
+                              },
+                              "then_run": {
+                                "type": "minecraft:block",
+                                "result_state": "minecraft:gravel"
+                              }
+                            },
+                            {
+                              "type": "minecraft:condition",
+                              "if_true": {
+                                "type": "minecraft:noise_threshold",
+                                "min_threshold": 0.5,
+                                "max_threshold": 1000000000.0,
+                                "noise": "minecraft:surface"
+                              },
+                              "then_run": {
+                                "type": "minecraft:block",
+                                "result_state": "minecraft:stone"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "type": "minecraft:condition",
+                        "if_true": {
+                          "type": "minecraft:biome",
+                          "biome_is": [
+                            "bigfatmod:chalk_headland"
+                          ]
+                        },
+                        "then_run": {
+                          "type": "minecraft:sequence",
+                          "sequence": [
+                            {
+                              "type": "minecraft:condition",
+                              "if_true": {
+                                "type": "bigfatmod:cliff",
+                                "rise": 3
+                              },
+                              "then_run": {
+                                "type": "minecraft:block",
+                                "result_state": "bigfatmod:chalk"
+                              }
+                            },
+                            {
+                              "type": "minecraft:condition",
+                              "if_true": {
+                                "type": "minecraft:not",
+                                "invert": {
+                                  "type": "minecraft:y_above",
+                                  "add_stone_depth": false,
+                                  "anchor": {
+                                    "absolute": 64
+                                  },
+                                  "surface_depth_multiplier": 0
+                                }
+                              },
+                              "then_run": {
+                                "type": "minecraft:block",
+                                "result_state": "bigfatmod:chalk"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "type": "minecraft:condition",
+                        "if_true": {
+                          "type": "minecraft:biome",
+                          "biome_is": [
                             "bigfatmod:terrace_falls"
                           ]
                         },
@@ -530,6 +782,204 @@
             "then_run": {
               "type": "minecraft:sequence",
               "sequence": [
+                {
+                  "type": "minecraft:condition",
+                  "if_true": {
+                    "type": "minecraft:biome",
+                    "biome_is": [
+                      "bigfatmod:pebble_cove"
+                    ]
+                  },
+                  "then_run": {
+                    "type": "minecraft:condition",
+                    "if_true": {
+                      "type": "minecraft:not",
+                      "invert": {
+                        "type": "minecraft:y_above",
+                        "add_stone_depth": false,
+                        "anchor": {
+                          "absolute": 68
+                        },
+                        "surface_depth_multiplier": 0
+                      }
+                    },
+                    "then_run": {
+                      "type": "minecraft:sequence",
+                      "sequence": [
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
+                            "min_threshold": 0.35,
+                            "max_threshold": 1000000000.0,
+                            "noise": "minecraft:surface"
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": "minecraft:sand"
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
+                            "min_threshold": -1000000000.0,
+                            "max_threshold": -0.6,
+                            "noise": "minecraft:surface"
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": "minecraft:stone"
+                          }
+                        },
+                        {
+                          "type": "minecraft:block",
+                          "result_state": "minecraft:gravel"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "minecraft:condition",
+                  "if_true": {
+                    "type": "minecraft:biome",
+                    "biome_is": [
+                      "bigfatmod:tidepool_shore"
+                    ]
+                  },
+                  "then_run": {
+                    "type": "minecraft:condition",
+                    "if_true": {
+                      "type": "minecraft:not",
+                      "invert": {
+                        "type": "minecraft:y_above",
+                        "add_stone_depth": false,
+                        "anchor": {
+                          "absolute": 67
+                        },
+                        "surface_depth_multiplier": 0
+                      }
+                    },
+                    "then_run": {
+                      "type": "minecraft:sequence",
+                      "sequence": [
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": "minecraft:on_floor",
+                          "then_run": {
+                            "type": "minecraft:condition",
+                            "if_true": {
+                              "type": "minecraft:y_above",
+                              "add_stone_depth": false,
+                              "anchor": {
+                                "absolute": 62
+                              },
+                              "surface_depth_multiplier": 0
+                            },
+                            "then_run": {
+                              "type": "minecraft:condition",
+                              "if_true": {
+                                "type": "minecraft:not",
+                                "invert": {
+                                  "type": "minecraft:y_above",
+                                  "add_stone_depth": false,
+                                  "anchor": {
+                                    "absolute": 63
+                                  },
+                                  "surface_depth_multiplier": 0
+                                }
+                              },
+                              "then_run": {
+                                "type": "minecraft:condition",
+                                "if_true": {
+                                  "type": "minecraft:noise_threshold",
+                                  "min_threshold": 0.1,
+                                  "max_threshold": 1000000000.0,
+                                  "noise": "minecraft:surface_swamp"
+                                },
+                                "then_run": {
+                                  "type": "minecraft:block",
+                                  "result_state": "minecraft:water"
+                                }
+                              }
+                            }
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
+                            "min_threshold": 0.3,
+                            "max_threshold": 1000000000.0,
+                            "noise": "minecraft:surface"
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": "minecraft:sand"
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
+                            "min_threshold": -1000000000.0,
+                            "max_threshold": -0.45,
+                            "noise": "minecraft:surface"
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": "minecraft:tuff"
+                          }
+                        },
+                        {
+                          "type": "minecraft:block",
+                          "result_state": "minecraft:stone"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "minecraft:condition",
+                  "if_true": {
+                    "type": "minecraft:biome",
+                    "biome_is": [
+                      "bigfatmod:sea_stack_coast"
+                    ]
+                  },
+                  "then_run": {
+                    "type": "minecraft:condition",
+                    "if_true": {
+                      "type": "bigfatmod:cliff",
+                      "rise": 3
+                    },
+                    "then_run": {
+                      "type": "minecraft:block",
+                      "result_state": "minecraft:stone"
+                    }
+                  }
+                },
+                {
+                  "type": "minecraft:condition",
+                  "if_true": {
+                    "type": "minecraft:biome",
+                    "biome_is": [
+                      "bigfatmod:chalk_headland"
+                    ]
+                  },
+                  "then_run": {
+                    "type": "minecraft:condition",
+                    "if_true": {
+                      "type": "bigfatmod:cliff",
+                      "rise": 3
+                    },
+                    "then_run": {
+                      "type": "minecraft:block",
+                      "result_state": "bigfatmod:chalk"
+                    }
+                  }
+                },
                 {
                   "type": "minecraft:condition",
                   "if_true": {
@@ -638,6 +1088,37 @@
             }
           }
         ]
+      }
+    },
+    {
+      "type": "minecraft:condition",
+      "if_true": {
+        "type": "minecraft:biome",
+        "biome_is": [
+          "bigfatmod:chalk_headland"
+        ]
+      },
+      "then_run": {
+        "type": "minecraft:condition",
+        "if_true": {
+          "type": "minecraft:y_above",
+          "add_stone_depth": false,
+          "anchor": {
+            "absolute": 36
+          },
+          "surface_depth_multiplier": 0
+        },
+        "then_run": {
+          "type": "minecraft:condition",
+          "if_true": {
+            "type": "minecraft:not",
+            "invert": "minecraft:under_floor"
+          },
+          "then_run": {
+            "type": "minecraft:block",
+            "result_state": "bigfatmod:chalk"
+          }
+        }
       }
     },
     "minecraft:overworld"

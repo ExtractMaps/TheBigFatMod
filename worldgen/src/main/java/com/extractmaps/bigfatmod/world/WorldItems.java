@@ -29,6 +29,7 @@ public final class WorldItems {
 
 	static {
 		WorldBlocks.WOODS.forEach(WorldItems::wood);
+		WorldBlocks.STONES.forEach(set -> set.blocks().forEach(block -> block(BuiltInRegistries.BLOCK.getKey(block).getPath(), block)));
 		plant("willow_leaves", WorldBlocks.WILLOW_LEAVES);
 		plant("willow_strands", WorldBlocks.WILLOW_STRANDS);
 		plant("willow_sapling", WorldBlocks.WILLOW_SAPLING);
@@ -37,6 +38,7 @@ public final class WorldItems {
 		plant("maple_sapling", WorldBlocks.MAPLE_SAPLING);
 		plant("larch_leaves", WorldBlocks.LARCH_LEAVES);
 		plant("larch_sapling", WorldBlocks.LARCH_SAPLING);
+		plant("hoarfrost_leaves", WorldBlocks.HOARFROST_LEAVES);
 		plant("apple_leaves", WorldBlocks.APPLE_LEAVES);
 		plant("pear_leaves", WorldBlocks.PEAR_LEAVES);
 		plant("plum_leaves", WorldBlocks.PLUM_LEAVES);
@@ -61,6 +63,10 @@ public final class WorldItems {
 		plant("clover", WorldBlocks.CLOVER);
 		plant("reeds", WorldBlocks.REEDS);
 		plant("thatch_grass", WorldBlocks.THATCH_GRASS);
+		plant("frostfern", WorldBlocks.FROSTFERN);
+		block("driftwood", WorldBlocks.DRIFTWOOD);
+		block("pebbles", WorldBlocks.PEBBLES);
+		block("starfish", WorldBlocks.STARFISH);
 		block("thatch", WorldBlocks.THATCH);
 		block("thatch_stairs", WorldBlocks.THATCH_STAIRS);
 		block("thatch_slab", WorldBlocks.THATCH_SLAB);

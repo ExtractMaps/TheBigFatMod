@@ -83,7 +83,7 @@ public class WorldTourTest implements FabricClientGameTest {
 				shoot(context, world, door.relative(in, -9).relative(in.getClockWise(), 10).above(6), yaw - 50, 20, "cottage_side");
 				shoot(context, world, door.relative(in, 1), yaw + 20, 15, "cottage_inside");
 			}
-			for (var place : Map.of("windmill", Blocks.GRINDSTONE, "standing_stones", Blocks.CHISELED_STONE_BRICKS).entrySet()) {
+			for (var place : Map.of("windmill", Blocks.GRINDSTONE, "standing_stones", Blocks.CHISELED_STONE_BRICKS, "lighthouse", Blocks.SEA_LANTERN).entrySet()) {
 				if (wanted(place.getKey())) {
 					BlockPos pos = server.computeOnServer(s -> nearest(s.overworld(), place.getKey(), place.getValue()));
 					shoot(context, world, pos.offset(-5, 13, 20), 195, 22, place.getKey());
@@ -94,6 +94,14 @@ public class WorldTourTest implements FabricClientGameTest {
 				shoot(context, world, pos.offset(45, 25, 45), 135, 25, "terraces");
 				for (Direction side : Direction.Plane.HORIZONTAL) {
 					shoot(context, world, pos.relative(side, 16).above(4), (int)side.getOpposite().toYRot(), 15, "waterfall_" + side.getName());
+				}
+			}
+			for (ResourceKey<Biome> coast : OverworldLayout.COASTS) {
+				String name = coast.identifier().getPath() + "_sea";
+				if (wanted(name)) {
+					// From the water, looking back at the land.
+					BlockPos[] view = server.computeOnServer(s -> seaView(s.overworld(), coast));
+					shoot(context, world, view[0].atY(72), (int)Math.toDegrees(Math.atan2(view[0].getX() - view[1].getX(), view[1].getZ() - view[0].getZ())), 2, name);
 				}
 			}
 			if (wanted("signs")) {
@@ -156,6 +164,37 @@ public class WorldTourTest implements FabricClientGameTest {
 			throw new AssertionError(biome + " is not in this world");
 		}
 		BigFatWorld.LOGGER.info("{} at {}, {} of 49", biome.identifier(), best, most);
+		return best;
+	}
+
+	/** Returns a spot at sea and a spot on the coast it looks at, where the coast is as wide as possible. */
+	private static BlockPos[] seaView(ServerLevel level, ResourceKey<Biome> coast) {
+		BlockPos[] best = null;
+		int most = 0;
+		for (int x = -5000; x <= 5000; x += 120) {
+			for (int z = -5000; z <= 5000; z += 120) {
+				if (!level.getUncachedBiome(x, 70, z).is(coast)) {
+					continue;
+				}
+				for (Direction out : Direction.Plane.HORIZONTAL) {
+					int seaX = x + out.getStepX() * 70;
+					int seaZ = z + out.getStepZ() * 70;
+					if (level.getUncachedBiome(seaX, 70, seaZ).is(net.minecraft.tags.BiomeTags.IS_OCEAN)) {
+						int same = 0;
+						for (int side = -80; side <= 80; side += 20) {
+							same += level.getUncachedBiome(x + out.getStepZ() * side, 70, z + out.getStepX() * side).is(coast) ? 1 : 0;
+						}
+						if (same > most) {
+							most = same;
+							best = new BlockPos[] {new BlockPos(seaX, 70, seaZ), new BlockPos(x, 70, z)};
+						}
+					}
+				}
+			}
+		}
+		if (best == null) {
+			throw new AssertionError(coast + " never meets the sea");
+		}
 		return best;
 	}
 

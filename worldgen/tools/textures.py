@@ -2,6 +2,7 @@
 
 Leaves and hedges are drawn in grey, because the game colours them by biome.
 """
+import math
 import random
 import sys
 from pathlib import Path
@@ -29,6 +30,10 @@ RAMPS = {
     "plum": "35164f 542478 7638a3 a468cf",
     "chain": "1f2433 343b50 4d5670 6b7590",
     "reed": "4d5a24 687a32 879a45 a8b961",
+    "chalk": "b9b6a6 cfccbd dedbcf e9e7dc f2f1e9 fbfaf5",
+    "driftwood": "6a645a 847d71 9c958a b2aca0 c6c1b6 d8d4cb",
+    "frostfern": "4f8f95 74b3b5 9fd3d1 cdeeea",
+    "starfish": "a8431c d8622a f08a45 f9b878",
     "cattail": "4a2c16 6b4222 8a5a31",
 }
 RAMPS = {k: [tuple(bytes.fromhex(c)) + (255,) for c in v.split()] for k, v in RAMPS.items()}
@@ -114,6 +119,74 @@ def log_top(wood, rim):
             else:
                 img.putpixel((x, y), colors[(5, 3, 4, 2, 4, 3, 5)[ring] - (rng.random() < 0.15)])
     return img
+
+
+def rock(ramp, seed, streak=4):
+    """Natural stone: short overlapping streaks in the middle shades, with a few dark pits."""
+    rng, img, colors = random.Random(seed), image(), RAMPS[ramp]
+    for y in range(16):
+        for x in range(16):
+            img.putpixel((x, y), colors[3])
+    for _ in range(46):
+        x, y, shade = rng.randrange(16), rng.randrange(16), rng.choice((2, 2, 4, 4, 5))
+        for i in range(rng.randint(2, streak)):
+            img.putpixel(((x + i) % 16, y), colors[shade])
+    for _ in range(7):
+        x, y = rng.randrange(16), rng.randrange(16)
+        img.putpixel((x, y), colors[1]), img.putpixel(((x + 1) % 16, y), colors[2])
+    return img
+
+
+def bricks(ramp, seed):
+    """Two sizes of worn blocks, light on top and dark below."""
+    rng, img, colors = random.Random(seed), rock(ramp, seed), RAMPS[ramp]
+    for row, (top, seams) in enumerate(((0, (7, 15)), (4, (3, 11)), (8, (7, 15)), (12, (3, 11)))):
+        for x in range(16):
+            img.putpixel((x, top + 3), colors[0 if rng.random() < 0.7 else 1])
+            if rng.random() < 0.8:
+                img.putpixel((x, top), colors[5 if rng.random() < 0.5 else 4])
+        for x in seams:
+            for y in range(top, top + 3):
+                img.putpixel((x, y), colors[1])
+    return img
+
+
+def coast():
+    """Chalk, driftwood and what lies on the beach, and the plants of the far north."""
+    save(rock("chalk", 201), "block/chalk")
+    save(bricks("chalk", 202), "block/chalk_bricks")
+    save(log_side("driftwood", 203), "block/driftwood")
+    save(log_top("driftwood", "driftwood"), "block/driftwood_top")
+    save(rock("stone", 204, 2), "block/pebbles")
+    item, c = image(), RAMPS["stone"]
+    for cx, cy, w, h in ((5, 10, 3.4, 2.4), (11, 11, 2.6, 2.0), (9, 6, 2.4, 1.8)):
+        for y in range(16):
+            for x in range(16):
+                r = ((x - cx) / w) ** 2 + ((y - cy) / h) ** 2
+                if r < 1:
+                    put(item, x, y, c[0 if r > 0.6 and y > cy else 4 if y < cy and x < cx + 1 else 2])
+    save(item, "item/pebbles")
+    star, c = image(), RAMPS["starfish"]
+    for y in range(16):
+        for x in range(16):
+            dx, dy = x - 7.5, y - 7.5
+            r, turn = math.hypot(dx, dy), math.atan2(dy, dx) + 0.3
+            arm = 2.2 + 4.6 * max(0, math.cos(2.5 * ((turn % (math.tau / 5)) - math.tau / 10))) ** 5
+            if r < arm:
+                put(star, x, y, c[0 if r > arm - 0.9 else 3 if (x + y) % 3 == 0 else 2 if dy < 0 else 1])
+    save(star, "block/starfish")
+    save(needles(205, 2), "block/hoarfrost_leaves")
+    fern, c = image(), RAMPS["frostfern"]
+    for top, lean in ((1, 0), (4, -1), (4, 1), (8, -2), (8, 2)):
+        for i, y in enumerate(range(15, top, -1)):
+            x = 7.5 + lean * i * 0.55
+            put(fern, x, y, c[0])
+            if i > 1 and i % 2 == 0:
+                wide = max(1, min(3, (y - top) // 2))
+                for w in range(1, wide + 1):
+                    put(fern, x - w, y - w // 2, c[min(3, 1 + w)]), put(fern, x + w, y - w // 2, c[min(3, w)])
+        put(fern, 7.5 + lean * (15 - top) * 0.55, top, c[3])
+    save(fern, "block/frostfern")
 
 
 def panel(img, x0, y0, x1, y1, ramp):
@@ -268,14 +341,14 @@ def leaves(seed, cover=0.8, droop=False, dark=0):
     return img
 
 
-def needles(seed):
+def needles(seed, bright=0):
     """Tufts of short needles that point every way, with gaps between them."""
     rng = random.Random(seed)
     img, colors = image(), RAMPS["grey"]
     for _ in range(34):
         x, y, shade = rng.randrange(16), rng.randrange(16), rng.randint(1, 4)
         for dx, dy in ((0, 0), (1, 1), (-1, 1), (2, 2), (-2, 2), (0, 1), (0, 2)):
-            img.putpixel(((x + dx) % 16, (y + dy) % 16), colors[max(0, min(5, shade + (dy == 0) - (dy == 2)))])
+            img.putpixel(((x + dx) % 16, (y + dy) % 16), colors[max(bright, min(5, shade + bright + (dy == 0) - (dy == 2)))])
     return img
 
 
@@ -559,7 +632,7 @@ def main():
     save(leaves(35, 0.9), "block/orange_maple_leaves")
     save(needles(36), "block/larch_leaves")
     save(leaves(33, 0.72, droop=True), "block/willow_leaves")
-    fruit_leaves(), fruit_items(), saplings(), strands(), hedge(), low_wall(), plants(), icon()
+    fruit_leaves(), fruit_items(), saplings(), strands(), hedge(), low_wall(), plants(), coast(), icon()
     if len(sys.argv) > 1:
         files = sorted(OUT.rglob("*.png"))
         sheet = Image.new("RGBA", (10 * 150, (len(files) // 10 + 1) * 150), (120, 150, 190, 255))

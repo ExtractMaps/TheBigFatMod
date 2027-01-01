@@ -1,0 +1,71 @@
+{
+  "type": "bigfatmod:pool",
+  "radius": {
+    "type": "minecraft:uniform",
+    "min_inclusive": 1,
+    "max_inclusive": 4
+  },
+  "depth": 2,
+  "roughness": 2,
+  "floor": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": "minecraft:gravel",
+        "weight": 2
+      },
+      {
+        "data": "minecraft:sand",
+        "weight": 1
+      }
+    ]
+  },
+  "chance": 0.45,
+  "content": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": "minecraft:seagrass",
+        "weight": 4
+      },
+      {
+        "data": {
+          "id": "bigfatmod:starfish",
+          "properties": {
+            "waterlogged": "true"
+          }
+        },
+        "weight": 3
+      },
+      {
+        "data": {
+          "id": "minecraft:sea_pickle",
+          "properties": {
+            "pickles": "2",
+            "waterlogged": "true"
+          }
+        },
+        "weight": 2
+      },
+      {
+        "data": {
+          "id": "minecraft:sea_pickle",
+          "properties": {
+            "pickles": "1",
+            "waterlogged": "true"
+          }
+        },
+        "weight": 1
+      },
+      {
+        "data": {
+          "id": "bigfatmod:pebbles",
+          "properties": {
+            "waterlogged": "true"
+          }
+        },
+        "weight": 1
+      }
+    ]
+  }
+}

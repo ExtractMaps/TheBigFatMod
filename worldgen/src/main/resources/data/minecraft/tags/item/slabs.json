@@ -1,5 +1,7 @@
 {
   "values": [
+    "bigfatmod:chalk_slab",
+    "bigfatmod:chalk_brick_slab",
     "bigfatmod:thatch_slab"
   ]
 }

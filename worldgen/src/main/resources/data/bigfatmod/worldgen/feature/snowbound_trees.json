@@ -1,0 +1,37 @@
+{
+  "type": "minecraft:random_selector",
+  "default": {
+    "feature": "minecraft:mega_spruce",
+    "placement": []
+  },
+  "features": [
+    {
+      "chance": 0.35,
+      "feature": {
+        "feature": "minecraft:mega_pine",
+        "placement": []
+      }
+    },
+    {
+      "chance": 0.02,
+      "feature": {
+        "feature": "minecraft:fallen_spruce_tree",
+        "placement": []
+      }
+    },
+    {
+      "chance": 0.35,
+      "feature": {
+        "feature": "minecraft:spruce",
+        "placement": []
+      }
+    },
+    {
+      "chance": 0.1,
+      "feature": {
+        "feature": "bigfatmod:frosted_spruce",
+        "placement": []
+      }
+    }
+  ]
+}

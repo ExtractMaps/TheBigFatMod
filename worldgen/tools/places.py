@@ -1,4 +1,4 @@
-"""Builds the standing stones and the old windmill. In all of them y = 0 takes the place of the grass."""
+"""Builds the standing stones, the old windmill and the lighthouse. In all of them y = 0 takes the place of the grass."""
 import math
 import random
 
@@ -137,4 +137,86 @@ def windmill():
                     plan.put(sx, sy, front, "white_wool")
                 elif i % 2:
                     plan.own(sx, sy, front, "larch_fence", north="false", south="false", east="false", west="false", waterlogged="false")
+    return plan.finish()
+
+
+def round_walls(plan, cx, cz, radius, bottom, top, wall, inside="air"):
+    """A round tower wall. The wall is a function of x, y and z that places a block."""
+    reach = range(-math.ceil(radius), math.ceil(radius) + 1)
+    near = lambda dx, dz: math.hypot(dx, dz) <= radius
+    for y in range(bottom, top):
+        for dx in reach:
+            for dz in reach:
+                if near(dx, dz):
+                    if all(near(dx + a, dz + b) for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                        plan.put(cx + dx, y, cz + dz, inside)
+                    else:
+                        wall(cx + dx, y, cz + dz)
+
+
+def lighthouse():
+    """A striped tower of chalk bricks with its lamp still burning, and the keeper's room at the foot."""
+    plan = Plan(13)
+    rng, cx, cz = plan.rng, 6, 6
+
+    def brick(x, y, z):
+        if y < 3:
+            plan.put(x, y, z, rng.choice(("stone_bricks", "stone_bricks", "cobblestone", "mossy_stone_bricks")))
+        elif (y - 3) // 4 % 2:
+            plan.put(x, y, z, "red_terracotta")
+        else:
+            plan.own(x, y, z, "chalk_bricks")
+
+    round_walls(plan, cx, cz, 5.3, 0, 1, lambda x, y, z: plan.put(x, y, z, "cobblestone"), "stone_bricks")
+    round_walls(plan, cx, cz, 4.3, 1, 7, brick)
+    round_walls(plan, cx, cz, 3.4, 7, 23, brick)
+    # The step where the tower gets thinner, the floors, and the balcony around the lamp.
+    for y, radius, block in ((7, 4.3, "spruce_planks"), (15, 2.6, "spruce_planks"), (23, 4.7, "stone_bricks")):
+        for dx in range(-5, 6):
+            for dz in range(-5, 6):
+                if math.hypot(dx, dz) <= radius and (y != 7 or plan.world.get((cx + dx, 7, cz + dz), ("minecraft:air",))[0] == "minecraft:air"):
+                    plan.put(cx + dx, y, cz + dz, block)
+    rail = {(dx, dz) for dx in range(-5, 6) for dz in range(-5, 6) if 3.9 < math.hypot(dx, dz) <= 4.7}
+    for dx, dz in rail:
+        joins = {"north": (dx, dz - 1), "east": (dx + 1, dz), "south": (dx, dz + 1), "west": (dx - 1, dz)}
+        plan.put(cx + dx, 24, cz + dz, "iron_bars", **{side: str(at in rail).lower() for side, at in joins.items()}, waterlogged="false")
+    for dx in range(-2, 3):
+        for dz in range(-2, 3):
+            for y in range(24, 28):
+                corner = abs(dx) == 2 and abs(dz) == 2
+                if y == 27:
+                    plan.put(cx + dx, y, cz + dz, "red_terracotta")
+                elif corner:
+                    plan.own(cx + dx, y, cz + dz, "chalk_brick_wall", north="none", east="none", south="none", west="none", up="true", waterlogged="false")
+                elif 2 in (abs(dx), abs(dz)):
+                    plan.put(cx + dx, y, cz + dz, "glass")
+                else:
+                    plan.put(cx + dx, y, cz + dz, "air")
+    for dx in range(-1, 2):
+        for dz in range(-1, 2):
+            plan.put(cx + dx, 28, cz + dz, "red_terracotta")
+    plan.put(cx, 29, cz, "lightning_rod", facing="up", powered="false", waterlogged="false")
+    plan.put(cx, 24, cz, "stone_bricks")
+    for y in (25, 26):
+        plan.put(cx, y, cz, "sea_lantern")
+    # A ladder from the room to the lamp, along the north wall.
+    north = min(z for x, y, z in plan.world if x == cx and y == 10)
+    for y in range(1, 24):
+        plan.put(cx, y, north, "stone_bricks")
+        plan.put(cx, y, north + 1, "ladder", facing="south", waterlogged="false")
+    plan.put(cx, 24, cz - 2, "air"), plan.put(cx, 25, cz - 2, "air"), plan.put(cx, 24, north + 1, "air")
+    door = max(z for x, y, z in plan.world if x == cx and y == 1)
+    for y, half in ((1, "lower"), (2, "upper")):
+        plan.put(cx, y, door, "spruce_door", facing="north", half=half, hinge="left", open="false", powered="false")
+    for y in (4, 11, 18):
+        for x in {min(x for x, h, z in plan.world if z == cz and h == y), max(x for x, h, z in plan.world if z == cz and h == y)}:
+            plan.put(x, y, cz, "glass_pane", north="true", south="true", east="false", west="false", waterlogged="false")
+    plan.put(cx - 2, 1, cz, "red_bed", facing="north", part="foot", occupied="false")
+    plan.put(cx - 2, 1, cz - 1, "red_bed", facing="north", part="head", occupied="false")
+    plan.put(cx + 3, 1, cz, "chest", facing="west", type="single", waterlogged="false")
+    plan.data[cx + 3, 1, cz] = {"id": "minecraft:chest", "LootTable": "bigfatmod:chests/lighthouse"}
+    plan.put(cx + 2, 1, cz + 2, "barrel", facing="up", open="false")
+    plan.data[cx + 2, 1, cz + 2] = {"id": "minecraft:barrel"}
+    plan.put(cx - 2, 1, cz + 2, "cartography_table")
+    plan.put(cx, 6, cz, "lantern", hanging="true", waterlogged="false")
     return plan.finish()

@@ -12,7 +12,8 @@ public class BigFatWorldClient implements ClientModInitializer {
 	/** Keep in step with the item tints in tools/data.py. */
 	private static final Map<Block, Integer> LEAF_COLORS = Map.of(
 		WorldBlocks.WILLOW_LEAVES, 0xFF9DB858, WorldBlocks.WILLOW_STRANDS, 0xFF9DB858,
-		WorldBlocks.RED_MAPLE_LEAVES, 0xFFD0432B, WorldBlocks.ORANGE_MAPLE_LEAVES, 0xFFEE8A2C, WorldBlocks.LARCH_LEAVES, 0xFFE3B23A
+		WorldBlocks.RED_MAPLE_LEAVES, 0xFFD0432B, WorldBlocks.ORANGE_MAPLE_LEAVES, 0xFFEE8A2C, WorldBlocks.LARCH_LEAVES, 0xFFE3B23A,
+		WorldBlocks.HOARFROST_LEAVES, 0xFFE4F1F7
 	);
 
 	@Override

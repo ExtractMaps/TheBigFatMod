@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/stairs",
+  "textures": {
+    "bottom": "bigfatmod:block/chalk_bricks",
+    "side": "bigfatmod:block/chalk_bricks",
+    "top": "bigfatmod:block/chalk_bricks"
+  }
+}

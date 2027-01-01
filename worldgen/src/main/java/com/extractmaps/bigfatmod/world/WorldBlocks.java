@@ -2,6 +2,7 @@ package com.extractmaps.bigfatmod.world;
 
 import com.extractmaps.bigfatmod.world.block.CranberryBlock;
 import com.extractmaps.bigfatmod.world.block.FruitLeavesBlock;
+import com.extractmaps.bigfatmod.world.block.GroundDetailBlock;
 import com.extractmaps.bigfatmod.world.block.HedgeBlock;
 import com.extractmaps.bigfatmod.world.block.LowWallBlock;
 import com.extractmaps.bigfatmod.world.block.ReedsBlock;
@@ -19,6 +20,7 @@ import net.minecraft.world.level.block.FlowerBedBlock;
 import net.minecraft.world.level.block.FlowerBlock;
 import net.minecraft.world.level.block.FlowerPotBlock;
 import net.minecraft.world.level.block.HangingMossBlock;
+import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.SaplingBlock;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.StairBlock;
@@ -37,6 +39,9 @@ public final class WorldBlocks {
 	public static final WoodSet LARCH = new WoodSet("larch", MapColor.TERRACOTTA_PINK, MapColor.COLOR_BROWN);
 	public static final List<WoodSet> WOODS = List.of(WILLOW, MAPLE, LARCH);
 
+	public static final StoneSet CHALK = new StoneSet("chalk", MapColor.QUARTZ, 1.0F);
+	public static final List<StoneSet> STONES = List.of(CHALK);
+
 	public static final Block WILLOW_LEAVES = register(
 		"willow_leaves", p -> new TintedParticleLeavesBlock(0.02F, p), Blocks.leavesProperties(BlockSoundSets.GRASS)
 	);
@@ -51,6 +56,8 @@ public final class WorldBlocks {
 	public static final Block LARCH_LEAVES = autumnLeaves("larch_leaves", MapColor.GOLD, 0.02F);
 	public static final Block LARCH_SAPLING = sapling("larch");
 	public static final Block POTTED_LARCH_SAPLING = potted("larch_sapling", LARCH_SAPLING);
+
+	public static final Block HOARFROST_LEAVES = autumnLeaves("hoarfrost_leaves", MapColor.ICE, 0.01F);
 
 	public static final Block APPLE_LEAVES = fruitLeaves("apple_leaves", p -> new FruitLeavesBlock(() -> Items.APPLE, p));
 	public static final Block PEAR_LEAVES = fruitLeaves("pear_leaves", p -> new FruitLeavesBlock(() -> WorldItems.PEAR, p));
@@ -90,6 +97,17 @@ public final class WorldBlocks {
 	public static final Block THATCH_STAIRS = register("thatch_stairs", p -> new StairBlock(THATCH.defaultBlockState(), p), thatch());
 	public static final Block THATCH_SLAB = register("thatch_slab", SlabBlock::new, thatch());
 
+	public static final Block FROSTFERN = register(
+		"frostfern", ThatchGrassBlock::new, plant().mapColor(MapColor.ICE).instabreak().offsetType(BlockBehaviour.OffsetType.XZ)
+	);
+	public static final Block POTTED_FROSTFERN = potted("frostfern", FROSTFERN);
+	public static final Block DRIFTWOOD = register(
+		"driftwood", RotatedPillarBlock::new,
+		BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_GRAY).instrument(NoteBlockInstrument.BASS).strength(1.5F).sound(BlockSoundSets.WOOD).ignitedByLava()
+	);
+	public static final Block PEBBLES = register("pebbles", GroundDetailBlock::new, detail(MapColor.STONE).sound(BlockSoundSets.STONE));
+	public static final Block STARFISH = register("starfish", GroundDetailBlock::new, detail(MapColor.COLOR_ORANGE).sound(BlockSoundSets.CORAL_BLOCK));
+
 	private WorldBlocks() {
 	}
 
@@ -99,6 +117,10 @@ public final class WorldBlocks {
 
 	private static BlockBehaviour.Properties plant() {
 		return BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollision().sound(BlockSoundSets.GRASS).pushReaction(PushReaction.POPPED);
+	}
+
+	private static BlockBehaviour.Properties detail(MapColor color) {
+		return BlockBehaviour.Properties.of().mapColor(color).noCollision().instabreak().pushReaction(PushReaction.POPPED);
 	}
 
 	private static BlockBehaviour.Properties hedge() {

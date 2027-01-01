@@ -1,0 +1,43 @@
+{
+  "type": "bigfatmod:sea_stack",
+  "height": {
+    "type": "minecraft:uniform",
+    "min_inclusive": 8,
+    "max_inclusive": 26
+  },
+  "radius": {
+    "type": "minecraft:uniform",
+    "min_inclusive": 2,
+    "max_inclusive": 4
+  },
+  "rock": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": "minecraft:stone",
+        "weight": 6
+      },
+      {
+        "data": "minecraft:andesite",
+        "weight": 2
+      },
+      {
+        "data": "minecraft:cobblestone",
+        "weight": 1
+      }
+    ]
+  },
+  "top": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": "minecraft:grass_block",
+        "weight": 3
+      },
+      {
+        "data": "minecraft:stone",
+        "weight": 1
+      }
+    ]
+  }
+}

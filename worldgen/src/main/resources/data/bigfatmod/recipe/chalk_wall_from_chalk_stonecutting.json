@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "bigfatmod:chalk",
+  "result": {
+    "id": "bigfatmod:chalk_wall"
+  }
+}
