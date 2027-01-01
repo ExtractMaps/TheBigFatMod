@@ -1,0 +1,36 @@
+{
+  "parent": "bigfatmod:power/singularity",
+  "criteria": {
+    "linked_singularity": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:linked_singularity"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:linked_singularity"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.power.linked_singularity.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.power.linked_singularity.description",
+      "extra": [
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.bigfatmod.power.linked_singularity.tip",
+          "color": "gold"
+        }
+      ]
+    },
+    "frame": "challenge"
+  }
+}

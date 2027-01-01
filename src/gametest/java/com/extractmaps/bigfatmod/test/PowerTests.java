@@ -10,6 +10,7 @@ import com.extractmaps.bigfatmod.power.Power;
 import com.extractmaps.bigfatmod.registry.ModBlocks;
 import com.extractmaps.bigfatmod.registry.ModComponents;
 import com.extractmaps.bigfatmod.registry.ModItems;
+import com.extractmaps.bigfatmod.registry.ModRecipes;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -217,7 +218,12 @@ public class PowerTests {
 			var menu = device(helper, POS).createMenu(1, player.getInventory(), player);
 			helper.assertTrue(menu.slots.size() == device.slots() + 36, device + " has " + menu.slots.size() + " slots");
 			if (device.inputs() > 0) {
-				Item item = device == Device.ELECTRIC_FURNACE ? Items.SAND : device == Device.PLATE_PRESS || device == Device.ALLOY_SMELTER ? Items.IRON_INGOT : Items.COAL;
+				Item item = switch (device) {
+					case ELECTRIC_FURNACE -> Items.SAND;
+					case PLATE_PRESS, ALLOY_SMELTER -> Items.IRON_INGOT;
+					case CHARGER, ETCHER -> ModItems.NOVIUM_CRYSTAL;
+					default -> Items.COAL;
+				};
 				player.getInventory().setItem(0, new ItemStack(item, 7));
 				menu.quickMoveStack(player, device.slots() + 27);
 				assertStack(helper, device(helper, POS).getItem(0), item, 7);
@@ -245,18 +251,25 @@ public class PowerTests {
 	public void everyItemCanBeReachedFromNothing(GameTestHelper helper) {
 		Set<Item> found = new HashSet<>();
 		BuiltInRegistries.ITEM.stream().filter(item -> !BuiltInRegistries.ITEM.getKey(item).getNamespace().equals("bigfatmod")).forEach(found::add);
-		// Novium comes from the world generation mod for now.
+		// What the world gives.
 		found.addAll(Set.of(ModItems.TIN_ORE, ModItems.DEEPSLATE_TIN_ORE, ModItems.RAW_TIN, ModItems.SAP, ModItems.CREATIVE_BATTERY));
-		found.add(BuiltInRegistries.ITEM.getValue(BigFatMod.id("novium_ingot")));
+		for (String name : "raw_novium novium_ore meteor_rock scorched_hull hull_light ash strange_circuit perfect_seed_block fine_seed_block worn_seed_block spent_seed_block novium_crystal".split(" ")) {
+			found.add(BuiltInRegistries.ITEM.getValue(BigFatMod.id(name)));
+		}
+
 		var context = SlotDisplayContext.fromLevel(helper.getLevel());
 		boolean more = true;
 		while (more) {
 			more = false;
+			if (found.contains(ModItems.MATTER_COMPACTOR)) {
+				found.addAll(Set.of(ModItems.DENSE_MATTER, ModItems.SINGULARITY));
+			}
+
 			for (RecipeHolder<?> holder : helper.getLevel().recipeAccess().getRecipes()) {
 				List<Ingredient> needs;
 				List<ItemStack> makes;
 				if (holder.value() instanceof MachineRecipe recipe) {
-					boolean machine = java.util.Arrays.stream(Device.values())
+					boolean machine = recipe.getType() == ModRecipes.WATER_MIXING.type || java.util.Arrays.stream(Device.values())
 						.anyMatch(device -> device.recipes() != null && device.recipes().type == recipe.getType() && found.contains(device.block().asItem()));
 					if (!machine) {
 						continue;
@@ -294,9 +307,9 @@ public class PowerTests {
 				continue;
 			}
 
-			List<ItemStack> drops = Block.getDrops(block.defaultBlockState(), helper.getLevel(), helper.absolutePos(POS), null, null, new ItemStack(Items.STONE_PICKAXE));
+			List<ItemStack> drops = Block.getDrops(block.defaultBlockState(), helper.getLevel(), helper.absolutePos(POS), null, null, new ItemStack(Items.IRON_PICKAXE));
 			helper.assertTrue(drops.size() == 1 && !drops.getFirst().isEmpty(), block + " drops " + drops);
-			helper.assertTrue(new ItemStack(Items.STONE_PICKAXE).isCorrectToolForDrops(block.defaultBlockState()), "a stone pickaxe should mine " + block);
+			helper.assertTrue(block == ModBlocks.NOVIUM_ORE || !block.defaultBlockState().requiresCorrectToolForDrops() || new ItemStack(Items.STONE_PICKAXE).isCorrectToolForDrops(block.defaultBlockState()), "a stone pickaxe should mine " + block);
 		}
 
 		helper.assertFalse(new ItemStack(Items.WOODEN_PICKAXE).isCorrectToolForDrops(ModBlocks.TIN_ORE.defaultBlockState()), "wooden pickaxe should not mine tin");

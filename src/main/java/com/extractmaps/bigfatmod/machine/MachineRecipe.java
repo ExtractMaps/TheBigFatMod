@@ -4,6 +4,7 @@ import com.extractmaps.bigfatmod.BigFatMod;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -15,6 +16,7 @@ import net.minecraft.world.item.crafting.PlacementInfo;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeBookCategories;
 import net.minecraft.world.item.crafting.RecipeBookCategory;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
@@ -74,17 +76,20 @@ public class MachineRecipe implements Recipe<MachineInput> {
 				.anyMatch(holder -> holder.value().ingredients.stream().anyMatch(i -> i.ingredient().test(stack)));
 		}
 
-		/** The recipe these items are enough for. When there are several, the one that needs the most kinds of items. */
-		public @Nullable MachineRecipe find(Level level, MachineInput input) {
-			MachineRecipe best = null;
-			for (var holder : level.recipeAccess().getSynchronizedRecipes().getAllOfType(this.type)) {
-				MachineRecipe recipe = holder.value();
-				if ((best == null || recipe.ingredients.size() > best.ingredients.size()) && recipe.matches(input, level)) {
-					best = recipe;
-				}
-			}
-
-			return best;
+		/** The recipes these items are enough for, in a fixed order. Of those, only the ones that need the most kinds of items. */
+		public List<MachineRecipe> findAll(Level level, MachineInput input) {
+			List<RecipeHolder<MachineRecipe>> found = level.recipeAccess()
+				.getSynchronizedRecipes()
+				.getAllOfType(this.type)
+				.stream()
+				.filter(holder -> holder.value().matches(input, level))
+				.toList();
+			int most = found.stream().mapToInt(holder -> holder.value().ingredients.size()).max().orElse(0);
+			return found.stream()
+				.filter(holder -> holder.value().ingredients.size() == most)
+				.sorted(Comparator.comparing(holder -> holder.id().identifier().toString()))
+				.map(RecipeHolder::value)
+				.toList();
 		}
 	}
 

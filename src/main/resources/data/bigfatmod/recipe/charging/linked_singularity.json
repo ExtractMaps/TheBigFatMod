@@ -1,0 +1,17 @@
+{
+  "type": "bigfatmod:charging",
+  "ingredients": [
+    {
+      "ingredient": "bigfatmod:singularity",
+      "count": 2
+    },
+    {
+      "ingredient": "bigfatmod:nexite_pearl"
+    }
+  ],
+  "result": {
+    "id": "bigfatmod:linked_singularity",
+    "count": 2
+  },
+  "time": 400
+}

@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "bigfatmod:block/worn_seed_block"
+    }
+  }
+}

@@ -9,6 +9,8 @@ import com.extractmaps.bigfatmod.machine.RedstoneMode;
 import com.extractmaps.bigfatmod.registry.ModBlocks;
 import com.extractmaps.bigfatmod.registry.ModItems;
 import com.mojang.blaze3d.platform.InputConstants;
+import com.extractmaps.bigfatmod.gen.SpreadPlacement;
+import java.util.List;
 import java.util.Locale;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -27,7 +29,12 @@ import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.multiplayer.ClientAdvancements;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.item.Item;
@@ -43,25 +50,31 @@ public class TechnologyClientTest implements FabricClientGameTest {
 	public void runTest(ClientGameTestContext context) {
 		this.context = context;
 		String part = System.getenv("CLIENT_TEST");
-		if (!"tin".equals(part)) {
+		if (!"world".equals(part)) {
 			try (TestSingleplayerContext world = context.worldBuilder().create()) {
 				this.server = world.getServer();
 				this.server.runCommand("gamemode spectator @a");
 				this.server.runCommand("time set noon");
 				this.origin = this.server.computeOnServer(s -> s.getPlayerList().getPlayers().getFirst().blockPosition()).offset(0, 0, 10);
 				if (!"steps".equals(part)) {
-					this.buildPlant();
-					this.showScreens();
-					this.playWithRealInput();
+					if (!"crystals".equals(part)) {
+						this.buildPlant();
+						this.showScreens();
+						this.playWithRealInput();
+					}
+
+					this.showCrystals();
 				}
 
-				this.finishEveryStep();
-				this.showSettings();
+				if (!"crystals".equals(part)) {
+					this.finishEveryStep();
+					this.showSettings();
+				}
 			}
 		}
 
-		if (!"scene".equals(part) && !"steps".equals(part)) {
-			this.checkTinInNormalWorld();
+		if (!List.of("scene", "steps", "crystals").contains(String.valueOf(part))) {
+			this.checkNormalWorld();
 		}
 	}
 
@@ -124,6 +137,64 @@ public class TechnologyClientTest implements FabricClientGameTest {
 		check(lit, "the crusher does not look busy on the player's side");
 	}
 
+	/** Seed blocks with crystals of every size, the machines for them, and the etcher's button for picking a template. */
+	private void showCrystals() {
+		this.server.runCommand("gamemode spectator @a");
+		for (int x = -30; x <= -18; x++) {
+			for (int z = -2; z <= 4; z++) {
+				this.set("%d -1 %d".formatted(x, z), "smooth_stone");
+			}
+		}
+
+		String[] seeds = {"perfect", "fine", "worn", "spent"};
+		String[] sizes = {"novium_cluster", "large_novium_bud", "medium_novium_bud", "small_novium_bud"};
+		for (int i = 0; i < seeds.length; i++) {
+			this.set("%d 0 2".formatted(-20 - i * 2), "bigfatmod:%s_seed_block".formatted(seeds[i]));
+			this.set("%d 1 2".formatted(-20 - i * 2), "bigfatmod:%s[facing=up]".formatted(sizes[i]));
+			this.set("%d 0 1".formatted(-20 - i * 2), "bigfatmod:%s[facing=north]".formatted(sizes[i]));
+		}
+
+		String[] blocks = {"charger[facing=north]", "etcher[facing=north]", "matter_compactor[facing=north]"};
+		for (int i = 0; i < blocks.length; i++) {
+			this.set("%d 1 3".formatted(-27 - i), "bigfatmod:" + blocks[i]);
+			this.set("%d 0 3".formatted(-27 - i), i == 0 ? "bigfatmod:creative_battery" : "bigfatmod:steel_block");
+		}
+
+		this.fill("-27 1 3", 0, "bigfatmod:novium_crystal 32");
+		this.fill("-28 1 3", 0, "bigfatmod:strange_circuit 8");
+		this.fill("-28 1 3", 1, "bigfatmod:steel_block 8");
+		this.fill("-29 1 3", 0, "cobblestone 64");
+		this.look(-24.5, 3.4, -3.5, 0, 24);
+		this.context.waitTicks(20);
+		this.context.takeScreenshot("crystals");
+		this.server.runCommand("gamemode creative @a");
+		this.fill("-29 1 3", 0, "cobblestone 64");
+		this.screen("-29 1 3", "screen_compactor", DeviceScreen.class);
+		this.screen("-27 1 3", "screen_charger", DeviceScreen.class);
+
+		BlockPos etcher = this.at("-28 1 3");
+		this.server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().openMenu((MenuProvider)s.overworld().getBlockEntity(etcher)));
+		this.context.waitForScreen(DeviceScreen.class);
+		this.context.waitTicks(3);
+		this.click(-12, 60);
+		this.context.waitTicks(3);
+		this.context.takeScreenshot("screen_etcher");
+		String made = this.context.computeOnClient(client -> {
+			DeviceMenu menu = (DeviceMenu)client.player.containerMenu;
+			return menu.recipes().get((int)menu.value(DeviceMenu.Value.CHOICE) % menu.recipes().size()).result().create().toString();
+		});
+		check(made.contains("quantum_template"), "the button picked " + made);
+		if (FabricLoader.getInstance().isModLoaded("roughlyenoughitems")) {
+			this.click(90, 52);
+			this.context.waitFor(client -> !(client.gui.screen() instanceof DeviceScreen));
+			this.context.getInput().setCursorPos(1, 1);
+			this.context.waitTicks(20);
+			this.context.takeScreenshot("recipes_etcher");
+		}
+
+		this.context.setScreen(() -> null);
+	}
+
 	private void showScreens() {
 		this.server.runCommand("gamemode creative @a");
 		this.screen("-5 0 2", "screen_generator", DeviceScreen.class);
@@ -181,7 +252,7 @@ public class TechnologyClientTest implements FabricClientGameTest {
 		this.server.runCommand("clear @a");
 		this.server.runCommand("advancement revoke @a everything");
 		this.context.waitTicks(30);
-		check(this.finishedSteps() <= 1, "a new player should only have the first step");
+		check(this.finishedSteps() <= 2, "a new player should only have the first step of each tab");
 		int given = 0;
 		for (Item item : ModItems.all()) {
 			if (given == 1) {
@@ -198,8 +269,11 @@ public class TechnologyClientTest implements FabricClientGameTest {
 			this.server.runCommand("give @a " + BuiltInRegistries.ITEM.getKey(item));
 		}
 
-		// The world generation mod may have brought this one.
-		this.server.runCommand("give @a bigfatmod:hull_plating");
+		// The world generation mod may have brought these.
+		for (String name : List.of("hull_plating", "raw_novium", "strange_circuit")) {
+			this.server.runCommand("give @a bigfatmod:" + name);
+		}
+
 		this.context.waitTicks(10);
 		this.context.setScreen(() -> new InventoryScreen(Minecraft.getInstance().player));
 		this.context.waitTicks(5);
@@ -219,6 +293,12 @@ public class TechnologyClientTest implements FabricClientGameTest {
 		this.context.getInput().setCursorPos(427, 240);
 		this.context.waitTicks(3);
 		this.context.takeScreenshot("progression");
+		this.context.runOnClient(client -> {
+			ClientAdvancements advancements = client.player.connection.getAdvancements();
+			advancements.setSelectedTab(advancements.get(BigFatMod.id("crystals/root")), true);
+		});
+		this.context.waitTicks(3);
+		this.context.takeScreenshot("progression_crystals");
 		this.context.setScreen(() -> null);
 	}
 
@@ -252,7 +332,7 @@ public class TechnologyClientTest implements FabricClientGameTest {
 	}
 
 	private static boolean isStep(AdvancementHolder step) {
-		return step.id().getNamespace().equals("bigfatmod") && step.id().getPath().startsWith("power/");
+		return step.id().getNamespace().equals("bigfatmod") && (step.id().getPath().startsWith("power/") || step.id().getPath().startsWith("crystals/"));
 	}
 
 	private void screen(String offset, String picture, Class<? extends Screen> type) {
@@ -315,8 +395,8 @@ public class TechnologyClientTest implements FabricClientGameTest {
 		}
 	}
 
-	/** Counts tin in the chunks around spawn of a normal world. */
-	private void checkTinInNormalWorld() {
+	/** Counts tin in the chunks around spawn of a normal world, and visits a meteorite and a wreck. */
+	private void checkNormalWorld() {
 		try (TestSingleplayerContext world = this.context.worldBuilder().setUseConsistentSettings(false).create()) {
 			int tin = world.getServer().computeOnServer(s -> {
 				ServerLevel level = s.overworld();
@@ -331,6 +411,80 @@ public class TechnologyClientTest implements FabricClientGameTest {
 				return found;
 			});
 			check(tin > 0, "no tin ore was generated");
+			if (!BigFatMod.HAS_WORLD_MOD) {
+				this.server = world.getServer();
+				this.visitMeteorite();
+				this.visitWreck();
+			}
 		}
+	}
+
+	private void visitMeteorite() {
+		int[] tries = new int[2];
+		BlockPos found = this.server.computeOnServer(s -> {
+			ServerLevel level = s.overworld();
+			var placed = level.registryAccess().lookupOrThrow(Registries.PLACED_FEATURE).getOrThrow(ResourceKey.create(Registries.PLACED_FEATURE, BigFatMod.id("fallen_meteorite"))).value();
+			SpreadPlacement spread = (SpreadPlacement)placed.placement().getFirst();
+			BlockPos best = null;
+			for (int x = -2; x <= 1; x++) {
+				for (int z = -2; z <= 1; z++) {
+					ChunkPos chunk = spread.chosenChunk(level.getSeed(), x * spread.spacing(), z * spread.spacing());
+					BlockPos seed = findSeed(level, chunk);
+					tries[0]++;
+					if (seed != null) {
+						tries[1]++;
+						best = seed;
+					}
+				}
+			}
+
+			return best;
+		});
+		System.out.println("zzz " + tries[1] + " of " + tries[0] + " squares have a meteorite, one at " + found);
+		check(found != null, "no meteorite was generated");
+		this.visit(found.above(17).north(11), 0, 58, "meteorite");
+	}
+
+	private static BlockPos findSeed(ServerLevel level, ChunkPos chunk) {
+		level.getChunk(chunk.x(), chunk.z());
+		for (int x = chunk.getMinBlockX() - 4; x <= chunk.getMaxBlockX() + 4; x++) {
+			for (int z = chunk.getMinBlockZ() - 4; z <= chunk.getMaxBlockZ() + 4; z++) {
+				int top = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z);
+				for (int y = top; y > top - 8; y--) {
+					BlockPos pos = new BlockPos(x, y, z);
+					if (level.getBlockState(pos).is(ModBlocks.FINE_SEED_BLOCK) || level.getBlockState(pos).is(ModBlocks.PERFECT_SEED_BLOCK)) {
+						return pos;
+					}
+				}
+			}
+		}
+
+		return null;
+	}
+
+	private void visitWreck() {
+		BlockPos found = this.server.computeOnServer(s -> {
+			ServerLevel level = s.overworld();
+			var wreck = level.registryAccess().lookupOrThrow(Registries.STRUCTURE).getOrThrow(ResourceKey.create(Registries.STRUCTURE, BigFatMod.id("spacecraft")));
+			var nearest = level.getChunkSource().getGenerator().findNearestMapStructure(level, HolderSet.direct(wreck), BlockPos.ZERO, 50, false);
+			if (nearest == null) {
+				return null;
+			}
+
+			BlockPos pos = nearest.getFirst();
+			level.getChunk(pos);
+			return pos.atY(level.getHeight(Heightmap.Types.WORLD_SURFACE, pos.getX(), pos.getZ()));
+		});
+		System.out.println("zzz wreck at " + found);
+		check(found != null, "no wreck was generated");
+		this.visit(found.offset(8, 16, -24), 0, 30, "wreck");
+	}
+
+	private void visit(BlockPos eye, int yaw, int pitch, String picture) {
+		this.server.runCommand("gamemode spectator @a");
+		this.server.runCommand("time set noon");
+		this.server.runCommand("tp @a %d %d %d %d %d".formatted(eye.getX(), eye.getY(), eye.getZ(), yaw, pitch));
+		this.context.waitTicks(150);
+		this.context.takeScreenshot(picture);
 	}
 }

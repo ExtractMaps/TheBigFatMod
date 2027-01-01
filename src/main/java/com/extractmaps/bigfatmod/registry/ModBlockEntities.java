@@ -8,6 +8,7 @@ import com.extractmaps.bigfatmod.steam.FireboxBlockEntity;
 import com.extractmaps.bigfatmod.steam.StationBlockEntity;
 import com.extractmaps.bigfatmod.tech.TapperBlockEntity;
 import com.extractmaps.bigfatmod.machine.BatteryBlockEntity;
+import com.extractmaps.bigfatmod.machine.CompactorBlockEntity;
 import com.extractmaps.bigfatmod.machine.FuelGeneratorBlockEntity;
 import com.extractmaps.bigfatmod.machine.MachineBlockEntity;
 import com.extractmaps.bigfatmod.machine.SteamTurbineBlockEntity;
@@ -26,8 +27,9 @@ public final class ModBlockEntities {
 		"battery", BatteryBlockEntity::new, ModBlocks.SMALL_BATTERY, ModBlocks.LARGE_BATTERY, ModBlocks.CREATIVE_BATTERY
 	);
 	public static final BlockEntityType<MachineBlockEntity> MACHINE = register(
-		"machine", MachineBlockEntity::new, ModBlocks.CRUSHER, ModBlocks.PLATE_PRESS, ModBlocks.ALLOY_SMELTER, ModBlocks.ELECTRIC_FURNACE
+		"machine", MachineBlockEntity::new, ModBlocks.CRUSHER, ModBlocks.PLATE_PRESS, ModBlocks.ALLOY_SMELTER, ModBlocks.ELECTRIC_FURNACE, ModBlocks.CHARGER, ModBlocks.ETCHER
 	);
+	public static final BlockEntityType<CompactorBlockEntity> MATTER_COMPACTOR = register("matter_compactor", CompactorBlockEntity::new, ModBlocks.MATTER_COMPACTOR);
 	public static final BlockEntityType<TapperBlockEntity> TAPPER = register("tapper", TapperBlockEntity::new, ModBlocks.TAPPER);
 	public static final BlockEntityType<FireboxBlockEntity> FIREBOX = register("firebox", FireboxBlockEntity::new, ModBlocks.FIREBOX);
 	public static final BlockEntityType<BoilerCasingBlockEntity> BOILER_CASING = register("boiler_casing", BoilerCasingBlockEntity::new, ModBlocks.BOILER_CASING);

@@ -130,7 +130,7 @@ public abstract class DeviceBlockEntity extends BlockEntity implements WorldlyCo
 				int lane = value.ordinal() - Value.LANE_0.ordinal();
 				yield lane < Math.max(1, this.device.lanes()) ? (long)(Math.clamp(this.laneProgress(lane), 0.0F, 1.0F) * DeviceMenu.STEPS) : 0;
 			}
-			case IN, OUT, FLUID -> 0;
+			case IN, OUT, FLUID, CHOICE, AMOUNT, NEEDED -> 0;
 		};
 	}
 

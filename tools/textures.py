@@ -23,6 +23,14 @@ RAMPS = {
     "rubber": "141416 222226 32323a 454550 5d5d6b 82828f",
     "steel": "23272e 3d444e 5c6570 7b8692 9ba6b1 c8d0d8",
     "novium": "1f3f86 2f62b8 3f8fe0 62b4f4 a6e4ff f0fcff",
+    "charged": "2f62b8 3f8fe0 62b4f4 a6e4ff e2f8ff ffffff",
+    "nexite": "3a2070 57349c 7a52c7 a07de2 c9aef6 f3eaff",
+    "silicon": "2b2d38 454957 666c7e 8b92a5 b3bac9 dfe4ee",
+    "quartz": "7d6a5e a8968a cfc2b6 e6ddd3 f4efe8 ffffff",
+    "dense": "0b0c12 181a25 262a3a 3a4056 59617e 8b95b5",
+    "meteor": "1d151c 2a2028 382c36 463945 564855 6a5a69",
+    "ash": "3d3a3a 4a4645 545050 5e5958 696462 75706d",
+    "violet": "3b1b63 5f2f96 8a4fd0 b583f0 dcc2ff f6ecff",
     "pale": "717b90 98a2b4 bcc5d3 dbe1ea e8ecf3 f4f6fa",
 }
 RAMPS = {k: [tuple(bytes.fromhex(c)) + (255,) for c in v.split()] for k, v in RAMPS.items()}
@@ -158,6 +166,44 @@ PLATE = """
 .1333332222220..
 ..00000000000...
 ................
+................
+"""
+
+
+CRYSTAL = """
+................
+.........11.....
+........1541....
+.......15441....
+......154431....
+......154431.1..
+.....1544310151.
+.....1543311541.
+....15443215431.
+....15432154310.
+.1.154321543210.
+15115432154310..
+1543543154320...
+.0333221132200..
+..00000000000...
+................
+"""
+SHARD = """
+................
+......111.......
+.....15541......
+....1555441.....
+...155544431....
+...1554444331...
+..155544433321..
+..1554444333210.
+..1544443332210.
+..0444433322210.
+...04433322210..
+....043322210...
+.....0322210....
+......02210.....
+.......000......
 ................
 """
 
@@ -510,6 +556,286 @@ def motor():
     return img
 
 
+# ---- crystals, chips and matter
+
+def charged_crystal():
+    """The same crystal, brighter and with sparks."""
+    img = ascii_sprite(CRYSTAL, "charged")
+    for x, y in ((3, 3), (4, 4), (3, 5), (13, 2), (12, 3), (1, 7), (2, 8)):
+        img.putpixel((x, y), RAMPS["charged"][5] if x % 2 else RAMPS["gold"][4])
+    return img
+
+
+def disc(radius, ramp):
+    return shade_mask(lambda x, y: math.hypot(x - 7.5, y - 7.5) < radius, ramp)
+
+
+def nexite_pearl():
+    img = disc(6.25, "nexite")
+    for place in ((5, 4), (6, 4), (5, 5), (4, 6)):
+        img.putpixel(place, RAMPS["nexite"][5])
+    for place in ((8, 8), (9, 7), (7, 9), (10, 8), (9, 9)):
+        img.putpixel(place, RAMPS["novium"][4])
+    return img
+
+
+def silicon_wafer():
+    img, c = disc(6.4, "silicon"), RAMPS["silicon"]
+    draw = ImageDraw.Draw(img)
+    for k in (4, 7, 10):
+        draw.line((k, 3, k, 12), c[2])
+        draw.line((3, k, 12, k), c[2])
+    for place in ((5, 5), (6, 5), (5, 6)):
+        img.putpixel(place, c[5])
+    return img
+
+
+SQUARE = [(x, y) for x in range(4, 12) for y in range(4, 12)]
+# The colour of each kind of chip, and the pattern that is etched into it.
+CHIPS = {
+    "signal": ("gold", [(x, y) for x, y in SQUARE if x in (7, 8)] + [(5, 6), (6, 6), (9, 9), (10, 9)]),
+    "memory": ("novium", [(x, y) for x, y in SQUARE if y in (4, 6, 9, 11)]),
+    "quantum": ("nexite", [(x, y) for x, y in SQUARE if 2.6 < math.hypot(x - 7.5, y - 7.5) < 4.1 or x in (7, 8) and y in (7, 8)]),
+    "wafer": ("silicon", [(x, y) for x, y in SQUARE if x in (5, 10) or y in (5, 10)]),
+}
+
+
+def template(kind):
+    ramp, pattern = CHIPS[kind]
+    img = blank()
+    draw = ImageDraw.Draw(img)
+    draw.rectangle((1, 1, 14, 14), STEEL[2], STEEL[5])
+    draw.line((2, 2, 13, 2), STEEL[0])
+    draw.line((2, 2, 2, 13), STEEL[0])
+    draw.line((3, 13, 13, 13), STEEL[4])
+    draw.line((13, 3, 13, 13), STEEL[4])
+    draw.rectangle((3, 3, 12, 12), STEEL[6])
+    for place in pattern:
+        img.putpixel(place, RAMPS[ramp][3])
+    return img
+
+
+def circuit(kind):
+    ramp, pattern = CHIPS[kind]
+    img, c = blank(), RAMPS[ramp]
+    draw = ImageDraw.Draw(img)
+    draw.rectangle((2, 2, 13, 13), c[2], c[0])
+    draw.line((3, 3, 12, 3), c[4])
+    draw.line((3, 3, 3, 12), c[4])
+    draw.line((4, 12, 12, 12), c[1])
+    draw.line((12, 4, 12, 12), c[1])
+    for place in pattern:
+        img.putpixel(place, c[0])
+    return img
+
+
+def chip(kind):
+    img, c = blank(), RAMPS[CHIPS[kind][0]]
+    draw = ImageDraw.Draw(img)
+    for k in (4, 7, 8, 11):
+        for outer, inner in (((k, 1), (k, 2)), ((k, 14), (k, 13)), ((1, k), (2, k)), ((14, k), (13, k))):
+            img.putpixel(outer, STEEL[1])
+            img.putpixel(inner, STEEL[3])
+    draw.rectangle((3, 3, 12, 12), STEEL[6], STEEL[7])
+    draw.line((4, 3, 11, 3), STEEL[5])
+    draw.rectangle((5, 5, 10, 10), c[2], c[1])
+    draw.line((5, 5, 9, 5), c[4])
+    draw.line((5, 5, 5, 9), c[4])
+    img.putpixel((6, 6), c[5])
+    draw.line((8, 9, 9, 8), c[3])
+    return img
+
+
+def core(sends):
+    """An arrow that points up when it sends and down when it receives."""
+    img, c = blank(), RAMPS["novium" if sends else "nexite"]
+    draw = ImageDraw.Draw(img)
+    draw.rectangle((2, 2, 13, 13), STEEL[2], STEEL[5])
+    draw.line((3, 3, 12, 3), STEEL[0])
+    draw.line((3, 3, 3, 12), STEEL[0])
+    draw.rectangle((4, 4, 11, 11), STEEL[6])
+    for y, reach in ((5, 1), (6, 2), (7, 3), (8, 1), (9, 1), (10, 1)):
+        for x in range(8 - reach, 8 + reach):
+            img.putpixel((x, y if sends else 15 - y), c[4 if x < 8 else 3])
+    return img
+
+
+def dense_matter():
+    img = disc(5.4, "dense")
+    for place in ((5, 5), (6, 4), (5, 6)):
+        img.putpixel(place, RAMPS["dense"][5])
+    return img
+
+
+def singularity(ramp, linked=False):
+    """A black ball with a bright edge, inside a tilted ring."""
+    img, c = blank(), RAMPS[ramp]
+    for y in range(16):
+        for x in range(16):
+            dx, dy = x - 7.5, y - 7.5
+            far, ring = math.hypot(dx, dy), math.hypot(dx * 0.72 + dy * 0.3, dy * 1.9 - dx * 0.9)
+            if far < 3.2:
+                img.putpixel((x, y), (7, 7, 12, 255))
+            elif far < 4.3:
+                img.putpixel((x, y), c[4 if dx + dy < 0 else 3])
+            elif 4.6 < ring < 6.1 and far < 7.9:
+                img.putpixel((x, y), c[2 if ring > 5.4 else 3])
+    if linked:
+        for place in ((7, 7), (8, 7), (7, 8), (8, 8), (2, 11), (13, 4)):
+            img.putpixel(place, RAMPS["gold"][5])
+    return img
+
+
+def strange_circuit():
+    img, pale, violet = blank(), RAMPS["novium"], RAMPS["violet"]
+    for y in range(3, 14):
+        for x in range(2, 14):
+            img.putpixel((x, y), STEEL[7] if x in (2, 13) or y in (3, 13) else STEEL[5 if (x + y) % 2 else 6])
+    for place in ((4, 5), (5, 5), (6, 5), (6, 6), (6, 7), (10, 11), (10, 10), (9, 10), (11, 6), (11, 7), (10, 7), (4, 9), (4, 10), (4, 11), (5, 11)):
+        img.putpixel(place, pale[4])
+    for x in (7, 8, 9):
+        for y in (7, 8, 9):
+            img.putpixel((x, y), violet[4 if x == y == 8 else 2])
+    for x in (4, 7, 10):
+        img.putpixel((x, 2), pale[3])
+        img.putpixel((x + 1, 14), pale[3])
+    return img
+
+
+def seed_block(rock):
+    """Solid crystal, with more and more dead rock in it as it wears."""
+    rng = random.Random(5)
+    img, c, dead = blank(), RAMPS["novium"], RAMPS["meteor"]
+    for y in range(16):
+        for x in range(16):
+            img.putpixel((x, y), c[rng.choice([2, 2, 3, 3, 4])])
+    draw = ImageDraw.Draw(img)
+    draw.line((0, 0, 15, 0), c[4])
+    draw.line((0, 0, 0, 15), c[4])
+    draw.line((2, 13, 13, 2), c[5])
+    draw.line((4, 14, 14, 4), c[4])
+    for _ in range(rock * 9):
+        x, y = rng.randint(0, 14), rng.randint(0, 14)
+        draw.rectangle((x, y, x + rng.randint(0, 2), y + rng.randint(0, 1)), dead[rng.randint(2, 4)])
+    return img
+
+
+def growing_crystal(*spikes):
+    """Pointed crystals that stand on the bottom edge. Each is its middle, its height, its half width and how far it leans."""
+    img, c = blank(), RAMPS["novium"]
+    for middle, high, wide, lean in spikes:
+        for k in range(high):
+            reach = min(wide, (high - 1 - k) * 0.6)
+            center = middle + lean * k / high
+            for x in range(16):
+                side = x - center
+                if abs(side) <= reach + 0.3:
+                    edge = abs(side) > reach - 0.7
+                    shade = (1 if side > 0 else 2) if edge and wide > 0.5 else 4 if side < 0 else 3
+                    img.putpixel((x, 15 - k), c[5 if k >= high - 2 else shade])
+    return img
+
+
+def rock(ramp, seed, streak=4):
+    """Natural stone: short overlapping streaks in the middle shades, with a few dark pits."""
+    rng, c = random.Random(seed), RAMPS[ramp]
+    img = Image.new("RGBA", (16, 16), c[3])
+    for _ in range(46):
+        x, y, shade = rng.randrange(16), rng.randrange(16), rng.choice((2, 2, 4, 4, 5))
+        for i in range(rng.randint(2, streak)):
+            img.putpixel(((x + i) % 16, y), c[shade])
+    for _ in range(7):
+        x, y = rng.randrange(16), rng.randrange(16)
+        img.putpixel((x, y), c[1])
+        img.putpixel(((x + 1) % 16, y), c[2])
+    return img
+
+
+def novium_ore():
+    img, c = rock("meteor", 315), RAMPS["novium"]
+    for cx, cy, size in ((4, 3, 2.3), (12, 5, 2.0), (7, 10, 2.8), (14, 13, 1.7), (2, 14, 1.5)):
+        for y in range(16):
+            for x in range(16):
+                far = max(abs(x - cx), abs(y - cy)) * 0.6 + (abs(x - cx) + abs(y - cy)) * 0.4
+                if far < size + 0.9:
+                    img.putpixel((x, y), c[0 if far >= size else 5 if x - cx + y - cy < -1 else 4 if x < cx else 3])
+    return img
+
+
+def scorched_hull():
+    """The same plates after a long fall."""
+    rng = random.Random(318)
+    img = rivets(plate(1)).point([int(v * 0.48) for v in range(256)] * 3 + list(range(256)))
+    for _ in range(22):
+        x, y = rng.randrange(1, 14), rng.randrange(1, 15)
+        img.putpixel((x, y), STEEL[7])
+        img.putpixel((x + 1, y), STEEL[6])
+    for place in ((3, 4), (4, 5), (5, 5), (11, 11), (12, 12)):
+        img.putpixel(place, (150, 84, 46, 255))
+    return img
+
+
+def hull_light():
+    img = plate(1)
+    draw = inset(img, 2, 5, 13, 10)
+    draw.rectangle((3, 6, 12, 9), POWER[4])
+    draw.rectangle((3, 7, 12, 8), POWER[5])
+    return img
+
+
+def steel_block():
+    img, c = Image.new("RGBA", (16, 16), RAMPS["steel"][3]), RAMPS["steel"]
+    draw = ImageDraw.Draw(img)
+    for y in (4, 8, 12):
+        draw.line((1, y, 14, y), c[2])
+        draw.line((1, y + 1, 14, y + 1), c[4])
+    draw.rectangle((0, 0, 15, 15), outline=c[1])
+    draw.line((0, 0, 14, 0), c[5])
+    draw.line((0, 0, 0, 14), c[5])
+    return img
+
+
+def etcher(frame, lit=True):
+    """A needle that draws a line over a green board."""
+    img = plate(25)
+    draw = inset(img, 2, 2, 13, 13)
+    x = (5, 7, 9, 7)[frame]
+    draw.rectangle((4, 11, 11, 12), "#1c5c3c")
+    draw.line((4, 11, 11, 11), "#3fa964")
+    draw.rectangle((x - 1, 3, x + 2, 5), STEEL[2])
+    draw.line((x, 6, x, 10), POWER[4] if lit else STEEL[4])
+    draw.line((x + 1, 6, x + 1, 10), POWER[2] if lit else STEEL[5])
+    if lit:
+        draw.line((x, 11, x + 1, 11), POWER[5])
+    return img
+
+
+def charger(frame, lit=True):
+    """A crystal between two copper poles, with sparks jumping over."""
+    img, copper = plate(26), RAMPS["copper"]
+    draw = inset(img, 2, 2, 13, 13)
+    draw.line((4, 4, 4, 11), copper[3])
+    draw.line((11, 4, 11, 11), copper[3])
+    draw.polygon([(7, 4), (9, 7), (8, 11), (6, 11), (6, 7)], POWER[3 if lit else 1])
+    draw.line((7, 5, 7, 10), POWER[5 if lit else 2])
+    if lit:
+        for place in (((5, 5), (10, 6), (5, 9), (10, 10)), ((5, 7), (10, 4), (5, 11), (10, 8)))[frame % 2]:
+            img.putpixel(place, GLOW[3])
+    return img
+
+
+def compactor(frame, lit=True):
+    """Squares that shrink towards the middle."""
+    c = RAMPS["nexite"]
+    img = plate(27)
+    draw = inset(img, 2, 2, 13, 13, 7)
+    for ring in range(4):
+        bright = lit and (ring - frame) % 4 == 0
+        draw.rectangle((3 + ring, 3 + ring, 12 - ring, 12 - ring), outline=c[4 if bright else (0, 1, 1, 2)[ring]])
+    draw.rectangle((7, 7, 8, 8), STEEL[0] if lit else STEEL[4])
+    return img
+
+
 def tab_background():
     """Dim plates, so that the steps of the tab stand out."""
     return rivets(plate(1)).convert("RGB").point(lambda v: int(v * 0.55))
@@ -577,8 +903,9 @@ def screen(height=166, boxes=()):
 def main():
     for metal in ("tin", "bronze", "steel", "novium"):
         save(ascii_sprite(INGOT, metal), f"item/{metal}_ingot")
-    save(ascii_sprite(RAW, "tin"), "item/raw_tin")
-    for dust in ("tin", "iron", "copper", "gold", "coal"):
+    for metal in ("tin", "novium"):
+        save(ascii_sprite(RAW, metal), f"item/raw_{metal}")
+    for dust in ("tin", "iron", "copper", "gold", "coal", "novium", "nexite", "quartz"):
         save(ascii_sprite(DUST, dust), f"item/{dust}_dust")
     save(ascii_sprite(DUST, "flour"), "item/flour")
     save(ascii_sprite(DUST, "dough"), "item/dough")
@@ -590,6 +917,36 @@ def main():
     save(heating_coil(), "item/heating_coil")
     save(motor(), "item/motor")
 
+    save(ascii_sprite(CRYSTAL, "novium"), "item/novium_crystal")
+    save(charged_crystal(), "item/charged_crystal")
+    save(ascii_sprite(SHARD, "nexite"), "item/nexite_crystal")
+    save(nexite_pearl(), "item/nexite_pearl")
+    save(strange_circuit(), "item/strange_circuit")
+    save(ascii_sprite(RAW, "silicon"), "item/silicon")
+    save(silicon_wafer(), "item/silicon_wafer")
+    for kind in CHIPS:
+        save(template(kind), f"item/{kind}_template")
+    for kind in ("signal", "memory", "quantum"):
+        save(circuit(kind), f"item/{kind}_circuit")
+        save(chip(kind), f"item/{kind}_chip")
+    save(core(True), "item/sender_core")
+    save(core(False), "item/receiver_core")
+    save(dense_matter(), "item/dense_matter")
+    save(singularity("novium"), "item/singularity")
+    save(singularity("nexite", True), "item/linked_singularity")
+
+    for rocks, name in ((0, "perfect"), (2, "fine"), (5, "worn"), (9, "spent")):
+        save(seed_block(rocks), f"block/{name}_seed_block")
+    save(growing_crystal((7, 4, 1, 0), (10, 3, 0.5, 0.5)), "block/small_novium_bud")
+    save(growing_crystal((5, 5, 1, -1), (10.5, 5, 1, 1), (8, 7, 1.4, 0)), "block/medium_novium_bud")
+    save(growing_crystal((4.5, 7, 1.2, -1.5), (11.5, 6, 1.2, 1.5), (8, 10, 1.9, 0.5)), "block/large_novium_bud")
+    save(growing_crystal((3.5, 8, 1.4, -2), (12.5, 9, 1.4, 2), (6, 11, 1.6, -0.8), (9, 14, 2.1, 0.6)), "block/novium_cluster")
+    save(rock("meteor", 313), "block/meteor_rock")
+    save(rock("ash", 319, 3), "block/ash")
+    save(novium_ore(), "block/novium_ore")
+    save(scorched_hull(), "block/scorched_hull")
+    save(hull_light(), "block/hull_light")
+    save(steel_block(), "block/steel_block")
     save(ore_overlay(), "block/tin_ore_overlay")
     save(basic_frame(), "block/basic_frame")
     save(rivets(plate(1)), "block/hull_plating")
@@ -602,6 +959,9 @@ def main():
     front("plate_press", press, 6, 3)
     front("alloy_smelter", smelter, 2, 8, smelter(0, False))
     front("electric_furnace", electric_furnace, 2, 8, electric_furnace(0, False))
+    front("etcher", etcher, 4, 4, etcher(0, False))
+    front("charger", charger, 2, 3, charger(0, False))
+    front("matter_compactor", compactor, 4, 3, compactor(0, False))
     for kind in CHARGE_RAMPS:
         for part, up, down in (("single", False, False), ("bottom", True, False), ("middle", True, True), ("top", False, True)):
             for charge in range(5):
@@ -627,6 +987,7 @@ def main():
     save(screen(boxes=[(80, 42, 16, 16)]), "gui/container/firebox")
     save(screen(boxes=[(34, 17, 16, 41), (126, 17, 16, 41)]), "gui/container/boiler")
     save(tab_background(), "gui/advancements/backgrounds/power")
+    save(rock("meteor", 313).convert("RGB").point(lambda v: int(v * 0.9)), "gui/advancements/backgrounds/crystals")
     generator(0).resize((128, 128), Image.Resampling.NEAREST).save(OUT / "icon.png")
 
 

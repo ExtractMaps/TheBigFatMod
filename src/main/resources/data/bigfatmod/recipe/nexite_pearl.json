@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "DCD",
+    "CEC",
+    "DCD"
+  ],
+  "key": {
+    "D": "#c:dusts/nexite",
+    "C": "bigfatmod:nexite_crystal",
+    "E": "minecraft:ender_pearl"
+  },
+  "result": {
+    "id": "bigfatmod:nexite_pearl"
+  }
+}

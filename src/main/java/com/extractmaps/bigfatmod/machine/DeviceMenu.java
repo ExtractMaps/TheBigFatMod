@@ -1,5 +1,7 @@
 package com.extractmaps.bigfatmod.machine;
 
+import java.util.List;
+import java.util.stream.IntStream;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
@@ -31,12 +33,20 @@ public class DeviceMenu extends AbstractContainerMenu {
 		LANE_2,
 		LANE_3,
 		/** Steam in a turbine, in millibuckets. */
-		FLUID
+		FLUID,
+		/** Counts up with each press of the button. An etcher uses it to pick a recipe. */
+		CHOICE,
+		/** What a matter compactor has squeezed, and how much it needs. */
+		AMOUNT,
+		NEEDED
 	}
 
 	public static final int STEPS = 1000;
 	public static final int BUTTON_MODE = 0;
 	public static final int BUTTON_EJECT = 1;
+	public static final int BUTTON_CHOICE = 2;
+	/** Can be divided evenly by any small number of recipes, so that none comes up twice in a row. */
+	static final int CHOICES = 60;
 	public static final int SLOT_Y = 44;
 	public static final int OUTPUT_X = 134;
 	/** The electric furnace is taller, for its second row. */
@@ -63,7 +73,7 @@ public class DeviceMenu extends AbstractContainerMenu {
 		this.level = inventory.player.level();
 		for (int i = 0; i < device.inputs(); i++) {
 			int slot = i;
-			this.addSlot(new Slot(container, i, inputX(device, i), slotY(device, i), Slot.Section.INPUT) {
+			this.addSlot(new Slot(container, i, inputX(device, i), inputY(device, i), Slot.Section.INPUT) {
 				@Override
 				public boolean mayPlace(ItemStack stack) {
 					// Empty is fine: other mods ask this to find out whether an empty slot may be filled.
@@ -105,7 +115,20 @@ public class DeviceMenu extends AbstractContainerMenu {
 	}
 
 	public static int inputX(Device device, int slot) {
-		return device.lanes() > 1 ? 30 + slot % 2 * 72 : device.inputsPerLane() == 2 ? 28 + slot * 18 : 36;
+		if (device.lanes() > 1) {
+			return 30 + slot % 2 * 72;
+		}
+
+		return switch (device.inputsPerLane()) {
+			case 3 -> 30;
+			case 2 -> 28 + slot * 18;
+			default -> 36;
+		};
+	}
+
+	/** Three inputs stand on top of each other. */
+	private static int inputY(Device device, int slot) {
+		return device.inputsPerLane() == 3 ? 18 + slot * 18 : slotY(device, slot);
 	}
 
 	public static int slotY(Device device, int lane) {
@@ -128,6 +151,16 @@ public class DeviceMenu extends AbstractContainerMenu {
 
 	public DeviceStatus status() {
 		return DeviceStatus.values()[(int)this.value(Value.STATUS)];
+	}
+
+	/** What a machine can make of the items in its slots. */
+	public List<MachineRecipe> recipes() {
+		MachineRecipe.Kind kind = this.device.recipes();
+		if (kind == null || this.device.lanes() != 1) {
+			return List.of();
+		}
+
+		return kind.findAll(this.level, new MachineInput(IntStream.range(0, this.device.inputs()).mapToObj(this.container::getItem).toList()));
 	}
 
 	public RedstoneMode mode() {

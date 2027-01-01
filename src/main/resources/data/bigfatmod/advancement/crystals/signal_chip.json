@@ -1,0 +1,35 @@
+{
+  "parent": "bigfatmod:crystals/silicon_wafer",
+  "criteria": {
+    "signal_chip": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:signal_chip"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:signal_chip"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.crystals.signal_chip.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.crystals.signal_chip.description",
+      "extra": [
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.bigfatmod.crystals.signal_chip.tip",
+          "color": "gold"
+        }
+      ]
+    }
+  }
+}

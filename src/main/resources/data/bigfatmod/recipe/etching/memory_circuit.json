@@ -1,0 +1,15 @@
+{
+  "type": "bigfatmod:etching",
+  "ingredients": [
+    {
+      "ingredient": "bigfatmod:memory_template",
+      "count": 0
+    },
+    {
+      "ingredient": "bigfatmod:novium_crystal"
+    }
+  ],
+  "result": {
+    "id": "bigfatmod:memory_circuit"
+  }
+}

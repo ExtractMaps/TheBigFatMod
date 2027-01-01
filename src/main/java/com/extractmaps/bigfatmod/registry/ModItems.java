@@ -1,6 +1,7 @@
 package com.extractmaps.bigfatmod.registry;
 
 import com.extractmaps.bigfatmod.BigFatMod;
+import com.extractmaps.bigfatmod.crystal.LinkedSingularityItem;
 import com.extractmaps.bigfatmod.machine.BatteryItem;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -29,6 +30,10 @@ public final class ModItems {
 	public static final Item ALLOY_SMELTER = block("alloy_smelter", ModBlocks.ALLOY_SMELTER);
 	public static final Item ELECTRIC_FURNACE = block("electric_furnace", ModBlocks.ELECTRIC_FURNACE);
 
+	public static final Item CHARGER = block("charger", ModBlocks.CHARGER);
+	public static final Item ETCHER = block("etcher", ModBlocks.ETCHER);
+	public static final Item MATTER_COMPACTOR = block("matter_compactor", ModBlocks.MATTER_COMPACTOR);
+
 	public static final Item FIREBOX = block("firebox", ModBlocks.FIREBOX);
 	public static final Item BOILER_CASING = block("boiler_casing", ModBlocks.BOILER_CASING);
 	public static final Item FLUID_PIPE = block("fluid_pipe", ModBlocks.FLUID_PIPE);
@@ -51,6 +56,7 @@ public final class ModItems {
 	public static final Item TIN_INGOT = item("tin_ingot");
 	public static final Item BRONZE_INGOT = item("bronze_ingot");
 	public static final Item STEEL_INGOT = item("steel_ingot");
+	public static final @Nullable Item RAW_NOVIUM = BigFatMod.HAS_WORLD_MOD ? null : item("raw_novium");
 	public static final @Nullable Item NOVIUM_INGOT = BigFatMod.HAS_WORLD_MOD ? null : item("novium_ingot");
 	public static final Item IRON_PLATE = item("iron_plate");
 	public static final Item COPPER_PLATE = item("copper_plate");
@@ -66,6 +72,45 @@ public final class ModItems {
 	public static final Item DOUGH = item("dough");
 	public static final Item SAP = item("sap");
 	public static final Item RUBBER = item("rubber");
+
+
+	public static final Item PERFECT_SEED_BLOCK = block("perfect_seed_block", ModBlocks.PERFECT_SEED_BLOCK);
+	public static final Item FINE_SEED_BLOCK = block("fine_seed_block", ModBlocks.FINE_SEED_BLOCK);
+	public static final Item WORN_SEED_BLOCK = block("worn_seed_block", ModBlocks.WORN_SEED_BLOCK);
+	public static final Item SPENT_SEED_BLOCK = block("spent_seed_block", ModBlocks.SPENT_SEED_BLOCK);
+	public static final Item NOVIUM_CRYSTAL = item("novium_crystal");
+	public static final Item CHARGED_CRYSTAL = item("charged_crystal");
+	public static final Item NEXITE_CRYSTAL = item("nexite_crystal");
+	public static final Item NEXITE_PEARL = item("nexite_pearl");
+	public static final Item NOVIUM_DUST = item("novium_dust");
+	public static final Item NEXITE_DUST = item("nexite_dust");
+	public static final Item QUARTZ_DUST = item("quartz_dust");
+
+	public static final @Nullable Item STRANGE_CIRCUIT = BigFatMod.HAS_WORLD_MOD ? null : item("strange_circuit");
+	public static final Item WAFER_TEMPLATE = item("wafer_template");
+	public static final Item SIGNAL_TEMPLATE = item("signal_template");
+	public static final Item MEMORY_TEMPLATE = item("memory_template");
+	public static final Item QUANTUM_TEMPLATE = item("quantum_template");
+	public static final Item SILICON = item("silicon");
+	public static final Item SILICON_WAFER = item("silicon_wafer");
+	public static final Item SIGNAL_CIRCUIT = item("signal_circuit");
+	public static final Item MEMORY_CIRCUIT = item("memory_circuit");
+	public static final Item QUANTUM_CIRCUIT = item("quantum_circuit");
+	public static final Item SIGNAL_CHIP = item("signal_chip");
+	public static final Item MEMORY_CHIP = item("memory_chip");
+	public static final Item QUANTUM_CHIP = item("quantum_chip");
+	public static final Item SENDER_CORE = item("sender_core");
+	public static final Item RECEIVER_CORE = item("receiver_core");
+	public static final Item DENSE_MATTER = item("dense_matter");
+	public static final Item SINGULARITY = item("singularity");
+	public static final Item LINKED_SINGULARITY = register("linked_singularity", LinkedSingularityItem::new, new Item.Properties());
+
+	public static final Item STEEL_BLOCK = block("steel_block", ModBlocks.STEEL_BLOCK);
+	public static final @Nullable Item NOVIUM_ORE = unlessWorldMod("novium_ore", ModBlocks.NOVIUM_ORE);
+	public static final @Nullable Item METEOR_ROCK = unlessWorldMod("meteor_rock", ModBlocks.METEOR_ROCK);
+	public static final @Nullable Item SCORCHED_HULL = unlessWorldMod("scorched_hull", ModBlocks.SCORCHED_HULL);
+	public static final @Nullable Item HULL_LIGHT = unlessWorldMod("hull_light", ModBlocks.HULL_LIGHT);
+	public static final @Nullable Item ASH = unlessWorldMod("ash", ModBlocks.ASH);
 
 	private ModItems() {
 	}
@@ -83,6 +128,10 @@ public final class ModItems {
 
 	private static Item block(String name, Block block) {
 		return register(name, properties -> new BlockItem(block, properties), new Item.Properties().useBlockDescriptionPrefix());
+	}
+
+	private static @Nullable Item unlessWorldMod(String name, @Nullable Block block) {
+		return block == null ? null : block(name, block);
 	}
 
 	private static Item register(String name, Function<Item.Properties, Item> factory, Item.Properties properties) {

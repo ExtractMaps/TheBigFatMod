@@ -1,0 +1,35 @@
+{
+  "parent": "bigfatmod:crystals/charged_crystal",
+  "criteria": {
+    "fine_seed_block": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:fine_seed_block"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:fine_seed_block"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.crystals.good_as_new.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.crystals.good_as_new.description",
+      "extra": [
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.bigfatmod.crystals.good_as_new.tip",
+          "color": "gold"
+        }
+      ]
+    }
+  }
+}

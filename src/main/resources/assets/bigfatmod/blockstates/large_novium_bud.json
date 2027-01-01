@@ -1,0 +1,30 @@
+{
+  "variants": {
+    "facing=up": {
+      "model": "bigfatmod:block/large_novium_bud"
+    },
+    "facing=down": {
+      "model": "bigfatmod:block/large_novium_bud",
+      "x": 180
+    },
+    "facing=north": {
+      "model": "bigfatmod:block/large_novium_bud",
+      "x": 90
+    },
+    "facing=south": {
+      "model": "bigfatmod:block/large_novium_bud",
+      "x": 90,
+      "y": 180
+    },
+    "facing=east": {
+      "model": "bigfatmod:block/large_novium_bud",
+      "x": 90,
+      "y": 90
+    },
+    "facing=west": {
+      "model": "bigfatmod:block/large_novium_bud",
+      "x": 90,
+      "y": 270
+    }
+  }
+}

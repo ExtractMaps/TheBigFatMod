@@ -1,0 +1,35 @@
+{
+  "parent": "bigfatmod:crystals/etcher",
+  "criteria": {
+    "silicon_wafer": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:silicon_wafer"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:silicon_wafer"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.crystals.silicon_wafer.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.crystals.silicon_wafer.description",
+      "extra": [
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.bigfatmod.crystals.silicon_wafer.tip",
+          "color": "gold"
+        }
+      ]
+    }
+  }
+}

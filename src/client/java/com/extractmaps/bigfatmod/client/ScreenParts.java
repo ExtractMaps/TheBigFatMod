@@ -97,10 +97,14 @@ public final class ScreenParts {
 
 	/** The machine at one and a half times its usual size. */
 	public static void drawIcon(GuiGraphicsExtractor graphics, Block machine, int centerX, int y) {
+		drawIcon(graphics, new ItemStack(machine), centerX, y);
+	}
+
+	public static void drawIcon(GuiGraphicsExtractor graphics, ItemStack icon, int centerX, int y) {
 		graphics.pose().pushMatrix();
 		graphics.pose().translate(centerX - 12, y);
 		graphics.pose().scale(1.5F, 1.5F);
-		graphics.fakeItem(new ItemStack(machine), 0, 0);
+		graphics.fakeItem(icon, 0, 0);
 		graphics.pose().popMatrix();
 	}
 

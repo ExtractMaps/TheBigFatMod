@@ -1,0 +1,35 @@
+{
+  "parent": "bigfatmod:power/machine_hull",
+  "criteria": {
+    "matter_compactor": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:matter_compactor"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:matter_compactor"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.power.matter_compactor.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.power.matter_compactor.description",
+      "extra": [
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.bigfatmod.power.matter_compactor.tip",
+          "color": "gold"
+        }
+      ]
+    }
+  }
+}

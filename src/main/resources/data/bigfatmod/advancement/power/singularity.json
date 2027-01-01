@@ -1,0 +1,36 @@
+{
+  "parent": "bigfatmod:power/dense_matter",
+  "criteria": {
+    "singularity": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:singularity"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:singularity"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.power.singularity.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.power.singularity.description",
+      "extra": [
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.bigfatmod.power.singularity.tip",
+          "color": "gold"
+        }
+      ]
+    },
+    "frame": "goal"
+  }
+}

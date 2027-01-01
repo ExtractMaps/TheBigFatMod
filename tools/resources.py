@@ -7,6 +7,8 @@ Run from the repository root: python3 tools/resources.py
 import json
 from pathlib import Path
 
+import spacecraft
+
 R = Path("src/main/resources")
 A = R / "assets/bigfatmod"
 D = R / "data/bigfatmod"
@@ -134,20 +136,19 @@ def shapeless(name, ingredients, unlock, count=1, out=None):
     recipe(name, {"type": "minecraft:crafting_shapeless", "category": "misc", "ingredients": ingredients, "result": result(out or name, count)}, unlock)
 
 
-def step(name, parent, title, how, tip, items=None, icon=None, frame=None):
-    """One step of the Progression tab. With several items, all of them are needed."""
-    key = f"advancements.bigfatmod.power.{name}"
-    criteria = {
-        i: {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": M + i}]}} for i in items or [name]
-    }
+def step(name, parent, title, how, tip, items=None, icon=None, frame=None, tab="power", any_of=None):
+    """One step of a Progression tab. All of its items are needed, or one of any_of."""
+    key = f"advancements.bigfatmod.{tab}.{name}"
+    needed = {"any": [M + i for i in any_of]} if any_of else {i: M + i for i in items or [name]}
+    criteria = {i: {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": what}]}} for i, what in needed.items()}
     display = {
-        "icon": {"id": M + (icon or (items or [name])[0])},
+        "icon": {"id": M + (icon or (any_of or items or [name])[0])},
         "title": {"translate": key + ".title"},
         "description": {"translate": key + ".description", "extra": [{"text": "\n"}, {"translate": key + ".tip", "color": "gold"}]},
     }
     if frame:
         display["frame"] = frame
-    write(D / f"advancement/power/{name}.json", {"parent": f"{M}power/{parent}", "criteria": criteria, "display": display})
+    write(D / f"advancement/{tab}/{name}.json", {"parent": f"{M}{tab}/{parent}", "criteria": criteria, "display": display})
     LANG[key + ".title"] = title
     LANG[key + ".description"] = how
     LANG[key + ".tip"] = tip
@@ -181,11 +182,11 @@ def smelt(out, source, name, experience):
 
 
 def work(kind, name, out, count=1, time=0, **ingredients):
-    """A recipe of a machine. Every ingredient is name=(what, count) or name=what."""
+    """A recipe of a machine. Every ingredient is name=(what, count) or name=what. With a count of 0 it is needed but not used up."""
     data = {"type": M + kind, "ingredients": []}
     for what in ingredients.values():
         what, n = what if isinstance(what, tuple) else (what, 1)
-        data["ingredients"].append({"ingredient": what, **({"count": n} if n > 1 else {})})
+        data["ingredients"].append({"ingredient": what, **({"count": n} if n != 1 else {})})
     data["result"] = result(out, count)
     if time:
         data["time"] = time
@@ -209,10 +210,10 @@ def materials():
     tag("block/ores_in_ground/deepslate", ores[1])
 
     for name in ("raw_tin tin_ingot bronze_ingot steel_ingot novium_ingot iron_plate copper_plate gold_plate bronze_plate steel_plate "
-                 "iron_dust copper_dust gold_dust tin_dust coal_dust flour dough sap rubber grinding_wheel heating_coil motor").split():
+                 "raw_novium iron_dust copper_dust gold_dust tin_dust coal_dust novium_dust nexite_dust quartz_dust flour dough sap rubber grinding_wheel heating_coil motor").split():
         flat_item(name)
-    kinds = {"raw_materials": ("raw_%s", "tin"), "ingots": ("%s_ingot", "tin bronze steel novium"), "plates": ("%s_plate", "iron copper gold bronze steel"),
-             "dusts": ("%s_dust", "iron copper gold tin coal")}
+    kinds = {"raw_materials": ("raw_%s", "tin novium"), "ingots": ("%s_ingot", "tin bronze steel novium"), "plates": ("%s_plate", "iron copper gold bronze steel"),
+             "dusts": ("%s_dust", "iron copper gold tin coal novium nexite quartz")}
     for kind, (pattern, metals) in kinds.items():
         for metal in metals.split():
             tag(f"item/{kind}/{metal}", M + pattern % metal)
@@ -274,13 +275,16 @@ def device(name):
 
 
 def devices():
-    for name in "fuel_generator steam_turbine crusher plate_press alloy_smelter electric_furnace".split():
+    for name in "fuel_generator steam_turbine crusher plate_press alloy_smelter electric_furnace charger etcher matter_compactor".split():
         device(name)
     shaped("fuel_generator", ["C", "F"], {"C": M + "heating_coil", "F": FRAME}, FRAME)
     shaped("steam_turbine", ["PMP", "BFB", "BBB"], {"P": PIPE, "M": MOTOR, "B": "#c:plates/bronze", "F": FRAME}, MOTOR)
     shaped("crusher", ["W", "F"], {"W": M + "grinding_wheel", "F": FRAME}, FRAME)
     shaped("plate_press", ["PFP", " I "], {"P": "minecraft:piston", "F": FRAME, "I": "minecraft:iron_block"}, FRAME)
     shaped("alloy_smelter", ["ICI", " F "], {"I": IRON, "C": M + "heating_coil", "F": FRAME}, FRAME)
+    shaped("charger", ["IPI", " C ", "IPI"], {"I": IRON, "P": "#c:plates/copper", "C": M + "novium_crystal"}, M + "novium_crystal")
+    shaped("etcher", ["PCP", " H "], {"C": M + "novium_crystal", "H": HULL, "P": "minecraft:sticky_piston"}, HULL)
+    shaped("matter_compactor", ["P", "H", "N"], {"P": "minecraft:piston", "H": HULL, "N": M + "nexite_crystal"}, HULL)
     shaped("electric_furnace", [" U ", "UHU", " U "], {"U": "minecraft:furnace", "H": HULL}, HULL)
 
     parts = {(False, False): "single", (True, False): "bottom", (True, True): "middle", (False, True): "top"}
@@ -297,6 +301,161 @@ def devices():
         block_data(name, keeps=None if kind == "creative" else M + "power")
     shaped("small_battery", ["RPR", "PFP", "RPR"], {"R": REDSTONE, "P": "#c:plates/copper", "F": FRAME}, FRAME)
     shaped("large_battery", [" B ", "BHB", " B "], {"B": M + "small_battery", "H": HULL}, HULL)
+
+
+def drops(name, *children):
+    """What a block gives instead of itself: the first of these that fits."""
+    write(D / f"loot_table/blocks/{name}.json", {
+        "type": "minecraft:block", "pools": [{"entries": [{"type": "minecraft:alternatives", "children": list(children)}], "rolls": 1}], "random_sequence": f"{M}blocks/{name}",
+    })
+
+
+def crystals():
+    silk = lambda name: {"type": "minecraft:item", "condition": "minecraft:tool/can_silk_touch", "name": M + name}
+    fortune = {"type": "minecraft:apply_bonus", "enchantment": "minecraft:fortune", "formula": "minecraft:ore_drops"}
+    survives = {"type": "minecraft:explosion_decay"}
+    for name in "novium_crystal charged_crystal nexite_crystal nexite_pearl".split():
+        flat_item(name)
+    for kind in ("novium", "nexite"):
+        tag(f"item/gems/{kind}", f"{M}{kind}_crystal")
+        tag("item/gems", f"#c:gems/{kind}")
+    for wear in ("perfect", "fine", "worn", "spent"):
+        cube(f"{wear}_seed_block")
+        LANG[f"block.bigfatmod.{wear}_seed_block"] = f"{wear.title()} Seed Block"
+        tag("item/seed_blocks", f"{M}{wear}_seed_block", ns="bigfatmod")
+    drops("perfect_seed_block", silk("perfect_seed_block"), {"type": "minecraft:item", "condition": {"type": "minecraft:survives_explosion"}, "name": M + "fine_seed_block"})
+    for name, drop in (("small_novium_bud", None), ("medium_novium_bud", None), ("large_novium_bud", None), ("novium_cluster", 4)):
+        write(A / f"models/block/{name}.json", {"parent": "minecraft:block/cross", "textures": {"cross": f"{M}block/{name}"}})
+        blockstate(name, all_variants(name))
+        LANG[f"block.bigfatmod.{name}"] = "Novium Crystals" if drop else name.replace("_", " ").title()
+        tag("block/mineable/pickaxe", M + name, ns="minecraft")
+        count = [{"type": "minecraft:set_count", "count": drop}, fortune] if drop else []
+        drops(name, {"type": "minecraft:item", "modifier": [*count, survives], "name": M + ("novium_crystal" if drop else "novium_dust")})
+
+    work("crushing", "novium_dust", "novium_dust", a=M + "novium_crystal")
+    work("crushing", "nexite_dust", "nexite_dust", a=M + "nexite_crystal")
+    work("crushing", "quartz_dust", "quartz_dust", a="minecraft:quartz")
+    work("charging", "charged_crystal", "charged_crystal", time=60, a=M + "novium_crystal")
+    work("water_mixing", "nexite_crystal", "nexite_crystal", 2, a=M + "charged_crystal", b=REDSTONE, c="minecraft:amethyst_shard")
+    work("water_mixing", "worn_seed_block", "worn_seed_block", a=M + "charged_crystal", b=M + "spent_seed_block")
+    work("water_mixing", "fine_seed_block", "fine_seed_block", a=M + "charged_crystal", b=M + "worn_seed_block")
+    shaped("nexite_pearl", ["DCD", "CEC", "DCD"], {"D": "#c:dusts/nexite", "C": M + "nexite_crystal", "E": "minecraft:ender_pearl"}, M + "nexite_crystal")
+
+
+def chips():
+    flat_item("strange_circuit")
+    for name in "silicon silicon_wafer sender_core receiver_core dense_matter singularity linked_singularity".split():
+        flat_item(name)
+    for kind, source in (("signal", "#c:plates/gold"), ("memory", M + "novium_crystal"), ("quantum", "#c:gems/diamond"), ("wafer", "#c:silicon")):
+        plate = f"{kind}_template"
+        flat_item(plate)
+        tag("item/templates", M + plate, ns="bigfatmod")
+        work("etching", plate + "_copy", plate, a=M + plate + "", b="#c:storage_blocks/steel", time=200)
+        work("etching", plate + "_from_strange_circuit", plate, a=M + "strange_circuit", b="#c:storage_blocks/steel", time=200)
+        if kind == "wafer":
+            work("etching", "silicon_wafer", "silicon_wafer", a=(M + plate, 0), b=source)
+            continue
+        for part in ("circuit", "chip"):
+            flat_item(f"{kind}_{part}")
+        work("etching", f"{kind}_circuit", f"{kind}_circuit", a=(M + plate, 0), b=source)
+        work("etching", f"{kind}_chip", f"{kind}_chip", a=f"{M}{kind}_circuit", b=REDSTONE, c=M + "silicon_wafer")
+    tag("item/silicon", M + "silicon")
+    for dust in ("novium", "quartz"):
+        smelt("silicon", f"#c:dusts/{dust}", f"silicon_from_{dust}", 0.35)
+    for name, metal in (("sender_core", "gold"), ("receiver_core", "copper")):
+        shapeless(name, [M + "signal_chip", "#c:dusts/nexite", f"#c:plates/{metal}"], M + "signal_chip")
+    work("charging", "linked_singularity", "linked_singularity", 2, 400, a=(M + "singularity", 2), b=M + "nexite_pearl")
+    LANG["item.bigfatmod.linked_singularity.pair"] = "Pair %s"
+    LANG["item.bigfatmod.linked_singularity.alone"] = "Has no partner"
+
+    cube("steel_block")
+    LANG["block.bigfatmod.steel_block"] = "Block of Steel"
+    for kind in ("block", "item"):
+        tag(f"{kind}/storage_blocks/steel", M + "steel_block")
+        tag(f"{kind}/storage_blocks", "#c:storage_blocks/steel")
+    tag("block/needs_stone_tool", M + "steel_block", ns="minecraft")
+    shaped("steel_block", ["SSS", "SSS", "SSS"], {"S": "#c:ingots/steel"}, "#c:ingots/steel")
+    shapeless("steel_ingot_from_block", ["#c:storage_blocks/steel"], "#c:storage_blocks/steel", 9, "steel_ingot")
+    work("pressing", "steel_block", "steel_block", a=("#c:ingots/steel", 9))
+
+
+# ---- meteorites and crashed spacecraft
+
+WORLD_MOD = {"condition": "fabric:any_mods_loaded", "values": ["bigfatmod_world"]}
+WITHOUT_WORLD_MOD = {"fabric:load_conditions": [{"condition": "fabric:not", "value": WORLD_MOD}]}
+WITH_WORLD_MOD = R / "resourcepacks/with_world_mod"
+
+
+def between(low, high):
+    return {"type": "minecraft:uniform", "min_inclusive": low, "max_inclusive": high}
+
+
+def mix(*choices):
+    return {"type": "minecraft:weighted", "entries": [{"data": ident(name), "weight": weight} for name, weight in choices]}
+
+
+def loot(name, low, high, weight=1):
+    """A line of a chest. Without a name it stands for nothing."""
+    if not name:
+        return {"type": "minecraft:empty", "weight": weight}
+    return {"type": "minecraft:item", "name": ident(name), "weight": weight, "modifier": {"type": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": low, "max": high}}}
+
+
+def fallen_things():
+    for name in "novium_ore meteor_rock scorched_hull hull_light ash".split():
+        cube(name)
+    TAGS["data/minecraft/tags/block/mineable/pickaxe.json"].remove(M + "ash")
+    tag("block/mineable/shovel", M + "ash", ns="minecraft")
+    tag("block/needs_iron_tool", M + "novium_ore", ns="minecraft")
+    for kind in ("block", "item"):
+        tag(f"{kind}/ores/novium", M + "novium_ore")
+        tag(f"{kind}/ores", "#c:ores/novium")
+    drops("novium_ore", {"type": "minecraft:item", "condition": "minecraft:tool/can_silk_touch", "name": M + "novium_ore"}, {
+        "type": "minecraft:item", "name": M + "raw_novium",
+        "modifier": [{"type": "minecraft:apply_bonus", "enchantment": "minecraft:fortune", "formula": "minecraft:ore_drops"}, {"type": "minecraft:explosion_decay"}],
+    })
+    smelt("novium_ingot", "#c:raw_materials/novium", "novium_ingot_from_raw", 1.0)
+    smelt("novium_ingot", "#c:ores/novium", "novium_ingot_from_ore", 1.0)
+
+    crust = mix(("meteor_rock", 16), ("minecraft:magma_block", 1))
+    rock = mix(("meteor_rock", 5), ("novium_ore", 3), ("minecraft:magma_block", 1))
+    seeds = (("fine_seed_block", 2), ("worn_seed_block", 2), ("spent_seed_block", 2))
+    heart = mix(("meteor_rock", 3), ("novium_ore", 5), *seeds)
+    core = mix(("perfect_seed_block", 1), ("fine_seed_block", 2))
+    write(D / "worldgen/feature/fallen_meteorite.json", {"type": M + "fallen_meteorite", "radius": between(5, 9), "roughness": 7, "floor": crust, "rock": rock, "heart": heart, "core": core})
+    write(D / "worldgen/placed_feature/fallen_meteorite.json", {"feature": M + "fallen_meteorite", "placement": [
+        {"type": M + "spread", "spacing": 11, "salt": 73141}, {"type": "minecraft:biome"},
+    ]})
+    write(D / "fabric/biome_modifier/add_meteorites.json", {
+        **WITHOUT_WORLD_MOD, "type": "fabric:add_features", "biomes": "#minecraft:is_overworld", "features": M + "fallen_meteorite", "step": "local_modifications",
+    })
+
+    spacecraft.write_structure(D / "structure/spacecraft.nbt", *spacecraft.spacecraft())
+    tag("worldgen/biome/has_structure/spacecraft", *["#minecraft:is_" + b for b in ("forest", "taiga", "savanna", "badlands")],
+        *["minecraft:" + b for b in ("plains", "sunflower_plains", "snowy_plains", "desert", "meadow")], ns="bigfatmod")
+    write(D / "worldgen/template_pool/spacecraft.json", {"fallback": "minecraft:empty", "elements": [{"weight": 1, "element": {
+        "element_type": "minecraft:single_pool_element", "location": M + "spacecraft", "processors": {"processors": []}, "projection": "rigid"}}]})
+    write(D / "worldgen/structure/spacecraft.json", {
+        "type": "minecraft:jigsaw", "biomes": "#bigfatmod:has_structure/spacecraft", "max_distance_from_center": 80, "project_start_to_heightmap": "WORLD_SURFACE_WG",
+        "size": 1, "spawn_overrides": {}, "start_height": {"absolute": 0}, "start_pool": M + "spacecraft", "step": "surface_structures", "terrain_adaptation": "beard_thin",
+        "use_expansion_hack": False,
+    })
+    write(D / "worldgen/structure_set/spacecraft.json", {
+        **WITHOUT_WORLD_MOD, "placement": {"type": "minecraft:random_spread", "salt": 282842713, "spacing": 32, "separation": 12}, "structures": [{"structure": M + "spacecraft", "weight": 1}],
+    })
+    templates = {"rolls": 1, "entries": [loot(f"{kind}_template", 1, 1) for kind in ("wafer", "signal", "memory", "quantum")] + [loot(None, 0, 0, 2)]}
+    circuits = {"rolls": 1, "entries": [loot("strange_circuit", 1, 3)]}
+    junk = [("raw_novium", 1, 4, 10), ("novium_ingot", 1, 2, 4), ("hull_plating", 2, 7, 10), ("minecraft:redstone", 3, 9, 8), ("minecraft:glowstone_dust", 2, 7, 8),
+            ("minecraft:iron_ingot", 2, 6, 8), ("minecraft:gold_ingot", 1, 4, 5), ("minecraft:ender_pearl", 1, 2, 3), ("minecraft:diamond", 1, 2, 1)]
+    chest = lambda *more: {"type": "minecraft:chest", "pools": [circuits, templates, {"rolls": {"type": "minecraft:uniform", "min": 4, "max": 7}, "entries": [loot(*j) for j in (*junk, *more)]}]}
+    write(D / "loot_table/chests/spacecraft.json", {**chest(), "random_sequence": M + "chests/spacecraft"})
+
+    # The world generation mod has its own meteorites and wrecks. This pack is only on beside it, and adds seed blocks and templates to them.
+    own = WITH_WORLD_MOD / "data/bigfatmod"
+    write(WITH_WORLD_MOD / "pack.mcmeta", {"pack": {"description": "Seed blocks and templates in meteorites and wrecks", "min_format": PACK_FORMAT, "max_format": PACK_FORMAT}})
+    for name, radius, roughness in (("meteorite", (4, 8), 6), ("field_crater", (8, 14), 9), ("great_meteorite", (13, 14), 20)):
+        write(own / f"worldgen/feature/{name}.json", {"type": M + "fallen_meteorite", "radius": between(*radius), "roughness": roughness, "floor": crust, "rock": rock, "heart": heart, "core": core})
+    write(own / "loot_table/chests/wreck.json", {**chest(("sky_shards", 1, 4, 6)), "random_sequence": M + "chests/wreck"})
 
 
 def tapper():
@@ -386,6 +545,7 @@ def pipes():
     shaped("tank", ["PGP", "G G", "PGP"], {"P": "#c:plates/copper", "G": "minecraft:glass"}, "#c:plates/copper")
 
 
+PACK_FORMAT = 129
 TEXTS = {
     "itemGroup.bigfatmod.technology": "The Big Fat Mod: Technology",
     "fluid.bigfatmod.steam": "Steam",
@@ -441,6 +601,11 @@ TEXTS = {
     "gui.bigfatmod.redstone.without_signal": "Works without a redstone signal",
     "gui.bigfatmod.eject.on": "Pushes items into chests beside it",
     "gui.bigfatmod.eject.off": "Keeps its items",
+    "gui.bigfatmod.squeezed": "%s of %s",
+    "gui.bigfatmod.template_is_kept": "Template is kept",
+    "gui.bigfatmod.not_used_up": "Not used up",
+    "gui.bigfatmod.choice": "Makes: %s. Click for the next one",
+    "gui.bigfatmod.water_mixing": "Dropped in Water",
     "gui.bigfatmod.tip": "Tip",
     "gui.bigfatmod.low_power": "Out of power",
 }
@@ -474,19 +639,22 @@ def texts():
         write(R / f"assets/minecraft/lang/{language}.json", progression)
 
 
-def progression():
-    write(D / "advancement/power/root.json", {
+def tab(name, title, description, icon):
+    """The first step of a Progression tab, which everyone has."""
+    key = f"advancements.bigfatmod.{name}.root"
+    write(D / f"advancement/{name}/root.json", {
         "criteria": {"joined": {"trigger": "minecraft:tick"}},
         "display": {
-            "icon": {"id": M + "fuel_generator"},
-            "title": {"translate": "advancements.bigfatmod.power.root.title"},
-            "description": {"translate": "advancements.bigfatmod.power.root.description"},
-            "background": "bigfatmod:gui/advancements/backgrounds/power",
-            "show_toast": False, "announce_to_chat": False,
+            "icon": {"id": M + icon}, "title": {"translate": key + ".title"}, "description": {"translate": key + ".description"},
+            "background": f"bigfatmod:gui/advancements/backgrounds/{name}", "show_toast": False, "announce_to_chat": False,
         },
     })
-    LANG["advancements.bigfatmod.power.root.title"] = "Power and Machines"
-    LANG["advancements.bigfatmod.power.root.description"] = "From the first generator to a room full of machines"
+    LANG[key + ".title"] = title
+    LANG[key + ".description"] = description
+
+
+def progression():
+    tab("power", "Power and Machines", "From the first generator to a room full of machines", "fuel_generator")
     step("basic_frame", "root", "Framed", "Craft 4 iron, 4 copper and 1 redstone", "Make four. Your first four machines need one each")
     step("fuel_generator", "basic_frame", "Let There Be Power", "Craft a heating coil above a basic frame", "Machines touching the generator get power without any cable")
     step("crusher", "fuel_generator", "Twice as Nice", "Craft a grinding wheel above a basic frame", "Crush every ore before you smelt it. You get double")
@@ -515,15 +683,46 @@ def progression():
     step("electric_furnace", "machine_hull", "Hot Stuff", "Craft a machine hull with 4 furnaces around it", "It smelts four stacks side by side, each twice as fast as a furnace")
     step("large_battery", "machine_hull", "Power Bank", "Craft a machine hull with 4 small batteries around it", "It holds as much as 20 small ones")
 
+    step("matter_compactor", "machine_hull", "Waste Not", "Craft a machine hull between a piston and a nexite crystal", "Send it your spare cobblestone")
+    step("dense_matter", "matter_compactor", "Heavy Stuff", "Make dense matter in a matter compactor", "Each one takes 256 items. Cobblestone works well")
+    step("singularity", "dense_matter", "Point of No Return", "Compact 64 dense matter", "Leave it running overnight", frame="goal")
+    step("linked_singularity", "singularity", "Joined at the Hip", "Charge 2 singularities with a nexite pearl", "They come as a pair. Don't lose one", frame="challenge")
+
+    tab("crystals", "Crystals and Chips", "What fell from the sky, and what you can make of it", "charged_crystal")
+    crystal = lambda *args, **more: step(*args, tab="crystals", **more)
+    crystal("raw_novium", "root", "Not of This World", "Mine novium ore in a meteorite", "Look for craters, about one every 250 blocks. Bring an iron pickaxe and a way back up")
+    crystal("seed_block", "raw_novium", "Good Seed", "Find a seed block inside a meteorite", "Pick up perfect ones with silk touch. They never wear out",
+            any_of=["perfect_seed_block", "fine_seed_block", "worn_seed_block", "spent_seed_block"])
+    crystal("novium_crystal", "seed_block", "Growing Pains", "Break a full-grown crystal on a seed block", "Wait until it is full-grown. Small ones only give dust")
+    crystal("charger", "novium_crystal", "Shocking", "Craft 4 iron, 2 copper plates and a novium crystal", "It needs power, like every machine. A hopper can keep it filled")
+    crystal("charged_crystal", "charger", "Fully Charged", "Charge a novium crystal", "Charge a whole stack. Nexite takes a lot of them")
+    crystal("good_as_new", "charged_crystal", "Good as New", "Drop a worn seed block and a charged crystal in water", "It mends one step each time, from spent to worn to fine", ["fine_seed_block"])
+    crystal("nexite_crystal", "charged_crystal", "Just Add Water", "Drop a charged crystal, redstone and amethyst in water", "They only need to touch. One block of water is enough")
+    crystal("nexite_pearl", "nexite_crystal", "Pearl of Wisdom", "Craft an ender pearl with 4 nexite dust and 4 nexite crystals", "Save these for the far end of the tree")
+    crystal("strange_circuit", "root", "Space Junk", "Find a strange circuit in a crashed spacecraft", "Check the chest and the barrel. Wrecks also hold templates")
+    crystal("etcher", "novium_crystal", "Etched in Memory", "Craft a machine hull with 2 sticky pistons and a novium crystal", "Templates are never used up, so leave them in the slot", frame="goal")
+    crystal("templates", "etcher", "Full Set", "Collect all four templates", "Missing one? Etch a strange circuit with a steel block, and pick it with the button on the left",
+            ["quantum_template", "wafer_template", "signal_template", "memory_template"], frame="goal")
+    crystal("silicon_wafer", "etcher", "Wafer Thin", "Etch silicon with the wafer template", "Smelt novium dust or nether quartz dust to get silicon")
+    crystal("signal_chip", "silicon_wafer", "Signal Boost", "Etch a gold plate, then join it to a wafer with redstone", "You will need more of these than any other chip")
+    crystal("memory_chip", "silicon_wafer", "Total Recall", "Etch a novium crystal, then join it to a wafer with redstone", "Storage will take most of them")
+    crystal("quantum_chip", "silicon_wafer", "Quantum Leap", "Etch a diamond, then join it to a wafer with redstone", "Two etchers in a row can do both steps by themselves", frame="goal")
+    crystal("cores", "signal_chip", "Give and Take", "Craft a sender core and a receiver core", "Gold plate sends, copper plate receives", ["sender_core", "receiver_core"])
+
 
 def categories():
     """For the tooltips of the quality of life part."""
-    machines = ("fuel_generator steam_turbine small_battery large_battery creative_battery crusher plate_press alloy_smelter electric_furnace "
+    machines = ("fuel_generator steam_turbine small_battery large_battery creative_battery crusher plate_press alloy_smelter electric_furnace charger etcher matter_compactor "
                 "firebox boiler_casing fluid_pipe valve pump tank tapper").split()
     stuff = ("raw_tin tin_ingot bronze_ingot steel_ingot iron_plate copper_plate gold_plate bronze_plate steel_plate iron_dust copper_dust gold_dust tin_dust "
-             "coal_dust flour dough sap rubber grinding_wheel heating_coil motor basic_frame machine_hull").split()
+             "coal_dust flour dough sap rubber grinding_wheel heating_coil motor basic_frame machine_hull steel_block novium_dust nexite_dust quartz_dust novium_crystal charged_crystal nexite_crystal nexite_pearl silicon silicon_wafer "
+             "wafer_template signal_template memory_template quantum_template signal_circuit memory_circuit quantum_circuit signal_chip memory_chip quantum_chip sender_core receiver_core "
+             "dense_matter singularity linked_singularity perfect_seed_block fine_seed_block worn_seed_block spent_seed_block").split()
     tag("item/category/machine", *[M + m for m in machines], ns="bigfatmod")
     tag("item/category/material", *[M + m for m in stuff], ns="bigfatmod")
+    rare = "nexite_crystal nexite_pearl quantum_template quantum_circuit quantum_chip perfect_seed_block dense_matter".split()
+    tag("item/tier/rare", *[M + m for m in rare], ns="bigfatmod")
+    tag("item/tier/epic", M + "singularity", M + "linked_singularity", ns="bigfatmod")
     tag("item/tier/uncommon", *[M + m for m in machines], ns="bigfatmod")
 
 
@@ -531,6 +730,9 @@ def main():
     materials()
     parts()
     devices()
+    crystals()
+    chips()
+    fallen_things()
     tapper()
     firebox()
     boiler()

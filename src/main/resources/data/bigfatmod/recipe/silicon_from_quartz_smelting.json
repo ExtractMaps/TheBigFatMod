@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "group": "silicon",
+  "ingredient": "#c:dusts/quartz",
+  "result": {
+    "id": "bigfatmod:silicon"
+  },
+  "experience": 0.35,
+  "cookingtime": 200
+}

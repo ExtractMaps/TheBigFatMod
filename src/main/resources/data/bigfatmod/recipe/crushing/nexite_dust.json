@@ -1,0 +1,11 @@
+{
+  "type": "bigfatmod:crushing",
+  "ingredients": [
+    {
+      "ingredient": "bigfatmod:nexite_crystal"
+    }
+  ],
+  "result": {
+    "id": "bigfatmod:nexite_dust"
+  }
+}

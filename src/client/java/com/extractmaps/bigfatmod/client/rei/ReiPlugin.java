@@ -4,6 +4,8 @@ import com.extractmaps.bigfatmod.BigFatMod;
 import com.extractmaps.bigfatmod.client.DeviceScreen;
 import com.extractmaps.bigfatmod.machine.Device;
 import com.extractmaps.bigfatmod.machine.DeviceMenu;
+import com.extractmaps.bigfatmod.machine.MachineRecipe;
+import com.extractmaps.bigfatmod.registry.ModRecipes;
 import java.util.List;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -20,15 +22,18 @@ import me.shedaniel.rei.api.common.category.CategoryIdentifier;
 import me.shedaniel.rei.api.common.transfer.info.stack.SlotAccessor;
 import me.shedaniel.rei.api.common.util.EntryStacks;
 import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 /** Adds our machines to Roughly Enough Items. Only that mod loads this class, so players do not need to have it. */
 public class ReiPlugin implements REIClientPlugin {
 	/** Smelting in a furnace, which Roughly Enough Items lists itself. */
 	private static final CategoryIdentifier<?> SMELTING = CategoryIdentifier.of(Identifier.withDefaultNamespace("plugins/smelting"));
 
-	static CategoryIdentifier<MachineDisplay> category(Device machine) {
-		return CategoryIdentifier.of(BigFatMod.id(machine.recipes().name()));
+	static CategoryIdentifier<MachineDisplay> category(MachineRecipe.Kind kind) {
+		return CategoryIdentifier.of(BigFatMod.id(kind.name()));
 	}
 
 	private static List<Device> withRecipes() {
@@ -38,19 +43,20 @@ public class ReiPlugin implements REIClientPlugin {
 	@Override
 	public void registerCategories(CategoryRegistry registry) {
 		for (Device machine : withRecipes()) {
-			registry.add(new MachineCategory(machine));
-			registry.addWorkstations(category(machine), EntryStacks.of(machine.block()));
+			registry.add(new MachineCategory(machine.recipes(), new ItemStack(machine.block()), machine.block().getName()));
+			registry.addWorkstations(category(machine.recipes()), EntryStacks.of(machine.block()));
 		}
 
+		registry.add(new MachineCategory(ModRecipes.WATER_MIXING, new ItemStack(Items.WATER_BUCKET), Component.translatable("gui.bigfatmod.water_mixing")));
+		registry.addWorkstations(category(ModRecipes.WATER_MIXING), EntryStacks.of(Items.WATER_BUCKET));
 		registry.addWorkstations(SMELTING, EntryStacks.of(Device.ELECTRIC_FURNACE.block()));
 	}
 
 	@Override
 	public void registerDisplays(DisplayRegistry registry) {
 		var recipes = Minecraft.getInstance().level.recipeAccess().getSynchronizedRecipes();
-		for (Device machine : withRecipes()) {
-			recipes.getAllOfType(machine.recipes().type).forEach(holder -> registry.add(new MachineDisplay(machine, holder)));
-		}
+		Stream.concat(withRecipes().stream().map(Device::recipes), Stream.of(ModRecipes.WATER_MIXING))
+			.forEach(kind -> recipes.getAllOfType(kind.type).forEach(holder -> registry.add(new MachineDisplay(kind, holder))));
 	}
 
 	@Override
@@ -64,7 +70,7 @@ public class ReiPlugin implements REIClientPlugin {
 				return ClickArea.Result.success().category(SMELTING);
 			}
 
-			return device.recipes() == null ? ClickArea.Result.fail() : ClickArea.Result.success().category(category(device));
+			return device.recipes() == null ? ClickArea.Result.fail() : ClickArea.Result.success().category(category(device.recipes()));
 		});
 	}
 
@@ -77,7 +83,7 @@ public class ReiPlugin implements REIClientPlugin {
 	@Override
 	public void registerTransferHandlers(TransferHandlerRegistry registry) {
 		for (Device machine : withRecipes()) {
-			registry.register(new MachineTransfer(machine, category(machine)));
+			registry.register(new MachineTransfer(machine, category(machine.recipes())));
 		}
 
 		registry.register(new MachineTransfer(Device.ELECTRIC_FURNACE, SMELTING));

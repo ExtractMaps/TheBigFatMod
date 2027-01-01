@@ -1,10 +1,12 @@
 package com.extractmaps.bigfatmod.client;
 
 import com.extractmaps.bigfatmod.fluid.FluidTank;
+import com.extractmaps.bigfatmod.machine.CountedIngredient;
 import com.extractmaps.bigfatmod.machine.Device;
 import com.extractmaps.bigfatmod.machine.DeviceMenu;
 import com.extractmaps.bigfatmod.machine.DeviceMenu.Value;
 import com.extractmaps.bigfatmod.machine.DeviceStatus;
+import com.extractmaps.bigfatmod.machine.MachineRecipe;
 import com.extractmaps.bigfatmod.machine.SteamTurbineBlockEntity;
 import com.extractmaps.bigfatmod.power.PowerHolder;
 import com.extractmaps.bigfatmod.registry.ModFluids;
@@ -46,6 +48,9 @@ public class DeviceScreen extends AbstractContainerScreen<DeviceMenu> {
 	private final Device device;
 	private Button modeButton;
 	private Button ejectButton;
+	/** Picks what an etcher makes. Only there while its items are enough for several things. */
+	private Button choiceButton;
+	private List<MachineRecipe> recipes = List.of();
 
 	public DeviceScreen(Device device, DeviceMenu menu, Inventory inventory, Component title) {
 		super(menu, inventory, title, WIDTH, HEIGHT + DeviceMenu.extraHeight(device));
@@ -66,6 +71,8 @@ public class DeviceScreen extends AbstractContainerScreen<DeviceMenu> {
 		this.titleLabelX = (this.imageWidth - this.font.width(this.title)) / 2;
 		this.modeButton = this.addSideButton(0, DeviceMenu.BUTTON_MODE);
 		this.ejectButton = this.device.hasOutput() ? this.addSideButton(1, DeviceMenu.BUTTON_EJECT) : null;
+		this.choiceButton = this.device == Device.ETCHER ? this.addSideButton(2, DeviceMenu.BUTTON_CHOICE) : null;
+		this.updateChoice();
 	}
 
 	private Button addSideButton(int place, int id) {
@@ -82,7 +89,7 @@ public class DeviceScreen extends AbstractContainerScreen<DeviceMenu> {
 
 	/** How many buttons stand to the left of the panel. */
 	public int sideButtons() {
-		return this.device.hasOutput() ? 2 : 1;
+		return this.choiceButton != null && this.choiceButton.isVisible() ? 3 : this.device.hasOutput() ? 2 : 1;
 	}
 
 	public int left() {
@@ -96,10 +103,26 @@ public class DeviceScreen extends AbstractContainerScreen<DeviceMenu> {
 	@Override
 	protected void containerTick() {
 		super.containerTick();
+		this.updateChoice();
 		this.modeButton.setTooltip(Tooltip.create(Component.translatable("gui.bigfatmod.redstone." + this.menu.mode().name().toLowerCase(Locale.ROOT))));
 		if (this.ejectButton != null) {
 			this.ejectButton.setTooltip(Tooltip.create(Component.translatable("gui.bigfatmod.eject." + (this.menu.ejects() ? "on" : "off"))));
 		}
+	}
+
+	private void updateChoice() {
+		this.recipes = this.menu.recipes();
+		if (this.choiceButton != null) {
+			this.choiceButton.setVisible(this.recipes.size() > 1);
+			if (this.choiceButton.isVisible()) {
+				this.choiceButton.setTooltip(Tooltip.create(Component.translatable("gui.bigfatmod.choice", this.recipe().result().create().getHoverName())));
+			}
+		}
+	}
+
+	/** What the machine is making. Only call this while there are recipes. */
+	private MachineRecipe recipe() {
+		return this.recipes.get((int)(this.menu.value(Value.CHOICE) % this.recipes.size()));
 	}
 
 	private float fill() {
@@ -167,6 +190,10 @@ public class DeviceScreen extends AbstractContainerScreen<DeviceMenu> {
 			graphics.fakeItem(new ItemStack(this.menu.ejects() ? Items.HOPPER : Items.CHEST), BUTTON_X + 2, sideButtonY(1) + 2);
 		}
 
+		if (this.choiceButton != null && this.choiceButton.isVisible()) {
+			graphics.fakeItem(this.recipe().result().create(), BUTTON_X + 2, sideButtonY(2) + 2);
+		}
+
 		int mouseX = graphics.mouseX() - this.leftPos;
 		int mouseY = graphics.mouseY() - this.topPos;
 		if (this.isBattery()) {
@@ -184,8 +211,17 @@ public class DeviceScreen extends AbstractContainerScreen<DeviceMenu> {
 	private void drawStatus(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
 		DeviceStatus status = this.menu.status();
 		Component text = this.device.statusText(status, ScreenParts.number(this.menu.value(Value.IN)));
+		if (!status.isProblem() && status != DeviceStatus.OFF) {
+			if (this.menu.value(Value.AMOUNT) > 0) {
+				text = Component.translatable("gui.bigfatmod.squeezed", this.menu.value(Value.AMOUNT), this.menu.value(Value.NEEDED));
+			} else if (!this.recipes.isEmpty() && this.recipe().ingredients().stream().anyMatch(CountedIngredient::isKept)) {
+				text = Component.translatable("gui.bigfatmod.template_is_kept");
+			}
+		}
+
 		int width = this.font.width(text);
-		int x = (this.imageWidth - width) / 2;
+		// Three inputs reach down beside it.
+		int x = (this.imageWidth - width) / 2 + (this.device.inputsPerLane() == 3 ? 14 : 0);
 		int y = this.imageHeight - 104;
 		graphics.text(this.font, text, x, y, status.isProblem() ? ScreenParts.WARNING_COLOR : ScreenParts.TEXT_COLOR, false);
 		if (status.isProblem() && ScreenParts.isOver(mouseX, mouseY, x, y, width, this.font.lineHeight)) {

@@ -1,0 +1,15 @@
+{
+  "type": "bigfatmod:etching",
+  "ingredients": [
+    {
+      "ingredient": "bigfatmod:quantum_template"
+    },
+    {
+      "ingredient": "#c:storage_blocks/steel"
+    }
+  ],
+  "result": {
+    "id": "bigfatmod:quantum_template"
+  },
+  "time": 200
+}

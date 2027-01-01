@@ -4,6 +4,9 @@
     "#c:dusts/copper",
     "#c:dusts/gold",
     "#c:dusts/tin",
-    "#c:dusts/coal"
+    "#c:dusts/coal",
+    "#c:dusts/novium",
+    "#c:dusts/nexite",
+    "#c:dusts/quartz"
   ]
 }

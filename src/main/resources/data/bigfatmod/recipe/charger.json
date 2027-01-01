@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IPI",
+    " C ",
+    "IPI"
+  ],
+  "key": {
+    "I": "#c:ingots/iron",
+    "P": "#c:plates/copper",
+    "C": "bigfatmod:novium_crystal"
+  },
+  "result": {
+    "id": "bigfatmod:charger"
+  }
+}

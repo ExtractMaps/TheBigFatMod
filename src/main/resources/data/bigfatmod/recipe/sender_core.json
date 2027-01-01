@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "bigfatmod:signal_chip",
+    "#c:dusts/nexite",
+    "#c:plates/gold"
+  ],
+  "result": {
+    "id": "bigfatmod:sender_core"
+  }
+}

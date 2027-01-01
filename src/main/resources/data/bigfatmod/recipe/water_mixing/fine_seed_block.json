@@ -1,0 +1,14 @@
+{
+  "type": "bigfatmod:water_mixing",
+  "ingredients": [
+    {
+      "ingredient": "bigfatmod:charged_crystal"
+    },
+    {
+      "ingredient": "bigfatmod:worn_seed_block"
+    }
+  ],
+  "result": {
+    "id": "bigfatmod:fine_seed_block"
+  }
+}

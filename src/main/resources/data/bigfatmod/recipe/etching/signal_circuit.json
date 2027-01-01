@@ -1,0 +1,15 @@
+{
+  "type": "bigfatmod:etching",
+  "ingredients": [
+    {
+      "ingredient": "bigfatmod:signal_template",
+      "count": 0
+    },
+    {
+      "ingredient": "#c:plates/gold"
+    }
+  ],
+  "result": {
+    "id": "bigfatmod:signal_circuit"
+  }
+}

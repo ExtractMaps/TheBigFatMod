@@ -1,0 +1,35 @@
+{
+  "parent": "bigfatmod:crystals/root",
+  "criteria": {
+    "raw_novium": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:raw_novium"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:raw_novium"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.crystals.raw_novium.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.crystals.raw_novium.description",
+      "extra": [
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.bigfatmod.crystals.raw_novium.tip",
+          "color": "gold"
+        }
+      ]
+    }
+  }
+}

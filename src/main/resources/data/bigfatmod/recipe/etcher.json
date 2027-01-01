@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PCP",
+    " H "
+  ],
+  "key": {
+    "C": "bigfatmod:novium_crystal",
+    "H": "bigfatmod:machine_hull",
+    "P": "minecraft:sticky_piston"
+  },
+  "result": {
+    "id": "bigfatmod:etcher"
+  }
+}

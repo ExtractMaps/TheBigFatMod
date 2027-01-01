@@ -1,0 +1,45 @@
+{
+  "parent": "bigfatmod:crystals/signal_chip",
+  "criteria": {
+    "sender_core": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:sender_core"
+          }
+        ]
+      }
+    },
+    "receiver_core": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:receiver_core"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:sender_core"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.crystals.cores.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.crystals.cores.description",
+      "extra": [
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.bigfatmod.crystals.cores.tip",
+          "color": "gold"
+        }
+      ]
+    }
+  }
+}

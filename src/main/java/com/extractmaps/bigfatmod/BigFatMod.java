@@ -1,5 +1,7 @@
 package com.extractmaps.bigfatmod;
 
+import com.extractmaps.bigfatmod.crystal.WaterMixing;
+import com.extractmaps.bigfatmod.gen.Meteorites;
 import com.extractmaps.bigfatmod.machine.LowPowerWarning;
 import com.extractmaps.bigfatmod.power.Power;
 import com.extractmaps.bigfatmod.progression.ProgressionTip;
@@ -36,6 +38,8 @@ public class BigFatMod implements ModInitializer {
 		ModRecipes.init();
 		ModMenus.init();
 		ModCreativeTab.init();
+		Meteorites.init();
+		WaterMixing.init();
 		Power.init();
 		ProgressionTip.init();
 		PayloadTypeRegistry.clientboundPlay().register(ProgressionTip.TYPE, ProgressionTip.CODEC);

@@ -1,0 +1,35 @@
+{
+  "parent": "bigfatmod:crystals/seed_block",
+  "criteria": {
+    "novium_crystal": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:novium_crystal"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:novium_crystal"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.crystals.novium_crystal.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.crystals.novium_crystal.description",
+      "extra": [
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.bigfatmod.crystals.novium_crystal.tip",
+          "color": "gold"
+        }
+      ]
+    }
+  }
+}

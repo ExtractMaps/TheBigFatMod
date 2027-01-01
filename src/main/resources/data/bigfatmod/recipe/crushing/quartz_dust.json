@@ -1,0 +1,11 @@
+{
+  "type": "bigfatmod:crushing",
+  "ingredients": [
+    {
+      "ingredient": "minecraft:quartz"
+    }
+  ],
+  "result": {
+    "id": "bigfatmod:quartz_dust"
+  }
+}

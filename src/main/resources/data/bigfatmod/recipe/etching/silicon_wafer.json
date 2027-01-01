@@ -1,0 +1,15 @@
+{
+  "type": "bigfatmod:etching",
+  "ingredients": [
+    {
+      "ingredient": "bigfatmod:wafer_template",
+      "count": 0
+    },
+    {
+      "ingredient": "#c:silicon"
+    }
+  ],
+  "result": {
+    "id": "bigfatmod:silicon_wafer"
+  }
+}

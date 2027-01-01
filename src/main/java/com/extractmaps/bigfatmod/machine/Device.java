@@ -31,7 +31,10 @@ public enum Device {
 	CRUSHER(PowerHolder.Role.USES, 1, 1, true, 4_000, 20),
 	PLATE_PRESS(PowerHolder.Role.USES, 1, 1, true, 4_000, 20),
 	ALLOY_SMELTER(PowerHolder.Role.USES, 1, 2, true, 6_000, 30),
-	ELECTRIC_FURNACE(PowerHolder.Role.USES, 4, 1, true, 8_000, 10);
+	ELECTRIC_FURNACE(PowerHolder.Role.USES, 4, 1, true, 8_000, 10),
+	CHARGER(PowerHolder.Role.USES, 1, 2, true, 20_000, 50),
+	ETCHER(PowerHolder.Role.USES, 1, 3, true, 8_000, 30),
+	MATTER_COMPACTOR(PowerHolder.Role.USES, 1, 1, true, 8_000, 40);
 
 	private final PowerHolder.Role role;
 	private final int lanes;
@@ -88,6 +91,8 @@ public enum Device {
 			case CRUSHER -> ModRecipes.CRUSHING;
 			case PLATE_PRESS -> ModRecipes.PRESSING;
 			case ALLOY_SMELTER -> ModRecipes.ALLOYING;
+			case CHARGER -> ModRecipes.CHARGING;
+			case ETCHER -> ModRecipes.ETCHING;
 			default -> null;
 		};
 	}
@@ -98,6 +103,8 @@ public enum Device {
 			return Fuel.isFuel(stack);
 		} else if (this == ELECTRIC_FURNACE) {
 			return level.recipeAccess().propertySet(RecipePropertySet.FURNACE_INPUT).test(stack);
+		} else if (this == MATTER_COMPACTOR) {
+			return CompactorBlockEntity.takes(stack);
 		}
 
 		MachineRecipe.Kind recipes = this.recipes();
@@ -125,6 +132,9 @@ public enum Device {
 			case PLATE_PRESS -> ModBlocks.PLATE_PRESS;
 			case ALLOY_SMELTER -> ModBlocks.ALLOY_SMELTER;
 			case ELECTRIC_FURNACE -> ModBlocks.ELECTRIC_FURNACE;
+			case CHARGER -> ModBlocks.CHARGER;
+			case ETCHER -> ModBlocks.ETCHER;
+			case MATTER_COMPACTOR -> ModBlocks.MATTER_COMPACTOR;
 		};
 	}
 
@@ -137,7 +147,8 @@ public enum Device {
 			case FUEL_GENERATOR -> ModBlockEntities.FUEL_GENERATOR;
 			case STEAM_TURBINE -> ModBlockEntities.STEAM_TURBINE;
 			case SMALL_BATTERY, LARGE_BATTERY, CREATIVE_BATTERY -> ModBlockEntities.BATTERY;
-			case CRUSHER, PLATE_PRESS, ALLOY_SMELTER, ELECTRIC_FURNACE -> ModBlockEntities.MACHINE;
+			case CRUSHER, PLATE_PRESS, ALLOY_SMELTER, ELECTRIC_FURNACE, CHARGER, ETCHER -> ModBlockEntities.MACHINE;
+			case MATTER_COMPACTOR -> ModBlockEntities.MATTER_COMPACTOR;
 		};
 	}
 }

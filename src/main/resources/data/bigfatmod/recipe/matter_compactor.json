@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "P",
+    "H",
+    "N"
+  ],
+  "key": {
+    "P": "minecraft:piston",
+    "H": "bigfatmod:machine_hull",
+    "N": "bigfatmod:nexite_crystal"
+  },
+  "result": {
+    "id": "bigfatmod:matter_compactor"
+  }
+}

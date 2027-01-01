@@ -1,0 +1,13 @@
+{
+  "feature": "bigfatmod:fallen_meteorite",
+  "placement": [
+    {
+      "type": "bigfatmod:spread",
+      "spacing": 11,
+      "salt": 73141
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

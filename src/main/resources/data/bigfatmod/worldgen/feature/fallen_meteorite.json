@@ -1,0 +1,77 @@
+{
+  "type": "bigfatmod:fallen_meteorite",
+  "radius": {
+    "type": "minecraft:uniform",
+    "min_inclusive": 5,
+    "max_inclusive": 9
+  },
+  "roughness": 7,
+  "floor": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": "bigfatmod:meteor_rock",
+        "weight": 16
+      },
+      {
+        "data": "minecraft:magma_block",
+        "weight": 1
+      }
+    ]
+  },
+  "rock": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": "bigfatmod:meteor_rock",
+        "weight": 5
+      },
+      {
+        "data": "bigfatmod:novium_ore",
+        "weight": 3
+      },
+      {
+        "data": "minecraft:magma_block",
+        "weight": 1
+      }
+    ]
+  },
+  "heart": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": "bigfatmod:meteor_rock",
+        "weight": 3
+      },
+      {
+        "data": "bigfatmod:novium_ore",
+        "weight": 5
+      },
+      {
+        "data": "bigfatmod:fine_seed_block",
+        "weight": 2
+      },
+      {
+        "data": "bigfatmod:worn_seed_block",
+        "weight": 2
+      },
+      {
+        "data": "bigfatmod:spent_seed_block",
+        "weight": 2
+      }
+    ]
+  },
+  "core": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": "bigfatmod:perfect_seed_block",
+        "weight": 1
+      },
+      {
+        "data": "bigfatmod:fine_seed_block",
+        "weight": 2
+      }
+    ]
+  }
+}

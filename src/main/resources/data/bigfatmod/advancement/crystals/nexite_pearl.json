@@ -1,0 +1,35 @@
+{
+  "parent": "bigfatmod:crystals/nexite_crystal",
+  "criteria": {
+    "nexite_pearl": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:nexite_pearl"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:nexite_pearl"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.crystals.nexite_pearl.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.crystals.nexite_pearl.description",
+      "extra": [
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.bigfatmod.crystals.nexite_pearl.tip",
+          "color": "gold"
+        }
+      ]
+    }
+  }
+}

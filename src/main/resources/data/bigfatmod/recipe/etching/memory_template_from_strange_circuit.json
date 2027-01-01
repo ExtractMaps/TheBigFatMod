@@ -1,0 +1,15 @@
+{
+  "type": "bigfatmod:etching",
+  "ingredients": [
+    {
+      "ingredient": "bigfatmod:strange_circuit"
+    },
+    {
+      "ingredient": "#c:storage_blocks/steel"
+    }
+  ],
+  "result": {
+    "id": "bigfatmod:memory_template"
+  },
+  "time": 200
+}

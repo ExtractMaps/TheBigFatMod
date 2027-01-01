@@ -1,0 +1,17 @@
+{
+  "type": "bigfatmod:etching",
+  "ingredients": [
+    {
+      "ingredient": "bigfatmod:memory_circuit"
+    },
+    {
+      "ingredient": "minecraft:redstone"
+    },
+    {
+      "ingredient": "bigfatmod:silicon_wafer"
+    }
+  ],
+  "result": {
+    "id": "bigfatmod:memory_chip"
+  }
+}

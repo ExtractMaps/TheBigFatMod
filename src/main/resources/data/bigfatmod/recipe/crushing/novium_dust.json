@@ -1,0 +1,11 @@
+{
+  "type": "bigfatmod:crushing",
+  "ingredients": [
+    {
+      "ingredient": "bigfatmod:novium_crystal"
+    }
+  ],
+  "result": {
+    "id": "bigfatmod:novium_dust"
+  }
+}

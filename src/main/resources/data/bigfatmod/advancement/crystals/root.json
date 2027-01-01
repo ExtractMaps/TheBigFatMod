@@ -1,0 +1,21 @@
+{
+  "criteria": {
+    "joined": {
+      "trigger": "minecraft:tick"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:charged_crystal"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.crystals.root.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.crystals.root.description"
+    },
+    "background": "bigfatmod:gui/advancements/backgrounds/crystals",
+    "show_toast": false,
+    "announce_to_chat": false
+  }
+}

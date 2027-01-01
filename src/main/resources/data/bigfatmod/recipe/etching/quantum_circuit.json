@@ -1,0 +1,15 @@
+{
+  "type": "bigfatmod:etching",
+  "ingredients": [
+    {
+      "ingredient": "bigfatmod:quantum_template",
+      "count": 0
+    },
+    {
+      "ingredient": "#c:gems/diamond"
+    }
+  ],
+  "result": {
+    "id": "bigfatmod:quantum_circuit"
+  }
+}

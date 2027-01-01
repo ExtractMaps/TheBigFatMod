@@ -1,0 +1,36 @@
+{
+  "parent": "bigfatmod:crystals/novium_crystal",
+  "criteria": {
+    "etcher": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:etcher"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:etcher"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.crystals.etcher.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.crystals.etcher.description",
+      "extra": [
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.bigfatmod.crystals.etcher.tip",
+          "color": "gold"
+        }
+      ]
+    },
+    "frame": "goal"
+  }
+}

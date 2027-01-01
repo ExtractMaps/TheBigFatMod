@@ -1,0 +1,12 @@
+{
+  "type": "bigfatmod:pressing",
+  "ingredients": [
+    {
+      "ingredient": "#c:ingots/steel",
+      "count": 9
+    }
+  ],
+  "result": {
+    "id": "bigfatmod:steel_block"
+  }
+}

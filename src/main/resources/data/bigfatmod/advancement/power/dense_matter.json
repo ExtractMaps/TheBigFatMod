@@ -1,0 +1,35 @@
+{
+  "parent": "bigfatmod:power/matter_compactor",
+  "criteria": {
+    "dense_matter": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:dense_matter"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:dense_matter"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.power.dense_matter.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.power.dense_matter.description",
+      "extra": [
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.bigfatmod.power.dense_matter.tip",
+          "color": "gold"
+        }
+      ]
+    }
+  }
+}

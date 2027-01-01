@@ -1,0 +1,35 @@
+{
+  "parent": "bigfatmod:crystals/novium_crystal",
+  "criteria": {
+    "charger": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:charger"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:charger"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.crystals.charger.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.crystals.charger.description",
+      "extra": [
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.bigfatmod.crystals.charger.tip",
+          "color": "gold"
+        }
+      ]
+    }
+  }
+}

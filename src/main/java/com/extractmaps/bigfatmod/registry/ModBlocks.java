@@ -1,11 +1,13 @@
 package com.extractmaps.bigfatmod.registry;
 
 import com.extractmaps.bigfatmod.BigFatMod;
+import com.extractmaps.bigfatmod.crystal.SeedBlock;
 import com.extractmaps.bigfatmod.fluid.PipeBlock;
 import com.extractmaps.bigfatmod.fluid.PumpBlock;
 import com.extractmaps.bigfatmod.fluid.TankBlock;
 import com.extractmaps.bigfatmod.fluid.ValveBlock;
 import com.extractmaps.bigfatmod.machine.BatteryBlock;
+import com.extractmaps.bigfatmod.machine.CompactorBlockEntity;
 import com.extractmaps.bigfatmod.machine.Device;
 import com.extractmaps.bigfatmod.machine.DeviceBlockEntity;
 import com.extractmaps.bigfatmod.machine.FuelGeneratorBlockEntity;
@@ -15,18 +17,22 @@ import com.extractmaps.bigfatmod.machine.SteamTurbineBlockEntity;
 import com.extractmaps.bigfatmod.steam.BoilerCasingBlock;
 import com.extractmaps.bigfatmod.steam.FireboxBlock;
 import com.extractmaps.bigfatmod.tech.TapperBlock;
+import java.util.List;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.block.AmethystClusterBlock;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
 import org.jspecify.annotations.Nullable;
 
 public final class ModBlocks {
@@ -51,6 +57,29 @@ public final class ModBlocks {
 	public static final Block PLATE_PRESS = machine("plate_press", Device.PLATE_PRESS, MachineBlockEntity::new);
 	public static final Block ALLOY_SMELTER = machine("alloy_smelter", Device.ALLOY_SMELTER, MachineBlockEntity::new);
 	public static final Block ELECTRIC_FURNACE = machine("electric_furnace", Device.ELECTRIC_FURNACE, MachineBlockEntity::new);
+
+	public static final Block CHARGER = machine("charger", Device.CHARGER, MachineBlockEntity::new);
+	public static final Block ETCHER = machine("etcher", Device.ETCHER, MachineBlockEntity::new);
+	public static final Block MATTER_COMPACTOR = machine("matter_compactor", Device.MATTER_COMPACTOR, CompactorBlockEntity::new);
+
+	public static final Block SMALL_NOVIUM_BUD = crystal("small_novium_bud", 3.0F, 8.0F, 2, BlockSoundSets.SMALL_AMETHYST_BUD);
+	public static final Block MEDIUM_NOVIUM_BUD = crystal("medium_novium_bud", 4.0F, 10.0F, 4, BlockSoundSets.MEDIUM_AMETHYST_BUD);
+	public static final Block LARGE_NOVIUM_BUD = crystal("large_novium_bud", 5.0F, 10.0F, 6, BlockSoundSets.LARGE_AMETHYST_BUD);
+	public static final Block NOVIUM_CLUSTER = crystal("novium_cluster", 7.0F, 10.0F, 9, BlockSoundSets.AMETHYST_CLUSTER);
+	/** What grows on a seed block, from small to full-grown. */
+	public static final List<Block> CRYSTAL_STEPS = List.of(SMALL_NOVIUM_BUD, MEDIUM_NOVIUM_BUD, LARGE_NOVIUM_BUD, NOVIUM_CLUSTER);
+	public static final Block SPENT_SEED_BLOCK = register("spent_seed_block", Block::new, seed(0));
+	public static final Block WORN_SEED_BLOCK = register("worn_seed_block", p -> new SeedBlock(() -> SPENT_SEED_BLOCK, true, p), seed(3));
+	public static final Block FINE_SEED_BLOCK = register("fine_seed_block", p -> new SeedBlock(() -> WORN_SEED_BLOCK, true, p), seed(5));
+	public static final Block PERFECT_SEED_BLOCK = register("perfect_seed_block", p -> new SeedBlock(() -> ModBlocks.PERFECT_SEED_BLOCK, false, p), seed(7));
+	public static final Block STEEL_BLOCK = register("steel_block", Block::new, steel().strength(5.0F, 6.0F).requiresCorrectToolForDrops());
+
+	// What meteorites and wrecks are made of. All null when the world generation mod is there, which brings the same blocks.
+	public static final @Nullable Block NOVIUM_ORE = unlessWorldMod("novium_ore", stone(MapColor.TERRACOTTA_PURPLE).strength(5.0F, 6.0F).lightLevel(state -> 6));
+	public static final @Nullable Block METEOR_ROCK = unlessWorldMod("meteor_rock", stone(MapColor.TERRACOTTA_PURPLE).strength(3.0F, 6.0F));
+	public static final @Nullable Block SCORCHED_HULL = unlessWorldMod("scorched_hull", steel().mapColor(MapColor.COLOR_GRAY));
+	public static final @Nullable Block HULL_LIGHT = unlessWorldMod("hull_light", steel().lightLevel(state -> 13));
+	public static final @Nullable Block ASH = unlessWorldMod("ash", BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).strength(0.5F).sound(BlockSoundSets.SAND));
 
 	public static final Block FIREBOX = register("firebox", FireboxBlock::new, steel().lightLevel(state -> state.getValue(FireboxBlock.LIT) ? 13 : 0));
 	public static final Block BOILER_CASING = register("boiler_casing", BoilerCasingBlock::new, steel());
@@ -77,8 +106,36 @@ public final class ModBlocks {
 		return BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.0F, 6.0F).sound(BlockSoundSets.METAL);
 	}
 
+	private static BlockBehaviour.Properties seed(int light) {
+		return BlockBehaviour.Properties.of()
+			.mapColor(MapColor.COLOR_LIGHT_BLUE)
+			.strength(1.5F)
+			.sound(BlockSoundSets.AMETHYST_BLOCK)
+			.requiresCorrectToolForDrops()
+			.lightLevel(state -> light);
+	}
+
+	private static Block crystal(String name, float height, float width, int light, ResourceKey<BlockSoundSet> sound) {
+		return register(
+			name,
+			p -> new AmethystClusterBlock(height, width, p),
+			BlockBehaviour.Properties.of()
+				.mapColor(MapColor.COLOR_LIGHT_BLUE)
+				.forceSolidOn()
+				.noOcclusion()
+				.sound(sound)
+				.strength(1.5F)
+				.lightLevel(state -> light)
+				.pushReaction(PushReaction.POPPED)
+		);
+	}
+
+	private static @Nullable Block unlessWorldMod(String name, BlockBehaviour.Properties properties) {
+		return BigFatMod.HAS_WORLD_MOD ? null : register(name, Block::new, properties);
+	}
+
 	private static Block machine(String name, Device device, BiFunction<BlockPos, BlockState, DeviceBlockEntity> entity) {
-		boolean glows = device != Device.CRUSHER && device != Device.PLATE_PRESS && device != Device.STEAM_TURBINE;
+		boolean glows = device != Device.CRUSHER && device != Device.PLATE_PRESS && device != Device.STEAM_TURBINE && device != Device.MATTER_COMPACTOR;
 		return register(name, p -> new MachineBlock(device, entity, p), steel().lightLevel(state -> glows && state.getValue(MachineBlock.LIT) ? 11 : 0));
 	}
 

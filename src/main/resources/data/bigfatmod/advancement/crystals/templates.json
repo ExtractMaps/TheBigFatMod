@@ -1,0 +1,66 @@
+{
+  "parent": "bigfatmod:crystals/etcher",
+  "criteria": {
+    "quantum_template": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:quantum_template"
+          }
+        ]
+      }
+    },
+    "wafer_template": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:wafer_template"
+          }
+        ]
+      }
+    },
+    "signal_template": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:signal_template"
+          }
+        ]
+      }
+    },
+    "memory_template": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:memory_template"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:quantum_template"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.crystals.templates.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.crystals.templates.description",
+      "extra": [
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.bigfatmod.crystals.templates.tip",
+          "color": "gold"
+        }
+      ]
+    },
+    "frame": "goal"
+  }
+}

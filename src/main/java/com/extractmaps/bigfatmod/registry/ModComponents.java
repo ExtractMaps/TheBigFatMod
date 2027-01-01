@@ -15,6 +15,13 @@ public final class ModComponents {
 		DataComponentType.<Long>builder().persistent(Codec.LONG).networkSynchronized(ByteBufCodecs.VAR_LONG).build()
 	);
 
+	/** Two linked singularities with the same number belong together. */
+	public static final DataComponentType<Long> LINK = Registry.register(
+		BuiltInRegistries.DATA_COMPONENT_TYPE,
+		BigFatMod.id("link"),
+		DataComponentType.<Long>builder().persistent(Codec.LONG).networkSynchronized(ByteBufCodecs.VAR_LONG).build()
+	);
+
 	private ModComponents() {
 	}
 

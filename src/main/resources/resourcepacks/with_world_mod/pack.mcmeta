@@ -1,0 +1,7 @@
+{
+  "pack": {
+    "description": "Seed blocks and templates in meteorites and wrecks",
+    "min_format": 129,
+    "max_format": 129
+  }
+}

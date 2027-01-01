@@ -1,0 +1,12 @@
+{
+  "type": "bigfatmod:charging",
+  "ingredients": [
+    {
+      "ingredient": "bigfatmod:novium_crystal"
+    }
+  ],
+  "result": {
+    "id": "bigfatmod:charged_crystal"
+  },
+  "time": 60
+}

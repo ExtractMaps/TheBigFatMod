@@ -1,0 +1,8 @@
+{
+  "values": [
+    "bigfatmod:signal_template",
+    "bigfatmod:memory_template",
+    "bigfatmod:quantum_template",
+    "bigfatmod:wafer_template"
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "parent": "bigfatmod:crystals/root",
+  "criteria": {
+    "strange_circuit": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:strange_circuit"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:strange_circuit"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.crystals.strange_circuit.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.crystals.strange_circuit.description",
+      "extra": [
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.bigfatmod.crystals.strange_circuit.tip",
+          "color": "gold"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "parent": "bigfatmod:crystals/silicon_wafer",
+  "criteria": {
+    "quantum_chip": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:quantum_chip"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:quantum_chip"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.crystals.quantum_chip.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.crystals.quantum_chip.description",
+      "extra": [
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.bigfatmod.crystals.quantum_chip.tip",
+          "color": "gold"
+        }
+      ]
+    },
+    "frame": "goal"
+  }
+}

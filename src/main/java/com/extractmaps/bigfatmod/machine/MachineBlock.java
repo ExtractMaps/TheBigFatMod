@@ -71,6 +71,9 @@ public class MachineBlock extends DeviceBlock {
 			case CRUSHER -> SoundEvents.GRINDSTONE_USE;
 			case PLATE_PRESS -> SoundEvents.PISTON_EXTEND;
 			case STEAM_TURBINE -> SoundEvents.BEACON_AMBIENT;
+			case CHARGER -> SoundEvents.AMETHYST_BLOCK_RESONATE;
+			case ETCHER -> SoundEvents.UI_STONECUTTER_TAKE_RESULT;
+			case MATTER_COMPACTOR -> SoundEvents.PISTON_CONTRACT;
 			default -> SoundEvents.BLASTFURNACE_FIRE_CRACKLE;
 		};
 	}
@@ -78,7 +81,7 @@ public class MachineBlock extends DeviceBlock {
 	private float loudness() {
 		return switch (this.device()) {
 			case CRUSHER -> 0.15F;
-			case PLATE_PRESS -> 0.2F;
+			case PLATE_PRESS, MATTER_COMPACTOR -> 0.2F;
 			case STEAM_TURBINE -> 0.4F;
 			default -> 0.8F;
 		};
@@ -89,6 +92,8 @@ public class MachineBlock extends DeviceBlock {
 			case CRUSHER -> ParticleTypes.WHITE_ASH;
 			case PLATE_PRESS -> ParticleTypes.CRIT;
 			case STEAM_TURBINE -> ParticleTypes.CLOUD;
+			case CHARGER, ETCHER -> ParticleTypes.ELECTRIC_SPARK;
+			case MATTER_COMPACTOR -> ParticleTypes.PORTAL;
 			default -> ParticleTypes.SMOKE;
 		};
 	}

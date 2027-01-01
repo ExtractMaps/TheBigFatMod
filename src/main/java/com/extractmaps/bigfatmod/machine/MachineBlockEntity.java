@@ -1,6 +1,8 @@
 package com.extractmaps.bigfatmod.machine;
 
 import com.extractmaps.bigfatmod.machine.DeviceMenu.Value;
+import com.extractmaps.bigfatmod.registry.ModComponents;
+import com.extractmaps.bigfatmod.registry.ModItems;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -29,6 +31,8 @@ public class MachineBlockEntity extends DeviceBlockEntity {
 	private final int[] progress;
 	private boolean inputChanged = true;
 	private int lanesAtWork;
+	/** Which recipe to make when the items are enough for several. */
+	private int choice;
 	private final RecipeManager.CachedCheck<SingleRecipeInput, SmeltingRecipe> smelting = RecipeManager.createCheck(RecipeType.SMELTING);
 
 	public MachineBlockEntity(BlockPos pos, BlockState state) {
@@ -91,7 +95,13 @@ public class MachineBlockEntity extends DeviceBlockEntity {
 	private void finish(int lane, Job job) {
 		int output = this.device.inputs() + lane;
 		if (this.items.get(output).isEmpty()) {
-			this.items.set(output, job.result.copy());
+			ItemStack result = job.result.copy();
+			if (result.is(ModItems.LINKED_SINGULARITY)) {
+				// Made two at a time, and only those two belong together.
+				result.set(ModComponents.LINK, this.level.getRandom().nextLong());
+			}
+
+			this.items.set(output, result);
 		} else {
 			this.items.get(output).grow(job.result.getCount());
 		}
@@ -124,11 +134,13 @@ public class MachineBlockEntity extends DeviceBlockEntity {
 				.orElse(null);
 		}
 
-		MachineRecipe recipe = recipes.find(level, input);
-		List<Integer> slots = recipe == null ? null : recipe.slotsFor(input);
-		if (slots == null) {
+		List<MachineRecipe> found = recipes.findAll(level, input);
+		if (found.isEmpty()) {
 			return null;
 		}
+
+		MachineRecipe recipe = found.get(this.choice % found.size());
+		List<Integer> slots = recipe.slotsFor(input);
 
 		int[] counts = new int[input.size()];
 		for (int i = 0; i < slots.size(); i++) {
@@ -159,7 +171,22 @@ public class MachineBlockEntity extends DeviceBlockEntity {
 
 	@Override
 	protected long value(Value value) {
-		return value == Value.IN ? this.lanesAtWork * this.device.rate() : super.value(value);
+		return switch (value) {
+			case IN -> this.lanesAtWork * this.device.rate();
+			case CHOICE -> this.choice;
+			default -> super.value(value);
+		};
+	}
+
+	@Override
+	boolean pressButton(int button) {
+		if (button != DeviceMenu.BUTTON_CHOICE || this.device != Device.ETCHER) {
+			return super.pressButton(button);
+		}
+
+		this.choice = (this.choice + 1) % DeviceMenu.CHOICES;
+		this.setChanged();
+		return true;
 	}
 
 	@Override
@@ -177,6 +204,7 @@ public class MachineBlockEntity extends DeviceBlockEntity {
 	@Override
 	protected void loadAdditional(ValueInput input) {
 		super.loadAdditional(input);
+		this.choice = Math.floorMod(input.getIntOr("choice", 0), DeviceMenu.CHOICES);
 		for (int lane = 0; lane < this.progress.length; lane++) {
 			this.progress[lane] = input.getIntOr("progress_" + lane, 0);
 		}
@@ -185,6 +213,7 @@ public class MachineBlockEntity extends DeviceBlockEntity {
 	@Override
 	protected void saveAdditional(ValueOutput output) {
 		super.saveAdditional(output);
+		output.putInt("choice", this.choice);
 		for (int lane = 0; lane < this.progress.length; lane++) {
 			output.putInt("progress_" + lane, this.progress[lane]);
 		}

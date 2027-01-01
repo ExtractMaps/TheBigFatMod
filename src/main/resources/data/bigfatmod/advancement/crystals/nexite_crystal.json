@@ -1,0 +1,35 @@
+{
+  "parent": "bigfatmod:crystals/charged_crystal",
+  "criteria": {
+    "nexite_crystal": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:nexite_crystal"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:nexite_crystal"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.crystals.nexite_crystal.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.crystals.nexite_crystal.description",
+      "extra": [
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.bigfatmod.crystals.nexite_crystal.tip",
+          "color": "gold"
+        }
+      ]
+    }
+  }
+}

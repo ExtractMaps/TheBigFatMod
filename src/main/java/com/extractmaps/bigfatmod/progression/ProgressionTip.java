@@ -23,7 +23,7 @@ public record ProgressionTip(String textKey) implements CustomPacketPayload {
 	public static final StreamCodec<RegistryFriendlyByteBuf, ProgressionTip> CODEC = StreamCodec.composite(
 		ByteBufCodecs.STRING_UTF8, ProgressionTip::textKey, ProgressionTip::new
 	);
-	private static final String TAB = "power/";
+	private static final List<String> TABS = List.of("power/", "crystals/");
 	private static final int CHECK_INTERVAL = 20;
 	private static final Map<ServerPlayer, Set<Identifier>> FINISHED = new WeakHashMap<>();
 
@@ -39,7 +39,7 @@ public record ProgressionTip(String textKey) implements CustomPacketPayload {
 		List<AdvancementHolder> steps = server.getAdvancements()
 			.getAllAdvancements()
 			.stream()
-			.filter(step -> step.id().getNamespace().equals(BigFatMod.MOD_ID) && step.id().getPath().startsWith(TAB))
+			.filter(step -> step.id().getNamespace().equals(BigFatMod.MOD_ID) && TABS.stream().anyMatch(step.id().getPath()::startsWith))
 			.toList();
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 			// What was finished before the player joined is old news.

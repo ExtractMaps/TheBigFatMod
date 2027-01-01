@@ -1,0 +1,35 @@
+{
+  "parent": "bigfatmod:crystals/charger",
+  "criteria": {
+    "charged_crystal": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:charged_crystal"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:charged_crystal"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.crystals.charged_crystal.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.crystals.charged_crystal.description",
+      "extra": [
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.bigfatmod.crystals.charged_crystal.tip",
+          "color": "gold"
+        }
+      ]
+    }
+  }
+}

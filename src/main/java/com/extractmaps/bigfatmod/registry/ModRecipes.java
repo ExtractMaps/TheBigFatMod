@@ -10,6 +10,10 @@ public final class ModRecipes {
 	public static final MachineRecipe.Kind CRUSHING = register("crushing");
 	public static final MachineRecipe.Kind PRESSING = register("pressing");
 	public static final MachineRecipe.Kind ALLOYING = register("alloying");
+	public static final MachineRecipe.Kind CHARGING = register("charging");
+	public static final MachineRecipe.Kind ETCHING = register("etching");
+	/** Done by items that lie in water, not by a machine. */
+	public static final MachineRecipe.Kind WATER_MIXING = register("water_mixing");
 
 	private ModRecipes() {
 	}

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cross",
+  "textures": {
+    "cross": "bigfatmod:block/medium_novium_bud"
+  }
+}

@@ -1,7 +1,7 @@
 package com.extractmaps.bigfatmod.client.rei;
 
 import com.extractmaps.bigfatmod.client.ScreenParts;
-import com.extractmaps.bigfatmod.machine.Device;
+import com.extractmaps.bigfatmod.machine.MachineRecipe;
 import java.util.ArrayList;
 import java.util.List;
 import me.shedaniel.math.Point;
@@ -14,31 +14,37 @@ import me.shedaniel.rei.api.common.category.CategoryIdentifier;
 import me.shedaniel.rei.api.common.util.EntryStacks;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Util;
+import net.minecraft.world.item.ItemStack;
 
 /** Laid out like the machine's own screen. */
 class MachineCategory implements DisplayCategory<MachineDisplay> {
 	private static final int SLOT_SIZE = 18;
 	private static final int MILLISECONDS_PER_TICK = 50;
 
-	private final Device machine;
+	private final MachineRecipe.Kind kind;
+	private final ItemStack icon;
+	private final Component title;
 
-	MachineCategory(Device machine) {
-		this.machine = machine;
+	/** @param icon what does the work. It stands above the arrow. */
+	MachineCategory(MachineRecipe.Kind kind, ItemStack icon, Component title) {
+		this.kind = kind;
+		this.icon = icon;
+		this.title = title;
 	}
 
 	@Override
 	public CategoryIdentifier<MachineDisplay> getCategoryIdentifier() {
-		return ReiPlugin.category(this.machine);
+		return ReiPlugin.category(this.kind);
 	}
 
 	@Override
 	public Component getTitle() {
-		return this.machine.block().getName();
+		return this.title;
 	}
 
 	@Override
 	public Renderer getIcon() {
-		return EntryStacks.of(this.machine.block());
+		return EntryStacks.of(this.icon);
 	}
 
 	@Override
@@ -65,7 +71,7 @@ class MachineCategory implements DisplayCategory<MachineDisplay> {
 		widgets.add(Widgets.createDrawableWidget((graphics, mouseX, mouseY, delta) -> {
 			float progress = (float)(Util.getMillis() % duration) / duration;
 			ScreenParts.drawArrow(graphics, arrowX, slotY + 1, progress);
-			ScreenParts.drawIcon(graphics, this.machine.block(), centerX, bounds.y + 2);
+			ScreenParts.drawIcon(graphics, this.icon, centerX, bounds.y + 2);
 		}));
 		return widgets;
 	}

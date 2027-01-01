@@ -1,0 +1,35 @@
+{
+  "parent": "bigfatmod:crystals/silicon_wafer",
+  "criteria": {
+    "memory_chip": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:memory_chip"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:memory_chip"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.crystals.memory_chip.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.crystals.memory_chip.description",
+      "extra": [
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.bigfatmod.crystals.memory_chip.tip",
+          "color": "gold"
+        }
+      ]
+    }
+  }
+}
