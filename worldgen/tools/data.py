@@ -997,7 +997,7 @@ def features():
     rock = mix((mod("meteor_rock"), 6), (mod("novium_ore"), 1), ("minecraft:magma_block", 1))
     heart = mix((mod("meteor_rock"), 1), (mod("novium_ore"), 2))
     crater = lambda low, high, rough: {"type": "bigfatmod:crater", "radius": between(low, high), "roughness": rough, "floor": crust, "rock": rock, "heart": heart}
-    feature("meteorite", crater(4, 8, 6)), feature("field_crater", crater(8, 14, 9)), feature("small_crater", crater(3, 5, 4)), feature("great_meteorite", crater(14, 15, 20))
+    feature("meteorite", crater(4, 8, 6)), feature("field_crater", crater(8, 14, 9)), feature("small_crater", crater(3, 5, 4)), feature("great_meteorite", crater(13, 14, 20))
     feature("crystal", {"type": "bigfatmod:crystal", "length": between(7, 26), "radius": between(1, 3), "crystal": {"id": mod("sky_crystal")}})
     feature("small_crystal", {"type": "bigfatmod:crystal", "length": between(3, 7), "radius": 1, "crystal": {"id": mod("sky_crystal")}})
     feature("hull_scrap", {"type": "minecraft:block_blob", "can_place_on": {"type": "minecraft:solid"}, "state": mod("scorched_hull")})

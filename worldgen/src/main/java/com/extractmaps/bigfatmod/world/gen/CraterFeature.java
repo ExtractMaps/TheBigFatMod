@@ -19,7 +19,7 @@ import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvi
 /** The hole a meteorite has made, with a raised rim and what is left of the meteorite in the middle. */
 public record CraterFeature(IntProvider radius, int roughness, BlockStateProvider floor, BlockStateProvider rock, BlockStateProvider heart) implements Feature {
 	public static final MapCodec<CraterFeature> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
-		IntProviders.codec(3, 15).fieldOf("radius").forGetter(CraterFeature::radius),
+		IntProviders.codec(3, 14).fieldOf("radius").forGetter(CraterFeature::radius),
 		Codec.intRange(0, 32).fieldOf("roughness").forGetter(CraterFeature::roughness),
 		BlockStateProvider.DIRECT_CODEC.fieldOf("floor").forGetter(CraterFeature::floor),
 		BlockStateProvider.DIRECT_CODEC.fieldOf("rock").forGetter(CraterFeature::rock),
@@ -58,7 +58,7 @@ public record CraterFeature(IntProvider radius, int roughness, BlockStateProvide
 			for (int dz = -size - 2; dz <= size + 2; dz++) {
 				float angle = (float)Math.atan2(dz, dx);
 				float away = Mth.sqrt(dx * dx + dz * dz) / (size * (1.0F + 0.08F * Mth.sin(angle * 3.0F + turn)));
-				if (away > 1.2F) {
+				if (away > 1.12F) {
 					continue;
 				}
 				int x = origin.getX() + dx;

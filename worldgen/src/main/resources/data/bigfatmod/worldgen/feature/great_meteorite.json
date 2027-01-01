@@ -2,8 +2,8 @@
   "type": "bigfatmod:crater",
   "radius": {
     "type": "minecraft:uniform",
-    "min_inclusive": 14,
-    "max_inclusive": 15
+    "min_inclusive": 13,
+    "max_inclusive": 14
   },
   "roughness": 20,
   "floor": {
