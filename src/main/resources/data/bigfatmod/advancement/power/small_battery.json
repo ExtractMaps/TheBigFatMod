@@ -1,0 +1,35 @@
+{
+  "parent": "bigfatmod:power/plate_press",
+  "criteria": {
+    "small_battery": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:small_battery"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:small_battery"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.power.small_battery.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.power.small_battery.description",
+      "extra": [
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.bigfatmod.power.small_battery.tip",
+          "color": "gold"
+        }
+      ]
+    }
+  }
+}

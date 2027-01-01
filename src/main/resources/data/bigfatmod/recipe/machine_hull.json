@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PSP",
+    "SRS",
+    "PSP"
+  ],
+  "key": {
+    "P": "bigfatmod:hull_plating",
+    "S": "#c:plates/steel",
+    "R": "minecraft:redstone_block"
+  },
+  "result": {
+    "id": "bigfatmod:machine_hull"
+  }
+}

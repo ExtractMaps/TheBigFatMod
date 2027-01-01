@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " U ",
+    "UHU",
+    " U "
+  ],
+  "key": {
+    "U": "minecraft:furnace",
+    "H": "bigfatmod:machine_hull"
+  },
+  "result": {
+    "id": "bigfatmod:electric_furnace"
+  }
+}

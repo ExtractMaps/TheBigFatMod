@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "RPR",
+    "PFP",
+    "RPR"
+  ],
+  "key": {
+    "R": "minecraft:redstone",
+    "P": "#c:plates/copper",
+    "F": "bigfatmod:basic_frame"
+  },
+  "result": {
+    "id": "bigfatmod:small_battery"
+  }
+}

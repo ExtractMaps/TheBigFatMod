@@ -1,0 +1,15 @@
+{
+  "type": "bigfatmod:alloying",
+  "ingredients": [
+    {
+      "ingredient": "#c:ingots/iron"
+    },
+    {
+      "ingredient": "#c:dusts/coal",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "bigfatmod:steel_ingot"
+  }
+}

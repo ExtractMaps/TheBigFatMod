@@ -1,0 +1,12 @@
+{
+  "type": "bigfatmod:crushing",
+  "ingredients": [
+    {
+      "ingredient": "#c:ores/tin"
+    }
+  ],
+  "result": {
+    "id": "bigfatmod:tin_dust",
+    "count": 2
+  }
+}

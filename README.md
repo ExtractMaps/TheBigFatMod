@@ -4,15 +4,16 @@ Technology, magic, mobs and world generation that all work together, in one Fabr
 
 ## What is in it so far
 
-- Tin ore, bronze, plates, gears and dusts
-- A rotation network: shafts carry the turning of a hand crank to machines, and stop when too much hangs on one source
-- Advancement tabs that show your progress and tell you how to make each next part
-- Power from a hand crank, the water wheel and the windmill, passed on by shafts, cogs, gearboxes and clutches. Cogs trade speed for load
-- Machines with a screen: millstone, press, mixer and saw
-- The drill, belts, hatches that move items, and the tapper, which collects sap for rubber
-- Steam: fireboxes, a boiler built from casings, pipes, valves, pumps and tanks, the steam engine and the steam hammer
-- Molten metal: the crucible melts metal and makes steel and bronze, and the casting table pours ingots, plates and gears
+- Tin ore, bronze, steel, plates and dusts
+- Power, measured in NV: the fuel generator, and the steam turbine on a boiler built from casings. It passes through all machines, frames and hull blocks that touch
+- Batteries that join when they are stacked, and keep their power when they are moved
+- Machines with a screen: crusher, plate press, alloy smelter and electric furnace. Each can wait for redstone and push its items into a chest
+- Pipes, valves, pumps and tanks, and the tapper, which collects sap for rubber
+- "Progression", the game's advancements with a tab of our own. Every step says how to make the next part and gives a tip
 - Pages for our machines in Roughly Enough Items, if the player has it
+- A Technology tab in the settings of the quality of life mod, if the player has it
+
+Hull plating and novium come from the world generation mod. Without it, this mod adds the two items itself, but the world has no novium yet.
 
 ## Building
 
@@ -31,17 +32,18 @@ The mod is `build/libs/thebigfatmod-<version>.jar`.
 | `./gradlew runGameTest` | Checks machines and recipes on a server, in about 15 seconds |
 | `./gradlew runClientGameTest` | Plays the mod in a real game window and saves pictures to `build/run/clientGameTest/screenshots` |
 | `./gradlew runClientGameTest -PwithoutRei` | The same, without Roughly Enough Items installed |
+| `./gradlew runClientGameTest -Pwith=<jar>,<jar>` | The same, together with other mods, such as our world generation and quality of life mods |
 | `./gradlew runClient` | Starts the game with the mod, to play it yourself |
 
 ## Where things are
 
-- `src/main/java/.../rotation`: the power network. New machines extend `RotationBlockEntity`.
-- `src/main/java/.../machine`: machines that work on items, with their recipes and screen. A new one is an entry in `Machine`.
-- `src/main/java/.../tech`: the blocks and items of the technology part
+- `src/main/java/.../power`: what holds power, and how it gets from one block to another
+- `src/main/java/.../machine`: every block that runs on power and has a screen. A new one is an entry in `Device`
+- `src/main/java/.../tech`: the tapper
 - `src/main/java/.../fluid`: pipes and what belongs to them. Pipes hold nothing: `FluidPipes` finds everything a fluid can reach
-- `src/main/java/.../steam`: the steam age. A block with a screen is an entry in `Station`
-- `src/client`: how turning parts, fluids and screens are drawn
+- `src/main/java/.../steam`: the firebox and the boiler
+- `src/client`: how screens and fluids are drawn
+- `src/main/java/.../progression` and `settings`: the tips, and what each player can choose
 - `src/main/resources/data`: recipes, drops, tags and ore generation
-- `src/main/resources/data/bigfatmod/advancement`: one folder for each advancement tab, with its steps. Every new machine or part gets one.
-- `tools/resources.py`: writes the models, recipes, drops and advancement steps of everything after the gearbox
+- `tools/resources.py`: writes all models, recipes, drops, tags, texts and Progression steps, apart from the tin ore ones. Every new item gets a step in `progression()`
 - `tools/textures.py`: draws all textures, with one colour palette per material

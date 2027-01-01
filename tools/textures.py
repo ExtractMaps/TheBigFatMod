@@ -22,8 +22,8 @@ RAMPS = {
     "sap": "6b3305 9a4f0a c87414 e69a2c f7c05c ffe9a8",
     "rubber": "141416 222226 32323a 454550 5d5d6b 82828f",
     "steel": "23272e 3d444e 5c6570 7b8692 9ba6b1 c8d0d8",
-    "brick": "4a241c 6b3428 8a4535 a05643 b56d57 c98a74",
-    "stone": "4b4a48 666563 7d7c79 93918d a8a6a1 bebbb5",
+    "novium": "1f3f86 2f62b8 3f8fe0 62b4f4 a6e4ff f0fcff",
+    "pale": "717b90 98a2b4 bcc5d3 dbe1ea e8ecf3 f4f6fa",
 }
 RAMPS = {k: [tuple(bytes.fromhex(c)) + (255,) for c in v.split()] for k, v in RAMPS.items()}
 
@@ -162,147 +162,6 @@ PLATE = """
 """
 
 
-def hammer():
-    """Handle from the bottom left to the top right, with the head lying across its upper end."""
-    img = blank()
-    wood = RAMPS["wood"]
-    for i in range(11):
-        x, y = 1 + i, 14 - i
-        img.putpixel((x, y - 1), wood[5 if i % 3 == 0 else 4])
-        img.putpixel((x, y), wood[3])
-        img.putpixel((x + 1, y), wood[1])
-    # Distances along the head and along the handle, in diagonal steps from the head's centre.
-    head = lambda x, y: abs((x - 10.5) + (y - 4.5)) <= 7 and abs((x - 10.5) - (y - 4.5)) <= 3.5 and 0 <= x < 16 and 0 <= y < 16
-    img.alpha_composite(shade_mask(head, "iron"))
-    return img
-
-
-def gear(ramp):
-    def inside(x, y):
-        dx, dy = x - 7.5, y - 7.5
-        r, a = math.hypot(dx, dy), math.atan2(dy, dx)
-        tooth = math.cos(8 * a) > 0.05
-        return 1.9 < r < (7.9 if tooth else 5.9)
-
-    return shade_mask(inside, ramp)
-
-
-def noise_tile(ramp, shades, seed):
-    rng = random.Random(seed)
-    img = blank()
-    for y in range(16):
-        for x in range(16):
-            img.putpixel((x, y), RAMPS[ramp][rng.choice(shades)])
-    # Short sideways runs read as cut stone instead of static.
-    for _ in range(26):
-        x, y, n = rng.randrange(16), rng.randrange(16), rng.randint(2, 4)
-        c = RAMPS[ramp][rng.choice(shades)]
-        for i in range(n):
-            img.putpixel(((x + i) % 16, y), c)
-    return img
-
-
-def planks(seed, vertical=False):
-    rng = random.Random(seed)
-    img = blank()
-    for y in range(16):
-        board, row = divmod(y, 4)
-        shade = 3
-        for x in range(16):
-            if row == 3:
-                s = 1
-            elif row == 0:
-                s = 4
-            else:
-                if rng.random() < 0.28:
-                    shade = rng.choice([2, 3, 3, 4])
-                s = shade
-            if row != 3 and x == (5 + board * 7) % 16:
-                s = 1
-            img.putpixel((x, y), RAMPS["wood"][s])
-    return img.transpose(Image.Transpose.ROTATE_90) if vertical else img
-
-
-def timber_frame():
-    img = planks(3)
-    wood, bronze = RAMPS["wood"], RAMPS["bronze"]
-    dark = [tuple(int(c * 0.72) for c in p[:3]) + (255,) for p in wood]
-    for y in range(16):
-        for x in range(16):
-            d = min(x, y, 15 - x, 15 - y)
-            if d < 3:
-                lit = d == 0 and (x == d or y == d)
-                img.putpixel((x, y), dark[5 if lit else 3 if d == 1 else 2 if d == 0 else 4])
-            elif d == 3 and (x == 3 or y == 3):
-                img.putpixel((x, y), wood[0])
-    for cx, cy in ((0, 0), (12, 0), (0, 12), (12, 12)):
-        for y in range(4):
-            for x in range(4):
-                s = 4 if x == 0 or y == 0 else 1 if x == 3 or y == 3 else 3
-                img.putpixel((cx + x, cy + y), bronze[s])
-        img.putpixel((cx + 1, cy + 1), bronze[5])
-        img.putpixel((cx + 2, cy + 2), bronze[0])
-    return img
-
-
-def tub_side():
-    """Upright staves with two bronze hoops. The model uses the lower nine rows."""
-    rng = random.Random(7)
-    img = blank()
-    for x in range(16):
-        base = [4, 3, 3, 1][x % 4]
-        for y in range(16):
-            s = base if x % 4 == 3 or rng.random() > 0.18 else base - 1
-            img.putpixel((x, y), RAMPS["wood"][s])
-        for y, s in ((8, 4), (9, 2), (13, 4), (14, 2)):
-            img.putpixel((x, y), RAMPS["bronze"][s if x % 4 != 3 else s - 1])
-    return img
-
-
-def millstone_top():
-    img = noise_tile("stone", [3, 4, 4], 11)
-    stone = RAMPS["stone"]
-    for y in range(16):
-        for x in range(16):
-            dx, dy = x - 7.5, y - 7.5
-            r, a = math.hypot(dx, dy), math.atan2(dy, dx)
-            # Curved furrows, like a dressed millstone.
-            if 3.2 < r < 6.9 and math.cos(8 * a + r * 0.5) > 0.55:
-                img.putpixel((x, y), stone[1])
-            elif r >= 6.9:
-                img.putpixel((x, y), stone[2])
-            elif r <= 3.2:
-                img.putpixel((x, y), RAMPS["bronze"][3 if (x + y) % 3 else 4])
-    return img
-
-
-def shaft_side():
-    """Four columns used: lit on the left, dark on the right, with a collar near each end."""
-    img = blank()
-    bronze = RAMPS["bronze"]
-    for y in range(16):
-        for x in range(16):
-            s = [4, 3, 3, 1][x % 4]
-            if y in (1, 14):
-                s = [5, 4, 4, 2][x % 4]
-            elif y in (0, 2, 13, 15):
-                s = [2, 1, 1, 0][x % 4]
-            elif (y * 5 + x * 3) % 11 == 0:
-                s = max(s - 1, 1)
-            img.putpixel((x, y), bronze[s])
-    return img
-
-
-def shaft_end():
-    img = blank()
-    for y in range(16):
-        for x in range(16):
-            u, v = x % 4, y % 4
-            s = 1 if u in (0, 3) or v in (0, 3) else 4
-            img.putpixel((x, y), RAMPS["bronze"][s])
-    return img
-
-
 def ore_overlay():
     """Only the specks. The model draws them over the game's own stone, so they fit any stone texture."""
     img = blank()
@@ -313,57 +172,6 @@ def ore_overlay():
             for x, ch in enumerate(row):
                 if ch != "." and cx + x < 16 and cy + y < 16:
                     img.putpixel((cx + x, cy + y), tin[int(ch)])
-    return img
-
-
-def arrow(draw, x, y, face, light, shadow):
-    """A long arrow, 62 by 15. It has a light top edge and a dark bottom edge where those colours are given."""
-    for dx in range(62):
-        reach = 2 if dx < 54 else 61 - dx
-        for dy in range(7 - reach, 8 + reach):
-            color = light if dy == 7 - reach else shadow if dy == 7 + reach else face
-            draw.point((x + dx, y + dy), color)
-
-
-def screen(slots, arrows=True, gauges=(), flame=None):
-    """The 176 by 166 window, in vanilla's greys. To the right of it are the filled arrow and the burning flame."""
-    img = Image.new("RGBA", (256, 256))
-    draw = ImageDraw.Draw(img)
-    panel, white, dark, slot, slot_dark = "#c6c6c6", "#ffffff", "#555555", "#8b8b8b", "#373737"
-    draw.rectangle((2, 0, 173, 165), "#000000")
-    draw.rectangle((0, 2, 175, 163), "#000000")
-    draw.rectangle((1, 1, 174, 164), "#000000")
-    draw.rectangle((3, 1, 172, 164), panel)
-    draw.rectangle((1, 3, 174, 162), panel)
-    draw.rectangle((2, 2, 173, 163), panel)
-    draw.rectangle((2, 1, 171, 2), white)
-    draw.rectangle((1, 2, 2, 161), white)
-    draw.rectangle((4, 163, 173, 164), dark)
-    draw.rectangle((173, 4, 174, 163), dark)
-
-    slots = slots + [(8 + 18 * column, y) for y in (84, 102, 120, 142) for column in range(9)]
-    for x, y in slots:
-        draw.rectangle((x - 1, y - 1, x + 16, y + 16), slot)
-        draw.line((x - 1, y - 1, x + 15, y - 1), slot_dark)
-        draw.line((x - 1, y - 1, x - 1, y + 15), slot_dark)
-        draw.line((x, y + 16, x + 16, y + 16), white)
-        draw.line((x + 16, y, x + 16, y + 16), white)
-
-    for x, y, w, h in gauges:
-        draw.rectangle((x - 1, y - 1, x + w, y + h), "#2b2b30")
-        draw.line((x - 1, y - 1, x + w - 1, y - 1), slot_dark)
-        draw.line((x - 1, y - 1, x - 1, y + h - 1), slot_dark)
-        draw.line((x, y + h, x + w, y + h), white)
-        draw.line((x + w, y, x + w, y + h), white)
-    if arrows:
-        arrow(draw, 57, 43, slot, slot, slot)
-    arrow(draw, 176, 0, "#f4f4f4", white, "#b9b9b9")
-    for i, row in enumerate(FLAME.strip("\n").split("\n")):
-        for j, ch in enumerate(row):
-            if ch != ".":
-                draw.point((176 + j, 16 + i), ["#b8320a", "#f07818", "#ffc53a", "#fff3b0"][int(ch)])
-                if flame:
-                    draw.point((flame[0] + j, flame[1] + i), slot)
     return img
 
 
@@ -383,101 +191,6 @@ FLAME = """
 ..0122222210..
 ...00000000...
 """
-
-
-def bricks(seed=2):
-    """Staggered bricks, 8 by 4."""
-    rng = random.Random(seed)
-    img = blank()
-    for y in range(16):
-        row, line = divmod(y, 4)
-        shade = {}
-        for x in range(16):
-            u = (x + 4 * (row % 2)) % 16
-            brick = u // 8
-            if line == 3 or u % 8 == 7:
-                img.putpixel((x, y), RAMPS["stone"][1])
-                continue
-            shade.setdefault(brick, random.Random(seed * 100 + row * 7 + brick).choice([2, 3, 3]))
-            s = shade[brick] + (1 if line == 0 and u % 8 < 6 else 0) - (1 if rng.random() < 0.15 else 0)
-            img.putpixel((x, y), RAMPS["brick"][s])
-    return img
-
-
-def firebox_front(lit):
-    """Bricks around an opening with bars."""
-    img = bricks()
-    fire = ["#7a1c06", "#c94a0c", "#f78a1d", "#ffc84a", "#fff0a8"]
-    draw = ImageDraw.Draw(img)
-    for y in range(4, 14):
-        for x in range(3, 13):
-            if x in (3, 12) or y in (4, 13):
-                draw.point((x, y), RAMPS["steel"][2 if y == 4 else 1])
-            elif x in (6, 9):
-                draw.point((x, y), RAMPS["steel"][1 if lit else 2])
-            elif lit:
-                heat = (y - 5) * 0.45 + 1.1 * math.sin(x * 1.7 + y * 0.6)
-                draw.point((x, y), fire[max(0, min(4, int(heat)))])
-            else:
-                draw.point((x, y), RAMPS["coal"][1 if y > 10 and (x + y) % 2 else 0])
-    return img
-
-
-def riveted(ramp, seed, edges=(), rivets=True, border=None):
-    """A metal plate. Edges get a raised band in the border's colours."""
-    rng = random.Random(seed)
-    img = blank()
-    for y in range(16):
-        for x in range(0, 16, 4):
-            # Short brush strokes, and only slightly darker ones, so that a wall of these stays calm.
-            s = 3 if rng.random() > 0.18 else 2
-            for i in range(4):
-                img.putpixel((x + i, y), RAMPS[ramp][s])
-    d = {"top": lambda x, y: y, "bottom": lambda x, y: 15 - y, "left": lambda x, y: x, "right": lambda x, y: 15 - x}
-    for y in range(16):
-        for x in range(16):
-            near = [(d[e](x, y), e) for e in edges]
-            if near and min(near)[0] < 3:
-                depth, e = min(near)
-                light = e in ("top", "left")
-                s = (4 if light else 3, 3, 1)[depth]
-                img.putpixel((x, y), RAMPS[border or ramp][s])
-                along = x if e in ("top", "bottom") else y
-                if rivets and depth == 1 and along % 4 == 1:
-                    img.putpixel((x, y), RAMPS[border or ramp][5])
-    return img
-
-
-def boiler_wall(*edges):
-    """Plates that overlap at the left, held by a row of rivets."""
-    img = riveted("iron", 3)
-    for y in range(16):
-        img.putpixel((0, y), RAMPS["iron"][1])
-        img.putpixel((1, y), RAMPS["iron"][4])
-        if y % 4 == 2:
-            img.putpixel((3, y), RAMPS["iron"][5])
-            img.putpixel((3, y + 1), RAMPS["iron"][1])
-    for x in range(16):
-        img.putpixel((x, 15), RAMPS["iron"][1])
-    band = riveted("iron", 3, edges, border="bronze")
-    for e in edges:
-        box = (0, 0, 16, 3) if e == "top" else (0, 13, 16, 16)
-        img.paste(band.crop(box), box[:2])
-    return img
-
-
-def steel_frame():
-    img = riveted("steel", 5, ("top", "bottom", "left", "right"))
-    for i in range(3, 13):
-        for x in (i, 15 - i):
-            for w in (0, 1):
-                img.putpixel((min(12, x + w), i), RAMPS["steel"][4 if w == 0 else 1])
-    for cx, cy in ((0, 0), (12, 0), (0, 12), (12, 12)):
-        for y in range(4):
-            for x in range(4):
-                img.putpixel((cx + x, cy + y), RAMPS["bronze"][4 if x == 0 or y == 0 else 1 if x == 3 or y == 3 else 3])
-        img.putpixel((cx + 1, cy + 1), RAMPS["bronze"][5])
-    return img
 
 
 def tank_glass():
@@ -503,22 +216,6 @@ def liquid(name, colors, seed):
     (OUT / f"textures/block/{name}.png.mcmeta").write_text('{\n  "animation": {\n    "frametime": 5\n  }\n}\n')
 
 
-def steam_background():
-    """Dim bricks for the second tab."""
-    return bricks(6).convert("RGB").point(lambda v: int(v * 0.6))
-
-
-def wheel_beam():
-    """Dark wood with a light edge, for the thin beams of the water wheel."""
-    rng = random.Random(3)
-    img = blank()
-    for y in range(16):
-        for x in range(16):
-            shade = 3 if y % 16 == 0 else 2 if rng.random() > 0.25 else 1
-            img.putpixel((x, y), RAMPS["wood"][shade + (1 if x % 8 == 3 else 0)])
-    return img
-
-
 def brushed(ramp):
     """Brushed metal without a pattern, so that it can wrap around any shape."""
     rng = random.Random(9)
@@ -530,144 +227,407 @@ def brushed(ramp):
     return img
 
 
-def sail():
-    """Off-white cloth with a weave and two seams."""
-    rng = random.Random(4)
-    img = blank()
-    for y in range(16):
-        for x in range(16):
-            shade = 2 if x in (5, 10) else 4 if (x + y) % 2 else 3
-            if rng.random() < 0.08:
-                shade = 2
-            img.putpixel((x, y), RAMPS["flour"][shade])
+# ---- pale steel, for all blocks that are machines
+
+STEEL = [tuple(bytes.fromhex(c)) + (255,) for c in "f4f6fa dbe1ea bcc5d3 98a2b4 717b90 4d566b 343b4e 272d3d".split()]
+GLOW = [tuple(bytes.fromhex(c)) + (255,) for c in "8a5312 cf8a26 f2bd55 ffe7ad".split()]
+POWER = RAMPS["novium"]
+
+
+def plate(seed, top=True, bottom=True):
+    """Pale steel with soft shading. Without its top or bottom edge it joins what is above or below."""
+    rng = random.Random(seed)
+    img = Image.new("RGBA", (16, 16), STEEL[1])
+    draw = ImageDraw.Draw(img)
+    for y in (3, 6, 9, 12):
+        x = rng.randint(1, 7)
+        draw.line((x, y, x + rng.randint(4, 7), y), STEEL[2])
+    for y in (5, 11):
+        x = rng.randint(2, 9)
+        draw.line((x, y, x + 3, y), STEEL[0])
+    draw.line((15, 0, 15, 15), STEEL[4])
+    draw.line((0, 0, 0, 15), STEEL[0])
+    if bottom:
+        draw.line((1, 14, 14, 14), STEEL[2])
+        draw.line((1, 15, 15, 15), STEEL[4])
+    if top:
+        draw.line((0, 0, 14, 0), STEEL[0])
     return img
 
 
-def clutch(on):
-    """Planks with a round plate that carries a redstone light."""
-    img = planks(5)
-    light = ["#ff4a30", "#ffb09a"] if on else ["#5a1410", "#7d2a22"]
-    for y in range(16):
-        for x in range(16):
-            r = math.hypot(x - 7.5, y - 7.5)
-            if r < 4.6:
-                img.putpixel((x, y), RAMPS["iron"][1 if r > 3.7 else 3])
-    ImageDraw.Draw(img).rectangle((6, 6, 9, 9), light[0])
-    ImageDraw.Draw(img).point((6, 6), light[1])
+def rivets(img, *places):
+    for place in places or ((2, 2), (13, 2), (2, 13), (13, 13)):
+        img.putpixel(place, STEEL[4])
     return img
 
 
-def belt():
-    """Ribbed rubber with arrows that point up. The moving one is a strip of 4 pictures, each 2 pixels further."""
-    still = blank()
-    for y in range(16):
-        for x in range(16):
-            shade = 1 if y % 4 == 3 else 3 if y % 4 == 0 else 2
-            if x in (0, 15):
-                shade = 0
-            # Two arrows, 8 pixels apart.
-            if y % 8 == 1 + int(abs(x - 7.5)) and abs(x - 7.5) < 4:
-                shade = 5
-            still.putpixel((x, y), RAMPS["rubber"][shade])
-    save(still, "block/belt")
-    strip = Image.new("RGBA", (16, 64))
-    for i in range(4):
-        for y in range(16):
-            strip.paste(still.crop((0, (y + 2 * i) % 16, 16, (y + 2 * i) % 16 + 1)), (0, 16 * i + y))
-    save(strip, "block/belt_moving")
-    (OUT / "textures/block/belt_moving.png.mcmeta").write_text('{\n  "animation": {\n    "frametime": 1\n  }\n}\n')
+def inset(img, x0, y0, x1, y1, shade=6):
+    draw = ImageDraw.Draw(img)
+    draw.rectangle((x0, y0, x1, y1), STEEL[shade])
+    draw.line((x0, y1, x1, y1), STEEL[5])
+    draw.line((x1, y0, x1, y1), STEEL[5])
+    draw.line((x0, y0, x1, y0), STEEL[7])
+    draw.line((x0, y0, x0, y1), STEEL[7])
+    return draw
 
 
-def hatch_opening():
-    """Looking into the wide end of the hatch."""
-    img = brushed("bronze")
-    for y in range(16):
-        for x in range(16):
-            d = min(x, y, 15 - x, 15 - y)
-            if d >= 3:
-                img.putpixel((x, y), RAMPS["coal"][min(3, 5 - d) if d < 5 else 0])
+def basic_frame():
+    iron, copper = RAMPS["iron"], RAMPS["copper"]
+    img = Image.new("RGBA", (16, 16), iron[3])
+    draw = ImageDraw.Draw(img)
+    draw.rectangle((0, 0, 15, 15), outline=iron[1])
+    draw.line((0, 0, 14, 0), iron[5])
+    draw.line((0, 0, 0, 14), iron[5])
+    draw.rectangle((3, 3, 12, 12), iron[0])
+    draw.rectangle((4, 4, 12, 12), iron[1])
+    for x, y in ((1, 1), (12, 1), (1, 12), (12, 12)):
+        draw.rectangle((x, y, x + 2, y + 2), copper[3], copper[1])
+        img.putpixel((x, y), copper[5])
+    draw.line((4, 11, 11, 4), copper[2])
+    draw.line((4, 4, 11, 11), copper[2])
+    draw.rectangle((6, 6, 9, 9), "#b01818")
+    draw.line((6, 6, 8, 6), "#ff5a4a")
     return img
 
 
-def technology_background():
-    """Dim planks, so that the steps of the advancement tab stand out."""
-    return planks(11).convert("RGB").point(lambda v: int(v * 0.62))
+def machine_hull():
+    img = rivets(plate(1))
+    draw = inset(img, 4, 4, 11, 11)
+    draw.line((5, 8, 10, 8), POWER[3])
+    draw.line((8, 5, 8, 10), POWER[3])
+    draw.rectangle((7, 7, 9, 9), POWER[4])
+    return img
+
+
+def crusher(frame):
+    """Two toothed rollers that turn towards each other."""
+    iron = RAMPS["iron"]
+    img = plate(21)
+    draw = inset(img, 2, 2, 13, 13)
+    for cx, way in ((5, 1), (10, -1)):
+        for y in range(3, 13):
+            for x in range(3, 13):
+                dx, dy = x - cx, y - 7.5
+                r = math.hypot(dx, dy)
+                if r < 3.1 and (x < 8) == (cx < 8):
+                    tooth = math.cos(4 * (math.atan2(dy, dx) - way * frame * math.tau / 16)) > 0.2
+                    img.putpixel((x, y), iron[0] if r < 0.8 else iron[4 if tooth else 2] if r > 1.6 else iron[3])
+    draw.line((4, 12, 11, 12), RAMPS["copper"][3])
+    return img
+
+
+def press(frame):
+    """The head comes down on a glowing plate and goes up again."""
+    drop = (0, 0, 1, 2, 2, 1)[frame]
+    img = plate(22)
+    draw = inset(img, 2, 2, 13, 13)
+    draw.rectangle((4, 3, 11, 4), STEEL[3])
+    draw.line((4, 3, 11, 3), STEEL[1])
+    draw.line((7, 5, 7, 6 + drop), STEEL[2])
+    draw.line((8, 5, 8, 6 + drop), STEEL[3])
+    draw.rectangle((3, 7 + drop, 12, 8 + drop), STEEL[1])
+    draw.line((3, 8 + drop, 12, 8 + drop), STEEL[3])
+    draw.line((4, 11, 11, 11), GLOW[3 if drop == 2 else 2])
+    draw.line((3, 12, 12, 12), STEEL[4])
+    return img
+
+
+def glow(frame, lit):
+    """Three shades from dark to light, dim while it is off and flickering while it is on."""
+    if not lit:
+        return STEEL[7], STEEL[5], STEEL[4]
+    return (GLOW[0], GLOW[1], GLOW[3]) if frame % 2 else (GLOW[1], GLOW[2], GLOW[3])
+
+
+def smelter(frame, lit=True):
+    """Two small windows into one fire."""
+    dark, middle, light = glow(frame, lit)
+    img = plate(23)
+    draw = inset(img, 2, 2, 13, 13)
+    for x in (3, 9):
+        draw.rectangle((x, 5, x + 3, 11), middle, dark)
+        draw.rectangle((x + 1, 7 if frame % 2 else 6, x + 2, 9), light)
+    draw.line((7, 8, 8, 8), middle)
+    draw.line((7, 9, 8, 9), middle)
+    return img
+
+
+def electric_furnace(frame, lit=True):
+    """A wide opening with four heating rods."""
+    dark, middle, light = glow(frame, lit)
+    img = plate(24)
+    draw = inset(img, 2, 4, 13, 11)
+    for i, x in enumerate((4, 6, 9, 11)):
+        draw.line((x, 6, x, 9), light if i % 2 == frame % 2 else middle)
+    draw.line((3, 10, 12, 10), dark)
+    draw.line((4, 2, 11, 2), STEEL[4])
+    draw.line((4, 13, 11, 13), STEEL[4])
+    return img
+
+
+def generator(frame, lit=True):
+    """A fire behind a grate."""
+    img = plate(14)
+    draw = inset(img, 2, 2, 13, 13)
+    draw.rectangle((4, 5, 11, 12), STEEL[7])
+    draw.line((4, 3, 11, 3), STEEL[3])
+    if lit:
+        for x in range(4, 12):
+            top = 8 + round(1.6 * math.sin(x * 1.9 + frame * math.tau / 4))
+            for y in range(top, 13):
+                img.putpixel((x, y), GLOW[min(3, (y - top) // 2 + 1)])
+    else:
+        draw.line((5, 12, 10, 12), STEEL[6])
+    for x in (6, 9):
+        draw.line((x, 5, x, 12), STEEL[4])
+    return img
+
+
+def turbine(frame):
+    """Curved blades around a hub."""
+    img = plate(28)
+    draw = inset(img, 2, 2, 13, 13)
+    for y in range(3, 13):
+        for x in range(3, 13):
+            dx, dy = x - 7.5, y - 7.5
+            r = math.hypot(dx, dy)
+            if 1.5 < r < 5:
+                blade = math.sin(4 * math.atan2(dy, dx) + r * 0.7 - frame * math.tau / 4) > 0
+                img.putpixel((x, y), STEEL[1 if blade else 4])
+    draw.rectangle((7, 7, 8, 8), GLOW[2])
+    return img
+
+
+def front(name, draw, frames, time, off=None):
+    """The front of a machine: a still picture, and a strip of pictures for while it works."""
+    save(off or draw(0), f"block/{name}_front")
+    strip = Image.new("RGBA", (16, 16 * frames))
+    for i in range(frames):
+        strip.paste(draw(i), (0, 16 * i))
+    save(strip, f"block/{name}_front_on")
+    (OUT / f"textures/block/{name}_front_on.png.mcmeta").write_text('{\n  "animation": {\n    "frametime": %d\n  }\n}\n' % time)
+
+
+CHARGE_RAMPS = {"small": "gold", "large": "novium", "creative": "sap"}
+
+
+def battery(kind, up, down, charge):
+    """A window that shows the charge. It runs on into the batteries above and below."""
+    ramp = RAMPS[CHARGE_RAMPS[kind]]
+    img = plate(12, not up, not down)
+    x0, x1 = (5, 10) if kind == "small" else (3, 12)
+    y0, y1 = (0 if up else 2), (15 if down else 13)
+    draw = ImageDraw.Draw(img)
+    draw.rectangle((x0, y0, x1, y1), STEEL[6])
+    draw.line((x0, y0, x0, y1), STEEL[7])
+    draw.line((x1, y0, x1, y1), STEEL[5])
+    if not up:
+        draw.line((x0, y0, x1, y0), STEEL[7])
+    if not down:
+        draw.line((x0, y1, x1, y1), STEEL[5])
+    low, high = (15 if down else 12), (0 if up else 3)
+    for y in range(low, low - round((low - high + 1) * charge / 4), -1):
+        for x in range(x0 + 1, x1):
+            img.putpixel((x, y), ramp[4 if x == x0 + 1 else 2 if x == x1 - 1 else 3])
+    if kind != "small":
+        for y in (4, 8, 12):
+            draw.line((x0 + 1, y, x1 - 1, y), STEEL[4])
+    return img
+
+
+def boiler(*edges):
+    """Pale plates with a seam in the middle, and a copper band where the boiler ends."""
+    copper = RAMPS["copper"]
+    img = Image.new("RGBA", (16, 16), STEEL[1])
+    draw = ImageDraw.Draw(img)
+    for y in (4, 9, 13):
+        draw.line((2, y, 9, y), STEEL[2])
+    draw.line((0, 0, 0, 15), STEEL[3])
+    draw.line((1, 0, 1, 15), STEEL[0])
+    for y in (2, 7, 12):
+        img.putpixel((3, y), STEEL[4])
+    for edge in edges:
+        for depth, shade in enumerate((4, 3, 1)):
+            line = {"top": (0, depth, 15, depth), "bottom": (0, 15 - depth, 15, 15 - depth), "left": (depth, 0, depth, 15), "right": (15 - depth, 0, 15 - depth, 15)}[edge]
+            draw.line(line, copper[shade])
+    return img
+
+
+def firebox(lit):
+    img = rivets(plate(31))
+    draw = inset(img, 3, 4, 12, 13)
+    for y in range(5, 13):
+        for x in range(4, 12):
+            if x in (6, 9):
+                img.putpixel((x, y), STEEL[5 if lit else 4])
+            elif lit:
+                heat = (y - 5) * 0.45 + 1.1 * math.sin(x * 1.7 + y * 0.6)
+                img.putpixel((x, y), (RAMPS["sap"][0], *GLOW)[max(0, min(4, int(heat)))])
+            else:
+                img.putpixel((x, y), STEEL[6 if y > 10 and (x + y) % 2 else 7])
+    draw.line((4, 2, 11, 2), RAMPS["copper"][3])
+    return img
+
+
+def grinding_wheel():
+    def inside(x, y):
+        dx, dy = abs(x - 7.5), abs(y - 7.5)
+        r = math.hypot(dx, dy)
+        tooth = min(dx, dy) < 1 and r < 8 or abs(dx - dy) < 1.1 and r < 8.4
+        return r > 1.9 and (r < 6.3 or tooth)
+
+    return shade_mask(inside, "iron")
+
+
+def heating_coil():
+    img, steel, copper = blank(), RAMPS["steel"], RAMPS["copper"]
+    draw = ImageDraw.Draw(img)
+    draw.rectangle((1, 6, 14, 9), steel[3], steel[1])
+    draw.line((1, 6, 14, 6), steel[5])
+    for x in (3, 6, 9, 12):
+        draw.line((x, 3, x, 11), copper[3])
+        draw.line((x + 1, 3, x + 1, 12), copper[1])
+        img.putpixel((x, 4), copper[5])
+        img.putpixel((x, 12), copper[0])
+    return img
+
+
+def motor():
+    img, bronze, copper, iron = blank(), RAMPS["bronze"], RAMPS["copper"], RAMPS["iron"]
+    draw = ImageDraw.Draw(img)
+    draw.rectangle((1, 4, 10, 12), bronze[2], bronze[0])
+    draw.line((2, 5, 9, 5), bronze[4])
+    draw.line((2, 11, 9, 11), bronze[1])
+    for x in (3, 5, 7):
+        draw.line((x, 6, x, 10), copper[3])
+        draw.line((x + 1, 6, x + 1, 10), copper[1])
+    draw.rectangle((11, 6, 12, 10), bronze[3], bronze[0])
+    draw.rectangle((12, 7, 15, 9), iron[3])
+    draw.line((12, 7, 15, 7), iron[5])
+    draw.line((12, 9, 15, 9), iron[1])
+    draw.line((2, 13, 4, 13), bronze[0])
+    draw.line((7, 13, 9, 13), bronze[0])
+    return img
+
+
+def tab_background():
+    """Dim plates, so that the steps of the tab stand out."""
+    return rivets(plate(1)).convert("RGB").point(lambda v: int(v * 0.55))
+
+
+# ---- screens, in vanilla's greys
+
+PANEL, WHITE, DARK, SLOT, SLOT_DARK = "#c6c6c6", "#ffffff", "#555555", "#8b8b8b", "#373737"
+
+
+def arrow(draw, x, y, face, light, shadow):
+    """A long arrow, 62 by 15. It has a light top edge and a dark bottom edge where those colours are given."""
+    for dx in range(62):
+        reach = 2 if dx < 54 else 61 - dx
+        for dy in range(7 - reach, 8 + reach):
+            color = light if dy == 7 - reach else shadow if dy == 7 + reach else face
+            draw.point((x + dx, y + dy), color)
+
+
+def sunken(draw, x, y, w, h):
+    draw.rectangle((x - 1, y - 1, x + w, y + h), SLOT)
+    draw.line((x - 1, y - 1, x + w - 1, y - 1), SLOT_DARK)
+    draw.line((x - 1, y - 1, x - 1, y + h - 1), SLOT_DARK)
+    draw.line((x, y + h, x + w, y + h), WHITE)
+    draw.line((x + w, y, x + w, y + h), WHITE)
+
+
+def flame(draw, x, y, burning):
+    for i, row in enumerate(FLAME.strip("\n").split("\n")):
+        for j, ch in enumerate(row):
+            if ch != ".":
+                draw.point((x + j, y + i), ["#b8320a", "#f07818", "#ffc53a", "#fff3b0"][int(ch)] if burning else SLOT)
+
+
+def screen(height=166, boxes=()):
+    """A window with the player's own slots, and sunken boxes of the given sizes. To the right of it are the parts that the code places."""
+    img = Image.new("RGBA", (256, 256))
+    draw = ImageDraw.Draw(img)
+    bottom = height - 1
+    draw.rectangle((2, 0, 173, bottom), "#000000")
+    draw.rectangle((0, 2, 175, bottom - 2), "#000000")
+    draw.rectangle((1, 1, 174, bottom - 1), "#000000")
+    draw.rectangle((3, 1, 172, bottom - 1), PANEL)
+    draw.rectangle((1, 3, 174, bottom - 3), PANEL)
+    draw.rectangle((2, 2, 173, bottom - 2), PANEL)
+    draw.rectangle((2, 1, 171, 2), WHITE)
+    draw.rectangle((1, 2, 2, bottom - 4), WHITE)
+    draw.rectangle((4, bottom - 2, 173, bottom - 1), DARK)
+    draw.rectangle((173, 4, 174, bottom - 2), DARK)
+    for y in (82, 64, 46, 24):
+        for column in range(9):
+            sunken(draw, 8 + 18 * column, height - y, 16, 16)
+    for box in boxes:
+        sunken(draw, *box)
+
+    arrow(draw, 176, 0, "#f4f4f4", WHITE, "#b9b9b9")
+    arrow(draw, 176, 16, SLOT, SLOT, SLOT)
+    sunken(draw, 177, 33, 16, 16)
+    sunken(draw, 195, 33, 24, 24)
+    flame(draw, 220, 32, False)
+    flame(draw, 234, 32, True)
+    return img
 
 
 def main():
-    for metal in ("tin", "bronze", "steel"):
+    for metal in ("tin", "bronze", "steel", "novium"):
         save(ascii_sprite(INGOT, metal), f"item/{metal}_ingot")
     save(ascii_sprite(RAW, "tin"), "item/raw_tin")
     for dust in ("tin", "iron", "copper", "gold", "coal"):
         save(ascii_sprite(DUST, dust), f"item/{dust}_dust")
     save(ascii_sprite(DUST, "flour"), "item/flour")
-    blend = ascii_sprite(DUST, "copper")
-    grains = ascii_sprite(DUST, "tin")
-    for y in range(16):
-        for x in range(16):
-            if (x * 7 + y * 5) % 4 == 0 and blend.getpixel((x, y))[3]:
-                blend.putpixel((x, y), grains.getpixel((x, y)))
-    save(blend, "item/bronze_blend")
-    for plate in ("bronze", "iron", "copper", "gold", "steel"):
-        save(ascii_sprite(PLATE, plate), f"item/{plate}_plate")
-    save(gear("bronze"), "item/bronze_gear")
-    save(hammer(), "item/forge_hammer")
-
-    save(ore_overlay(), "block/tin_ore_overlay")
-    save(timber_frame(), "block/timber_frame")
-    save(planks(5), "block/timber")
-    save(tub_side(), "block/millstone_tub")
-    save(millstone_top(), "block/millstone_top")
-    save(noise_tile("stone", [2, 3, 3, 4], 21), "block/millstone_stone")
-    save(shaft_side(), "block/shaft_side")
-    save(shaft_end(), "block/shaft_end")
-    save(wheel_beam(), "block/wheel_beam")
-    save(brushed("bronze"), "block/cog_metal")
-    save(brushed("iron"), "block/iron_metal")
-    belt()
-    save(hatch_opening(), "block/hatch_opening")
-    save(brushed("sap"), "block/sap")
     save(ascii_sprite(DUST, "dough"), "item/dough")
+    for metal in ("bronze", "iron", "copper", "gold", "steel"):
+        save(ascii_sprite(PLATE, metal), f"item/{metal}_plate")
     save(ascii_sprite(DROP, "sap"), "item/sap")
     save(ascii_sprite(INGOT, "rubber"), "item/rubber")
-    save(screen([(34, 42), (126, 42)]), "gui/container/one_input")
-    save(screen([(16, 24), (34, 24), (16, 42), (34, 42), (126, 42)]), "gui/container/four_inputs")
-    save(sail(), "block/sail")
-    save(clutch(False), "block/clutch")
-    save(clutch(True), "block/clutch_on")
-    save(technology_background(), "gui/advancements/backgrounds/technology")
+    save(grinding_wheel(), "item/grinding_wheel")
+    save(heating_coil(), "item/heating_coil")
+    save(motor(), "item/motor")
 
-    save(bricks(), "block/firebox_side")
-    save(firebox_front(False), "block/firebox_front")
-    save(firebox_front(True), "block/firebox_front_lit")
-    save(steel_frame(), "block/steel_frame")
-    every = ("top", "bottom", "left", "right")
-    save(riveted("iron", 3, every, border="bronze"), "block/boiler_loose")
-    save(boiler_wall("bottom"), "block/boiler_bottom")
-    save(boiler_wall(), "block/boiler_middle")
-    save(boiler_wall("top"), "block/boiler_top")
+    save(ore_overlay(), "block/tin_ore_overlay")
+    save(basic_frame(), "block/basic_frame")
+    save(rivets(plate(1)), "block/hull_plating")
+    save(machine_hull(), "block/machine_hull")
+    save(plate(2), "block/machine_side")
+    save(rivets(plate(3)), "block/machine_end")
+    front("fuel_generator", generator, 4, 3, generator(0, False))
+    front("steam_turbine", turbine, 4, 1)
+    front("crusher", crusher, 4, 2)
+    front("plate_press", press, 6, 3)
+    front("alloy_smelter", smelter, 2, 8, smelter(0, False))
+    front("electric_furnace", electric_furnace, 2, 8, electric_furnace(0, False))
+    for kind in CHARGE_RAMPS:
+        for part, up, down in (("single", False, False), ("bottom", True, False), ("middle", True, True), ("top", False, True)):
+            for charge in range(5):
+                save(battery(kind, up, down, charge), f"block/{kind}_battery_{part}_{charge}")
+
+    save(firebox(False), "block/firebox_front")
+    save(firebox(True), "block/firebox_front_lit")
+    save(boiler("top", "bottom", "left", "right"), "block/boiler_loose")
+    save(boiler("bottom"), "block/boiler_bottom")
+    save(boiler(), "block/boiler_middle")
+    save(boiler("top"), "block/boiler_top")
+    save(brushed("pale"), "block/pale_metal")
     save(brushed("copper"), "block/copper_metal")
     save(brushed("steel"), "block/steel_metal")
-    save(brushed("brick"), "block/valve_closed")
+    closed = brushed("copper")
+    save(closed.point([min(255, int(v * 0.95)) for v in range(256)] + [int(v * 0.35) for v in range(256)] * 2 + list(range(256))), "block/valve_closed")
+    save(brushed("sap"), "block/sap")
     save(tank_glass(), "block/tank_glass")
     liquid("steam", "c3cbd1 d3dade e2e7ea f0f3f5 ffffff", 1)
-    liquid("molten_iron", "c2380c e0560f f57a1b ffa53a ffd277", 2)
-    liquid("molten_copper", "b8340f d9501c ef6c33 ff9257 ffc08f", 3)
-    liquid("molten_gold", "d97a08 f09c12 fbbd2a ffd955 fff29c", 4)
-    liquid("molten_tin", "8f9aa6 a9b4be c3ccd4 dce3e8 f6f9fa", 5)
-    liquid("molten_bronze", "a8560f c87218 e0912c f2b04c ffd583", 6)
-    liquid("molten_steel", "b5401e d96a3a ee9562 fcc091 ffe7c8", 7)
-    save(screen([(80, 42)], False, flame=(81, 24)), "gui/container/firebox")
-    save(screen([], gauges=[(34, 17, 16, 41), (126, 17, 16, 41)]), "gui/container/boiler")
-    save(screen([(16, 42), (34, 42)], gauges=[(126, 17, 16, 41)]), "gui/container/crucible")
-    save(screen([(126, 42)], gauges=[(34, 17, 16, 41)]), "gui/container/casting_table")
-    save(screen([(34, 42), (126, 42)], gauges=[(12, 17, 10, 41)]), "gui/container/steam_hammer")
-    save(steam_background(), "gui/advancements/backgrounds/steam")
 
-    icon = Image.new("RGBA", (128, 128))
-    icon.alpha_composite(timber_frame().resize((128, 128), Image.Resampling.NEAREST))
-    icon.alpha_composite(gear("bronze").resize((96, 96), Image.Resampling.NEAREST), (16, 16))
-    icon.save(OUT / "icon.png")
+    save(screen(), "gui/container/device")
+    save(screen(184), "gui/container/device_tall")
+    save(screen(boxes=[(80, 42, 16, 16)]), "gui/container/firebox")
+    save(screen(boxes=[(34, 17, 16, 41), (126, 17, 16, 41)]), "gui/container/boiler")
+    save(tab_background(), "gui/advancements/backgrounds/power")
+    generator(0).resize((128, 128), Image.Resampling.NEAREST).save(OUT / "icon.png")
 
 
 if __name__ == "__main__":

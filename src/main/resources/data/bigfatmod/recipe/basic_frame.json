@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ICI",
+    "CRC",
+    "ICI"
+  ],
+  "key": {
+    "I": "#c:ingots/iron",
+    "C": "#c:ingots/copper",
+    "R": "minecraft:redstone"
+  },
+  "result": {
+    "id": "bigfatmod:basic_frame"
+  }
+}

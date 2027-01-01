@@ -1,0 +1,6 @@
+{
+  "gui.advancements": "Progression",
+  "key.advancements": "Progression",
+  "advancements.toast.task": "Progress Made!",
+  "chat.type.advancement.task": "%s has made progress: %s"
+}

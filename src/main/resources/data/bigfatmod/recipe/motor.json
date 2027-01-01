@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BCB",
+    "CRC",
+    "BCB"
+  ],
+  "key": {
+    "B": "#c:plates/bronze",
+    "C": "#c:plates/copper",
+    "R": "minecraft:redstone"
+  },
+  "result": {
+    "id": "bigfatmod:motor"
+  }
+}

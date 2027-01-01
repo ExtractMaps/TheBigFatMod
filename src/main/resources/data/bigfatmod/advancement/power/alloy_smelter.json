@@ -1,0 +1,35 @@
+{
+  "parent": "bigfatmod:power/fuel_generator",
+  "criteria": {
+    "alloy_smelter": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:alloy_smelter"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:alloy_smelter"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.power.alloy_smelter.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.power.alloy_smelter.description",
+      "extra": [
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.bigfatmod.power.alloy_smelter.tip",
+          "color": "gold"
+        }
+      ]
+    }
+  }
+}

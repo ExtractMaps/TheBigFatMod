@@ -17,7 +17,7 @@ public final class ModCreativeTab {
 			BigFatMod.id("technology"),
 			FabricCreativeModeTab.builder()
 				.title(Component.translatable("itemGroup.bigfatmod.technology"))
-				.icon(() -> new ItemStack(ModItems.BRONZE_GEAR))
+				.icon(() -> new ItemStack(ModItems.FUEL_GENERATOR))
 				.displayItems((parameters, output) -> ModItems.all().forEach(output::accept))
 				.build()
 		);

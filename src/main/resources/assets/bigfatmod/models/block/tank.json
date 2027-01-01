@@ -1,9 +1,9 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "frame": "bigfatmod:block/copper_metal",
+    "frame": "bigfatmod:block/pale_metal",
     "glass": "bigfatmod:block/tank_glass",
-    "particle": "bigfatmod:block/copper_metal"
+    "particle": "bigfatmod:block/pale_metal"
   },
   "elements": [
     {

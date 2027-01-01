@@ -1,0 +1,35 @@
+{
+  "parent": "bigfatmod:power/fuel_generator",
+  "criteria": {
+    "plate_press": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:plate_press"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:plate_press"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.power.plate_press.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.power.plate_press.description",
+      "extra": [
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.bigfatmod.power.plate_press.tip",
+          "color": "gold"
+        }
+      ]
+    }
+  }
+}

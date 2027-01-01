@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "bigfatmod:block/machine_end",
+    "side": "bigfatmod:block/large_battery_middle_0"
+  }
+}

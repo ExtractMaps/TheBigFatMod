@@ -1,0 +1,12 @@
+{
+  "type": "bigfatmod:crushing",
+  "ingredients": [
+    {
+      "ingredient": "#c:raw_materials/gold"
+    }
+  ],
+  "result": {
+    "id": "bigfatmod:gold_dust",
+    "count": 2
+  }
+}

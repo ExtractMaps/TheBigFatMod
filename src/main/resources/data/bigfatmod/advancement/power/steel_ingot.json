@@ -1,0 +1,35 @@
+{
+  "parent": "bigfatmod:power/coal_dust",
+  "criteria": {
+    "steel_ingot": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:steel_ingot"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:steel_ingot"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.power.steel_ingot.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.power.steel_ingot.description",
+      "extra": [
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.bigfatmod.power.steel_ingot.tip",
+          "color": "gold"
+        }
+      ]
+    }
+  }
+}

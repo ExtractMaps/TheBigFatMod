@@ -1,0 +1,12 @@
+{
+  "type": "bigfatmod:crushing",
+  "ingredients": [
+    {
+      "ingredient": "#c:raw_materials/iron"
+    }
+  ],
+  "result": {
+    "id": "bigfatmod:iron_dust",
+    "count": 2
+  }
+}

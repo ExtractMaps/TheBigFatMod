@@ -10,13 +10,12 @@ import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.Fluid;
 
 /** The slots of a station's screen, and the numbers it shows. */
 public class StationMenu extends AbstractContainerMenu {
+	public static final int SLOT_X = 80;
 	public static final int SLOT_Y = 42;
-	public static final int OUTPUT_X = 126;
 	public static final int STEPS = 1000;
 	/** Amounts are sent in steps of this many to a bucket, because the game sends small numbers only. */
 	public static final int PER_BUCKET = 90;
@@ -28,54 +27,30 @@ public class StationMenu extends AbstractContainerMenu {
 	static final int DATA_FLUID = 3;
 	static final int DATA_COUNT = 9;
 
-	/** Button numbers up to this choose a mould. */
-	public static final int BUTTON_EMPTY = 10;
-
 	private final Station station;
 	private final Container container;
 	private final ContainerData data;
-	private final Level level;
-	private final StationBlockEntity entity;
 
 	public StationMenu(Station station, int containerId, Inventory inventory) {
-		this(station, containerId, inventory, new SimpleContainer(station.slots()), new SimpleContainerData(DATA_COUNT), null);
+		this(station, containerId, inventory, new SimpleContainer(station.slots()), new SimpleContainerData(DATA_COUNT));
 	}
 
-	StationMenu(Station station, int containerId, Inventory inventory, Container container, ContainerData data, StationBlockEntity entity) {
+	StationMenu(Station station, int containerId, Inventory inventory, Container container, ContainerData data) {
 		super(station.menu(), containerId);
 		this.station = station;
 		this.container = container;
 		this.data = data;
-		this.entity = entity;
-		this.level = inventory.player.level();
-		for (int i = 0; i < station.inputs(); i++) {
-			this.addSlot(new Slot(container, i, inputX(station, i), SLOT_Y, Slot.Section.INPUT) {
+		for (int i = 0; i < station.slots(); i++) {
+			this.addSlot(new Slot(container, i, SLOT_X, SLOT_Y, Slot.Section.INPUT) {
 				@Override
 				public boolean mayPlace(ItemStack stack) {
-					return stack.isEmpty() || station.accepts(StationMenu.this.level, stack);
-				}
-			});
-		}
-
-		if (station.hasOutput()) {
-			this.addSlot(new Slot(container, station.inputs(), OUTPUT_X, SLOT_Y, Slot.Section.RESULT) {
-				@Override
-				public boolean mayPlace(ItemStack stack) {
-					return false;
+					return stack.isEmpty() || station.accepts(stack);
 				}
 			});
 		}
 
 		this.addStandardInventorySlots(inventory, 8, 84);
 		this.addDataSlots(data);
-	}
-
-	public static int inputX(Station station, int slot) {
-		return switch (station) {
-			case FIREBOX -> 80;
-			case CRUCIBLE -> 16 + slot * 18;
-			default -> 34;
-		};
 	}
 
 	public Station station() {
@@ -92,7 +67,7 @@ public class StationMenu extends AbstractContainerMenu {
 		return this.data.get(DATA_STATUS);
 	}
 
-	/** Mould of a casting table, or steam in millibuckets a tick of a boiler. */
+	/** Steam in millibuckets a tick of a boiler. */
 	public int extra() {
 		return this.data.get(DATA_EXTRA);
 	}
@@ -109,11 +84,6 @@ public class StationMenu extends AbstractContainerMenu {
 	/** From 0 to {@link #STEPS}. */
 	public int fill(int tank) {
 		return this.data.get(DATA_FLUID + tank * 3 + 2);
-	}
-
-	@Override
-	public boolean clickMenuButton(Player player, int button) {
-		return this.entity != null && this.entity.pressButton(button);
 	}
 
 	@Override
@@ -135,9 +105,9 @@ public class StationMenu extends AbstractContainerMenu {
 		int end = hotbarStart + 9;
 		boolean moved;
 		if (slotIndex < inventoryStart) {
-			moved = this.moveItemStackTo(stack, inventoryStart, end, slotIndex >= this.station.inputs());
-		} else if (this.station.accepts(this.level, stack)) {
-			moved = this.moveItemStackTo(stack, 0, this.station.inputs(), false);
+			moved = this.moveItemStackTo(stack, inventoryStart, end, false);
+		} else if (this.station.accepts(stack)) {
+			moved = this.moveItemStackTo(stack, 0, this.station.slots(), false);
 		} else if (slotIndex < hotbarStart) {
 			moved = this.moveItemStackTo(stack, hotbarStart, end, false);
 		} else {

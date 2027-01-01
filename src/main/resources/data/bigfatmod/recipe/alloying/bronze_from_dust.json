@@ -1,0 +1,16 @@
+{
+  "type": "bigfatmod:alloying",
+  "ingredients": [
+    {
+      "ingredient": "#c:dusts/copper",
+      "count": 3
+    },
+    {
+      "ingredient": "#c:dusts/tin"
+    }
+  ],
+  "result": {
+    "id": "bigfatmod:bronze_ingot",
+    "count": 4
+  }
+}

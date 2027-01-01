@@ -1,0 +1,35 @@
+{
+  "parent": "bigfatmod:power/firebox",
+  "criteria": {
+    "boiler_casing": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:boiler_casing"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:boiler_casing"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.power.boiler_casing.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.power.boiler_casing.description",
+      "extra": [
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.bigfatmod.power.boiler_casing.tip",
+          "color": "gold"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "parent": "bigfatmod:power/crusher",
+  "criteria": {
+    "dough": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:dough"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:dough"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.power.dough.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.power.dough.description",
+      "extra": [
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.bigfatmod.power.dough.tip",
+          "color": "gold"
+        }
+      ]
+    }
+  }
+}

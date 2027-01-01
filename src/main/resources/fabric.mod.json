@@ -14,7 +14,8 @@
   "entrypoints": {
     "main": ["com.extractmaps.bigfatmod.BigFatMod"],
     "client": ["com.extractmaps.bigfatmod.client.BigFatModClient"],
-    "rei_client": ["com.extractmaps.bigfatmod.client.rei.ReiPlugin"]
+    "rei_client": ["com.extractmaps.bigfatmod.client.rei.ReiPlugin"],
+    "bigfatmod:settings": ["com.extractmaps.bigfatmod.settings.TechnologySettings"]
   },
   "depends": {
     "fabricloader": ">=${loader}",

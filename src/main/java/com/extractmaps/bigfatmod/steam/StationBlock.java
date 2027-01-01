@@ -91,12 +91,6 @@ public class StationBlock extends BaseEntityBlock {
 	}
 
 	@Override
-	protected boolean triggerEvent(BlockState state, Level level, BlockPos pos, int id, int value) {
-		BlockEntity entity = level.getBlockEntity(pos);
-		return entity != null && entity.triggerEvent(id, value);
-	}
-
-	@Override
 	protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
 		return this.shape;
 	}

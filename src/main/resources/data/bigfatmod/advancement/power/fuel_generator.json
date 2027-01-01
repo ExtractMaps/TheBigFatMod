@@ -1,0 +1,35 @@
+{
+  "parent": "bigfatmod:power/basic_frame",
+  "criteria": {
+    "fuel_generator": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:fuel_generator"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:fuel_generator"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.power.fuel_generator.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.power.fuel_generator.description",
+      "extra": [
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.bigfatmod.power.fuel_generator.tip",
+          "color": "gold"
+        }
+      ]
+    }
+  }
+}

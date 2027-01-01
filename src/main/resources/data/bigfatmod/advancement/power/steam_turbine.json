@@ -1,0 +1,36 @@
+{
+  "parent": "bigfatmod:power/boiler_casing",
+  "criteria": {
+    "steam_turbine": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:steam_turbine"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:steam_turbine"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.power.steam_turbine.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.power.steam_turbine.description",
+      "extra": [
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.bigfatmod.power.steam_turbine.tip",
+          "color": "gold"
+        }
+      ]
+    },
+    "frame": "goal"
+  }
+}

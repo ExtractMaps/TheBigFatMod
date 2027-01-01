@@ -1,0 +1,35 @@
+{
+  "parent": "bigfatmod:power/crusher",
+  "criteria": {
+    "coal_dust": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:coal_dust"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:coal_dust"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.power.coal_dust.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.power.coal_dust.description",
+      "extra": [
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.bigfatmod.power.coal_dust.tip",
+          "color": "gold"
+        }
+      ]
+    }
+  }
+}

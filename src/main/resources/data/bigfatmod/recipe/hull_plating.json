@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " S ",
+    "SNS",
+    " S "
+  ],
+  "key": {
+    "S": "#c:plates/steel",
+    "N": "#c:ingots/novium"
+  },
+  "result": {
+    "id": "bigfatmod:hull_plating",
+    "count": 4
+  }
+}

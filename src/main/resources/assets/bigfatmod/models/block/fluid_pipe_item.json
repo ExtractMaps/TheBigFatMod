@@ -1,8 +1,9 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "metal": "bigfatmod:block/copper_metal",
-    "particle": "bigfatmod:block/copper_metal"
+    "metal": "bigfatmod:block/pale_metal",
+    "collar": "bigfatmod:block/copper_metal",
+    "particle": "bigfatmod:block/pale_metal"
   },
   "elements": [
     {
@@ -92,7 +93,7 @@
             11,
             11
           ],
-          "texture": "#metal"
+          "texture": "#collar"
         },
         "up": {
           "uv": [
@@ -101,7 +102,7 @@
             11,
             11
           ],
-          "texture": "#metal"
+          "texture": "#collar"
         },
         "north": {
           "uv": [
@@ -110,7 +111,7 @@
             11,
             16
           ],
-          "texture": "#metal"
+          "texture": "#collar"
         },
         "south": {
           "uv": [
@@ -119,7 +120,7 @@
             11,
             16
           ],
-          "texture": "#metal"
+          "texture": "#collar"
         },
         "west": {
           "uv": [
@@ -128,7 +129,7 @@
             11,
             16
           ],
-          "texture": "#metal"
+          "texture": "#collar"
         },
         "east": {
           "uv": [
@@ -137,7 +138,7 @@
             11,
             16
           ],
-          "texture": "#metal"
+          "texture": "#collar"
         }
       }
     },
@@ -160,7 +161,7 @@
             11,
             11
           ],
-          "texture": "#metal"
+          "texture": "#collar"
         },
         "up": {
           "uv": [
@@ -169,7 +170,7 @@
             11,
             11
           ],
-          "texture": "#metal"
+          "texture": "#collar"
         },
         "north": {
           "uv": [
@@ -178,7 +179,7 @@
             11,
             2
           ],
-          "texture": "#metal"
+          "texture": "#collar"
         },
         "south": {
           "uv": [
@@ -187,7 +188,7 @@
             11,
             2
           ],
-          "texture": "#metal"
+          "texture": "#collar"
         },
         "west": {
           "uv": [
@@ -196,7 +197,7 @@
             11,
             2
           ],
-          "texture": "#metal"
+          "texture": "#collar"
         },
         "east": {
           "uv": [
@@ -205,7 +206,7 @@
             11,
             2
           ],
-          "texture": "#metal"
+          "texture": "#collar"
         }
       }
     }

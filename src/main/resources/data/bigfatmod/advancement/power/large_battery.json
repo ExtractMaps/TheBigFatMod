@@ -1,0 +1,35 @@
+{
+  "parent": "bigfatmod:power/machine_hull",
+  "criteria": {
+    "large_battery": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:large_battery"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:large_battery"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.power.large_battery.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.power.large_battery.description",
+      "extra": [
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.bigfatmod.power.large_battery.tip",
+          "color": "gold"
+        }
+      ]
+    }
+  }
+}

@@ -1,54 +1,34 @@
 package com.extractmaps.bigfatmod.steam;
 
 import com.extractmaps.bigfatmod.fluid.TankBlockEntity;
+import com.extractmaps.bigfatmod.power.Fuel;
 import com.extractmaps.bigfatmod.registry.ModBlocks;
 import com.extractmaps.bigfatmod.registry.ModMenus;
-import com.extractmaps.bigfatmod.registry.ModRecipes;
 import java.util.Locale;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidConstants;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 
-/** The blocks of the steam age that have a screen. Input slots come first, and the output slot after them. */
+/** The blocks that make steam and have a screen. All their slots take fuel. */
 public enum Station {
-	FIREBOX(1, false),
-	BOILER(0, false),
-	CRUCIBLE(2, false),
-	CASTING_TABLE(0, true),
-	STEAM_HAMMER(1, true);
+	FIREBOX(1),
+	BOILER(0);
 
-	private final int inputs;
-	private final boolean output;
+	private final int slots;
 
-	Station(int inputs, boolean output) {
-		this.inputs = inputs;
-		this.output = output;
-	}
-
-	public int inputs() {
-		return this.inputs;
-	}
-
-	public boolean hasOutput() {
-		return this.output;
+	Station(int slots) {
+		this.slots = slots;
 	}
 
 	public int slots() {
-		return this.inputs + (this.output ? 1 : 0);
+		return this.slots;
 	}
 
-	/** Whether the item can go into the input slots. Works on the server and on the player's side. */
-	public boolean accepts(Level level, ItemStack stack) {
-		return switch (this) {
-			case FIREBOX -> stack.has(DataComponents.COOKING_FUEL);
-			case CRUCIBLE -> MeltingRecipe.uses(level, stack);
-			case STEAM_HAMMER -> ModRecipes.PRESSING.uses(level, stack);
-			case BOILER, CASTING_TABLE -> false;
-		};
+	/** Whether the item can go into the slots. */
+	public boolean accepts(ItemStack stack) {
+		return this == FIREBOX && Fuel.isFuel(stack);
 	}
 
 	/** What the block is doing, from the numbers of its {@link StationMenu}. */
@@ -64,9 +44,6 @@ public enum Station {
 		return switch (this) {
 			case FIREBOX -> ModBlocks.FIREBOX;
 			case BOILER -> ModBlocks.BOILER_CASING;
-			case CRUCIBLE -> ModBlocks.CRUCIBLE;
-			case CASTING_TABLE -> ModBlocks.CASTING_TABLE;
-			case STEAM_HAMMER -> ModBlocks.STEAM_HAMMER;
 		};
 	}
 
@@ -74,9 +51,6 @@ public enum Station {
 		return switch (this) {
 			case FIREBOX -> ModMenus.FIREBOX;
 			case BOILER -> ModMenus.BOILER;
-			case CRUCIBLE -> ModMenus.CRUCIBLE;
-			case CASTING_TABLE -> ModMenus.CASTING_TABLE;
-			case STEAM_HAMMER -> ModMenus.STEAM_HAMMER;
 		};
 	}
 }

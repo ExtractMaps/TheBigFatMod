@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PFP",
+    " I "
+  ],
+  "key": {
+    "P": "minecraft:piston",
+    "F": "bigfatmod:basic_frame",
+    "I": "minecraft:iron_block"
+  },
+  "result": {
+    "id": "bigfatmod:plate_press"
+  }
+}

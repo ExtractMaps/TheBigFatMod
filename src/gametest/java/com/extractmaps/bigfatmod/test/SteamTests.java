@@ -3,18 +3,12 @@ package com.extractmaps.bigfatmod.test;
 import com.extractmaps.bigfatmod.fluid.PumpBlock;
 import com.extractmaps.bigfatmod.fluid.TankBlockEntity;
 import com.extractmaps.bigfatmod.fluid.ValveBlock;
+import com.extractmaps.bigfatmod.machine.DeviceBlockEntity;
 import com.extractmaps.bigfatmod.registry.ModBlocks;
 import com.extractmaps.bigfatmod.registry.ModFluids;
-import com.extractmaps.bigfatmod.registry.ModItems;
-import com.extractmaps.bigfatmod.rotation.RotationBlockEntity;
 import com.extractmaps.bigfatmod.steam.BoilerCasingBlock;
 import com.extractmaps.bigfatmod.steam.BoilerCasingBlockEntity;
-import com.extractmaps.bigfatmod.steam.Mould;
 import com.extractmaps.bigfatmod.steam.StationBlockEntity;
-import com.extractmaps.bigfatmod.steam.SteamEngineBlock;
-import com.extractmaps.bigfatmod.steam.SteamEngineBlockEntity;
-import com.extractmaps.bigfatmod.tech.HandCrankBlock;
-import com.extractmaps.bigfatmod.tech.ShaftBlock;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidConstants;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage;
@@ -25,7 +19,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
@@ -88,38 +81,36 @@ public class SteamTests {
 		helper.succeed();
 	}
 
-	@GameTest(maxTicks = 300)
-	public void twoFireboxesRunOneEngine(GameTestHelper helper) {
+	@GameTest(maxTicks = 420)
+	public void oneFireboxRunsOneTurbine(GameTestHelper helper) {
 		buildBoiler(helper, 2);
-		insert(helper, CORNER, Fluids.WATER, 2 * BUCKET);
-		for (int x = 0; x < 2; x++) {
-			BlockPos firebox = CORNER.offset(x, -1, 0);
-			helper.setBlock(firebox, ModBlocks.FIREBOX);
-			station(helper, firebox).setItem(0, new ItemStack(Items.COAL, 2));
-		}
+		insert(helper, CORNER, Fluids.WATER, 3 * BUCKET);
+		BlockPos firebox = CORNER.below();
+		helper.setBlock(firebox, ModBlocks.FIREBOX);
+		station(helper, firebox).setItem(0, new ItemStack(Items.COAL, 2));
 
-		// Steam leaves at the side and goes through two pipes and a corner into the engine.
+		// Steam leaves at the side and goes through two pipes and a corner.
 		helper.setBlock(CORNER.offset(3, 0, 1), ModBlocks.FLUID_PIPE);
 		helper.setBlock(CORNER.offset(4, 0, 1), ModBlocks.FLUID_PIPE);
-		BlockPos engine = CORNER.offset(4, 0, 2);
-		helper.setBlock(engine, ModBlocks.STEAM_ENGINE.defaultBlockState().setValue(SteamEngineBlock.FACING, Direction.UP));
-		BlockPos shaft = engine.above();
-		helper.setBlock(shaft, ModBlocks.SHAFT.defaultBlockState().setValue(ShaftBlock.AXIS, Direction.Axis.Y));
-		helper.runAtTickTime(250, () -> {
-			float speed = helper.getBlockEntity(shaft, RotationBlockEntity.class).speed();
-			helper.assertTrue(speed == SteamEngineBlockEntity.SPEED, "the engine turns at " + speed);
-			long water = stored(helper, CORNER, Fluids.WATER);
-			helper.assertTrue(water < 2 * BUCKET && water > BUCKET, "used a strange amount of water, left: " + water);
-			helper.assertTrue(station(helper, CORNER.below()).getItem(0).getCount() == 1, "one coal should still be burning");
+		BlockPos turbine = CORNER.offset(4, 0, 2);
+		helper.setBlock(turbine, ModBlocks.STEAM_TURBINE);
+		helper.setBlock(turbine.above(), ModBlocks.LARGE_BATTERY);
+		DeviceBlockEntity battery = helper.getBlockEntity(turbine.above(), DeviceBlockEntity.class);
+		long[] before = new long[1];
+		helper.runAtTickTime(300, () -> before[0] = battery.stored());
+		helper.runAtTickTime(400, () -> {
+			long made = (battery.stored() - before[0]) / 100;
+			helper.assertTrue(made >= 110 && made <= 121, "the turbine makes " + made + " a tick");
 			helper.succeed();
 		});
 	}
+
 
 	@GameTest(maxTicks = 60)
 	public void fireboxSavesFuelWhenNothingNeedsHeat(GameTestHelper helper) {
 		helper.setBlock(CORNER, ModBlocks.FIREBOX);
 		station(helper, CORNER).setItem(0, new ItemStack(Items.COAL));
-		helper.setBlock(CORNER.above(), ModBlocks.CRUCIBLE);
+		helper.setBlock(CORNER.above(), ModBlocks.BOILER_CASING);
 		helper.runAtTickTime(40, () -> {
 			helper.assertTrue(station(helper, CORNER).getItem(0).getCount() == 1, "the coal burned for nothing");
 			helper.succeed();
@@ -135,8 +126,7 @@ public class SteamTests {
 		helper.setBlock(water, Blocks.WATER);
 		BlockPos pump = water.east();
 		helper.setBlock(pump, ModBlocks.PUMP.defaultBlockState().setValue(PumpBlock.FACING, Direction.EAST));
-		BlockPos crank = pump.above();
-		helper.setBlock(crank, ModBlocks.HAND_CRANK.defaultBlockState().setValue(HandCrankBlock.FACING, Direction.UP));
+		helper.setBlock(pump.above(), ModBlocks.CREATIVE_BATTERY);
 		helper.setBlock(pump.east(1), ModBlocks.FLUID_PIPE);
 		BlockPos valve = pump.east(2);
 		helper.setBlock(valve, ModBlocks.VALVE.defaultBlockState().setValue(ValveBlock.AXIS, Direction.Axis.X));
@@ -145,16 +135,13 @@ public class SteamTests {
 		helper.setBlock(tank, ModBlocks.TANK);
 		helper.setBlock(tank.above(), ModBlocks.TANK);
 		helper.useBlock(valve);
-		for (int t = 1; t < 120; t += 4) {
-			helper.runAtTickTime(t, () -> helper.useBlock(crank));
-		}
 		helper.runAtTickTime(40, () -> {
 			helper.assertTrue(stored(helper, tank, Fluids.WATER) == 0, "water went through the closed valve");
 			helper.useBlock(valve);
 		});
 		helper.runAtTickTime(100, () -> {
 			long amount = stored(helper, tank.above(), Fluids.WATER);
-			helper.assertTrue(amount > 2 * BUCKET && amount < 4 * BUCKET, "3 seconds of pumping gave " + amount);
+			helper.assertTrue(amount > 4 * BUCKET && amount < 7 * BUCKET, "3 seconds of pumping gave " + amount);
 			helper.assertTrue(helper.getBlockState(water).getFluidState().isSource(), "the water source is gone");
 			helper.setBlock(valve.above(), Blocks.REDSTONE_BLOCK);
 			helper.assertFalse(helper.getBlockState(valve).getValue(ValveBlock.OPEN), "redstone should close the valve");
@@ -181,69 +168,6 @@ public class SteamTests {
 		helper.runAtTickTime(30, () -> {
 			helper.assertTrue(helper.getBlockEntity(other, TankBlockEntity.class).shownFill() == 0.125F, "the water did not sink to the lower tank");
 			helper.assertTrue(helper.getBlockEntity(other.above(), TankBlockEntity.class).shownFill() == 0.0F, "the upper tank kept water");
-			helper.succeed();
-		});
-	}
-
-	private static void buildForge(GameTestHelper helper, Mould mould, ItemStack... items) {
-		helper.setBlock(CORNER, ModBlocks.FIREBOX);
-		station(helper, CORNER).setItem(0, new ItemStack(Items.CHARCOAL, 4));
-		helper.setBlock(CORNER.above(), ModBlocks.CRUCIBLE);
-		for (int i = 0; i < items.length; i++) {
-			station(helper, CORNER.above()).setItem(i, items[i]);
-		}
-		BlockPos table = CORNER.above().east();
-		helper.setBlock(table, ModBlocks.CASTING_TABLE);
-		Player player = helper.makeMockPlayer(GameType.SURVIVAL);
-		station(helper, table).createMenu(1, player.getInventory(), player).clickMenuButton(player, mould.ordinal());
-	}
-
-	private static void expectCast(GameTestHelper helper, Item item, int count) {
-		helper.succeedWhen(() -> {
-			ItemStack output = station(helper, CORNER.above().east()).getItem(0);
-			helper.assertTrue(output.is(item) && output.getCount() == count, "cast " + output + ", expected " + count + " " + item);
-			helper.assertTrue(station(helper, CORNER.above()).isEmpty(), "something was left over");
-		});
-	}
-
-	@GameTest(maxTicks = 500)
-	public void ironAndCoalDustBecomeSteelPlates(GameTestHelper helper) {
-		buildForge(helper, Mould.PLATE, new ItemStack(Items.IRON_INGOT, 3), new ItemStack(ModItems.COAL_DUST, 3));
-		expectCast(helper, ModItems.STEEL_PLATE, 3);
-	}
-
-	@GameTest(maxTicks = 600)
-	public void copperAndTinBecomeBronzeGears(GameTestHelper helper) {
-		buildForge(helper, Mould.GEAR, new ItemStack(Items.COPPER_INGOT, 3), new ItemStack(ModItems.TIN_INGOT));
-		expectCast(helper, ModItems.BRONZE_GEAR, 2);
-	}
-
-	@GameTest(maxTicks = 200)
-	public void metalIsSharedOutInWholeIngots(GameTestHelper helper) {
-		buildForge(helper, Mould.INGOT, new ItemStack(ModItems.BRONZE_GEAR, 1));
-		helper.setBlock(CORNER.above().west(), ModBlocks.CASTING_TABLE);
-		helper.runAtTickTime(190, () -> {
-			helper.assertTrue(station(helper, CORNER.above().west()).getItem(0).getCount() == 1, "the left table got nothing");
-			helper.assertTrue(station(helper, CORNER.above().east()).getItem(0).getCount() == 1, "the right table got nothing");
-			helper.succeed();
-		});
-	}
-
-	@GameTest(maxTicks = 100)
-	public void steamHammerPressesAWholeStackAtOnce(GameTestHelper helper) {
-		helper.setBlock(CORNER, ModBlocks.STEAM_HAMMER);
-		station(helper, CORNER).setItem(0, new ItemStack(ModItems.STEEL_INGOT, 64));
-		helper.assertTrue(insert(helper, CORNER, ModFluids.STEAM, 3 * BUCKET) == 3 * BUCKET, "no room for steam");
-		helper.assertTrue(station(helper, CORNER).progress() < 0.0F, "an idle hammer has no progress");
-		helper.runAtTickTime(30, () -> {
-			float progress = station(helper, CORNER).progress();
-			helper.assertTrue(progress > 0.3F && progress < 0.7F, "halfway the progress is " + progress);
-		});
-		helper.runAtTickTime(80, () -> {
-			helper.assertTrue(station(helper, CORNER).progress() < 0.0F, "still has progress with nothing to press");
-			ItemStack output = station(helper, CORNER).getItem(1);
-			helper.assertTrue(output.is(ModItems.STEEL_PLATE) && output.getCount() == 64, "pressed " + output);
-			helper.assertTrue(stored(helper, CORNER, ModFluids.STEAM) == BUCKET, "one strike should use 2 buckets");
 			helper.succeed();
 		});
 	}

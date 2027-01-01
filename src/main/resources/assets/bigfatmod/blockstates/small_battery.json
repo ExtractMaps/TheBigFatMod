@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "up=false,down=false,charge=0": {
+      "model": "bigfatmod:block/small_battery_single_0"
+    },
+    "up=false,down=false,charge=1": {
+      "model": "bigfatmod:block/small_battery_single_1"
+    },
+    "up=false,down=false,charge=2": {
+      "model": "bigfatmod:block/small_battery_single_2"
+    },
+    "up=false,down=false,charge=3": {
+      "model": "bigfatmod:block/small_battery_single_3"
+    },
+    "up=false,down=false,charge=4": {
+      "model": "bigfatmod:block/small_battery_single_4"
+    },
+    "up=true,down=false,charge=0": {
+      "model": "bigfatmod:block/small_battery_bottom_0"
+    },
+    "up=true,down=false,charge=1": {
+      "model": "bigfatmod:block/small_battery_bottom_1"
+    },
+    "up=true,down=false,charge=2": {
+      "model": "bigfatmod:block/small_battery_bottom_2"
+    },
+    "up=true,down=false,charge=3": {
+      "model": "bigfatmod:block/small_battery_bottom_3"
+    },
+    "up=true,down=false,charge=4": {
+      "model": "bigfatmod:block/small_battery_bottom_4"
+    },
+    "up=true,down=true,charge=0": {
+      "model": "bigfatmod:block/small_battery_middle_0"
+    },
+    "up=true,down=true,charge=1": {
+      "model": "bigfatmod:block/small_battery_middle_1"
+    },
+    "up=true,down=true,charge=2": {
+      "model": "bigfatmod:block/small_battery_middle_2"
+    },
+    "up=true,down=true,charge=3": {
+      "model": "bigfatmod:block/small_battery_middle_3"
+    },
+    "up=true,down=true,charge=4": {
+      "model": "bigfatmod:block/small_battery_middle_4"
+    },
+    "up=false,down=true,charge=0": {
+      "model": "bigfatmod:block/small_battery_top_0"
+    },
+    "up=false,down=true,charge=1": {
+      "model": "bigfatmod:block/small_battery_top_1"
+    },
+    "up=false,down=true,charge=2": {
+      "model": "bigfatmod:block/small_battery_top_2"
+    },
+    "up=false,down=true,charge=3": {
+      "model": "bigfatmod:block/small_battery_top_3"
+    },
+    "up=false,down=true,charge=4": {
+      "model": "bigfatmod:block/small_battery_top_4"
+    }
+  }
+}

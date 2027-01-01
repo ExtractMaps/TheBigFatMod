@@ -1,0 +1,36 @@
+{
+  "parent": "bigfatmod:power/hull_plating",
+  "criteria": {
+    "machine_hull": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:machine_hull"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:machine_hull"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.power.machine_hull.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.power.machine_hull.description",
+      "extra": [
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.bigfatmod.power.machine_hull.tip",
+          "color": "gold"
+        }
+      ]
+    },
+    "frame": "goal"
+  }
+}

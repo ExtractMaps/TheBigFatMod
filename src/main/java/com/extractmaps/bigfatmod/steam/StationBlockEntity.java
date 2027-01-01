@@ -28,7 +28,7 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import org.jspecify.annotations.Nullable;
 
-/** A block of the steam age with a screen, and maybe with slots and fluid. */
+/** A block that makes steam, with a screen, and maybe with slots and fluid. */
 public abstract class StationBlockEntity extends SyncedBlockEntity implements WorldlyContainer, MenuProvider {
 	protected final Station station;
 	protected final NonNullList<ItemStack> items;
@@ -100,28 +100,6 @@ public abstract class StationBlockEntity extends SyncedBlockEntity implements Wo
 		return null;
 	}
 
-	/** A button of the screen. */
-	protected boolean pressButton(int button) {
-		return false;
-	}
-
-	protected final ItemStack output() {
-		return this.items.get(this.station.inputs());
-	}
-
-	protected final boolean hasRoomFor(ItemStack result) {
-		ItemStack output = this.output();
-		return output.isEmpty() || ItemStack.isSameItemSameComponents(output, result) && output.getCount() + result.getCount() <= output.getMaxStackSize();
-	}
-
-	protected final void addToOutput(ItemStack result) {
-		if (this.output().isEmpty()) {
-			this.items.set(this.station.inputs(), result);
-		} else {
-			this.output().grow(result.getCount());
-		}
-	}
-
 	@Override
 	public Component getDisplayName() {
 		return this.getBlockState().getBlock().getName();
@@ -129,7 +107,7 @@ public abstract class StationBlockEntity extends SyncedBlockEntity implements Wo
 
 	@Override
 	public AbstractContainerMenu createMenu(int containerId, Inventory inventory, Player player) {
-		return new StationMenu(this.station, containerId, inventory, this, this.menuData, this);
+		return new StationMenu(this.station, containerId, inventory, this, this.menuData);
 	}
 
 	@Override
@@ -144,17 +122,13 @@ public abstract class StationBlockEntity extends SyncedBlockEntity implements Wo
 
 	@Override
 	public boolean canTakeItemThroughFace(int slot, ItemStack stack, Direction side) {
-		return slot >= this.station.inputs();
+		// An empty bucket can go, so that lava keeps coming by hopper.
+		return !this.station.accepts(stack);
 	}
 
-	/** One kind of item never fills two input slots, so that hoppers leave room for the other. */
 	@Override
 	public boolean canPlaceItem(int slot, ItemStack stack) {
-		if (slot >= this.station.inputs() || this.level == null || !this.station.accepts(this.level, stack)) {
-			return false;
-		}
-
-		return IntStream.range(0, this.station.inputs()).noneMatch(other -> other != slot && ItemStack.isSameItemSameComponents(this.items.get(other), stack));
+		return this.station.accepts(stack);
 	}
 
 	@Override

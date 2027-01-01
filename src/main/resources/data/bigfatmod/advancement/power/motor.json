@@ -1,0 +1,35 @@
+{
+  "parent": "bigfatmod:power/bronze_ingot",
+  "criteria": {
+    "motor": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:motor"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:motor"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.power.motor.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.power.motor.description",
+      "extra": [
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.bigfatmod.power.motor.tip",
+          "color": "gold"
+        }
+      ]
+    }
+  }
+}

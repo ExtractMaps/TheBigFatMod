@@ -1,0 +1,35 @@
+{
+  "parent": "bigfatmod:power/motor",
+  "criteria": {
+    "pump": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:pump"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:pump"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.power.pump.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.power.pump.description",
+      "extra": [
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.bigfatmod.power.pump.tip",
+          "color": "gold"
+        }
+      ]
+    }
+  }
+}

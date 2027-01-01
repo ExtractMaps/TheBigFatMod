@@ -2,20 +2,24 @@
   "values": [
     "bigfatmod:tin_ore",
     "bigfatmod:deepslate_tin_ore",
-    "bigfatmod:shaft",
-    "bigfatmod:small_cog",
-    "bigfatmod:hatch",
+    "bigfatmod:basic_frame",
+    "bigfatmod:hull_plating",
+    "bigfatmod:machine_hull",
+    "bigfatmod:fuel_generator",
+    "bigfatmod:steam_turbine",
+    "bigfatmod:crusher",
+    "bigfatmod:plate_press",
+    "bigfatmod:alloy_smelter",
+    "bigfatmod:electric_furnace",
+    "bigfatmod:small_battery",
+    "bigfatmod:large_battery",
+    "bigfatmod:creative_battery",
     "bigfatmod:tapper",
     "bigfatmod:firebox",
     "bigfatmod:boiler_casing",
     "bigfatmod:fluid_pipe",
     "bigfatmod:valve",
     "bigfatmod:pump",
-    "bigfatmod:tank",
-    "bigfatmod:crucible",
-    "bigfatmod:casting_table",
-    "bigfatmod:steel_frame",
-    "bigfatmod:steam_engine",
-    "bigfatmod:steam_hammer"
+    "bigfatmod:tank"
   ]
 }

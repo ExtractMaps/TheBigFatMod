@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "C",
+    "F"
+  ],
+  "key": {
+    "C": "bigfatmod:heating_coil",
+    "F": "bigfatmod:basic_frame"
+  },
+  "result": {
+    "id": "bigfatmod:fuel_generator"
+  }
+}

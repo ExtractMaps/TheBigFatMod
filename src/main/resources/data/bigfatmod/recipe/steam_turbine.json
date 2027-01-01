@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PMP",
+    "BFB",
+    "BBB"
+  ],
+  "key": {
+    "P": "bigfatmod:fluid_pipe",
+    "M": "bigfatmod:motor",
+    "B": "#c:plates/bronze",
+    "F": "bigfatmod:basic_frame"
+  },
+  "result": {
+    "id": "bigfatmod:steam_turbine"
+  }
+}

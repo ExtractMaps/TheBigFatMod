@@ -51,6 +51,10 @@ dependencies {
 	clientCompileOnly "dev.architectury:architectury-fabric:${project.architectury_version}"
 	clientCompileOnly "me.shedaniel.cloth:basic-math:${project.basic_math_version}"
 	gametestCompileOnly "me.shedaniel:RoughlyEnoughItems-fabric:${project.rei_version}"
+	// "-Pwith=<jar>,<jar>" runs the game and the tests together with other mods, such as our other parts.
+	if (project.hasProperty('with')) {
+		localRuntime files(project.property('with').split(','))
+	}
 	// "-PwithoutRei" tests the mod the way players without Roughly Enough Items have it.
 	if (!project.hasProperty('withoutRei')) {
 		localRuntime "me.shedaniel:RoughlyEnoughItems-fabric:${project.rei_version}"

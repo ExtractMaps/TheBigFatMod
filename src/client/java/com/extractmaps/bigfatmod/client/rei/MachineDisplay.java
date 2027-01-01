@@ -1,7 +1,7 @@
 package com.extractmaps.bigfatmod.client.rei;
 
 import com.extractmaps.bigfatmod.machine.CountedIngredient;
-import com.extractmaps.bigfatmod.machine.Machine;
+import com.extractmaps.bigfatmod.machine.Device;
 import com.extractmaps.bigfatmod.machine.MachineRecipe;
 import java.util.List;
 import java.util.Optional;
@@ -15,18 +15,16 @@ import org.jspecify.annotations.Nullable;
 
 /** One recipe of a machine, as Roughly Enough Items lists it. */
 class MachineDisplay extends BasicDisplay {
-	private final Machine machine;
-	final float bonusChance;
+	private final Device machine;
 	final int time;
 
-	MachineDisplay(Machine machine, RecipeHolder<MachineRecipe> holder) {
+	MachineDisplay(Device machine, RecipeHolder<MachineRecipe> holder) {
 		super(
 			holder.value().ingredients().stream().map(MachineDisplay::entries).toList(),
 			List.of(EntryIngredients.of(holder.value().result())),
 			Optional.of(holder.id().identifier())
 		);
 		this.machine = machine;
-		this.bonusChance = holder.value().bonusChance();
 		this.time = holder.value().time();
 	}
 

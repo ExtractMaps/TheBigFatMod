@@ -1,0 +1,35 @@
+{
+  "parent": "bigfatmod:power/fluid_pipe",
+  "criteria": {
+    "valve": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:valve"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:valve"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.power.valve.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.power.valve.description",
+      "extra": [
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.bigfatmod.power.valve.tip",
+          "color": "gold"
+        }
+      ]
+    }
+  }
+}

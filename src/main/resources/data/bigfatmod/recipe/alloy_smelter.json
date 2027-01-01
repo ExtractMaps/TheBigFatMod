@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ICI",
+    " F "
+  ],
+  "key": {
+    "I": "#c:ingots/iron",
+    "C": "bigfatmod:heating_coil",
+    "F": "bigfatmod:basic_frame"
+  },
+  "result": {
+    "id": "bigfatmod:alloy_smelter"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "bigfatmod:crushing",
+  "ingredients": [
+    {
+      "ingredient": "#c:ores/copper"
+    }
+  ],
+  "result": {
+    "id": "bigfatmod:copper_dust",
+    "count": 2
+  }
+}

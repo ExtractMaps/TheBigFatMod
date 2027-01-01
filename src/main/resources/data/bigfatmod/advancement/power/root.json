@@ -1,0 +1,21 @@
+{
+  "criteria": {
+    "joined": {
+      "trigger": "minecraft:tick"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:fuel_generator"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.power.root.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.power.root.description"
+    },
+    "background": "bigfatmod:gui/advancements/backgrounds/power",
+    "show_toast": false,
+    "announce_to_chat": false
+  }
+}

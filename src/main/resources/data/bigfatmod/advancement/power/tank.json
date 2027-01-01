@@ -1,0 +1,35 @@
+{
+  "parent": "bigfatmod:power/fluid_pipe",
+  "criteria": {
+    "tank": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:tank"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:tank"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.power.tank.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.power.tank.description",
+      "extra": [
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.bigfatmod.power.tank.tip",
+          "color": "gold"
+        }
+      ]
+    }
+  }
+}

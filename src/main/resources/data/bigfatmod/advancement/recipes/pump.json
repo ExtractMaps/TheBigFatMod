@@ -6,7 +6,7 @@
       "conditions": {
         "items": [
           {
-            "items": "bigfatmod:fluid_pipe"
+            "items": "bigfatmod:motor"
           }
         ]
       }

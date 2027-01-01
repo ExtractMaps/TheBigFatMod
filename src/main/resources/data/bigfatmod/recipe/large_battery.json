@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " B ",
+    "BHB",
+    " B "
+  ],
+  "key": {
+    "B": "bigfatmod:small_battery",
+    "H": "bigfatmod:machine_hull"
+  },
+  "result": {
+    "id": "bigfatmod:large_battery"
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "parent": "bigfatmod:power/root",
+  "criteria": {
+    "basic_frame": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:basic_frame"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:basic_frame"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.power.basic_frame.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.power.basic_frame.description",
+      "extra": [
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.bigfatmod.power.basic_frame.tip",
+          "color": "gold"
+        }
+      ]
+    }
+  }
+}

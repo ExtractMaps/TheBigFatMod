@@ -17,12 +17,6 @@ public final class ModFluids {
 	private static final List<Fluid> ALL = new ArrayList<>();
 
 	public static final Fluid STEAM = register("steam", 400, true);
-	public static final Fluid MOLTEN_IRON = register("molten_iron", 1800, false);
-	public static final Fluid MOLTEN_COPPER = register("molten_copper", 1350, false);
-	public static final Fluid MOLTEN_GOLD = register("molten_gold", 1330, false);
-	public static final Fluid MOLTEN_TIN = register("molten_tin", 500, false);
-	public static final Fluid MOLTEN_BRONZE = register("molten_bronze", 1200, false);
-	public static final Fluid MOLTEN_STEEL = register("molten_steel", 1800, false);
 
 	private ModFluids() {
 	}
@@ -32,10 +26,6 @@ public final class ModFluids {
 
 	public static List<Fluid> all() {
 		return Collections.unmodifiableList(ALL);
-	}
-
-	public static boolean isMetal(Fluid fluid) {
-		return fluid != STEAM && ALL.contains(fluid);
 	}
 
 	private static Fluid register(String name, int temperature, boolean gas) {

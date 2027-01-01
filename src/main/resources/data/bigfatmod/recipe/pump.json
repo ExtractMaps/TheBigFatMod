@@ -2,14 +2,13 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    " P ",
-    "GF ",
-    " P "
+    "P",
+    "M",
+    "P"
   ],
   "key": {
     "P": "bigfatmod:fluid_pipe",
-    "F": "bigfatmod:timber_frame",
-    "G": "#c:gears/bronze"
+    "M": "bigfatmod:motor"
   },
   "result": {
     "id": "bigfatmod:pump"

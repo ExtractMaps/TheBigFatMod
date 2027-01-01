@@ -1,22 +1,13 @@
 package com.extractmaps.bigfatmod.steam;
 
+import com.extractmaps.bigfatmod.power.Fuel;
 import com.extractmaps.bigfatmod.registry.ModBlockEntities;
-import java.util.Optional;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ItemStackTemplate;
-import net.minecraft.world.item.component.CookingFuel;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.loot.LootContext;
-import net.minecraft.world.level.storage.loot.LootParams;
-import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
-import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
-import net.minecraft.world.level.storage.loot.providers.number.ints.ResolvableInt;
-import net.minecraft.world.phys.Vec3;
 
 public class FireboxBlockEntity extends StationBlockEntity {
 	/** Fuel burns this many times as long as in a furnace. */
@@ -54,36 +45,8 @@ public class FireboxBlockEntity extends StationBlockEntity {
 	}
 
 	private void light(ServerLevel level) {
-		ItemStack fuel = this.items.getFirst();
-		LootContext context = new LootContext.Builder(
-				new LootParams.Builder(level)
-					.withParameter(LootContextParams.BLOCK_STATE, this.getBlockState())
-					.withParameter(LootContextParams.BLOCK_ENTITY, this)
-					.withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(this.worldPosition))
-					.withParameter(LootContextParams.CONTAINER, this)
-					.create(LootContextParamSets.CONTAINER_PROCESS)
-			)
-			.create(Optional.empty());
-		int time = ResolvableInt.getFromItem(fuel, DataComponents.COOKING_FUEL, CookingFuel::burnTime, context, 0) * BURN_FACTOR;
-		if (time <= 0) {
-			return;
-		}
-
-		this.burnLeft = time;
-		this.burnTotal = time;
-		ItemStackTemplate remainder = fuel.getItem().getCraftingRemainder();
-		fuel.shrink(1);
-		if (fuel.isEmpty()) {
-			this.items.set(0, remainder == null ? ItemStack.EMPTY : remainder.create());
-		}
-
-		this.setChanged();
-	}
-
-	/** An empty bucket can go, so that lava keeps coming by hopper. */
-	@Override
-	public boolean canTakeItemThroughFace(int slot, ItemStack stack, net.minecraft.core.Direction side) {
-		return !this.station.accepts(this.level, stack);
+		this.burnLeft = Fuel.burnOne(level, this, 0) * BURN_FACTOR;
+		this.burnTotal = this.burnLeft;
 	}
 
 	@Override

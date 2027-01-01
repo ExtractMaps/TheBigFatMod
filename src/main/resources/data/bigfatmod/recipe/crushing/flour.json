@@ -1,0 +1,11 @@
+{
+  "type": "bigfatmod:crushing",
+  "ingredients": [
+    {
+      "ingredient": "minecraft:wheat"
+    }
+  ],
+  "result": {
+    "id": "bigfatmod:flour"
+  }
+}

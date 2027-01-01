@@ -1,0 +1,35 @@
+{
+  "parent": "bigfatmod:power/steel_ingot",
+  "criteria": {
+    "hull_plating": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:hull_plating"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:hull_plating"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.power.hull_plating.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.power.hull_plating.description",
+      "extra": [
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.bigfatmod.power.hull_plating.tip",
+          "color": "gold"
+        }
+      ]
+    }
+  }
+}

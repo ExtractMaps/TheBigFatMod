@@ -1,0 +1,12 @@
+{
+  "type": "bigfatmod:crushing",
+  "ingredients": [
+    {
+      "ingredient": "#c:ores/gold"
+    }
+  ],
+  "result": {
+    "id": "bigfatmod:gold_dust",
+    "count": 2
+  }
+}

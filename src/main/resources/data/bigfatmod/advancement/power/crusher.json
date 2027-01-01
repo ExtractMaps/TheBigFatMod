@@ -1,0 +1,35 @@
+{
+  "parent": "bigfatmod:power/fuel_generator",
+  "criteria": {
+    "crusher": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:crusher"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:crusher"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.power.crusher.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.power.crusher.description",
+      "extra": [
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.bigfatmod.power.crusher.tip",
+          "color": "gold"
+        }
+      ]
+    }
+  }
+}

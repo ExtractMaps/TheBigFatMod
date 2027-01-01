@@ -1,7 +1,7 @@
 package com.extractmaps.bigfatmod.fluid;
 
+import com.extractmaps.bigfatmod.power.PowerHolder;
 import com.extractmaps.bigfatmod.registry.ModBlockEntities;
-import com.extractmaps.bigfatmod.rotation.RotationBlockEntity;
 import java.util.List;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
 import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
@@ -11,16 +11,22 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
-public class PumpBlockEntity extends RotationBlockEntity {
-	public static final int POWER = 4;
+public class PumpBlockEntity extends BlockEntity implements PowerHolder {
+	/** NV a tick while it moves something. */
+	public static final int POWER = 5;
 	private static final int INTERVAL = 5;
-	/** For each RPM and tick. At the speed of a hand crank that is about a bucket a second. */
-	private static final long AMOUNT = FluidTank.MILLIBUCKET * 3 / 2;
+	private static final long CAPACITY = 1000;
+	/** Two buckets a second. */
+	private static final long AMOUNT = 100 * FluidTank.MILLIBUCKET;
 
+	private long power;
 	private boolean moving;
 
 	public PumpBlockEntity(BlockPos pos, BlockState state) {
@@ -32,31 +38,34 @@ public class PumpBlockEntity extends RotationBlockEntity {
 			return;
 		}
 
-		this.moving = false;
-		long amount = (long)(Math.abs(this.speed()) * AMOUNT * INTERVAL);
-		if (amount == 0) {
-			return;
+		this.moving = this.power >= POWER * INTERVAL && !level.hasNeighborSignal(this.worldPosition) && this.pump(level, AMOUNT * INTERVAL);
+		if (this.moving) {
+			this.power -= POWER * INTERVAL;
+			level.blockEntityChanged(this.worldPosition);
 		}
+	}
 
+	/** @return whether anything moved */
+	private boolean pump(ServerLevel level, long amount) {
 		Direction facing = this.getBlockState().getValue(PumpBlock.FACING);
 		List<Storage<FluidVariant>> targets = FluidPipes.reach(level, this.worldPosition, facing);
 		if (targets.isEmpty()) {
-			return;
+			return false;
 		}
 
 		BlockPos behind = this.worldPosition.relative(facing.getOpposite());
 		FluidState source = level.isLoaded(behind) ? level.getFluidState(behind) : Fluids.EMPTY.defaultFluidState();
 		if (source.isSourceOfType(Fluids.WATER)) {
-			this.moving = FluidPipes.share(targets, FluidVariant.of(Fluids.WATER), amount, 1) > 0;
-			return;
+			return FluidPipes.share(targets, FluidVariant.of(Fluids.WATER), amount, 1) > 0;
 		}
 
 		for (Storage<FluidVariant> storage : FluidPipes.reach(level, this.worldPosition, facing.getOpposite())) {
 			if (storage.supportsExtraction() && this.pumpFrom(storage, targets, amount)) {
-				this.moving = true;
-				return;
+				return true;
 			}
 		}
+
+		return false;
 	}
 
 	private boolean pumpFrom(Storage<FluidVariant> storage, List<Storage<FluidVariant>> targets, long amount) {
@@ -81,18 +90,47 @@ public class PumpBlockEntity extends RotationBlockEntity {
 		return false;
 	}
 
-	@Override
+	/** The quality of life mod finds this by name. */
 	public Component status() {
-		return this.speed() != 0.0F && !this.moving ? Component.translatable("message.bigfatmod.pump.idle") : super.status();
+		String text = this.moving ? "moving" : this.level != null && this.level.hasNeighborSignal(this.worldPosition) ? "off" : this.power < POWER * INTERVAL ? "no_power" : "idle";
+		return Component.translatable("message.bigfatmod.pump." + text);
 	}
 
 	@Override
-	public boolean connectsTo(Direction side) {
-		return side.getAxis() != this.getBlockState().getValue(PumpBlock.FACING).getAxis();
+	public Role role() {
+		return Role.USES;
 	}
 
 	@Override
-	public int powerUsed() {
-		return POWER;
+	public long stored() {
+		return this.power;
+	}
+
+	@Override
+	public long capacity() {
+		return CAPACITY;
+	}
+
+	@Override
+	public long insert(long amount) {
+		long moved = Math.clamp(CAPACITY - this.power, 0, amount);
+		if (moved > 0) {
+			this.power += moved;
+			this.level.blockEntityChanged(this.worldPosition);
+		}
+
+		return moved;
+	}
+
+	@Override
+	protected void loadAdditional(ValueInput input) {
+		super.loadAdditional(input);
+		this.power = input.getLongOr("power", 0);
+	}
+
+	@Override
+	protected void saveAdditional(ValueOutput output) {
+		super.saveAdditional(output);
+		output.putLong("power", this.power);
 	}
 }

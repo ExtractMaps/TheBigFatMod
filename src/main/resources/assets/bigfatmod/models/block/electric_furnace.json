@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "bigfatmod:block/electric_furnace_front",
+    "side": "bigfatmod:block/machine_side",
+    "top": "bigfatmod:block/machine_end"
+  }
+}

@@ -1,10 +1,10 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "metal": "bigfatmod:block/copper_metal",
-    "body": "bigfatmod:block/iron_metal",
-    "wheel": "bigfatmod:block/cog_metal",
-    "particle": "bigfatmod:block/copper_metal"
+    "metal": "bigfatmod:block/pale_metal",
+    "body": "bigfatmod:block/steel_metal",
+    "wheel": "bigfatmod:block/copper_metal",
+    "particle": "bigfatmod:block/pale_metal"
   },
   "elements": [
     {

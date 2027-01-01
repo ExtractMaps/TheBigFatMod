@@ -1,7 +1,6 @@
 package com.extractmaps.bigfatmod.machine;
 
 import com.extractmaps.bigfatmod.BigFatMod;
-import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
@@ -21,7 +20,7 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 import org.jspecify.annotations.Nullable;
 
-/** One or more items worked into another by a turning machine, with a chance of one extra result. */
+/** One or more items worked into another by a machine. */
 public class MachineRecipe implements Recipe<MachineInput> {
 	public static final int DEFAULT_TIME = 100;
 
@@ -42,7 +41,6 @@ public class MachineRecipe implements Recipe<MachineInput> {
 				i -> i.group(
 						CountedIngredient.CODEC.listOf(1, 4).fieldOf("ingredients").forGetter(MachineRecipe::ingredients),
 						ItemStackTemplate.CODEC.fieldOf("result").forGetter(MachineRecipe::result),
-						Codec.floatRange(0.0F, 1.0F).optionalFieldOf("bonus_chance", 0.0F).forGetter(MachineRecipe::bonusChance),
 						ExtraCodecs.POSITIVE_INT.optionalFieldOf("time", DEFAULT_TIME).forGetter(MachineRecipe::time)
 					)
 					.apply(i, this::recipe)
@@ -52,8 +50,6 @@ public class MachineRecipe implements Recipe<MachineInput> {
 				MachineRecipe::ingredients,
 				ItemStackTemplate.STREAM_CODEC,
 				MachineRecipe::result,
-				ByteBufCodecs.FLOAT,
-				MachineRecipe::bonusChance,
 				ByteBufCodecs.VAR_INT,
 				MachineRecipe::time,
 				this::recipe
@@ -65,8 +61,8 @@ public class MachineRecipe implements Recipe<MachineInput> {
 			return this.name;
 		}
 
-		private MachineRecipe recipe(List<CountedIngredient> ingredients, ItemStackTemplate result, float bonusChance, int time) {
-			return new MachineRecipe(this, ingredients, result, bonusChance, time);
+		private MachineRecipe recipe(List<CountedIngredient> ingredients, ItemStackTemplate result, int time) {
+			return new MachineRecipe(this, ingredients, result, time);
 		}
 
 		/** Whether some recipe uses this item. Works on the server and on the player's side. */
@@ -95,14 +91,12 @@ public class MachineRecipe implements Recipe<MachineInput> {
 	private final Kind kind;
 	private final List<CountedIngredient> ingredients;
 	private final ItemStackTemplate result;
-	private final float bonusChance;
 	private final int time;
 
-	private MachineRecipe(Kind kind, List<CountedIngredient> ingredients, ItemStackTemplate result, float bonusChance, int time) {
+	private MachineRecipe(Kind kind, List<CountedIngredient> ingredients, ItemStackTemplate result, int time) {
 		this.kind = kind;
 		this.ingredients = ingredients;
 		this.result = result;
-		this.bonusChance = bonusChance;
 		this.time = time;
 	}
 
@@ -110,16 +104,11 @@ public class MachineRecipe implements Recipe<MachineInput> {
 		return this.ingredients;
 	}
 
-	/** Without the bonus. */
 	public ItemStackTemplate result() {
 		return this.result;
 	}
 
-	public float bonusChance() {
-		return this.bonusChance;
-	}
-
-	/** Ticks that one round takes at the speed of a hand crank. */
+	/** Ticks that one round takes. */
 	public int time() {
 		return this.time;
 	}

@@ -1,0 +1,11 @@
+{
+  "type": "bigfatmod:crushing",
+  "ingredients": [
+    {
+      "ingredient": "minecraft:coal"
+    }
+  ],
+  "result": {
+    "id": "bigfatmod:coal_dust"
+  }
+}

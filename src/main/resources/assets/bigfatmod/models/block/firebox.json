@@ -1,10 +1,10 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "side": "bigfatmod:block/firebox_side",
-    "end": "bigfatmod:block/steel_metal",
+    "side": "bigfatmod:block/machine_side",
+    "end": "bigfatmod:block/machine_end",
     "front": "bigfatmod:block/firebox_front",
-    "particle": "bigfatmod:block/firebox_side"
+    "particle": "bigfatmod:block/machine_side"
   },
   "elements": [
     {

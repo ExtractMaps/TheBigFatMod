@@ -1,7 +1,7 @@
 package com.extractmaps.bigfatmod.client.rei;
 
-import com.extractmaps.bigfatmod.client.ProcessingScreen;
-import com.extractmaps.bigfatmod.machine.Machine;
+import com.extractmaps.bigfatmod.client.ScreenParts;
+import com.extractmaps.bigfatmod.machine.Device;
 import java.util.ArrayList;
 import java.util.List;
 import me.shedaniel.math.Point;
@@ -20,9 +20,9 @@ class MachineCategory implements DisplayCategory<MachineDisplay> {
 	private static final int SLOT_SIZE = 18;
 	private static final int MILLISECONDS_PER_TICK = 50;
 
-	private final Machine machine;
+	private final Device machine;
 
-	MachineCategory(Machine machine) {
+	MachineCategory(Device machine) {
 		this.machine = machine;
 	}
 
@@ -43,14 +43,14 @@ class MachineCategory implements DisplayCategory<MachineDisplay> {
 
 	@Override
 	public int getDisplayHeight() {
-		return 62;
+		return 50;
 	}
 
 	@Override
 	public List<Widget> setupDisplay(MachineDisplay display, Rectangle bounds) {
 		int centerX = bounds.getCenterX();
 		int slotY = bounds.y + 25;
-		int arrowX = centerX - ProcessingScreen.ARROW_WIDTH / 2;
+		int arrowX = centerX - ScreenParts.ARROW_WIDTH / 2;
 		long duration = (long)display.time * MILLISECONDS_PER_TICK;
 
 		List<Widget> widgets = new ArrayList<>();
@@ -64,14 +64,9 @@ class MachineCategory implements DisplayCategory<MachineDisplay> {
 		widgets.add(Widgets.createSlot(new Point(centerX + 38, slotY)).entries(display.getOutputEntries().getFirst()).markOutput());
 		widgets.add(Widgets.createDrawableWidget((graphics, mouseX, mouseY, delta) -> {
 			float progress = (float)(Util.getMillis() % duration) / duration;
-			ProcessingScreen.drawArrow(graphics, arrowX, slotY + 1, progress);
-			ProcessingScreen.drawIcon(graphics, this.machine.block(), centerX, bounds.y + 2);
+			ScreenParts.drawArrow(graphics, arrowX, slotY + 1, progress);
+			ScreenParts.drawIcon(graphics, this.machine.block(), centerX, bounds.y + 2);
 		}));
-		if (display.bonusChance > 0.0F) {
-			Component bonus = Component.translatable("gui.bigfatmod.bonus_chance", Math.round(display.bonusChance * 100.0F));
-			widgets.add(Widgets.createLabel(new Point(centerX, bounds.y + 48), bonus).centered().noShadow().color(0xFF404040, 0xFFBBBBBB));
-		}
-
 		return widgets;
 	}
 }

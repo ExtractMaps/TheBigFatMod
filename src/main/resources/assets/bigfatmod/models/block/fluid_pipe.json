@@ -1,8 +1,8 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "metal": "bigfatmod:block/copper_metal",
-    "particle": "bigfatmod:block/copper_metal"
+    "metal": "bigfatmod:block/pale_metal",
+    "particle": "bigfatmod:block/pale_metal"
   },
   "elements": [
     {

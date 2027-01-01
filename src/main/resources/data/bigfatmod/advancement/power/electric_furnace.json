@@ -1,0 +1,35 @@
+{
+  "parent": "bigfatmod:power/machine_hull",
+  "criteria": {
+    "electric_furnace": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:electric_furnace"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:electric_furnace"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.power.electric_furnace.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.power.electric_furnace.description",
+      "extra": [
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.bigfatmod.power.electric_furnace.tip",
+          "color": "gold"
+        }
+      ]
+    }
+  }
+}

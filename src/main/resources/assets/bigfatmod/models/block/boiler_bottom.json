@@ -2,7 +2,7 @@
   "parent": "minecraft:block/block",
   "textures": {
     "side": "bigfatmod:block/boiler_bottom",
-    "end": "bigfatmod:block/iron_metal",
+    "end": "bigfatmod:block/boiler_middle",
     "particle": "bigfatmod:block/boiler_bottom"
   },
   "elements": [

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IFI",
+    "F F",
+    "IFI"
+  ],
+  "key": {
+    "I": "#c:ingots/iron",
+    "F": "minecraft:flint"
+  },
+  "result": {
+    "id": "bigfatmod:grinding_wheel"
+  }
+}

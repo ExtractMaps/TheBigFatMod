@@ -1,0 +1,35 @@
+{
+  "parent": "bigfatmod:power/alloy_smelter",
+  "criteria": {
+    "bronze_ingot": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:bronze_ingot"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:bronze_ingot"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.power.bronze_ingot.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.power.bronze_ingot.description",
+      "extra": [
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.bigfatmod.power.bronze_ingot.tip",
+          "color": "gold"
+        }
+      ]
+    }
+  }
+}

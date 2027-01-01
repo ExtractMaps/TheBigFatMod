@@ -1,12 +1,14 @@
 package com.extractmaps.bigfatmod.fluid;
 
 import com.extractmaps.bigfatmod.registry.ModBlockEntities;
-import com.extractmaps.bigfatmod.tech.RotationBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
@@ -18,10 +20,11 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.phys.BlockHitResult;
 import org.jspecify.annotations.Nullable;
 
-/** Takes fluid from behind it and pushes it out in front, while a shaft in one of its other sides turns it. */
-public class PumpBlock extends RotationBlock implements FluidConnector {
+/** Takes fluid from behind it and pushes it out in front. A redstone signal stops it. */
+public class PumpBlock extends BaseEntityBlock implements FluidConnector {
 	public static final EnumProperty<Direction> FACING = BlockStateProperties.FACING;
 
 	public PumpBlock(BlockBehaviour.Properties properties) {
@@ -50,6 +53,15 @@ public class PumpBlock extends RotationBlock implements FluidConnector {
 	@Override
 	public boolean letsThrough(BlockState state, Direction side) {
 		return false;
+	}
+
+	@Override
+	protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
+		if (!level.isClientSide() && level.getBlockEntity(pos) instanceof PumpBlockEntity pump) {
+			player.sendOverlayMessage(pump.status());
+		}
+
+		return InteractionResult.SUCCESS;
 	}
 
 	@Override

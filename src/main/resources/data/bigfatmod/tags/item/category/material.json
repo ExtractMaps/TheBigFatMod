@@ -1,13 +1,27 @@
 {
   "values": [
-    "bigfatmod:gold_plate",
-    "bigfatmod:rubber",
-    "bigfatmod:sap",
-    "bigfatmod:dough",
-    "bigfatmod:flour",
-    "bigfatmod:bronze_blend",
+    "bigfatmod:raw_tin",
+    "bigfatmod:tin_ingot",
+    "bigfatmod:bronze_ingot",
     "bigfatmod:steel_ingot",
+    "bigfatmod:iron_plate",
+    "bigfatmod:copper_plate",
+    "bigfatmod:gold_plate",
+    "bigfatmod:bronze_plate",
     "bigfatmod:steel_plate",
-    "bigfatmod:steel_frame"
+    "bigfatmod:iron_dust",
+    "bigfatmod:copper_dust",
+    "bigfatmod:gold_dust",
+    "bigfatmod:tin_dust",
+    "bigfatmod:coal_dust",
+    "bigfatmod:flour",
+    "bigfatmod:dough",
+    "bigfatmod:sap",
+    "bigfatmod:rubber",
+    "bigfatmod:grinding_wheel",
+    "bigfatmod:heating_coil",
+    "bigfatmod:motor",
+    "bigfatmod:basic_frame",
+    "bigfatmod:machine_hull"
   ]
 }
