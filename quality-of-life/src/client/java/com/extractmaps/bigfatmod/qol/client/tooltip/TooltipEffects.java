@@ -17,6 +17,8 @@ public final class TooltipEffects {
 	private static final int FRAME = 4;
 	/** From the text to the outside of the corners. */
 	private static final int CORNER = 12;
+	/** From the cursor to the outside of the corners. The arrow itself covers the first part of it. */
+	private static final int CURSOR_SPACE = 10;
 	private static final int LIGHT_LENGTH = 26;
 
 	private TooltipEffects() {
@@ -48,6 +50,16 @@ public final class TooltipEffects {
 			return position;
 		}
 		return new Vector2i(keepInside(position.x(), width, screenWidth), keepInside(position.y(), height, screenHeight));
+	}
+
+	/** Where the text of a tooltip starts next to the cursor: to the right of it with some space between, or to the left if there is no room. */
+	public static int besideCursor(int normal, int cursor, int width, int screenWidth, @Nullable Identifier style) {
+		if (tier(style) == null) {
+			return normal;
+		}
+		int right = cursor + CORNER + CURSOR_SPACE;
+		int left = cursor - CORNER - CURSOR_SPACE - width;
+		return right + width + CORNER <= screenWidth || left < CORNER ? right : left;
 	}
 
 	private static int keepInside(int start, int size, int screenSize) {

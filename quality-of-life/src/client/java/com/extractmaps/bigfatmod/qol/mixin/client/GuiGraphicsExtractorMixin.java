@@ -11,8 +11,10 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipPositioner;
+import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
+import org.joml.Vector2i;
 import org.joml.Vector2ic;
 import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
@@ -44,6 +46,9 @@ abstract class GuiGraphicsExtractorMixin {
 		@Local(argsOnly = true) @Nullable Identifier style
 	) {
 		Vector2ic position = original.call(positioner, screenWidth, screenHeight, x, y, width, height);
+		if (positioner instanceof DefaultTooltipPositioner) {
+			position = new Vector2i(TooltipEffects.besideCursor(position.x(), x, width, screenWidth, style), position.y());
+		}
 		return TooltipEffects.keepOnScreen(position, width, height, screenWidth, screenHeight, style);
 	}
 

@@ -17,7 +17,7 @@ Needs Java 25. Run these in this folder.
 | `./gradlew build` | Makes `build/libs/thebigfatmod-quality-of-life-<version>.jar` and runs the server tests |
 | `./gradlew runClientGameTest` | Takes a picture of every tier in `build/run/clientGameTest/screenshots` |
 
-Add `-Ptechnology=<path to the technology jar>` to either one to test both mods together. Then a test also checks that every item of the technology mod has a category.
+Add `-PwithRei` to test with Roughly Enough Items, whose item list gets our frames too. Add `-Ptechnology=<path to the technology jar>` to either one to test both mods together. Then a test also checks that every item of the technology mod has a category.
 
 ## Where things are
 

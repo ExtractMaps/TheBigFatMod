@@ -1,6 +1,8 @@
 package com.extractmaps.bigfatmod.qol.test;
 
+import com.extractmaps.bigfatmod.qol.client.tooltip.TooltipEffects;
 import com.extractmaps.bigfatmod.qol.client.tooltip.Tooltips;
+import com.extractmaps.bigfatmod.qol.tooltip.ItemTier;
 import java.util.List;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -26,6 +28,7 @@ public class TooltipClientTest implements FabricClientGameTest {
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
+		checkPlace();
 		try (TestSingleplayerContext world = context.worldBuilder().create()) {
 			var server = world.getServer();
 			server.runCommand("gamemode survival @a");
@@ -60,8 +63,27 @@ public class TooltipClientTest implements FabricClientGameTest {
 					throw new AssertionError(ITEMS[i][1] + " says \"" + last + "\" instead of " + ITEMS[i][0]);
 				}
 			}
+			if (FabricLoader.getInstance().isModLoaded("roughlyenoughitems")) {
+				context.getInput().setCursorPos(816, 200);
+				context.waitTicks(6);
+				context.takeScreenshot("item_list_right");
+				context.getInput().setCursorPos(640, 200);
+				context.waitTicks(6);
+				context.takeScreenshot("item_list_left");
+			}
 			context.setScreen(() -> null);
 			checkSearch(context);
+		}
+	}
+
+	/** Next to the cursor there is space on both sides, and a tooltip that fits on neither side stays on the right. */
+	private static void checkPlace() {
+		var style = ItemTier.RARE.style();
+		int right = TooltipEffects.besideCursor(0, 100, 80, 400, style);
+		int left = TooltipEffects.besideCursor(0, 350, 80, 400, style);
+		int neither = TooltipEffects.besideCursor(0, 100, 380, 400, style);
+		if (right != 122 || left != 248 || neither != 122) {
+			throw new AssertionError("tooltips start at " + right + ", " + left + " and " + neither);
 		}
 	}
 

@@ -16,6 +16,9 @@
   "entrypoints": {
     "client": [
       "com.extractmaps.bigfatmod.qol.client.QualityOfLifeClient"
+    ],
+    "rei_client": [
+      "com.extractmaps.bigfatmod.qol.client.rei.ReiPlugin"
     ]
   },
   "depends": {
