@@ -24,6 +24,18 @@
     "minecraft:swamp_hut_map",
     "minecraft:taiga_village_map",
     "minecraft:warm_ocean_ruins_map",
-    "minecraft:woodland_mansion_map"
+    "minecraft:woodland_mansion_map",
+    "bigfatmod:copper_ring",
+    "bigfatmod:gold_ring",
+    "bigfatmod:diamond_ring",
+    "bigfatmod:bronze_ring",
+    "bigfatmod:amethyst_necklace",
+    "bigfatmod:emerald_necklace",
+    "bigfatmod:climbing_belt",
+    "bigfatmod:builders_belt",
+    "bigfatmod:steel_belt",
+    "bigfatmod:backpack",
+    "bigfatmod:bronze_backpack",
+    "bigfatmod:steel_backpack"
   ]
 }

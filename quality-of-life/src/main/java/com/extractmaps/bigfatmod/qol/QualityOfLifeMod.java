@@ -1,11 +1,20 @@
 package com.extractmaps.bigfatmod.qol;
 
+import com.extractmaps.bigfatmod.qol.backpack.BackpackItem;
+import com.extractmaps.bigfatmod.qol.backpack.OpenRequest;
+import com.extractmaps.bigfatmod.qol.grave.Graves;
+import com.extractmaps.bigfatmod.qol.item.QolBlocks;
+import com.extractmaps.bigfatmod.qol.item.QolItems;
 import com.extractmaps.bigfatmod.qol.look.LookReply;
 import com.extractmaps.bigfatmod.qol.look.LookRequest;
 import com.extractmaps.bigfatmod.qol.look.MachineInfo;
 import com.extractmaps.bigfatmod.qol.sort.DepositRequest;
 import com.extractmaps.bigfatmod.qol.sort.SortRequest;
 import com.extractmaps.bigfatmod.qol.sort.Sorting;
+import com.extractmaps.bigfatmod.qol.trinket.Trinkets;
+import com.extractmaps.bigfatmod.qol.waystone.TravelRequest;
+import com.extractmaps.bigfatmod.qol.waystone.WaystoneList;
+import com.extractmaps.bigfatmod.qol.waystone.Waystones;
 import com.extractmaps.bigfatmod.qol.world.EasyHarvest;
 import com.extractmaps.bigfatmod.qol.world.VeinKey;
 import com.extractmaps.bigfatmod.qol.world.VeinMining;
@@ -21,12 +30,20 @@ public class QualityOfLifeMod implements ModInitializer {
 		WorldRules.init();
 		EasyHarvest.init();
 		VeinMining.init();
+		QolBlocks.init();
+		QolItems.init();
+		Trinkets.init();
+		Graves.init();
+		Waystones.init();
 
 		PayloadTypeRegistry.serverboundPlay().register(LookRequest.TYPE, LookRequest.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(LookReply.TYPE, LookReply.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(SortRequest.TYPE, SortRequest.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(DepositRequest.TYPE, DepositRequest.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(VeinKey.TYPE, VeinKey.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(OpenRequest.TYPE, OpenRequest.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(TravelRequest.TYPE, TravelRequest.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(WaystoneList.TYPE, WaystoneList.CODEC);
 
 		ServerPlayNetworking.registerGlobalReceiver(LookRequest.TYPE, (request, context) -> {
 			LookReply reply = MachineInfo.read(context.player(), request.pos());
@@ -37,5 +54,7 @@ public class QualityOfLifeMod implements ModInitializer {
 		ServerPlayNetworking.registerGlobalReceiver(SortRequest.TYPE, (request, context) -> Sorting.sort(context.player(), request.menu(), request.ownItems()));
 		ServerPlayNetworking.registerGlobalReceiver(DepositRequest.TYPE, (request, context) -> Sorting.deposit(context.player(), request.menu()));
 		ServerPlayNetworking.registerGlobalReceiver(VeinKey.TYPE, (key, context) -> VeinMining.setHolding(context.player(), key.down()));
+		ServerPlayNetworking.registerGlobalReceiver(OpenRequest.TYPE, (request, context) -> BackpackItem.openFirst(context.player()));
+		ServerPlayNetworking.registerGlobalReceiver(TravelRequest.TYPE, (request, context) -> Waystones.travel(context.player(), request));
 	}
 }

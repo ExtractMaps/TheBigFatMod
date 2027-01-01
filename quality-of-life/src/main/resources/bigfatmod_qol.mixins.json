@@ -5,7 +5,10 @@
   "mixins": [
     "AbstractFurnaceBlockEntityAccessor",
     "BrewingStandBlockEntityAccessor",
-    "ExperienceOrbMixin"
+    "ExperienceOrbMixin",
+    "InventoryMenuMixin",
+    "PlayerMixin",
+    "ServerGamePacketListenerImplMixin"
   ],
   "injectors": {
     "defaultRequire": 1

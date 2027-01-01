@@ -11,6 +11,7 @@ public final class WorldRules {
 	public static final GameRule<Boolean> XP_CLUSTERS = rule("xp_clusters", GameRuleCategory.DROPS);
 	public static final GameRule<Boolean> EASY_HARVEST = rule("easy_harvest", GameRuleCategory.PLAYER);
 	public static final GameRule<Boolean> VEIN_MINING = rule("vein_mining", GameRuleCategory.PLAYER);
+	public static final GameRule<Boolean> GRAVESTONES = rule("gravestones", GameRuleCategory.PLAYER);
 
 	private WorldRules() {
 	}

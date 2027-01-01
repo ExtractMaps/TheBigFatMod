@@ -1,0 +1,21 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:not",
+      "value": {
+        "condition": "fabric:all_mods_loaded",
+        "values": [
+          "bigfatmod"
+        ]
+      }
+    }
+  ],
+  "type": "minecraft:crafting_transmute",
+  "category": "equipment",
+  "input": "bigfatmod:bronze_backpack",
+  "material": "minecraft:iron_ingot",
+  "material_count": 8,
+  "result": {
+    "id": "bigfatmod:steel_backpack"
+  }
+}

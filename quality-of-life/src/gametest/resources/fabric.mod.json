@@ -8,12 +8,14 @@
     "fabric-gametest": [
       "com.extractmaps.bigfatmod.qol.test.TooltipTests",
       "com.extractmaps.bigfatmod.qol.test.FeatureTests",
-      "com.extractmaps.bigfatmod.qol.test.WorldTests"
+      "com.extractmaps.bigfatmod.qol.test.WorldTests",
+      "com.extractmaps.bigfatmod.qol.test.ItemTests"
     ],
     "fabric-client-gametest": [
       "com.extractmaps.bigfatmod.qol.test.TooltipClientTest",
       "com.extractmaps.bigfatmod.qol.test.FeatureClientTest",
-      "com.extractmaps.bigfatmod.qol.test.ViewClientTest"
+      "com.extractmaps.bigfatmod.qol.test.ViewClientTest",
+      "com.extractmaps.bigfatmod.qol.test.ItemClientTest"
     ]
   }
 }

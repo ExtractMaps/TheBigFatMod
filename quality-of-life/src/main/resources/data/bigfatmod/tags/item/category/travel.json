@@ -9,6 +9,7 @@
     "minecraft:hopper_minecart",
     "minecraft:minecart",
     "minecraft:tnt_minecart",
-    "minecraft:firework_rocket"
+    "minecraft:firework_rocket",
+    "bigfatmod:waystone"
   ]
 }

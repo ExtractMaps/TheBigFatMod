@@ -17,6 +17,7 @@ import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.inventory.Slot;
 
 /** Small buttons above the slots of chests and of the player's inventory. The server does the sorting, so they are only there if it has this mod too. */
@@ -58,7 +59,8 @@ public final class SortButtons {
 		int right = slots.stream().mapToInt(slot -> slot.x).max().orElseThrow() + 16;
 		int top = slots.stream().min(Comparator.comparingInt(slot -> slot.y)).orElseThrow().y;
 		int x = right - SIZE - place * (SIZE + 2);
-		int y = top - SIZE - 2;
+		// The usual place is taken by the trinket slots there.
+		int y = screen.getMenu() instanceof InventoryMenu ? 5 : top - SIZE - 2;
 		place(screen, button, x, y);
 		// The recipe book moves the inventory to the side.
 		ScreenEvents.beforeExtract(screen).register((Screen ignored, net.minecraft.client.gui.GuiGraphicsExtractor graphics) -> place(screen, button, x, y));

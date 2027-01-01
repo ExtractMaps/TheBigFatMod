@@ -76,6 +76,12 @@
     "minecraft:saddle",
     "minecraft:name_tag",
     "minecraft:crossbow",
-    "minecraft:shield"
+    "minecraft:shield",
+    "bigfatmod:copper_ring",
+    "bigfatmod:gold_ring",
+    "bigfatmod:bronze_ring",
+    "bigfatmod:climbing_belt",
+    "bigfatmod:builders_belt",
+    "bigfatmod:backpack"
   ]
 }

@@ -1,6 +1,7 @@
 package com.extractmaps.bigfatmod.qol.client;
 
 import com.extractmaps.bigfatmod.qol.QualityOfLife;
+import com.extractmaps.bigfatmod.qol.backpack.OpenRequest;
 import com.extractmaps.bigfatmod.qol.world.VeinKey;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -15,6 +16,7 @@ public final class Keys {
 	public static final KeyMapping ZOOM = key("zoom", InputConstants.KEY_Z);
 	public static final KeyMapping FREECAM = key("freecam", InputConstants.KEY_F6);
 	public static final KeyMapping VEIN = key("vein", InputConstants.KEY_GRAVE);
+	public static final KeyMapping BACKPACK = key("backpack", InputConstants.KEY_B);
 	private static boolean veinDown;
 
 	private Keys() {
@@ -27,6 +29,11 @@ public final class Keys {
 			if (down != veinDown && client.player != null && ClientPlayNetworking.canSend(VeinKey.TYPE)) {
 				veinDown = down;
 				ClientPlayNetworking.send(new VeinKey(down));
+			}
+			while (BACKPACK.consumeClick()) {
+				if (client.player != null && ClientPlayNetworking.canSend(OpenRequest.TYPE)) {
+					ClientPlayNetworking.send(new OpenRequest());
+				}
 			}
 		});
 	}

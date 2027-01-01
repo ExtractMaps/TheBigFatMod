@@ -3,7 +3,7 @@
   "id": "bigfatmod_qol",
   "version": "${version}",
   "name": "The Big Fat Mod: Quality of Life",
-  "description": "Animated tooltips, a look-at panel, inventory sorting, zoom, freecam, tree and vein mining, favourite worlds and more. Works on its own and with the rest of The Big Fat Mod.",
+  "description": "Animated tooltips, a look-at panel, inventory sorting, zoom, freecam, trinkets, backpacks, gravestones, waystones, tree and vein mining and more. Works on its own and with the rest of The Big Fat Mod.",
   "authors": [
     "Callum"
   ],

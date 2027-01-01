@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " A ",
+    "BEB",
+    "BBB"
+  ],
+  "key": {
+    "A": "minecraft:amethyst_shard",
+    "E": "minecraft:ender_pearl",
+    "B": "minecraft:stone_bricks"
+  },
+  "result": {
+    "id": "bigfatmod:waystone"
+  }
+}

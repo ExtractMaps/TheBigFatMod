@@ -27,6 +27,11 @@
     "minecraft:turtle_helmet",
     "minecraft:wolf_armor",
     "minecraft:ender_chest",
-    "minecraft:enchanting_table"
+    "minecraft:enchanting_table",
+    "bigfatmod:diamond_ring",
+    "bigfatmod:amethyst_necklace",
+    "bigfatmod:emerald_necklace",
+    "bigfatmod:steel_belt",
+    "bigfatmod:bronze_backpack"
   ]
 }

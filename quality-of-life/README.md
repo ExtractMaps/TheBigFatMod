@@ -9,7 +9,7 @@ A separate mod for now. It will be merged into The Big Fat Mod at the end. It ru
 - Inventory sorting: small buttons sort a chest or the inventory by category and tier, or move matching items into the chest. The hotbar is never touched
 - Pick-up list: what you just picked up, at the right side of the screen, in the colour of its tier
 - Tier glow: a beam over dropped items that are rare or better
-- Shulker preview: the slots of a shulker box in its tooltip. It works for every item with the `container` component, so also for later backpacks
+- Shulker preview: the slots of a shulker box in its tooltip. It works for every item with the `container` component, so also for backpacks
 - Zoom: hold Z, and turn the wheel to zoom further
 - Freecam: F6 flies the camera around while the player stays. Damage ends it
 - More falling leaves, chat messages that glide in, and an advancements screen as large as the window
@@ -17,11 +17,15 @@ A separate mod for now. It will be merged into The Big Fat Mod at the end. It ru
 - XP clusters: orbs close to each other join into one, which is taken at once
 - Easy harvest: a right click harvests a ripe crop and plants it again
 - Tree and vein mining: hold the key under Escape (`) while cutting a log with an axe or mining an ore. Costs the normal durability and more hunger, takes at most 128 blocks, and stops before the tool breaks
+- Trinkets: five more slots in the inventory for a necklace, two rings, a belt and a backpack, and nine trinkets for them. A shift click or a right click puts one on
+- Backpacks: 18, 27 and 45 slots, opened with B or a right click, and seen on the back of players who wear one. An upgrade keeps the items
+- Gravestone: keeps the items of a player who died, each with its old slot. Only that player can open it. Experience drops as usual
+- Waystones: travel between the ones you have found, for 1 to 5 levels. A name tag renames one
 - Settings screen: one switch for each of these that only changes what a player sees, behind the gear button in the pause menu and the options
 
-The settings are kept in `config/bigfatmod-quality-of-life.properties`. What happens in the world is a game rule instead: `bigfatmod:xp_clusters`, `bigfatmod:easy_harvest` and `bigfatmod:vein_mining`.
+The settings are kept in `config/bigfatmod-quality-of-life.properties`. What happens in the world is a game rule instead: `bigfatmod:xp_clusters`, `bigfatmod:easy_harvest`, `bigfatmod:vein_mining` and `bigfatmod:gravestones`.
 
-Sorting, those three, and the speed and progress of machines, need this mod on the server too. Everything else also works on servers without it.
+The items and blocks, sorting, those four, and the speed and progress of machines, need this mod on the server too. Everything else also works on servers without it.
 
 ## Building and testing
 
@@ -32,7 +36,7 @@ Needs Java 25. Run these in this folder.
 | `./gradlew build` | Makes `build/libs/thebigfatmod-quality-of-life-<version>.jar` and runs the server tests |
 | `./gradlew runClientGameTest` | Uses every feature in the real game and takes pictures in `build/run/clientGameTest/screenshots` |
 
-`CLIENT_TEST=tooltip`, `feature` or `view` in front of the second one runs only that part.
+`CLIENT_TEST=tooltip`, `feature`, `view` or `item` in front of the second one runs only that part.
 
 Add `-PwithRei` to test with Roughly Enough Items, whose item list gets our frames too. Add `-Ptechnology=<path to the technology jar>` to either one to test both mods together. Then a test also checks that every item of the technology mod has a category.
 
@@ -44,6 +48,9 @@ Add `-PwithRei` to test with Roughly Enough Items, whose item list gets our fram
 - `src/main/java/.../sort/Sorting.java`: the order, and which screens count as storage
 - `src/main/java/.../world`: harvesting, vein mining and the game rules. Vein mining knows ores by their `c:ores/...` tag and wood by a tag that ends in `_logs` or `_stems`
 - `src/client/java/.../client/Setting.java`: add a line here (and its two texts) for a new switch
+- `src/main/java/.../trinket`: the extra slots. An item of another mod fits in one if it is in the item tag `bigfatmod:trinket/ring`, `necklace`, `belt` or `back`
+- `src/main/java/.../item/QolItems.java`: all items, with what the trinkets do
+- `tools/items.py`: draws the items and blocks and writes their models, recipes, loot tables, tags and names. Edit that and not the files it writes
 - `tools/tooltips.py`: draws the frames, the letters of the tags, the small buttons and the icon
 
 ## Merging it later

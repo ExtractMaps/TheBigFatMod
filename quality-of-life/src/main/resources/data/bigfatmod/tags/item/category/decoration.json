@@ -19,6 +19,7 @@
     "minecraft:campfire",
     "minecraft:soul_campfire",
     "minecraft:bell",
-    "minecraft:end_rod"
+    "minecraft:end_rod",
+    "bigfatmod:gravestone"
   ]
 }

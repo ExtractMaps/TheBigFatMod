@@ -1,0 +1,18 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "bigfatmod"
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_transmute",
+  "category": "equipment",
+  "input": "bigfatmod:backpack",
+  "material": "#c:plates/bronze",
+  "material_count": 4,
+  "result": {
+    "id": "bigfatmod:bronze_backpack"
+  }
+}

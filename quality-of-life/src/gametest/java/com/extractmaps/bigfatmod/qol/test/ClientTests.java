@@ -1,6 +1,6 @@
 package com.extractmaps.bigfatmod.qol.test;
 
-/** CLIENT_TEST=tooltip|feature|view picks one of the tests in the real game. Without it all of them run. */
+/** CLIENT_TEST=tooltip|feature|view|item picks one of the tests in the real game. Without it all of them run. */
 final class ClientTests {
 	private ClientTests() {
 	}
