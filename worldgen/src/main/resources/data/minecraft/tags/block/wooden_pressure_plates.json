@@ -2,6 +2,8 @@
   "values": [
     "bigfatmod:willow_pressure_plate",
     "bigfatmod:maple_pressure_plate",
-    "bigfatmod:larch_pressure_plate"
+    "bigfatmod:larch_pressure_plate",
+    "bigfatmod:palm_pressure_plate",
+    "bigfatmod:rubberwood_pressure_plate"
   ]
 }

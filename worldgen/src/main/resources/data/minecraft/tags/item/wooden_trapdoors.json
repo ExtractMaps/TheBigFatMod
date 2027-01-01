@@ -2,6 +2,8 @@
   "values": [
     "bigfatmod:willow_trapdoor",
     "bigfatmod:maple_trapdoor",
-    "bigfatmod:larch_trapdoor"
+    "bigfatmod:larch_trapdoor",
+    "bigfatmod:palm_trapdoor",
+    "bigfatmod:rubberwood_trapdoor"
   ]
 }

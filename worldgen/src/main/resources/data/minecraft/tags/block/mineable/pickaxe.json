@@ -8,7 +8,26 @@
     "bigfatmod:chalk_bricks",
     "bigfatmod:chalk_brick_stairs",
     "bigfatmod:chalk_brick_slab",
+    "bigfatmod:ochre_stone_wall",
+    "bigfatmod:ochre_stone",
+    "bigfatmod:ochre_stone_stairs",
+    "bigfatmod:ochre_stone_slab",
+    "bigfatmod:ochre_stone_brick_wall",
+    "bigfatmod:ochre_stone_bricks",
+    "bigfatmod:ochre_stone_brick_stairs",
+    "bigfatmod:ochre_stone_brick_slab",
+    "bigfatmod:cinder_rock_wall",
+    "bigfatmod:cinder_rock",
+    "bigfatmod:cinder_rock_stairs",
+    "bigfatmod:cinder_rock_slab",
+    "bigfatmod:cinder_rock_brick_wall",
+    "bigfatmod:cinder_rock_bricks",
+    "bigfatmod:cinder_rock_brick_stairs",
+    "bigfatmod:cinder_rock_brick_slab",
     "bigfatmod:low_stone_wall",
-    "bigfatmod:pebbles"
+    "bigfatmod:pebbles",
+    "bigfatmod:salt_crust",
+    "bigfatmod:steam_vent",
+    "bigfatmod:hot_spring_stone"
   ]
 }

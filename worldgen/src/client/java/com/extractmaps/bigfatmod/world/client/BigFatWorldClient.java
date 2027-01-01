@@ -13,7 +13,8 @@ public class BigFatWorldClient implements ClientModInitializer {
 	private static final Map<Block, Integer> LEAF_COLORS = Map.of(
 		WorldBlocks.WILLOW_LEAVES, 0xFF9DB858, WorldBlocks.WILLOW_STRANDS, 0xFF9DB858,
 		WorldBlocks.RED_MAPLE_LEAVES, 0xFFD0432B, WorldBlocks.ORANGE_MAPLE_LEAVES, 0xFFEE8A2C, WorldBlocks.LARCH_LEAVES, 0xFFE3B23A,
-		WorldBlocks.HOARFROST_LEAVES, 0xFFE4F1F7
+		WorldBlocks.HOARFROST_LEAVES, 0xFFE4F1F7, WorldBlocks.PALM_LEAVES, 0xFF9BBF4A,
+		WorldBlocks.RUBBERWOOD_LEAVES, 0xFF3F8038, WorldBlocks.JUNIPER_LEAVES, 0xFF8AA878
 	);
 
 	@Override

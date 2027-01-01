@@ -1,0 +1,14 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 223606797,
+    "spacing": 18,
+    "separation": 6
+  },
+  "structures": [
+    {
+      "structure": "bigfatmod:hot_spring_bath",
+      "weight": 1
+    }
+  ]
+}

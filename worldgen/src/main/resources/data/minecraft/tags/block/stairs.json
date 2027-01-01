@@ -2,6 +2,10 @@
   "values": [
     "bigfatmod:chalk_stairs",
     "bigfatmod:chalk_brick_stairs",
+    "bigfatmod:ochre_stone_stairs",
+    "bigfatmod:ochre_stone_brick_stairs",
+    "bigfatmod:cinder_rock_stairs",
+    "bigfatmod:cinder_rock_brick_stairs",
     "bigfatmod:thatch_stairs"
   ]
 }

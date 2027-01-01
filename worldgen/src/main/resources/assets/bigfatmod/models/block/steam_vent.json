@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "bigfatmod:block/steam_vent_top",
+    "side": "bigfatmod:block/cinder_rock",
+    "bottom": "bigfatmod:block/cinder_rock"
+  }
+}

@@ -83,7 +83,8 @@ public class WorldTourTest implements FabricClientGameTest {
 				shoot(context, world, door.relative(in, -9).relative(in.getClockWise(), 10).above(6), yaw - 50, 20, "cottage_side");
 				shoot(context, world, door.relative(in, 1), yaw + 20, 15, "cottage_inside");
 			}
-			for (var place : Map.of("windmill", Blocks.GRINDSTONE, "standing_stones", Blocks.CHISELED_STONE_BRICKS, "lighthouse", Blocks.SEA_LANTERN).entrySet()) {
+			for (var place : Map.of("windmill", Blocks.GRINDSTONE, "standing_stones", Blocks.CHISELED_STONE_BRICKS, "lighthouse", Blocks.SEA_LANTERN,
+				"workshop", Blocks.BLAST_FURNACE, "hot_spring_bath", Blocks.LANTERN).entrySet()) {
 				if (wanted(place.getKey())) {
 					BlockPos pos = server.computeOnServer(s -> nearest(s.overworld(), place.getKey(), place.getValue()));
 					shoot(context, world, pos.offset(-5, 13, 20), 195, 22, place.getKey());

@@ -20,7 +20,7 @@ import net.minecraft.world.level.material.Fluids;
 
 /** Digs a small pool of water that never spills, with its own floor and rim and now and then something growing in it. */
 public record PoolFeature(
-	IntProvider radius, int depth, int roughness, BlockStateProvider floor, Optional<BlockStateProvider> rim, Optional<BlockStateProvider> content, float chance
+	IntProvider radius, int depth, int roughness, BlockStateProvider floor, Optional<BlockStateProvider> rim, Optional<BlockStateProvider> content, float chance, BlockState fluid
 ) implements Feature {
 	public static final MapCodec<PoolFeature> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
 		IntProviders.codec(1, 9).fieldOf("radius").forGetter(PoolFeature::radius),
@@ -29,7 +29,8 @@ public record PoolFeature(
 		BlockStateProvider.DIRECT_CODEC.fieldOf("floor").forGetter(PoolFeature::floor),
 		BlockStateProvider.DIRECT_CODEC.optionalFieldOf("rim").forGetter(PoolFeature::rim),
 		BlockStateProvider.DIRECT_CODEC.optionalFieldOf("content").forGetter(PoolFeature::content),
-		Codec.floatRange(0.0F, 1.0F).optionalFieldOf("chance", 0.0F).forGetter(PoolFeature::chance)
+		Codec.floatRange(0.0F, 1.0F).optionalFieldOf("chance", 0.0F).forGetter(PoolFeature::chance),
+		BlockState.FULL_CODEC.optionalFieldOf("fluid", Blocks.WATER.defaultBlockState()).forGetter(PoolFeature::fluid)
 	).apply(i, PoolFeature::new));
 
 	@Override
@@ -77,7 +78,7 @@ public record PoolFeature(
 						level.setBlock(surface.above(up), Blocks.AIR.defaultBlockState(), 2);
 					}
 					for (int down = 0; down < deep; down++) {
-						level.setBlock(surface.below(down), Blocks.WATER.defaultBlockState(), 2);
+						level.setBlock(surface.below(down), fluid, 2);
 					}
 					BlockPos bed = surface.below(deep);
 					level.setBlock(bed, floor.getState(level, random, bed), 2);

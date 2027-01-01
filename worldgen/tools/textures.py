@@ -30,6 +30,16 @@ RAMPS = {
     "plum": "35164f 542478 7638a3 a468cf",
     "chain": "1f2433 343b50 4d5670 6b7590",
     "reed": "4d5a24 687a32 879a45 a8b961",
+    "palm": "8a6236 a87c48 c0955c d2ab72 e2c08a f0d5a6",
+    "palm_bark": "4f3a22 6a5030 846640 9c7c52 b39468 c8ac82",
+    "rubberwood": "a07a5a ba9472 cfaa88 dfbf9f ecd1b5 f6e2cb",
+    "rubberwood_bark": "5d5a50 757165 8c887a a29e90 b8b4a6 cdcabe",
+    "ochre_stone": "9a6a1e b9842c d09a3c dfae52 ebc26e f4d792",
+    "cinder_rock": "17151a 221f26 2d2a32 38343e 46414c 575160",
+    "salt": "c9d3d8 dbe3e6 e9eef0 f3f6f7 fbfcfc ffffff",
+    "warm": "6a3f2e 85523a a06848 b67e5a c8956f d9ac88",
+    "fern": "1f5a24 2f7a30 479a3e 6cb852",
+    "lotus": "b83f78 dc6ca0 f29cc2 fcd0e2",
     "chalk": "b9b6a6 cfccbd dedbcf e9e7dc f2f1e9 fbfaf5",
     "driftwood": "6a645a 847d71 9c958a b2aca0 c6c1b6 d8d4cb",
     "frostfern": "4f8f95 74b3b5 9fd3d1 cdeeea",
@@ -166,6 +176,59 @@ def coast():
                 if r < 1:
                     put(item, x, y, c[0 if r > 0.6 and y > cy else 4 if y < cy and x < cx + 1 else 2])
     save(item, "item/pebbles")
+    for name, seed in (("ochre_stone", 206), ("cinder_rock", 208)):
+        save(rock(name, seed), f"block/{name}"), save(bricks(name, seed + 1), f"block/{name}_bricks")
+    vent, c = rock("cinder_rock", 210), RAMPS["cinder_rock"]
+    for x, y in ((3, 6), (4, 7), (5, 7), (6, 8), (7, 8), (8, 7), (9, 7), (10, 8), (11, 9), (12, 9), (7, 9), (8, 9), (8, 10), (9, 11), (6, 6), (5, 5)):
+        put(vent, x, y, (8, 6, 9, 255)), put(vent, x, y + 1, (214, 92, 34, 255) if (x + y) % 3 == 0 else (126, 46, 28, 255))
+        put(vent, x, y - 1, c[5]) if (x * y) % 2 else None
+    save(vent, "block/steam_vent_top")
+    crust, c = rock("salt", 211, 3), RAMPS["salt"]
+    rng = random.Random(212)
+    # Salt dries into plates with thin raised edges.
+    seeds = [(rng.randrange(16), rng.randrange(16)) for _ in range(6)]
+    for y in range(16):
+        for x in range(16):
+            far = sorted(min(abs(x - a), 16 - abs(x - a)) ** 2 + min(abs(y - b), 16 - abs(y - b)) ** 2 for a, b in seeds)
+            if far[1] - far[0] < 9:
+                put(crust, x, y, c[0 if far[1] - far[0] < 3 else 5])
+    save(crust, "block/salt_crust")
+    warm = rock("warm", 213)
+    rng = random.Random(214)
+    for _ in range(14):
+        put(warm, rng.randrange(16), rng.randrange(16), (240, 150, 84, 255))
+    save(warm, "block/hot_spring_stone")
+    save(leaves(220, 0.9, droop=True), "block/palm_leaves"), save(leaves(221, 1.0), "block/rubberwood_leaves"), save(needles(222, 1), "block/juniper_leaves")
+    big, c = image(32, 32), RAMPS["fern"]
+    for reach, top in ((14, 12), (9, 4), (3, 0)):
+        for side in (-1, 1):
+            for i in range(40):
+                t = i / 39
+                x, y = 15.5 + side * reach * t, 31 - (31 - top) * math.sin(t * 1.9) / math.sin(1.57)
+                put(big, x, y, c[0]), put(big, x, y + 1, c[1])
+                if i > 6 and i % 2 == 0:
+                    for w in range(1, max(2, round(5 * (1 - abs(t - 0.45) * 1.4)))):
+                        put(big, x + side * w * 0.4, y + w, c[min(3, 1 + w // 2)]), put(big, x - side * w * 0.3, y - w * 0.8, c[min(3, 2 + w // 3)])
+    save(big, "block/giant_fern")
+    pad, c = image(), RAMPS["stem"]
+    for y in range(16):
+        for x in range(16):
+            dx, dy = x - 7.5, y - 7.5
+            r, turn = math.hypot(dx, dy), math.atan2(dy, dx)
+            if r < 7.6 and not (abs(turn - 0.7) < 0.16 and r > 1.5):
+                put(pad, x, y, c[0 if r > 6.8 else 3 if abs(math.sin(turn * 4)) < 0.16 else 2 if (x + y) % 5 else 1])
+    save(pad, "block/lotus_pad")
+    bloom, c = image(), RAMPS["lotus"]
+    for cx, lean, high, shade in ((8, -5, 9, 1), (8, 5, 9, 1), (8, -3, 12, 2), (8, 3, 12, 2), (8, 0, 14, 2)):
+        for i in range(high):
+            t = i / (high - 1)
+            x, half = cx - 0.5 + lean * t, 2.2 * math.sin(math.pi * min(1, t * 0.9 + 0.12))
+            for w in range(-3, 4):
+                if abs(w) <= half:
+                    put(bloom, x + w, 15 - i, c[3 if t > 0.75 else max(0, shade - (abs(w) >= half - 0.8))])
+    for x, y in ((7, 9), (8, 8), (7, 7), (8, 10)):
+        put(bloom, x, y, (250, 214, 96, 255))
+    save(bloom, "block/lotus_flower")
     star, c = image(), RAMPS["starfish"]
     for y in range(16):
         for x in range(16):
@@ -399,7 +462,7 @@ def fruit_items():
 
 def saplings():
     rng = random.Random(61)
-    for name, colors in (("willow", "9db858 86a047 b6cf72"), ("apple", "5b9a36 48802a 75b64c"), ("pear", "6fa53c 588a2e 8cc254"), ("plum", "6a8a45 557136 86a75e"), ("maple", "d0432b ee8a2c b03020"), ("larch", "e3b23a c4922a f2cc62")):
+    for name, colors in (("willow", "9db858 86a047 b6cf72"), ("apple", "5b9a36 48802a 75b64c"), ("pear", "6fa53c 588a2e 8cc254"), ("plum", "6a8a45 557136 86a75e"), ("maple", "d0432b ee8a2c b03020"), ("larch", "e3b23a c4922a f2cc62"), ("palm", "9bbf4a 7fa23a b6d664"), ("rubberwood", "3f8038 2f6a2c 58994a"), ("juniper", "8aa878 6f8d60 a4bd92")):
         tint = [tuple(bytes.fromhex(c)) + (255,) for c in colors.split()]
         img = image()
         for y in range(8, 16):
@@ -415,7 +478,7 @@ def saplings():
             for x in (2, 4, 11, 13):
                 for y in range(6, rng.randint(11, 14)):
                     put(img, x, y, rng.choice(tint))
-        elif name in RAMPS and name not in ("maple", "larch"):
+        elif name in RAMPS and name not in ("maple", "larch", "palm", "rubberwood"):
             for x, y in ((4, 3), (9, 2), (11, 6), (6, 7)):
                 put(img, x, y, RAMPS[name][2])
                 put(img, x + 1, y, RAMPS[name][1])
@@ -621,9 +684,9 @@ def icon():
 
 
 def main():
-    for wood in ("willow", "maple", "larch"):
+    for wood in ("willow", "maple", "larch", "palm", "rubberwood"):
         save(planks(wood), f"block/{wood}_planks")
-        save(log_side(f"{wood}_bark", 3, cracks=wood != "maple"), f"block/{wood}_log")
+        save(log_side(f"{wood}_bark", 3, cracks=wood not in ("maple", "rubberwood")), f"block/{wood}_log")
         save(log_top(wood, f"{wood}_bark"), f"block/{wood}_log_top")
         save(log_side(wood, 4, rough=False), f"block/stripped_{wood}_log")
         save(log_top(wood, wood), f"block/stripped_{wood}_log_top")

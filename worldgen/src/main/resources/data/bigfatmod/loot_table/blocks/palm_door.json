@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "condition": {
+            "type": "minecraft:match_block",
+            "blocks": "bigfatmod:palm_door",
+            "state": {
+              "half": "lower"
+            }
+          },
+          "name": "bigfatmod:palm_door"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "bigfatmod:blocks/palm_door"
+}

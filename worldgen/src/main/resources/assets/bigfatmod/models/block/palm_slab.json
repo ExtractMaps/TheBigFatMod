@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "bottom": "bigfatmod:block/palm_planks",
+    "side": "bigfatmod:block/palm_planks",
+    "top": "bigfatmod:block/palm_planks"
+  }
+}

@@ -91,11 +91,15 @@ public class WorldTests {
 
 	@GameTest
 	public void everySaplingGrowsIntoItsTree(GameTestHelper helper) {
-		Map<Block, Block> trees = Map.of(
+		Map<Block, Block> trees = new HashMap<>(Map.of(
+			WorldBlocks.PALM_SAPLING, WorldBlocks.PALM_LEAVES, WorldBlocks.RUBBERWOOD_SAPLING, WorldBlocks.RUBBERWOOD_LEAVES,
+			WorldBlocks.JUNIPER_SAPLING, WorldBlocks.JUNIPER_LEAVES
+		));
+		trees.putAll(Map.of(
 			WorldBlocks.WILLOW_SAPLING, WorldBlocks.WILLOW_LEAVES, WorldBlocks.APPLE_SAPLING, WorldBlocks.APPLE_LEAVES,
 			WorldBlocks.PEAR_SAPLING, WorldBlocks.PEAR_LEAVES, WorldBlocks.PLUM_SAPLING, WorldBlocks.PLUM_LEAVES,
 			WorldBlocks.LARCH_SAPLING, WorldBlocks.LARCH_LEAVES, WorldBlocks.MAPLE_SAPLING, WorldBlocks.ORANGE_MAPLE_LEAVES
-		);
+		));
 		var level = helper.getLevel();
 		// Far above the other tests, so that wide crowns cannot touch them.
 		BlockPos base = helper.absolutePos(MIDDLE).above(60);
@@ -220,10 +224,33 @@ public class WorldTests {
 
 	@GameTest
 	public void everyBuildingLoads(GameTestHelper helper) {
-		for (String name : List.of("windmill", "standing_stones", "lighthouse")) {
+		for (String name : List.of("windmill", "standing_stones", "lighthouse", "workshop", "hot_spring_bath")) {
 			var template = helper.getLevel().getStructureTemplateManager().get(BigFatWorld.id(name + "/" + name)).orElseThrow();
 			helper.assertTrue(template.getSize().getY() > 4, name + " is empty");
 		}
+		helper.succeed();
+	}
+
+	@GameTest(maxTicks = 60)
+	public void hotSpringHeals(GameTestHelper helper) {
+		for (BlockPos pos : BlockPos.betweenClosed(MIDDLE.offset(-1, 0, -1), MIDDLE.offset(1, 1, 1))) {
+			helper.setBlock(pos, pos.equals(MIDDLE.above()) ? Blocks.WATER : pos.equals(MIDDLE) ? WorldBlocks.HOT_SPRING_STONE : Blocks.GLASS);
+		}
+		var pig = helper.spawn(net.minecraft.world.entity.EntityTypes.PIG, MIDDLE.above());
+		helper.succeedWhen(() -> {
+			com.extractmaps.bigfatmod.world.block.HotSpringStoneBlock.soak(pig);
+			helper.assertTrue(pig.hasEffect(net.minecraft.world.effect.MobEffects.REGENERATION), "the pig does not heal");
+		});
+	}
+
+	@GameTest
+	public void hotSpringsDoNotFreeze(GameTestHelper helper) {
+		var snowy = helper.getLevel().registryAccess().lookupOrThrow(Registries.BIOME).getOrThrow(net.minecraft.world.level.biome.Biomes.SNOWY_PLAINS).value();
+		helper.setBlock(MIDDLE, Blocks.STONE);
+		helper.setBlock(MIDDLE.above(), Blocks.WATER);
+		helper.assertTrue(snowy.shouldFreeze(helper.getLevel(), helper.absolutePos(MIDDLE.above()), false), "normal water should freeze");
+		helper.setBlock(MIDDLE, WorldBlocks.HOT_SPRING_STONE);
+		helper.assertFalse(snowy.shouldFreeze(helper.getLevel(), helper.absolutePos(MIDDLE.above()), false), "the hot spring freezes");
 		helper.succeed();
 	}
 

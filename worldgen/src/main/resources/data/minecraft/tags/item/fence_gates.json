@@ -2,6 +2,8 @@
   "values": [
     "bigfatmod:willow_fence_gate",
     "bigfatmod:maple_fence_gate",
-    "bigfatmod:larch_fence_gate"
+    "bigfatmod:larch_fence_gate",
+    "bigfatmod:palm_fence_gate",
+    "bigfatmod:rubberwood_fence_gate"
   ]
 }

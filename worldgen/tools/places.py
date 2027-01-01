@@ -1,4 +1,4 @@
-"""Builds the standing stones, the old windmill and the lighthouse. In all of them y = 0 takes the place of the grass."""
+"""Builds the standing stones, the old windmill, the lighthouse, the ruined workshop and the hot spring bath. In all of them y = 0 takes the place of the grass."""
 import math
 import random
 
@@ -219,4 +219,96 @@ def lighthouse():
     plan.data[cx + 2, 1, cz + 2] = {"id": "minecraft:barrel"}
     plan.put(cx - 2, 1, cz + 2, "cartography_table")
     plan.put(cx, 6, cz, "lantern", hanging="true", waterlogged="false")
+    return plan.finish()
+
+
+def workshop():
+    """A brick workshop with half its roof gone. The furnaces still stand around a cold forge."""
+    plan = Plan(14)
+    rng, wide, deep = plan.rng, 13, 10
+    for x in range(wide):
+        for z in range(deep):
+            edge = x in (0, wide - 1) or z in (0, deep - 1)
+            plan.put(x, 0, z, rng.choice(("bricks", "bricks", "cobblestone")) if edge else rng.choice(("smooth_stone", "smooth_stone", "polished_andesite", "gravel")))
+            # The east end has fallen down further.
+            top = 5 - (rng.randint(0, 2) if x > 6 else 0) - (rng.randint(1, 2) if x > 9 else 0)
+            for y in range(1, 8):
+                corner = x in (0, wide - 1) and z in (0, deep - 1)
+                if edge and y < top:
+                    plan.put(x, y, z, "polished_andesite" if corner else rng.choice(("bricks", "bricks", "bricks", "bricks", "cobblestone", "mossy_cobblestone")))
+                else:
+                    plan.put(x, y, z, "air")
+    for x in range(0, 8):
+        for z in range(deep):
+            y = 5 + min(z, deep - 1 - z) // 2
+            if x < 5 or rng.random() > 0.45:
+                plan.put(x, y, z, "cut_copper_slab" if rng.random() < 0.3 else "exposed_cut_copper_slab" if rng.random() < 0.5 else "weathered_cut_copper_slab", type="bottom" if min(z, deep - 1 - z) % 2 == 0 else "top", waterlogged="false")
+    for z in range(1, deep - 1):
+        for y in range(5, 5 + min(z, deep - 1 - z) // 2):
+            plan.put(0, y, z, "bricks")
+    for x in (4, 7):
+        for z in range(1, deep - 1):
+            plan.put(x, 5, z, "stripped_dark_oak_log", axis="z")
+    # A wide doorway on the south side, and windows.
+    for x in (5, 6):
+        for y in (1, 2, 3):
+            plan.put(x, y, deep - 1, "air")
+    for x in (2, 9):
+        for z in (0, deep - 1):
+            plan.put(x, 2, z, "iron_bars", east="true", west="true", north="false", south="false", waterlogged="false")
+    # The forge: a chimney between two furnaces.
+    for y in range(1, 10):
+        plan.put(2, y, 1, "bricks")
+    plan.put(1, 1, 1, "blast_furnace", facing="south", lit="false"), plan.put(3, 1, 1, "blast_furnace", facing="south", lit="false")
+    plan.put(2, 1, 2, "cauldron"), plan.put(5, 1, 3, "chipped_anvil", facing="east")
+    plan.put(1, 1, 4, "smithing_table"), plan.put(1, 1, 5, "crafting_table"), plan.put(8, 1, 1, "stonecutter", facing="south")
+    for x, z in ((9, 3), (10, 3), (9, 4), (10, 6)):
+        plan.put(x, 1, z, rng.choice(("bricks", "cobblestone", "brick_slab")))
+    for y in (1, 2):
+        plan.put(11, y, 1, "lightning_rod", facing="up", powered="false", waterlogged="false")
+    for x in range(8, 12):
+        plan.put(x, 1, 7, "waxed_copper_block" if x % 2 else "waxed_exposed_copper")
+    plan.put(4, 4, 5, "iron_chain", axis="y", waterlogged="false"), plan.put(4, 3, 5, "lantern", hanging="true", waterlogged="false")
+    plan.put(1, 1, 7, "chest", facing="east", type="single", waterlogged="false")
+    plan.data[1, 1, 7] = {"id": "minecraft:chest", "LootTable": "bigfatmod:chests/workshop"}
+    plan.put(1, 1, 8, "barrel", facing="up", open="false")
+    plan.data[1, 1, 8] = {"id": "minecraft:barrel"}
+    return plan.finish()
+
+
+def hot_spring_bath():
+    """A round pool of warm water with a bench of stone inside it and a small open roof beside it."""
+    plan = Plan(15)
+    rng, cx, cz = plan.rng, 6, 6
+    for x in range(13):
+        for z in range(13):
+            r = math.hypot(x - cx, z - cz)
+            if r > 6.4:
+                continue
+            for y in range(3, 8):
+                plan.put(x, y, z, "air")
+            plan.put(x, 0, z, "stone")
+            if r < 2.6:
+                plan.own(x, 0, z, "hot_spring_stone"), plan.put(x, 1, z, "water", level="0"), plan.put(x, 2, z, "water", level="0")
+            elif r < 4.2:
+                # The bench: one block higher, so bathers sit with their head above the water.
+                plan.own(x, 1, z, "hot_spring_stone"), plan.put(x, 2, z, "water", level="0")
+            elif r < 5.3:
+                plan.put(x, 1, z, "stone"), plan.put(x, 2, z, rng.choice(("smooth_stone", "andesite", "mossy_cobblestone", "polished_andesite")))
+            else:
+                plan.put(x, 1, z, "stone"), plan.put(x, 2, z, rng.choice(("gravel", "moss_block", "coarse_dirt", "stone")))
+    for x, z in ((2, 1), (10, 1), (2, 2), (10, 2)):
+        for y in range(3, 6):
+            plan.put(x, y, z, "spruce_fence", north="false", south="false", east="false", west="false", waterlogged="false")
+    for x in range(1, 12):
+        for z in range(0, 4):
+            if math.hypot(x - cx, z - cz) <= 7:
+                plan.put(x, 6, z, "spruce_slab", type="bottom" if z in (0, 3) else "top", waterlogged="false")
+    for x in (3, 9):
+        plan.put(x, 5, 2, "lantern", hanging="true", waterlogged="false")
+        plan.put(x, 6, 2, "spruce_planks")
+    for x, z in ((1, 7), (11, 5), (4, 11), (9, 10)):
+        plan.put(x, 3, z, "moss_carpet")
+    plan.put(11, 3, 7, "barrel", facing="up", open="false")
+    plan.data[11, 3, 7] = {"id": "minecraft:barrel"}
     return plan.finish()

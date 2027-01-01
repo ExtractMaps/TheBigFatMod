@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "bottom": "bigfatmod:block/cinder_rock_bricks",
+    "side": "bigfatmod:block/cinder_rock_bricks",
+    "top": "bigfatmod:block/cinder_rock_bricks"
+  }
+}

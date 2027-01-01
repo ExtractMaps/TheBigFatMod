@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "bigfatmod:block/lotus"
+      },
+      {
+        "model": "bigfatmod:block/lotus",
+        "y": 90
+      },
+      {
+        "model": "bigfatmod:block/lotus",
+        "y": 180
+      },
+      {
+        "model": "bigfatmod:block/lotus",
+        "y": 270
+      }
+    ]
+  }
+}

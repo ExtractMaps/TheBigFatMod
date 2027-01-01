@@ -1,9 +1,12 @@
 package com.extractmaps.bigfatmod.world;
 
 import com.extractmaps.bigfatmod.world.gen.BoardwalkFeature;
+import com.extractmaps.bigfatmod.world.gen.BottleTrunkPlacer;
+import com.extractmaps.bigfatmod.world.gen.ButtressDecorator;
 import com.extractmaps.bigfatmod.world.gen.CliffCondition;
 import com.extractmaps.bigfatmod.world.gen.FieldsFeature;
 import com.extractmaps.bigfatmod.world.gen.HangingStrandsDecorator;
+import com.extractmaps.bigfatmod.world.gen.PalmFoliagePlacer;
 import com.extractmaps.bigfatmod.world.gen.PatchworkFeature;
 import com.extractmaps.bigfatmod.world.gen.PoolFeature;
 import com.extractmaps.bigfatmod.world.gen.RoundFoliagePlacer;
@@ -15,6 +18,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.levelgen.feature.foliageplacers.FoliagePlacerType;
 import net.minecraft.world.level.levelgen.feature.treedecorators.TreeDecoratorType;
+import net.minecraft.world.level.levelgen.feature.trunkplacers.TrunkPlacerType;
 
 /** Our own building blocks for the world generation data files. */
 public final class WorldGenTypes {
@@ -26,6 +30,16 @@ public final class WorldGenTypes {
 	);
 	public static final TreeDecoratorType<HangingStrandsDecorator> HANGING_STRANDS = Registry.register(
 		BuiltInRegistries.TREE_DECORATOR_TYPE, BigFatWorld.id("hanging_strands"), new TreeDecoratorType<>(HangingStrandsDecorator.CODEC)
+	);
+
+	public static final FoliagePlacerType<PalmFoliagePlacer> PALM_FOLIAGE = Registry.register(
+		BuiltInRegistries.FOLIAGE_PLACER_TYPE, BigFatWorld.id("palm_foliage_placer"), new FoliagePlacerType<>(PalmFoliagePlacer.CODEC)
+	);
+	public static final TrunkPlacerType<BottleTrunkPlacer> BOTTLE_TRUNK = Registry.register(
+		BuiltInRegistries.TRUNK_PLACER_TYPE, BigFatWorld.id("bottle_trunk_placer"), new TrunkPlacerType<>(BottleTrunkPlacer.CODEC)
+	);
+	public static final TreeDecoratorType<ButtressDecorator> BUTTRESS = Registry.register(
+		BuiltInRegistries.TREE_DECORATOR_TYPE, BigFatWorld.id("buttress"), new TreeDecoratorType<>(ButtressDecorator.CODEC)
 	);
 
 	private WorldGenTypes() {

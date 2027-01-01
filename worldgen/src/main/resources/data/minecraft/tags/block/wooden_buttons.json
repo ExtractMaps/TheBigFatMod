@@ -2,6 +2,8 @@
   "values": [
     "bigfatmod:willow_button",
     "bigfatmod:maple_button",
-    "bigfatmod:larch_button"
+    "bigfatmod:larch_button",
+    "bigfatmod:palm_button",
+    "bigfatmod:rubberwood_button"
   ]
 }

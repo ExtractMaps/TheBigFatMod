@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "bigfatmod:block/cinder_rock_brick_slab"
+    },
+    "type=double": {
+      "model": "bigfatmod:block/cinder_rock_bricks"
+    },
+    "type=top": {
+      "model": "bigfatmod:block/cinder_rock_brick_slab_top"
+    }
+  }
+}

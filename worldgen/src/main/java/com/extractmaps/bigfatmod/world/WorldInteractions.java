@@ -1,7 +1,9 @@
 package com.extractmaps.bigfatmod.world;
 
+import com.extractmaps.bigfatmod.world.block.HotSpringStoneBlock;
 import java.util.HashMap;
 import java.util.Map;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.registry.FlammableBlockRegistry;
 import net.minecraft.sounds.SoundEvents;
@@ -42,6 +44,12 @@ final class WorldInteractions {
 			return InteractionResult.SUCCESS;
 		});
 
+		ServerTickEvents.END_SERVER_TICK.register(server -> {
+			if (server.getTickCount() % 10 == 0) {
+				server.getPlayerList().getPlayers().forEach(HotSpringStoneBlock::soak);
+			}
+		});
+
 		FlammableBlockRegistry fire = FlammableBlockRegistry.getDefaultInstance();
 		for (WoodSet set : WorldBlocks.WOODS) {
 			for (Block block : new Block[] {set.log, set.wood, set.strippedLog, set.strippedWood}) {
@@ -53,12 +61,13 @@ final class WorldInteractions {
 		}
 		for (Block block : new Block[] {
 			WorldBlocks.WILLOW_LEAVES, WorldBlocks.RED_MAPLE_LEAVES, WorldBlocks.ORANGE_MAPLE_LEAVES, WorldBlocks.LARCH_LEAVES,
-			WorldBlocks.APPLE_LEAVES, WorldBlocks.PEAR_LEAVES, WorldBlocks.PLUM_LEAVES, WorldBlocks.HEDGE, WorldBlocks.FLOWERING_HEDGE,
+			WorldBlocks.APPLE_LEAVES, WorldBlocks.PEAR_LEAVES, WorldBlocks.PLUM_LEAVES, WorldBlocks.PALM_LEAVES, WorldBlocks.RUBBERWOOD_LEAVES, WorldBlocks.JUNIPER_LEAVES,
+			WorldBlocks.HOARFROST_LEAVES, WorldBlocks.HEDGE, WorldBlocks.FLOWERING_HEDGE,
 			WorldBlocks.THATCH, WorldBlocks.THATCH_STAIRS, WorldBlocks.THATCH_SLAB
 		}) {
 			fire.add(block, 30, 60);
 		}
-		for (Block block : new Block[] {WorldBlocks.WILLOW_STRANDS, WorldBlocks.BLUEBELLS, WorldBlocks.CLOVER, WorldBlocks.THATCH_GRASS, WorldBlocks.HEATHER}) {
+		for (Block block : new Block[] {WorldBlocks.WILLOW_STRANDS, WorldBlocks.BLUEBELLS, WorldBlocks.CLOVER, WorldBlocks.THATCH_GRASS, WorldBlocks.HEATHER, WorldBlocks.GIANT_FERN}) {
 			fire.add(block, 60, 100);
 		}
 	}

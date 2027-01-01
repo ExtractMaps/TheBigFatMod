@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "bigfatmod:block/ochre_stone_slab"
+    },
+    "type=double": {
+      "model": "bigfatmod:block/ochre_stone"
+    },
+    "type=top": {
+      "model": "bigfatmod:block/ochre_stone_slab_top"
+    }
+  }
+}

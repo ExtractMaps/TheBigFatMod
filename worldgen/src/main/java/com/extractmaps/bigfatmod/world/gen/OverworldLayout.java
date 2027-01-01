@@ -44,12 +44,36 @@ public final class OverworldLayout {
 	public static final ResourceKey<Biome> STILLWATER_TARNS = key("stillwater_tarns");
 	public static final ResourceKey<Biome> FROSTFERN_GLADE = key("frostfern_glade");
 	public static final List<ResourceKey<Biome>> NORTHREACH = List.of(HOARFROST_WOOD, SNOWBOUND_PINES, STILLWATER_TARNS, FROSTFERN_GLADE);
-	public static final List<ResourceKey<Biome>> ALL = Stream.of(HEARTHLANDS, AMBERWOOD, HIGHCROWN, COASTS, NORTHREACH).flatMap(List::stream).toList();
+	public static final ResourceKey<Biome> STEAM_VENT_BASIN = key("steam_vent_basin");
+	public static final ResourceKey<Biome> CINDER_RIDGE = key("cinder_ridge");
+	public static final ResourceKey<Biome> OCHRE_STEPS = key("ochre_steps");
+	public static final ResourceKey<Biome> JUNIPER_SCRUB = key("juniper_scrub");
+	public static final List<ResourceKey<Biome>> EMBERLANDS = List.of(STEAM_VENT_BASIN, CINDER_RIDGE, OCHRE_STEPS, JUNIPER_SCRUB);
+	public static final ResourceKey<Biome> DUNE_SEA = key("dune_sea");
+	public static final ResourceKey<Biome> HIDDEN_SPRING = key("hidden_spring");
+	public static final ResourceKey<Biome> SALTGLASS_FLATS = key("saltglass_flats");
+	public static final ResourceKey<Biome> BOTTLETREE_SAVANNA = key("bottletree_savanna");
+	public static final List<ResourceKey<Biome>> SUNSPAN = List.of(DUNE_SEA, HIDDEN_SPRING, SALTGLASS_FLATS, BOTTLETREE_SAVANNA);
+	public static final ResourceKey<Biome> RUBBERWOOD_JUNGLE = key("rubberwood_jungle");
+	public static final ResourceKey<Biome> FERN_GORGE = key("fern_gorge");
+	public static final ResourceKey<Biome> MISTFALL_BASIN = key("mistfall_basin");
+	public static final ResourceKey<Biome> LOTUS_DELTA = key("lotus_delta");
+	public static final List<ResourceKey<Biome>> GREENDEEP = List.of(RUBBERWOOD_JUNGLE, FERN_GORGE, MISTFALL_BASIN, LOTUS_DELTA);
+	public static final List<ResourceKey<Biome>> ALL = Stream.of(
+		HEARTHLANDS, AMBERWOOD, HIGHCROWN, COASTS, NORTHREACH, EMBERLANDS, SUNSPAN, GREENDEEP
+	).flatMap(List::stream).toList();
 
 	private static final Climate.Parameter FROZEN = Climate.Parameter.span(-1.0F, -0.45F);
 	private static final Climate.Parameter WARM = Climate.Parameter.span(0.2F, 1.0F);
 	private static final Climate.Parameter COOL = Climate.Parameter.span(-0.45F, -0.15F);
 	private static final Climate.Parameter MILD = Climate.Parameter.span(-0.15F, 0.2F);
+	private static final Climate.Parameter BALMY = Climate.Parameter.span(0.2F, 0.55F);
+	private static final Climate.Parameter HOT = Climate.Parameter.span(0.55F, 1.0F);
+	private static final long MOUNTAINS = Climate.quantizeCoord(-0.37F);
+	/** What the warm climate of the game has on dry land. Its rivers, beaches and broken hills stay. */
+	private static final Set<ResourceKey<Biome>> WARM_LAND = Set.of(
+		Biomes.SAVANNA, Biomes.SAVANNA_PLATEAU, Biomes.STONY_PEAKS, Biomes.JUNGLE, Biomes.SPARSE_JUNGLE, Biomes.BAMBOO_JUNGLE, Biomes.FOREST
+	);
 	private static final Climate.Parameter SHORE = Climate.Parameter.span(-0.19F, -0.11F);
 	private static final long CLIFFS = Climate.quantizeCoord(-0.22F);
 	private static final long MID_INLAND = Climate.quantizeCoord(0.03F);
@@ -98,12 +122,55 @@ public final class OverworldLayout {
 					inland = between(point, new Climate.Parameter(SHORE.max(), point.continentalness().max()));
 				}
 				output.accept(Pair.of(inland, mild ? mild(point, biome) : cool(point, biome)));
+			} else if (biome == Biomes.MANGROVE_SWAMP) {
+				output.accept(Pair.of(with(point, BALMY, point.humidity()), LOTUS_DELTA));
+				output.accept(Pair.of(with(point, HOT, point.humidity()), biome));
+			} else if (point.temperature().equals(BALMY) && WARM_LAND.contains(biome)) {
+				output.accept(Pair.of(point, warm(point, biome)));
+			} else if (point.temperature().equals(HOT) && biome == Biomes.DESERT && point.continentalness().max() > SHORE.max()) {
+				output.accept(Pair.of(point, hot(point, biome)));
 			} else if (point.temperature().equals(FROZEN)) {
 				output.accept(Pair.of(point, frozen(point, biome)));
 			} else {
 				output.accept(entry);
 			}
 		};
+	}
+
+	private static ResourceKey<Biome> warm(Climate.ParameterPoint point, ResourceKey<Biome> vanilla) {
+		boolean flat = point.erosion().min() >= FLAT;
+		long humidity = humidity(point);
+		if (humidity < Climate.quantizeCoord(-0.1F)) {
+			if (point.erosion().max() <= MOUNTAINS) {
+				return CINDER_RIDGE;
+			} else if (flat) {
+				return nearSide(point) ? STEAM_VENT_BASIN : humidity < Climate.quantizeCoord(-0.35F) ? JUNIPER_SCRUB : vanilla;
+			} else {
+				return nearSide(point) || humidity < Climate.quantizeCoord(-0.35F) ? OCHRE_STEPS : JUNIPER_SCRUB;
+			}
+		} else if (humidity < Climate.quantizeCoord(0.1F)) {
+			return vanilla;
+		} else if (flat) {
+			return lowland(point) ? LOTUS_DELTA : nearSide(point) ? RUBBERWOOD_JUNGLE : vanilla;
+		} else if (humidity < Climate.quantizeCoord(0.3F)) {
+			return FERN_GORGE;
+		} else {
+			return point.erosion().max() <= CLIFFS ? MISTFALL_BASIN : RUBBERWOOD_JUNGLE;
+		}
+	}
+
+	private static ResourceKey<Biome> hot(Climate.ParameterPoint point, ResourceKey<Biome> vanilla) {
+		boolean flat = point.erosion().min() >= FLAT;
+		long humidity = humidity(point);
+		if (humidity < Climate.quantizeCoord(-0.35F)) {
+			return flat && nearSide(point) ? SALTGLASS_FLATS : DUNE_SEA;
+		} else if (humidity < Climate.quantizeCoord(-0.1F)) {
+			return DUNE_SEA;
+		} else if (humidity < Climate.quantizeCoord(0.3F)) {
+			return flat && lowland(point) ? HIDDEN_SPRING : humidity > Climate.quantizeCoord(0.1F) ? BOTTLETREE_SAVANNA : vanilla;
+		} else {
+			return BOTTLETREE_SAVANNA;
+		}
 	}
 
 	private static ResourceKey<Biome> frozen(Climate.ParameterPoint point, ResourceKey<Biome> vanilla) {
