@@ -1,12 +1,18 @@
 package com.extractmaps.bigfatmod.registry;
 
 import com.extractmaps.bigfatmod.BigFatMod;
+import com.extractmaps.bigfatmod.machine.Machine;
+import com.extractmaps.bigfatmod.machine.ProcessingBlock;
+import com.extractmaps.bigfatmod.tech.BeltBlock;
 import com.extractmaps.bigfatmod.tech.ClutchBlock;
 import com.extractmaps.bigfatmod.tech.CogBlock;
+import com.extractmaps.bigfatmod.tech.DrillBlock;
 import com.extractmaps.bigfatmod.tech.GearboxBlock;
 import com.extractmaps.bigfatmod.tech.HandCrankBlock;
-import com.extractmaps.bigfatmod.tech.MillstoneBlock;
+import com.extractmaps.bigfatmod.tech.HatchBlock;
+import com.extractmaps.bigfatmod.tech.SawBlock;
 import com.extractmaps.bigfatmod.tech.ShaftBlock;
+import com.extractmaps.bigfatmod.tech.TapperBlock;
 import com.extractmaps.bigfatmod.tech.WaterWheelBlock;
 import com.extractmaps.bigfatmod.tech.WindmillHubBlock;
 import com.extractmaps.bigfatmod.tech.WindmillSailBlock;
@@ -19,6 +25,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.phys.shapes.Shapes;
 
 public final class ModBlocks {
 	public static final Block TIN_ORE = register("tin_ore", Block::new, stone(MapColor.STONE).strength(3.0F, 3.0F));
@@ -35,7 +42,18 @@ public final class ModBlocks {
 	public static final Block WATER_WHEEL = register("water_wheel", WaterWheelBlock::new, wood().noOcclusion());
 	public static final Block WINDMILL_HUB = register("windmill_hub", WindmillHubBlock::new, wood().noOcclusion());
 	public static final Block WINDMILL_SAIL = register("windmill_sail", WindmillSailBlock::new, wood().strength(0.8F).sound(BlockSoundSets.WOOL).noOcclusion());
-	public static final Block MILLSTONE = register("millstone", MillstoneBlock::new, wood().strength(2.5F).noOcclusion());
+	public static final Block MILLSTONE = register(
+		"millstone",
+		p -> new ProcessingBlock(Machine.MILLSTONE, Shapes.or(Block.box(0, 0, 0, 16, 9, 16), Block.box(1, 9, 1, 15, 14, 15), Block.box(6, 14, 6, 10, 16, 10)), p),
+		wood().strength(2.5F).noOcclusion()
+	);
+	public static final Block PRESS = register("press", p -> new ProcessingBlock(Machine.PRESS, Shapes.block(), p), wood().strength(2.5F).noOcclusion());
+	public static final Block MIXER = register("mixer", p -> new ProcessingBlock(Machine.MIXER, Shapes.block(), p), wood().strength(2.5F).noOcclusion());
+	public static final Block SAW = register("saw", SawBlock::new, wood().strength(2.5F).noOcclusion());
+	public static final Block DRILL = register("drill", DrillBlock::new, wood().strength(2.5F).noOcclusion());
+	public static final Block BELT = register("belt", BeltBlock::new, wood().strength(0.8F).sound(BlockSoundSets.WOOL).noOcclusion());
+	public static final Block HATCH = register("hatch", HatchBlock::new, metal().strength(2.0F).noOcclusion());
+	public static final Block TAPPER = register("tapper", TapperBlock::new, metal().strength(1.0F).noOcclusion());
 
 	private ModBlocks() {
 	}

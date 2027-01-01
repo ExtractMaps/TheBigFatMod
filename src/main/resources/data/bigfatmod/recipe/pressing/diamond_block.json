@@ -1,0 +1,13 @@
+{
+  "type": "bigfatmod:pressing",
+  "ingredients": [
+    {
+      "ingredient": "minecraft:diamond",
+      "count": 9
+    }
+  ],
+  "result": {
+    "id": "minecraft:diamond_block"
+  },
+  "time": 80
+}

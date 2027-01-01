@@ -30,6 +30,16 @@
           }
         ]
       }
+    },
+    "gold_plate": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:gold_plate"
+          }
+        ]
+      }
     }
   },
   "display": {

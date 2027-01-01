@@ -1,12 +1,17 @@
 package com.extractmaps.bigfatmod.registry;
 
 import com.extractmaps.bigfatmod.BigFatMod;
+import com.extractmaps.bigfatmod.machine.ProcessingBlockEntity;
+import com.extractmaps.bigfatmod.tech.BeltBlockEntity;
 import com.extractmaps.bigfatmod.tech.ClutchBlockEntity;
 import com.extractmaps.bigfatmod.tech.CogBlockEntity;
+import com.extractmaps.bigfatmod.tech.DrillBlockEntity;
 import com.extractmaps.bigfatmod.tech.GearboxBlockEntity;
 import com.extractmaps.bigfatmod.tech.HandCrankBlockEntity;
-import com.extractmaps.bigfatmod.tech.MillstoneBlockEntity;
+import com.extractmaps.bigfatmod.tech.HatchBlockEntity;
+import com.extractmaps.bigfatmod.tech.SawBlockEntity;
 import com.extractmaps.bigfatmod.tech.ShaftBlockEntity;
+import com.extractmaps.bigfatmod.tech.TapperBlockEntity;
 import com.extractmaps.bigfatmod.tech.WaterWheelBlockEntity;
 import com.extractmaps.bigfatmod.tech.WindmillHubBlockEntity;
 import java.util.Set;
@@ -24,7 +29,14 @@ public final class ModBlockEntities {
 	public static final BlockEntityType<HandCrankBlockEntity> HAND_CRANK = register("hand_crank", HandCrankBlockEntity::new, ModBlocks.HAND_CRANK);
 	public static final BlockEntityType<WaterWheelBlockEntity> WATER_WHEEL = register("water_wheel", WaterWheelBlockEntity::new, ModBlocks.WATER_WHEEL);
 	public static final BlockEntityType<WindmillHubBlockEntity> WINDMILL_HUB = register("windmill_hub", WindmillHubBlockEntity::new, ModBlocks.WINDMILL_HUB);
-	public static final BlockEntityType<MillstoneBlockEntity> MILLSTONE = register("millstone", MillstoneBlockEntity::new, ModBlocks.MILLSTONE);
+	public static final BlockEntityType<ProcessingBlockEntity> MILLSTONE = register("millstone", ProcessingBlockEntity::new, ModBlocks.MILLSTONE);
+	public static final BlockEntityType<ProcessingBlockEntity> PRESS = register("press", ProcessingBlockEntity::new, ModBlocks.PRESS);
+	public static final BlockEntityType<ProcessingBlockEntity> MIXER = register("mixer", ProcessingBlockEntity::new, ModBlocks.MIXER);
+	public static final BlockEntityType<SawBlockEntity> SAW = register("saw", SawBlockEntity::new, ModBlocks.SAW);
+	public static final BlockEntityType<DrillBlockEntity> DRILL = register("drill", DrillBlockEntity::new, ModBlocks.DRILL);
+	public static final BlockEntityType<BeltBlockEntity> BELT = register("belt", BeltBlockEntity::new, ModBlocks.BELT);
+	public static final BlockEntityType<HatchBlockEntity> HATCH = register("hatch", HatchBlockEntity::new, ModBlocks.HATCH);
+	public static final BlockEntityType<TapperBlockEntity> TAPPER = register("tapper", TapperBlockEntity::new, ModBlocks.TAPPER);
 
 	private ModBlockEntities() {
 	}

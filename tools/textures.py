@@ -18,6 +18,9 @@ RAMPS = {
     "coal": "0d0d10 1a1a1f 292930 3a3a44 51515d 6f6f7e",
     "flour": "a08a67 c9b592 e0d1b3 efe4cd faf4e5 ffffff",
     "wood": "3a2614 56391e 73502c 8d6639 a67c49 c0955c",
+    "dough": "9a7447 c49f6a dcbd8a ead2a6 f5e6c6 fffaf0",
+    "sap": "6b3305 9a4f0a c87414 e69a2c f7c05c ffe9a8",
+    "rubber": "141416 222226 32323a 454550 5d5d6b 82828f",
     "stone": "4b4a48 666563 7d7c79 93918d a8a6a1 bebbb5",
 }
 RAMPS = {k: [tuple(bytes.fromhex(c)) + (255,) for c in v.split()] for k, v in RAMPS.items()}
@@ -117,6 +120,24 @@ DUST = """
 .13433233232210.
 .02322322221200.
 ..000000000000..
+................
+"""
+DROP = """
+................
+.......11.......
+.......14.......
+......1441......
+......1441......
+.....154331.....
+.....154331.....
+....15443321....
+....15433321....
+...1554333221...
+...1543333220...
+...1433332220...
+...0433322210...
+....03222210....
+.....000000.....
 ................
 """
 PLATE = """
@@ -302,7 +323,7 @@ def arrow(draw, x, y, face, light, shadow):
             draw.point((x + dx, y + dy), color)
 
 
-def millstone_screen():
+def screen(slots):
     """The 176 by 166 window, in vanilla's greys. To the right of it is the filled arrow."""
     img = Image.new("RGBA", (256, 256))
     draw = ImageDraw.Draw(img)
@@ -318,8 +339,7 @@ def millstone_screen():
     draw.rectangle((4, 163, 173, 164), dark)
     draw.rectangle((173, 4, 174, 163), dark)
 
-    slots = [(34, 42), (126, 42)]
-    slots += [(8 + 18 * column, y) for y in (84, 102, 120, 142) for column in range(9)]
+    slots = slots + [(8 + 18 * column, y) for y in (84, 102, 120, 142) for column in range(9)]
     for x, y in slots:
         draw.rectangle((x - 1, y - 1, x + 16, y + 16), slot)
         draw.line((x - 1, y - 1, x + 15, y - 1), slot_dark)
@@ -343,14 +363,14 @@ def wheel_beam():
     return img
 
 
-def cog_metal():
-    """Brushed bronze without a pattern, so that it can wrap around any shape."""
+def brushed(ramp):
+    """Brushed metal without a pattern, so that it can wrap around any shape."""
     rng = random.Random(9)
     img = blank()
     for y in range(16):
         shade = rng.choice([2, 3, 3])
         for x in range(16):
-            img.putpixel((x, y), RAMPS["bronze"][min(4, shade + (1 if rng.random() < 0.15 else 0))])
+            img.putpixel((x, y), RAMPS[ramp][min(4, shade + (1 if rng.random() < 0.15 else 0))])
     return img
 
 
@@ -381,6 +401,38 @@ def clutch(on):
     return img
 
 
+def belt():
+    """Ribbed rubber with arrows that point up. The moving one is a strip of 4 pictures, each 2 pixels further."""
+    still = blank()
+    for y in range(16):
+        for x in range(16):
+            shade = 1 if y % 4 == 3 else 3 if y % 4 == 0 else 2
+            if x in (0, 15):
+                shade = 0
+            # Two arrows, 8 pixels apart.
+            if y % 8 == 1 + int(abs(x - 7.5)) and abs(x - 7.5) < 4:
+                shade = 5
+            still.putpixel((x, y), RAMPS["rubber"][shade])
+    save(still, "block/belt")
+    strip = Image.new("RGBA", (16, 64))
+    for i in range(4):
+        for y in range(16):
+            strip.paste(still.crop((0, (y + 2 * i) % 16, 16, (y + 2 * i) % 16 + 1)), (0, 16 * i + y))
+    save(strip, "block/belt_moving")
+    (OUT / "textures/block/belt_moving.png.mcmeta").write_text('{\n  "animation": {\n    "frametime": 1\n  }\n}\n')
+
+
+def hatch_opening():
+    """Looking into the wide end of the hatch."""
+    img = brushed("bronze")
+    for y in range(16):
+        for x in range(16):
+            d = min(x, y, 15 - x, 15 - y)
+            if d >= 3:
+                img.putpixel((x, y), RAMPS["coal"][min(3, 5 - d) if d < 5 else 0])
+    return img
+
+
 def technology_background():
     """Dim planks, so that the steps of the advancement tab stand out."""
     return planks(11).convert("RGB").point(lambda v: int(v * 0.62))
@@ -400,7 +452,7 @@ def main():
             if (x * 7 + y * 5) % 4 == 0 and blend.getpixel((x, y))[3]:
                 blend.putpixel((x, y), grains.getpixel((x, y)))
     save(blend, "item/bronze_blend")
-    for plate in ("bronze", "iron", "copper"):
+    for plate in ("bronze", "iron", "copper", "gold"):
         save(ascii_sprite(PLATE, plate), f"item/{plate}_plate")
     save(gear("bronze"), "item/bronze_gear")
     save(hammer(), "item/forge_hammer")
@@ -414,12 +466,20 @@ def main():
     save(shaft_side(), "block/shaft_side")
     save(shaft_end(), "block/shaft_end")
     save(wheel_beam(), "block/wheel_beam")
-    save(cog_metal(), "block/cog_metal")
+    save(brushed("bronze"), "block/cog_metal")
+    save(brushed("iron"), "block/iron_metal")
+    belt()
+    save(hatch_opening(), "block/hatch_opening")
+    save(brushed("sap"), "block/sap")
+    save(ascii_sprite(DUST, "dough"), "item/dough")
+    save(ascii_sprite(DROP, "sap"), "item/sap")
+    save(ascii_sprite(INGOT, "rubber"), "item/rubber")
+    save(screen([(34, 42), (126, 42)]), "gui/container/one_input")
+    save(screen([(16, 24), (34, 24), (16, 42), (34, 42), (126, 42)]), "gui/container/four_inputs")
     save(sail(), "block/sail")
     save(clutch(False), "block/clutch")
     save(clutch(True), "block/clutch_on")
     save(technology_background(), "gui/advancements/backgrounds/technology")
-    save(millstone_screen(), "gui/container/millstone")
 
     icon = Image.new("RGBA", (128, 128))
     icon.alpha_composite(timber_frame().resize((128, 128), Image.Resampling.NEAREST))

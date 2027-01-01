@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "I I",
+    " B "
+  ],
+  "key": {
+    "I": "#c:ingots/bronze",
+    "B": "minecraft:bowl"
+  },
+  "result": {
+    "id": "bigfatmod:tapper"
+  }
+}

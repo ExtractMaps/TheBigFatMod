@@ -1,0 +1,13 @@
+{
+  "type": "bigfatmod:pressing",
+  "ingredients": [
+    {
+      "ingredient": "minecraft:glowstone_dust",
+      "count": 4
+    }
+  ],
+  "result": {
+    "id": "minecraft:glowstone"
+  },
+  "time": 80
+}

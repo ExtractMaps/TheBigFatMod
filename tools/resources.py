@@ -244,11 +244,239 @@ def windmill():
     step("windmill_sail", "windmill_hub", "Set Sail", "Craft 3 wool in a column with a stick on each side of the top one. Build at least 4 onto a hub. Each sail adds 4 power, up to 128")
 
 
+NORTH_FIRST = {"north": 0, "east": 90, "south": 180, "west": 270}
+UP_FIRST = {"up": {}, "down": {"x": 180}, "north": {"x": 90}, "south": {"x": 90, "y": 180}, "east": {"x": 90, "y": 90}, "west": {"x": 90, "y": 270}}
+
+
+def horizontal_variants(name):
+    """For models made facing north."""
+    return {f"facing={d}": variant(name, **({"y": y} if y else {})) for d, y in NORTH_FIRST.items()}
+
+
+def all_variants(name):
+    """For models made facing up."""
+    return {f"facing={d}": variant(name, **turn) for d, turn in UP_FIRST.items()}
+
+
+def press():
+    posts = [box((x, 3, z), (x + 2, 13, z + 2), "beam") for x in (0, 14) for z in (0, 14)]
+    model("press", {"wood": "timber", "beam": "timber_frame", "metal": "iron_metal"}, [
+        box((0, 0, 0), (16, 3, 16), "beam", cull=True), box((0, 13, 0), (16, 16, 16), "beam", cull=True),
+        *posts, box((3, 3, 3), (13, 4, 13), "metal"),
+    ])
+    model("press_head", {"metal": "iron_metal"}, [box((3, 9.5, 3), (13, 12.5, 13), "metal"), box((4, 9, 4), (12, 9.5, 12), "metal")])
+    blockstate("press", {"": variant("press")})
+    item_from_block("press", "press", "press_head", "shaft")
+    block_data("press", "Press")
+    shaped("press", [" H ", "IFI", " I "], {"H": ROD, "F": FRAME, "I": "#c:ingots/iron"}, FRAME)
+    step("press", "timber_frame", "Under Pressure", "Craft a timber frame with a shaft above it and 3 iron ingots around it. It makes a plate from 1 ingot, where a hammer needs 2")
+
+
+def mixer():
+    tub = {"wood": "timber", "beam": "timber_frame", "tub": "millstone_tub", "mix": "sail"}
+    walls = [box((1, 0, 1), (15, 2, 15), "wood"), box((1, 2, 1), (15, 10, 2), "tub", "wood"), box((1, 2, 14), (15, 10, 15), "tub", "wood"),
+             box((1, 2, 2), (2, 10, 14), "tub", "wood"), box((14, 2, 2), (15, 10, 14), "tub", "wood")]
+    model("mixer", tub, [*walls, box((2, 2, 2), (14, 4, 14), "mix", skip=("down", "north", "south", "east", "west")),
+                         box((0, 13, 5), (16, 16, 11), "beam"), box((0, 0, 6), (1, 13, 10), "beam"), box((15, 0, 6), (16, 13, 10), "beam")])
+    model("mixer_paddles", {"wood": "timber", "metal": "iron_metal"}, [
+        shaft(5, 16), box((3, 4, 7.5), (13, 5, 8.5), "metal"), box((7.5, 6, 3), (8.5, 7, 13), "metal"),
+        box((3, 5, 7.5), (4, 11, 8.5), "metal"), box((12, 5, 7.5), (13, 11, 8.5), "metal"), box((4, 10, 7.5), (12, 11, 8.5), "metal"),
+        box((7.5, 7, 3), (8.5, 11, 4), "metal"), box((7.5, 7, 12), (8.5, 11, 13), "metal"),
+    ])
+    blockstate("mixer", {"": variant("mixer")})
+    item_from_block("mixer", "mixer", "mixer_paddles")
+    block_data("mixer", "Mixer")
+    shaped("mixer", ["H", "F", "C"], {"H": ROD, "F": FRAME, "C": "minecraft:cauldron"}, FRAME)
+    step("mixer", "timber_frame", "Mix It Up", "Craft a shaft above a timber frame above a cauldron. It blends up to 4 items, and gives more dye, dough and bronze than mixing by hand")
+
+
+def blade(center, axis):
+    """A round blade with 8 teeth. Its flat side faces along the axis."""
+    parts = []
+    for i, a in enumerate((0, 45, 90, -45)):
+        # Each plank of the disc is a hair thicker than the last, or their sides would flicker.
+        t = 0.5 + i * 0.015
+        parts.append(((-6.5, -t, -2.7), (6.5, t, 2.7), a))
+    for a in (22.5, -22.5, 67.5, -67.5):
+        parts.append(((-7.6, -0.4, -0.9), (7.6, 0.4, 0.9), a))
+    parts.append(((-2, -1, -2), (2, 1, 2), 0))
+    elements = []
+    for lo, hi, a in parts:
+        if axis == "x":
+            lo, hi = (lo[1], lo[0], lo[2]), (hi[1], hi[0], hi[2])
+        e = box(tuple(c + v for c, v in zip(center, lo)), tuple(c + v for c, v in zip(center, hi)), "metal")
+        if a:
+            e["rotation"] = {"origin": list(center), "axis": axis, "angle": a}
+        elements.append(e)
+    return elements
+
+
+def saw():
+    textures = {"wood": "timber", "beam": "timber_frame", "metal": "iron_metal"}
+    body = [box((0, 0, 9.5), (16, 16, 16), "beam", cull=True), box((0, 0, 1), (6, 13, 9.5), "wood", cull=True), box((10, 0, 1), (16, 13, 9.5), "wood", cull=True),
+            box((6, 0, 1), (10, 0.5, 9.5), "wood")]
+    model("saw", textures, body)
+    model("saw_item", textures, body + blade((8, 8, 2), "x"))
+    model("saw_blade", {"metal": "iron_metal"}, blade((8, 8, 8), "y"))
+    blockstate("saw", horizontal_variants("saw"))
+    item_from_block("saw", "saw_item")
+    block_data("saw", "Saw")
+    shaped("saw", ["PPP", " F ", " H "], {"H": ROD, "F": FRAME, "P": "#c:plates/iron"}, FRAME)
+    step("saw", "timber_frame", "Cutting Edge", "Craft 3 iron plates above a timber frame above a shaft. It cuts a log into 6 planks. With a tree in front of its blade, it fells the whole tree")
+
+
+def drill():
+    model("drill", {"beam": "timber_frame", "wood": "timber", "metal": "cog_metal"}, [
+        box((0, 0, 0), (16, 6, 16), "beam", cull=True), box((2, 6, 2), (14, 8, 14), "metal"),
+    ])
+    head = [shaft(0, 8)]
+    for i, (r, y0, y1) in enumerate(((5, 8, 11), (3.8, 11, 13.5), (2.6, 13.5, 16), (1.4, 16, 18.5), (0.6, 18.5, 20))):
+        head.append(box((8 - r, y0, 8 - r), (8 + r, y1, 8 + r), "metal", turn=("y", (0, 22.5, 45, -22.5, 0)[i])))
+    model("drill_head", {"metal": "iron_metal"}, head)
+    blockstate("drill", all_variants("drill"))
+    item_from_block("drill", "drill", "drill_head")
+    block_data("drill", "Drill")
+    shaped("drill", [" P ", "PFP", " H "], {"H": ROD, "F": FRAME, "P": "#c:plates/bronze"}, FRAME)
+    step("drill", "timber_frame", "Boring Work", "Craft a timber frame with 3 bronze plates around it and a shaft below. It breaks the block in front of it again and again. It needs 24 power")
+
+
+def belt():
+    for name, top in (("belt", "belt"), ("belt_moving", "belt_moving")):
+        e = box((0, 5, 0), (16, 11, 16), "side", "top")
+        for d in ("north", "south"):
+            e["faces"][d] = {"uv": [0, 0, 16, 6], "texture": "#top"}
+        for d in ("east", "west"):
+            e["faces"][d]["uv"] = [0, 0, 16, 6]
+        model(name, {"top": top, "side": "wheel_beam"}, [e])
+    states = {}
+    for moving, name in (("false", "belt"), ("true", "belt_moving")):
+        states |= {f"{k},moving={moving}": v for k, v in horizontal_variants(name).items()}
+    blockstate("belt", states)
+    item_from_block("belt", "belt")
+    block_data("belt", "Belt")
+    shaped("belt", ["LLL", "H H"], {"L": ["minecraft:leather", "minecraft:dried_kelp"], "H": ROD}, ROD, 4)
+    step("belt", "shaft", "Conveyor Belter", "Craft 3 leather or dried kelp above 2 shafts. A shaft in the side of a belt turns the whole row, and it carries items, animals and you")
+
+
+def hatch():
+    e = box((1, 0, 1), (15, 5, 15), "metal")
+    e["faces"]["down"] = {"uv": [0, 0, 16, 16], "texture": "#opening"}
+    model("hatch", {"metal": "cog_metal", "opening": "hatch_opening", "dark": "timber_frame"}, [
+        e, box((3, 5, 3), (13, 10, 13), "metal"), box((5, 10, 5), (11, 16, 11), "metal"), box((4.5, 13, 4.5), (11.5, 14.5, 11.5), "dark"),
+    ])
+    blockstate("hatch", all_variants("hatch"))
+    item_from_block("hatch")
+    block_data("hatch", "Hatch", "pickaxe")
+    shapeless("hatch", ["minecraft:hopper", "#c:plates/bronze"], "#c:plates/bronze", 2)
+    step("hatch", "belt", "Down the Hatch", "Craft a hopper with a bronze plate. It takes items from behind it, off a belt or out of a chest or machine, and passes them on in front")
+
+
+def tapper():
+    textures = {"metal": "cog_metal", "bowl": "timber", "sap": "sap"}
+    parts = [box((7, 9, 10), (9, 10.5, 16), "metal"), box((4, 2, 8), (12, 3, 16), "bowl"), box((4, 3, 8), (12, 7, 9), "bowl"), box((4, 3, 15), (12, 7, 16), "bowl"),
+             box((4, 3, 9), (5, 7, 15), "bowl"), box((11, 3, 9), (12, 7, 15), "bowl")]
+    states = {}
+    for level in range(4):
+        name = f"tapper_{level}" if level else "tapper"
+        sap = [box((5, 3, 9), (11, 2.5 + level * 1.3, 15), "sap", skip=("down",))] if level else []
+        model(name, textures, parts + sap)
+        states |= {f"{k},filling={level}": v for k, v in horizontal_variants(name).items()}
+    blockstate("tapper", states)
+    item_from_block("tapper")
+    block_data("tapper", "Tapper", "pickaxe")
+    write(D / "tags/block/tappable.json", {"values": ["minecraft:spruce_log", "minecraft:spruce_wood"]})
+    shaped("tapper", ["I I", " B "], {"I": "#c:ingots/bronze", "B": "minecraft:bowl"}, "#c:ingots/bronze")
+    flat_item("sap")
+    flat_item("rubber")
+    smelt("rubber", M + "sap", "rubber", 0.1)
+    step("tapper", "bronze_ingot", "Tapping In", "Craft a bowl below 2 bronze ingots. Hang it on the side of a spruce log, and it collects sap by itself")
+    step("rubber", "tapper", "Bounce Back", "Take sap out of a tapper and smelt it. You will need rubber for cables", icon="rubber")
+
+
+def smelt(out, source, name, experience):
+    for kind, time in (("smelting", 200), ("blasting", 100)):
+        recipe(f"{name}_{kind}", {"type": f"minecraft:{kind}", "category": "misc", "group": out.split(":")[-1], "ingredient": source,
+                                  "result": result(out), "experience": experience, "cookingtime": time}, source)
+
+
+def work(kind, name, out, count=1, bonus=0, time=0, **ingredients):
+    """A recipe of a machine. Every ingredient is name=(what, count) or name=what."""
+    data = {"type": M + kind, "ingredients": []}
+    for what in ingredients.values():
+        what, n = what if isinstance(what, tuple) else (what, 1)
+        data["ingredients"].append({"ingredient": what, **({"count": n} if n > 1 else {})})
+    data["result"] = result(out, count)
+    if bonus:
+        data["bonus_chance"] = bonus
+    if time:
+        data["time"] = time
+    write(D / f"recipe/{kind}/{name}.json", data)
+
+
+def machine_recipes():
+    for metal in ("iron", "copper", "gold", "tin"):
+        work("milling", f"{metal}_dust", f"{metal}_dust", bonus=0.25, a=f"#c:raw_materials/{metal}")
+    work("milling", "coal_dust", "coal_dust", a="minecraft:coal")
+    work("milling", "flour", "flour", a="minecraft:wheat")
+
+    flat_item("gold_plate")
+    tag("item/plates/gold", M + "gold_plate")
+    tag("item/plates", "#c:plates/gold")
+    for metal in ("bronze", "iron", "copper", "gold"):
+        work("pressing", f"{metal}_plate", f"{metal}_plate", time=80, a=f"#c:ingots/{metal}")
+    shapeless("gold_plate", ["#c:ingots/gold"] * 2 + [M + "forge_hammer"], M + "forge_hammer")
+    packed = {"coal": "coal_block", "redstone": "redstone_block", "lapis_lazuli": "lapis_block", "diamond": "diamond_block", "emerald": "emerald_block",
+              "raw_iron": "raw_iron_block", "raw_copper": "raw_copper_block", "raw_gold": "raw_gold_block", "wheat": "hay_block", "slime_ball": "slime_block",
+              "dried_kelp": "dried_kelp_block", "bone_meal": "bone_block", "iron_nugget": "iron_ingot", "gold_nugget": "gold_ingot"}
+    for small, big in packed.items():
+        work("pressing", big, "minecraft:" + big, time=80, a=("minecraft:" + small, 9))
+    for small, big in {"snowball": "snow_block", "clay_ball": "clay", "honeycomb": "honeycomb_block", "glowstone_dust": "glowstone", "quartz": "quartz_block"}.items():
+        work("pressing", big, "minecraft:" + big, time=80, a=("minecraft:" + small, 4))
+
+    work("mixing", "bronze_blend", "bronze_blend", 4, bonus=0.25, a=("#c:dusts/copper", 3), b="#c:dusts/tin")
+    work("mixing", "bronze_blend_from_raw", "bronze_blend", 4, a=("#c:raw_materials/copper", 3), b="#c:raw_materials/tin")
+    flat_item("dough")
+    work("mixing", "dough", "dough", 3, a=(M + "flour", 2), b="minecraft:sugar")
+    for kind, time in (("smelting", 200), ("smoking", 100), ("campfire_cooking", 600)):
+        recipe(f"bread_from_dough_{kind}", {"type": f"minecraft:{kind}", "category": "food", "ingredient": M + "dough", "result": result("minecraft:bread"),
+                                            "experience": 0.2, "cookingtime": time}, M + "dough")
+    dyes = {"orange": "red yellow", "purple": "red blue", "green": "blue yellow", "pink": "red white", "gray": "black white", "light_gray": "gray white",
+            "light_blue": "blue white", "lime": "green white", "cyan": "green blue", "magenta": "purple pink"}
+    for color, parts in dyes.items():
+        a, b = (f"minecraft:{p}_dye" for p in parts.split())
+        work("mixing", f"{color}_dye", f"minecraft:{color}_dye", 3, a=a, b=b)
+    step("dough", "flour", "On a Roll", "Mix 2 flour with sugar to get 3 dough. Each one bakes into a whole bread")
+
+    for wood in "oak spruce birch jungle acacia dark_oak mangrove cherry pale_oak poplar".split():
+        work("sawing", f"{wood}_planks", f"minecraft:{wood}_planks", 6, time=60, a=f"#minecraft:{wood}_logs")
+    work("sawing", "crimson_planks", "minecraft:crimson_planks", 6, time=60, a="#minecraft:crimson_stems")
+    work("sawing", "warped_planks", "minecraft:warped_planks", 6, time=60, a="#minecraft:warped_stems")
+    work("sawing", "bamboo_planks", "minecraft:bamboo_planks", 3, time=60, a="#minecraft:bamboo_blocks")
+    work("sawing", "sticks", "minecraft:stick", 3, time=30, a="#minecraft:planks")
+
+
 def main():
     cogs()
     clutch()
     windmill()
+    model("half_shaft", SHAFT, [shaft(0, 8)])
+    machine_recipes()
+    press()
+    mixer()
+    saw()
+    drill()
+    belt()
+    hatch()
+    tapper()
+    step("all_plates", "plate", "Full Plate", "Make a bronze, an iron, a copper and a gold plate", ["bronze_plate", "iron_plate", "copper_plate", "gold_plate"], "copper_plate", "goal")
+    machines = ("hand_crank water_wheel windmill_hub windmill_sail shaft small_cog large_cog gearbox clutch millstone press mixer saw drill belt hatch tapper").split()
+    materials = "gold_plate rubber sap dough flour bronze_blend".split()
+    # For the tooltips of the quality of life part.
+    tag("item/category/machine", *[M + m for m in machines], ns="bigfatmod")
+    tag("item/category/material", *[M + m for m in materials], ns="bigfatmod")
+    tag("item/tier/uncommon", *[M + m for m in machines], ns="bigfatmod")
     LANG.update({
+        "gui.bigfatmod.not_turning.hint.behind": "Needs a turning shaft or crank behind it",
         "gui.bigfatmod.jammed": "Jammed",
         "gui.bigfatmod.jammed.hint": "The cogs work against each other, or would turn something faster than 256 RPM",
         "message.bigfatmod.turning": "Turning at %s RPM, using %s of %s power",

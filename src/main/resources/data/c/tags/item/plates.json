@@ -2,6 +2,7 @@
   "values": [
     "#c:plates/bronze",
     "#c:plates/iron",
-    "#c:plates/copper"
+    "#c:plates/copper",
+    "#c:plates/gold"
   ]
 }

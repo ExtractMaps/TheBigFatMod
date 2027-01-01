@@ -1,0 +1,30 @@
+{
+  "variants": {
+    "facing=up": {
+      "model": "bigfatmod:block/drill"
+    },
+    "facing=down": {
+      "model": "bigfatmod:block/drill",
+      "x": 180
+    },
+    "facing=north": {
+      "model": "bigfatmod:block/drill",
+      "x": 90
+    },
+    "facing=south": {
+      "model": "bigfatmod:block/drill",
+      "x": 90,
+      "y": 180
+    },
+    "facing=east": {
+      "model": "bigfatmod:block/drill",
+      "x": 90,
+      "y": 90
+    },
+    "facing=west": {
+      "model": "bigfatmod:block/drill",
+      "x": 90,
+      "y": 270
+    }
+  }
+}

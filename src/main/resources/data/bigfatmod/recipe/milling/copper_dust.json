@@ -1,6 +1,10 @@
 {
   "type": "bigfatmod:milling",
-  "ingredient": "#c:raw_materials/copper",
+  "ingredients": [
+    {
+      "ingredient": "#c:raw_materials/copper"
+    }
+  ],
   "result": {
     "id": "bigfatmod:copper_dust"
   },

@@ -1,6 +1,10 @@
 {
   "type": "bigfatmod:milling",
-  "ingredient": "#c:raw_materials/tin",
+  "ingredients": [
+    {
+      "ingredient": "#c:raw_materials/tin"
+    }
+  ],
   "result": {
     "id": "bigfatmod:tin_dust"
   },

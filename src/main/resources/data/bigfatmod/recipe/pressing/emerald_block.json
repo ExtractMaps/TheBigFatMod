@@ -1,0 +1,13 @@
+{
+  "type": "bigfatmod:pressing",
+  "ingredients": [
+    {
+      "ingredient": "minecraft:emerald",
+      "count": 9
+    }
+  ],
+  "result": {
+    "id": "minecraft:emerald_block"
+  },
+  "time": 80
+}

@@ -1,0 +1,12 @@
+{
+  "type": "bigfatmod:pressing",
+  "ingredients": [
+    {
+      "ingredient": "#c:ingots/bronze"
+    }
+  ],
+  "result": {
+    "id": "bigfatmod:bronze_plate"
+  },
+  "time": 80
+}

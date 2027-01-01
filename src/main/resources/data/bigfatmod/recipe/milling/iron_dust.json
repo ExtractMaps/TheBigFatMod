@@ -1,6 +1,10 @@
 {
   "type": "bigfatmod:milling",
-  "ingredient": "#c:raw_materials/iron",
+  "ingredients": [
+    {
+      "ingredient": "#c:raw_materials/iron"
+    }
+  ],
   "result": {
     "id": "bigfatmod:iron_dust"
   },

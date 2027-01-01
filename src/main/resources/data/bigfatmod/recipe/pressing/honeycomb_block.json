@@ -1,0 +1,13 @@
+{
+  "type": "bigfatmod:pressing",
+  "ingredients": [
+    {
+      "ingredient": "minecraft:honeycomb",
+      "count": 4
+    }
+  ],
+  "result": {
+    "id": "minecraft:honeycomb_block"
+  },
+  "time": 80
+}

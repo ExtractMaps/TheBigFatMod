@@ -1,30 +1,30 @@
 package com.extractmaps.bigfatmod.test;
 
 import com.extractmaps.bigfatmod.BigFatMod;
-import com.extractmaps.bigfatmod.client.MillstoneScreen;
+import com.extractmaps.bigfatmod.client.ProcessingScreen;
 import com.extractmaps.bigfatmod.registry.ModBlocks;
 import com.extractmaps.bigfatmod.registry.ModItems;
 import com.extractmaps.bigfatmod.tech.HandCrankBlockEntity;
-import com.extractmaps.bigfatmod.tech.MillstoneMenu;
-import com.extractmaps.bigfatmod.tech.MillstoneBlockEntity;
+import com.extractmaps.bigfatmod.machine.ProcessingMenu;
+import com.extractmaps.bigfatmod.machine.ProcessingBlockEntity;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.client.gui.screens.advancements.AdvancementsScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.multiplayer.ClientAdvancements;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 
 /** Builds a small scene in a real game, checks that the turning reaches the player's side, and takes pictures to look at. */
 public class TechnologyClientTest implements FabricClientGameTest {
-	/** Number of steps in the technology tab, with the first one. */
-	private static final int STEPS = 22;
-
 	@Override
 	public void runTest(ClientGameTestContext context) {
 		if ("scene".equals(System.getenv("CLIENT_TEST"))) {
@@ -66,7 +66,7 @@ public class TechnologyClientTest implements FabricClientGameTest {
 				context.waitTicks(4);
 			}
 			context.takeScreenshot("scene_turning");
-			float speed = context.computeOnClient(client -> ((MillstoneBlockEntity)client.level.getBlockEntity(mill)).speed());
+			float speed = context.computeOnClient(client -> ((ProcessingBlockEntity)client.level.getBlockEntity(mill)).speed());
 			if (speed != 32.0F) {
 				throw new AssertionError("the client sees the millstone at " + speed + " RPM");
 			}
@@ -82,13 +82,16 @@ public class TechnologyClientTest implements FabricClientGameTest {
 			showWaterWheel(context, server, x + 20, y, z);
 			playWithRealInput(context, server, x - 1, y, z);
 
-			check(finishedSteps(server) < STEPS, "every step was finished before the items were given");
-			String[] items = {
-				"tin_ore", "deepslate_tin_ore", "raw_tin", "tin_ingot", "bronze_blend", "bronze_ingot", "forge_hammer", "bronze_plate", "iron_plate", "copper_plate",
-				"bronze_gear", "timber_frame", "shaft", "gearbox", "hand_crank", "water_wheel", "millstone", "tin_dust", "iron_dust", "copper_dust", "gold_dust", "coal_dust", "flour", "small_cog", "large_cog", "clutch", "windmill_hub", "windmill_sail"
-			};
-			for (String item : items) {
-				server.runCommand("give @a bigfatmod:" + item);
+			int steps = server.computeOnServer(s -> (int)s.getAdvancements().getAllAdvancements().stream().filter(TechnologyClientTest::isStep).count());
+			check(finishedSteps(server) < steps, "every step was finished before the items were given");
+			int given = 0;
+			for (Item item : ModItems.all()) {
+				// All of them together do not fit into the inventory.
+				if (given++ == 30) {
+					context.waitTicks(5);
+					server.runCommand("clear @a");
+				}
+				server.runCommand("give @a " + BuiltInRegistries.ITEM.getKey(item));
 			}
 			context.waitTicks(10);
 			context.setScreen(() -> new InventoryScreen(net.minecraft.client.Minecraft.getInstance().player));
@@ -98,7 +101,7 @@ public class TechnologyClientTest implements FabricClientGameTest {
 			context.takeScreenshot("inventory");
 			context.setScreen(() -> null);
 
-			check(finishedSteps(server) == STEPS, "only " + finishedSteps(server) + " of the " + STEPS + " steps were finished");
+			check(finishedSteps(server) == steps, "only " + finishedSteps(server) + " of the " + steps + " steps were finished");
 			showAdvancements(context, "advancements_done");
 
 			// The normal Minecraft tabs appear next to ours once the player has started them.
@@ -152,10 +155,10 @@ public class TechnologyClientTest implements FabricClientGameTest {
 		server.runCommand("tp @a %f %f %f 0 50".formatted(x + 0.5, y + 0.0, z - 1.2));
 		context.waitTicks(10);
 		context.getInput().pressKey(options -> options.keyUse);
-		context.waitForScreen(MillstoneScreen.class);
+		context.waitForScreen(ProcessingScreen.class);
 		context.takeScreenshot("screen_still");
 		clickSlot(context, 8, 142);
-		clickSlot(context, MillstoneMenu.INPUT_X, MillstoneMenu.SLOT_Y);
+		clickSlot(context, ProcessingMenu.INPUT_X, ProcessingMenu.SLOT_Y);
 		int coal = coalInMillstone(server, mill);
 		check(coal == 3, "the millstone took " + coal + " coal instead of 3");
 
@@ -169,14 +172,14 @@ public class TechnologyClientTest implements FabricClientGameTest {
 				context.takeScreenshot("screen_turning");
 			}
 		}
-		clickSlot(context, MillstoneMenu.OUTPUT_X, MillstoneMenu.SLOT_Y);
+		clickSlot(context, ProcessingMenu.OUTPUT_X, ProcessingMenu.SLOT_Y);
 		clickSlot(context, 8, 84);
 		int dust = context.computeOnClient(client -> client.player.getInventory().countItem(ModItems.COAL_DUST));
 		check(dust > 0, "no coal dust could be taken out");
 		// Clicking the arrow shows the recipes, in case Roughly Enough Items is there.
 		if (FabricLoader.getInstance().isModLoaded("roughlyenoughitems")) {
-			clickSlot(context, 80, MillstoneMenu.SLOT_Y);
-			context.waitFor(client -> !(client.gui.screen() instanceof MillstoneScreen));
+			clickSlot(context, 80, ProcessingMenu.SLOT_Y);
+			context.waitFor(client -> !(client.gui.screen() instanceof ProcessingScreen));
 			context.getInput().setCursorPos(1, 1);
 			context.waitTicks(20);
 			context.takeScreenshot("recipes");
@@ -188,7 +191,7 @@ public class TechnologyClientTest implements FabricClientGameTest {
 			// The button only notices new items after a moment.
 			context.waitTicks(20);
 			context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
-			context.waitForScreen(MillstoneScreen.class);
+			context.waitForScreen(ProcessingScreen.class);
 			context.waitTicks(5);
 			int carried = context.computeOnClient(client -> client.player.getInventory().countItem(Items.COAL));
 			check(coalInMillstone(server, mill) == 1 && carried == coalBefore, "the plus button did not swap in one coal");
@@ -207,7 +210,7 @@ public class TechnologyClientTest implements FabricClientGameTest {
 	}
 
 	private static int coalInMillstone(TestServerContext server, BlockPos mill) {
-		return server.computeOnServer(s -> ((MillstoneBlockEntity)s.overworld().getBlockEntity(mill)).getItem(MillstoneBlockEntity.INPUT).getCount());
+		return server.computeOnServer(s -> ((ProcessingBlockEntity)s.overworld().getBlockEntity(mill)).getItem(0).getCount());
 	}
 
 	private static int finishedSteps(TestServerContext server) {
@@ -216,10 +219,14 @@ public class TechnologyClientTest implements FabricClientGameTest {
 			return (int)s.getAdvancements()
 				.getAllAdvancements()
 				.stream()
-				.filter(step -> step.id().getNamespace().equals("bigfatmod") && step.id().getPath().startsWith("technology/"))
+				.filter(TechnologyClientTest::isStep)
 				.filter(step -> progress.getOrStartProgress(step).isDone())
 				.count();
 		});
+	}
+
+	private static boolean isStep(AdvancementHolder step) {
+		return step.id().getNamespace().equals("bigfatmod") && step.id().getPath().startsWith("technology/");
 	}
 
 	private static void showAdvancements(ClientGameTestContext context, String picture) {
@@ -250,7 +257,7 @@ public class TechnologyClientTest implements FabricClientGameTest {
 	}
 
 	private static float clientSpeed(ClientGameTestContext context, BlockPos pos) {
-		return context.computeOnClient(client -> ((MillstoneBlockEntity)client.level.getBlockEntity(pos)).speed());
+		return context.computeOnClient(client -> ((ProcessingBlockEntity)client.level.getBlockEntity(pos)).speed());
 	}
 
 	private static void check(boolean condition, String message) {

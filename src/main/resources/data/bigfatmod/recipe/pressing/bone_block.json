@@ -1,0 +1,13 @@
+{
+  "type": "bigfatmod:pressing",
+  "ingredients": [
+    {
+      "ingredient": "minecraft:bone_meal",
+      "count": 9
+    }
+  ],
+  "result": {
+    "id": "minecraft:bone_block"
+  },
+  "time": 80
+}

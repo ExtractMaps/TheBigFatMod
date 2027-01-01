@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "group": "rubber",
+  "ingredient": "bigfatmod:sap",
+  "result": {
+    "id": "bigfatmod:rubber"
+  },
+  "experience": 0.1,
+  "cookingtime": 200
+}

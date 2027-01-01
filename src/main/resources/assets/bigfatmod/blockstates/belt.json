@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,moving=false": {
+      "model": "bigfatmod:block/belt"
+    },
+    "facing=east,moving=false": {
+      "model": "bigfatmod:block/belt",
+      "y": 90
+    },
+    "facing=south,moving=false": {
+      "model": "bigfatmod:block/belt",
+      "y": 180
+    },
+    "facing=west,moving=false": {
+      "model": "bigfatmod:block/belt",
+      "y": 270
+    },
+    "facing=north,moving=true": {
+      "model": "bigfatmod:block/belt_moving"
+    },
+    "facing=east,moving=true": {
+      "model": "bigfatmod:block/belt_moving",
+      "y": 90
+    },
+    "facing=south,moving=true": {
+      "model": "bigfatmod:block/belt_moving",
+      "y": 180
+    },
+    "facing=west,moving=true": {
+      "model": "bigfatmod:block/belt_moving",
+      "y": 270
+    }
+  }
+}

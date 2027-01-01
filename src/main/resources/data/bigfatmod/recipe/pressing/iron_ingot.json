@@ -1,0 +1,13 @@
+{
+  "type": "bigfatmod:pressing",
+  "ingredients": [
+    {
+      "ingredient": "minecraft:iron_nugget",
+      "count": 9
+    }
+  ],
+  "result": {
+    "id": "minecraft:iron_ingot"
+  },
+  "time": 80
+}

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PPP",
+    " F ",
+    " H "
+  ],
+  "key": {
+    "H": "bigfatmod:shaft",
+    "F": "bigfatmod:timber_frame",
+    "P": "#c:plates/iron"
+  },
+  "result": {
+    "id": "bigfatmod:saw"
+  }
+}

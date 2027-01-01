@@ -1,0 +1,13 @@
+{
+  "type": "bigfatmod:sawing",
+  "ingredients": [
+    {
+      "ingredient": "#minecraft:planks"
+    }
+  ],
+  "result": {
+    "id": "minecraft:stick",
+    "count": 3
+  },
+  "time": 30
+}

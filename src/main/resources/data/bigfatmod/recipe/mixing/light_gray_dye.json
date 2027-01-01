@@ -1,0 +1,15 @@
+{
+  "type": "bigfatmod:mixing",
+  "ingredients": [
+    {
+      "ingredient": "minecraft:gray_dye"
+    },
+    {
+      "ingredient": "minecraft:white_dye"
+    }
+  ],
+  "result": {
+    "id": "minecraft:light_gray_dye",
+    "count": 3
+  }
+}

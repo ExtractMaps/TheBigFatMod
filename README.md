@@ -7,9 +7,10 @@ Technology, magic, mobs and world generation that all work together, in one Fabr
 - Tin ore, bronze, plates, gears and dusts
 - A rotation network: shafts carry the turning of a hand crank to machines, and stop when too much hangs on one source
 - An advancement tab that shows your progress and tells you how to make each next part
-- The water wheel, which turns by itself in flowing water, and the gearbox, which takes rotation around corners
+- Power from a hand crank, the water wheel and the windmill, passed on by shafts, cogs, gearboxes and clutches. Cogs trade speed for load
+- Machines with a screen: millstone, press, mixer and saw
+- The drill, belts, hatches that move items, and the tapper, which collects sap for rubber
 - Pages for our machines in Roughly Enough Items, if the player has it
-- The millstone, with its own screen: 25% chance of an extra dust from each raw ore, coal dust and flour
 
 ## Building
 
@@ -33,8 +34,10 @@ The mod is `build/libs/thebigfatmod-<version>.jar`.
 ## Where things are
 
 - `src/main/java/.../rotation`: the power network. New machines extend `RotationBlockEntity`.
+- `src/main/java/.../machine`: machines that work on items, with their recipes and screen. A new one is an entry in `Machine`.
 - `src/main/java/.../tech`: the blocks and items of the technology part
 - `src/client`: how turning parts are drawn
 - `src/main/resources/data`: recipes, drops, tags and ore generation
 - `src/main/resources/data/bigfatmod/advancement/technology`: the steps of the advancement tab. Every new machine or part gets one.
+- `tools/resources.py`: writes the models, recipes, drops and advancement steps of everything after the gearbox
 - `tools/textures.py`: draws all textures, with one colour palette per material

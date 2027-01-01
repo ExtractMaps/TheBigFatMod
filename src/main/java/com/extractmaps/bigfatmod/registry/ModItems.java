@@ -29,6 +29,7 @@ public final class ModItems {
 	public static final Item BRONZE_PLATE = item("bronze_plate");
 	public static final Item IRON_PLATE = item("iron_plate");
 	public static final Item COPPER_PLATE = item("copper_plate");
+	public static final Item GOLD_PLATE = item("gold_plate");
 	public static final Item BRONZE_GEAR = item("bronze_gear");
 
 	public static final Item TIMBER_FRAME = block("timber_frame", ModBlocks.TIMBER_FRAME);
@@ -42,6 +43,13 @@ public final class ModItems {
 	public static final Item WINDMILL_HUB = block("windmill_hub", ModBlocks.WINDMILL_HUB);
 	public static final Item WINDMILL_SAIL = block("windmill_sail", ModBlocks.WINDMILL_SAIL);
 	public static final Item MILLSTONE = block("millstone", ModBlocks.MILLSTONE);
+	public static final Item PRESS = block("press", ModBlocks.PRESS);
+	public static final Item MIXER = block("mixer", ModBlocks.MIXER);
+	public static final Item SAW = block("saw", ModBlocks.SAW);
+	public static final Item DRILL = block("drill", ModBlocks.DRILL);
+	public static final Item BELT = block("belt", ModBlocks.BELT);
+	public static final Item HATCH = block("hatch", ModBlocks.HATCH);
+	public static final Item TAPPER = block("tapper", ModBlocks.TAPPER);
 
 	public static final Item TIN_DUST = item("tin_dust");
 	public static final Item IRON_DUST = item("iron_dust");
@@ -49,6 +57,9 @@ public final class ModItems {
 	public static final Item GOLD_DUST = item("gold_dust");
 	public static final Item COAL_DUST = item("coal_dust");
 	public static final Item FLOUR = item("flour");
+	public static final Item DOUGH = item("dough");
+	public static final Item SAP = item("sap");
+	public static final Item RUBBER = item("rubber");
 
 	private ModItems() {
 	}

@@ -3,6 +3,8 @@
     "bigfatmod:tin_ore",
     "bigfatmod:deepslate_tin_ore",
     "bigfatmod:shaft",
-    "bigfatmod:small_cog"
+    "bigfatmod:small_cog",
+    "bigfatmod:hatch",
+    "bigfatmod:tapper"
   ]
 }

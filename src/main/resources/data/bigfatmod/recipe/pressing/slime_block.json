@@ -1,0 +1,13 @@
+{
+  "type": "bigfatmod:pressing",
+  "ingredients": [
+    {
+      "ingredient": "minecraft:slime_ball",
+      "count": 9
+    }
+  ],
+  "result": {
+    "id": "minecraft:slime_block"
+  },
+  "time": 80
+}
