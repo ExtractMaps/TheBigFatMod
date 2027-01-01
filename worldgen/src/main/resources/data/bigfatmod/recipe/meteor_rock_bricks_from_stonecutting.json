@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "bigfatmod:meteor_rock",
+  "result": {
+    "count": 1,
+    "id": "bigfatmod:meteor_rock_bricks"
+  }
+}

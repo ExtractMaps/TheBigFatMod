@@ -62,7 +62,13 @@ public final class OverworldLayout {
 	public static final ResourceKey<Biome> GLOWCAP_HOLLOW = key("glowcap_hollow");
 	public static final ResourceKey<Biome> WISTERIA_COURT = key("wisteria_court");
 	public static final ResourceKey<Biome> DRIFTING_ISLES = key("drifting_isles");
-	public static final List<ResourceKey<Biome>> RARE_FINDS = List.of(GLOWCAP_HOLLOW, WISTERIA_COURT, DRIFTING_ISLES);
+	public static final ResourceKey<Biome> STARFALL_CRATER = key("starfall_crater");
+	public static final List<ResourceKey<Biome>> RARE_FINDS = List.of(GLOWCAP_HOLLOW, WISTERIA_COURT, DRIFTING_ISLES, STARFALL_CRATER);
+	public static final ResourceKey<Biome> METEOR_FIELDS = key("meteor_fields");
+	public static final ResourceKey<Biome> WRECKFALL_BARRENS = key("wreckfall_barrens");
+	public static final ResourceKey<Biome> LUMEN_THICKET = key("lumen_thicket");
+	public static final ResourceKey<Biome> CRYSTAL_SHELF = key("crystal_shelf");
+	public static final List<ResourceKey<Biome>> SKYFALL = List.of(METEOR_FIELDS, WRECKFALL_BARRENS, LUMEN_THICKET, CRYSTAL_SHELF);
 	public static final ResourceKey<Biome> ROOT_CELLARS = key("root_cellars");
 	public static final ResourceKey<Biome> GLIMMER_LAKES = key("glimmer_lakes");
 	public static final ResourceKey<Biome> TINSTONE_GALLERIES = key("tinstone_galleries");
@@ -71,7 +77,7 @@ public final class OverworldLayout {
 	public static final List<ResourceKey<Biome>> CAVES = List.of(ROOT_CELLARS, GLIMMER_LAKES, TINSTONE_GALLERIES, BOILER_DEEPS, PALE_HOLLOWS);
 	/** Every biome on the surface. */
 	public static final List<ResourceKey<Biome>> ALL = Stream.of(
-		HEARTHLANDS, AMBERWOOD, HIGHCROWN, COASTS, NORTHREACH, EMBERLANDS, SUNSPAN, GREENDEEP, RARE_FINDS
+		HEARTHLANDS, AMBERWOOD, HIGHCROWN, COASTS, NORTHREACH, EMBERLANDS, SUNSPAN, GREENDEEP, RARE_FINDS, SKYFALL
 	).flatMap(List::stream).toList();
 
 	private static final Climate.Parameter FROZEN = Climate.Parameter.span(-1.0F, -0.45F);
@@ -83,11 +89,12 @@ public final class OverworldLayout {
 	private static final long MOUNTAINS = Climate.quantizeCoord(-0.37F);
 	/** What the warm climate of the game has on dry land. Its rivers, beaches and broken hills stay. */
 	private static final Set<ResourceKey<Biome>> WARM_LAND = Set.of(
-		Biomes.SAVANNA, Biomes.SAVANNA_PLATEAU, Biomes.STONY_PEAKS, Biomes.JUNGLE, Biomes.SPARSE_JUNGLE, Biomes.BAMBOO_JUNGLE, Biomes.FOREST
+		Biomes.SAVANNA, Biomes.SAVANNA_PLATEAU, Biomes.STONY_PEAKS, Biomes.JUNGLE, Biomes.SPARSE_JUNGLE, Biomes.BAMBOO_JUNGLE, Biomes.FOREST, Biomes.PLAINS
 	);
 	private static final Climate.Parameter SHORE = Climate.Parameter.span(-0.19F, -0.11F);
 	private static final long CLIFFS = Climate.quantizeCoord(-0.22F);
 	private static final long MID_INLAND = Climate.quantizeCoord(0.03F);
+	private static final long PARCHED = Climate.quantizeCoord(-0.5F);
 	private static final long SOAKED = Climate.quantizeCoord(0.5F);
 	private static final long FLAT = Climate.quantizeCoord(0.05F);
 	private static final long LOWLAND = Climate.quantizeCoord(0.27F);
@@ -124,6 +131,16 @@ public final class OverworldLayout {
 				output.accept(Pair.of(with(point, COOL, DRY), biome));
 				output.accept(Pair.of(with(point, COOL, WET), CRANBERRY_BOG));
 				output.accept(Pair.of(with(point, MILD, point.humidity()), WILLOWMERE));
+			} else if (biome == Biomes.RIVER && point.continentalness().max() > SHORE.max() && point.erosion().max() > CLIFFS && point.humidity().min() < PARCHED) {
+				// A river ends where it meets the rim of the crater.
+				if (point.continentalness().min() < SHORE.max()) {
+					output.accept(Pair.of(between(point, new Climate.Parameter(point.continentalness().min(), SHORE.max())), biome));
+					point = between(point, new Climate.Parameter(SHORE.max(), point.continentalness().max()));
+				}
+				output.accept(Pair.of(with(point, new Climate.Parameter(point.temperature().min(), MILD.min()), point.humidity()), biome));
+				output.accept(Pair.of(with(point, new Climate.Parameter(MILD.max(), point.temperature().max()), point.humidity()), biome));
+				output.accept(Pair.of(with(point, MILD, new Climate.Parameter(PARCHED, point.humidity().max())), biome));
+				output.accept(Pair.of(with(point, MILD, new Climate.Parameter(point.humidity().min(), PARCHED)), STARFALL_CRATER));
 			} else if (biome == Biomes.STONY_SHORE) {
 				// One entry covers every temperature.
 				output.accept(Pair.of(with(point, FROZEN, point.humidity()), biome));
@@ -141,7 +158,13 @@ public final class OverworldLayout {
 					}
 					inland = between(point, new Climate.Parameter(SHORE.max(), point.continentalness().max()));
 				}
-				output.accept(Pair.of(inland, mild ? mild(point, biome) : cool(point, biome)));
+				ResourceKey<Biome> ours = mild ? mild(point, biome) : cool(point, biome);
+				if (mild && REPLACED.contains(biome) && point.humidity().min() < PARCHED && point.erosion().min() >= CLIFFS) {
+					// The driest spots are round, which suits a crater.
+					output.accept(Pair.of(with(inland, MILD, new Climate.Parameter(point.humidity().min(), PARCHED)), STARFALL_CRATER));
+					inland = with(inland, MILD, new Climate.Parameter(PARCHED, point.humidity().max()));
+				}
+				output.accept(Pair.of(inland, ours));
 			} else if (biome == Biomes.MANGROVE_SWAMP) {
 				output.accept(Pair.of(with(point, BALMY, point.humidity()), LOTUS_DELTA));
 				output.accept(Pair.of(with(point, HOT, point.humidity()), biome));
@@ -190,7 +213,8 @@ public final class OverworldLayout {
 				return nearSide(point) || humidity < Climate.quantizeCoord(-0.35F) ? OCHRE_STEPS : JUNIPER_SCRUB;
 			}
 		} else if (humidity < Climate.quantizeCoord(0.1F)) {
-			return vanilla;
+			// Skyfall lies between the dry and the wet land.
+			return flat ? nearSide(point) ? METEOR_FIELDS : WRECKFALL_BARRENS : nearSide(point) && point.erosion().max() > CLIFFS ? LUMEN_THICKET : CRYSTAL_SHELF;
 		} else if (flat) {
 			return lowland(point) ? LOTUS_DELTA : nearSide(point) ? RUBBERWOOD_JUNGLE : vanilla;
 		} else if (humidity < Climate.quantizeCoord(0.3F)) {

@@ -1,0 +1,52 @@
+{
+  "type": "bigfatmod:crater",
+  "radius": {
+    "type": "minecraft:uniform",
+    "min_inclusive": 14,
+    "max_inclusive": 15
+  },
+  "roughness": 20,
+  "floor": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": "bigfatmod:meteor_rock",
+        "weight": 16
+      },
+      {
+        "data": "minecraft:magma_block",
+        "weight": 1
+      }
+    ]
+  },
+  "rock": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": "bigfatmod:meteor_rock",
+        "weight": 6
+      },
+      {
+        "data": "bigfatmod:novium_ore",
+        "weight": 1
+      },
+      {
+        "data": "minecraft:magma_block",
+        "weight": 1
+      }
+    ]
+  },
+  "heart": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": "bigfatmod:meteor_rock",
+        "weight": 1
+      },
+      {
+        "data": "bigfatmod:novium_ore",
+        "weight": 2
+      }
+    ]
+  }
+}

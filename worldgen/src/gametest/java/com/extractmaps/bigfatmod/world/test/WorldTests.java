@@ -30,6 +30,7 @@ import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.biome.MultiNoiseBiomeSource;
 import net.minecraft.world.level.biome.MultiNoiseBiomeSourceParameterLists;
 import net.minecraft.world.level.block.Block;
@@ -115,7 +116,8 @@ public class WorldTests {
 	public void everySaplingGrowsIntoItsTree(GameTestHelper helper) {
 		Map<Block, Block> trees = new HashMap<>(Map.of(
 			WorldBlocks.PALM_SAPLING, WorldBlocks.PALM_LEAVES, WorldBlocks.RUBBERWOOD_SAPLING, WorldBlocks.RUBBERWOOD_LEAVES,
-			WorldBlocks.JUNIPER_SAPLING, WorldBlocks.JUNIPER_LEAVES, WorldBlocks.WISTERIA_SAPLING, WorldBlocks.WISTERIA_LEAVES
+			WorldBlocks.JUNIPER_SAPLING, WorldBlocks.JUNIPER_LEAVES, WorldBlocks.WISTERIA_SAPLING, WorldBlocks.WISTERIA_LEAVES,
+			WorldBlocks.LUMEN_SAPLING, WorldBlocks.LUMEN_LEAVES
 		));
 		trees.putAll(Map.of(
 			WorldBlocks.WILLOW_SAPLING, WorldBlocks.WILLOW_LEAVES, WorldBlocks.APPLE_SAPLING, WorldBlocks.APPLE_LEAVES,
@@ -246,8 +248,18 @@ public class WorldTests {
 	}
 
 	@GameTest
+	public void meteoritesFallInTheLandOfTheGameToo(GameTestHelper helper) {
+		var biomes = helper.getLevel().registryAccess().lookupOrThrow(Registries.BIOME);
+		var meteorites = ResourceKey.create(Registries.PLACED_FEATURE, BigFatWorld.id("meteorites"));
+		for (var biome : List.of(Biomes.PLAINS, Biomes.TAIGA, OverworldLayout.METEOR_FIELDS)) {
+			helper.assertTrue(biomes.getOrThrow(biome).value().getGenerationSettings().features().stream().anyMatch(step -> step.stream().anyMatch(f -> f.is(meteorites))), biome + " has no meteorites");
+		}
+		helper.succeed();
+	}
+
+	@GameTest
 	public void everyBuildingLoads(GameTestHelper helper) {
-		for (String name : List.of("windmill", "standing_stones", "lighthouse", "workshop", "hot_spring_bath")) {
+		for (String name : List.of("windmill", "standing_stones", "lighthouse", "workshop", "hot_spring_bath", "wreck", "engine")) {
 			var template = helper.getLevel().getStructureTemplateManager().get(BigFatWorld.id(name + "/" + name)).orElseThrow();
 			helper.assertTrue(template.getSize().getY() > 4, name + " is empty");
 		}

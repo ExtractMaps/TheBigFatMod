@@ -1,7 +1,13 @@
 package com.extractmaps.bigfatmod.world;
 
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
+import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.tags.BiomeTags;
+import net.minecraft.world.level.levelgen.GenerationStep;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -23,5 +29,10 @@ public class BigFatWorld implements ModInitializer {
 		WorldItems.init();
 		WorldGenTypes.init();
 		WorldInteractions.init();
+		// A meteorite can come down anywhere, also in the land of the game itself.
+		BiomeModifications.addFeature(
+			BiomeSelectors.tag(BiomeTags.IS_OVERWORLD).and(BiomeSelectors.tag(BiomeTags.IS_OCEAN).negate()), GenerationStep.Decoration.SURFACE_STRUCTURES,
+			ResourceKey.create(Registries.PLACED_FEATURE, id("meteorites"))
+		);
 	}
 }

@@ -10,20 +10,22 @@ import sys
 from pathlib import Path
 
 from cottage import write_cottage, write_structure
-from places import hot_spring_bath, lighthouse, standing_stones, windmill, workshop
+from places import hot_spring_bath, lighthouse, standing_stones, engine, windmill, workshop, wreck
 
 VANILLA_DATA, VANILLA_ASSETS = Path(sys.argv[1]), Path(sys.argv[2])
 ROOT = Path("src/main/resources")
 ASSETS, DATA = ROOT / "assets/bigfatmod", ROOT / "data/bigfatmod"
-WOODS = ("willow", "maple", "larch", "palm", "rubberwood", "wisteria")
+WOODS = ("willow", "maple", "larch", "palm", "rubberwood", "wisteria", "lumen")
 LEAVES = {"willow_leaves": 0x9DB858, "red_maple_leaves": 0xD0432B, "orange_maple_leaves": 0xEE8A2C, "larch_leaves": 0xE3B23A, "hoarfrost_leaves": 0xE4F1F7,
-          "palm_leaves": 0x9BBF4A, "rubberwood_leaves": 0x3F8038, "juniper_leaves": 0x8AA878, "wisteria_leaves": 0xB48CE0}
+          "palm_leaves": 0x9BBF4A, "rubberwood_leaves": 0x3F8038, "juniper_leaves": 0x8AA878, "wisteria_leaves": 0xB48CE0, "lumen_leaves": 0x5A78F0}
 # Full cubes with the same picture on every side, and trees that grow from our sapling but use wood of the game.
-CUBES = ("salt_crust", "hot_spring_stone", "glowcap_block", "glowcap_stem", "hollow_stone", "rich_tin_ore")
-SPROUTS = ("glowcap", "pale_sprout")
+CUBES = ("salt_crust", "hot_spring_stone", "glowcap_block", "glowcap_stem", "hollow_stone", "rich_tin_ore", "novium_ore", "novium_block", "hull_plating", "scorched_hull", "hull_light", "ash", "sky_crystal", "lumen_moss")
+TOUGH = ("novium_ore", "novium_block", "hull_plating", "scorched_hull", "hull_light", "sky_crystal")
+STRANDS = ("wisteria_strands", "lumen_strands")
+SPROUTS = ("glowcap", "pale_sprout", "lumen_bulb", "lumen_grass", "sky_shards")
 WATER_FLOWERS = ("lotus", "glimmer_lily")
 SMALL_TREES = ("juniper",)
-STONES = ("chalk", "ochre_stone", "cinder_rock")
+STONES = ("chalk", "ochre_stone", "cinder_rock", "meteor_rock")
 # Small things that lie on the ground in any direction.
 DETAILS = ("pebbles", "starfish")
 FOLIAGE = 0x48B518 - 0x1000000
@@ -36,9 +38,10 @@ NORTHREACH = ("hoarfrost_wood", "snowbound_pines", "stillwater_tarns", "frostfer
 EMBERLANDS = ("steam_vent_basin", "cinder_ridge", "ochre_steps", "juniper_scrub")
 SUNSPAN = ("dune_sea", "hidden_spring", "saltglass_flats", "bottletree_savanna")
 GREENDEEP = ("rubberwood_jungle", "fern_gorge", "mistfall_basin", "lotus_delta")
-RARE_FINDS = ("glowcap_hollow", "wisteria_court", "drifting_isles")
+RARE_FINDS = ("glowcap_hollow", "wisteria_court", "drifting_isles", "starfall_crater")
+SKYFALL = ("meteor_fields", "wreckfall_barrens", "lumen_thicket", "crystal_shelf")
 CAVES = ("root_cellars", "glimmer_lakes", "tinstone_galleries", "boiler_deeps", "pale_hollows")
-BIOMES = (*HEARTHLANDS, *AMBERWOOD, *HIGHCROWN, *COASTS, *NORTHREACH, *EMBERLANDS, *SUNSPAN, *GREENDEEP, *RARE_FINDS)
+BIOMES = (*HEARTHLANDS, *AMBERWOOD, *HIGHCROWN, *COASTS, *NORTHREACH, *EMBERLANDS, *SUNSPAN, *GREENDEEP, *RARE_FINDS, *SKYFALL)
 # The lowest block of every terrace on the mild mountains, and how far it is to the next one.
 TERRACES, TERRACE = range(88, 270, 13), 13
 
@@ -159,10 +162,13 @@ def models():
     blockstate("willow_strands", {"tip=false": {"model": mod("block/willow_strands")}, "tip=true": {"model": mod("block/willow_strands_tip")}})
     for name in ("willow_strands", "willow_strands_tip"):
         model(f"block/{name}", "block/tinted_cross", cross=name)
-    blockstate("wisteria_strands", {"tip=false": {"model": mod("block/wisteria_strands")}, "tip=true": {"model": mod("block/wisteria_strands_tip")}})
-    for name in ("wisteria_strands", "wisteria_strands_tip"):
-        model(f"block/{name}", "block/cross", cross=name)
-    flat_item("wisteria_strands", "block/wisteria_strands_tip")
+    for strands in STRANDS:
+        blockstate(strands, {"tip=false": {"model": mod(f"block/{strands}")}, "tip=true": {"model": mod(f"block/{strands}_tip")}})
+        for name in (strands, f"{strands}_tip"):
+            model(f"block/{name}", "block/cross", cross=name)
+        flat_item(strands, f"block/{strands}_tip")
+    for name in ("raw_novium", "novium_ingot", "strange_circuit"):
+        flat_item(name, f"item/{name}")
     for name in SPROUTS:
         blockstate(name, {"": {"model": mod(f"block/{name}")}})
         model(f"block/{name}", "block/cross", cross=name)
@@ -286,13 +292,14 @@ def language():
     names = {
         "itemGroup.bigfatmod.world": "The Big Fat Mod: World",
         "item.bigfatmod.pear": "Pear", "item.bigfatmod.plum": "Plum",
+        "item.bigfatmod.raw_novium": "Raw Novium", "item.bigfatmod.novium_ingot": "Novium Ingot", "item.bigfatmod.strange_circuit": "Strange Circuit",
         "block.bigfatmod.cranberries": "Cranberries",
     }
     blocks = [f"{w}_{p}" for w in WOODS for p in (
         "planks log wood sapling stairs slab fence fence_gate door trapdoor pressure_plate button sign hanging_sign shelf"
     ).split()]
     blocks += [f"stripped_{w}_{p}" for w in WOODS for p in ("log", "wood")]
-    blocks += [*LEAVES, "willow_strands", "heather", "cranberry_mat", "frostfern", "driftwood", *DETAILS, *CUBES, "steam_vent", "giant_fern", *WATER_FLOWERS, *SPROUTS, "wisteria_strands", *(f"{t}_sapling" for t in SMALL_TREES)]
+    blocks += [*LEAVES, "willow_strands", "heather", "cranberry_mat", "frostfern", "driftwood", *DETAILS, *CUBES, "steam_vent", "giant_fern", *WATER_FLOWERS, *SPROUTS, *STRANDS, *(f"{t}_sapling" for t in SMALL_TREES)]
     blocks += [n for full, single in stone_shapes() for n in (full, *(f"{single}_{shape}" for shape in ("stairs", "slab", "wall")))]
     blocks += [f"{f}_{p}" for f in FRUITS for p in ("leaves", "sapling")]
     blocks += ["hedge", "flowering_hedge", "low_stone_wall", "bluebells", "clover", "reeds", "thatch_grass", "thatch", "thatch_stairs", "thatch_slab"]
@@ -323,13 +330,15 @@ def when_block(name, **state):
 
 
 def drop_tables():
-    for name in ("low_stone_wall", "bluebells", "heather", "frostfern", "driftwood", *DETAILS, *(c for c in CUBES if c not in ("glowcap_block", "rich_tin_ore")), "steam_vent", "giant_fern", *WATER_FLOWERS, *SPROUTS, *(f"{t}_sapling" for t in SMALL_TREES), "thatch", "thatch_stairs", "hedge", "flowering_hedge", "apple_sapling", "pear_sapling", "plum_sapling"):
+    for name in ("low_stone_wall", "bluebells", "heather", "frostfern", "driftwood", *DETAILS, *(c for c in CUBES if c not in ("glowcap_block", "rich_tin_ore", "novium_ore")), "steam_vent", "giant_fern", *WATER_FLOWERS, *SPROUTS, *(f"{t}_sapling" for t in SMALL_TREES), "thatch", "thatch_stairs", "hedge", "flowering_hedge", "apple_sapling", "pear_sapling", "plum_sapling"):
         loot(name, drops(mod(name)))
-    for name in ("willow_strands", "wisteria_strands", "thatch_grass"):
+    for name in ("willow_strands", *STRANDS, "thatch_grass"):
         loot(name, drops(mod(name), SHEARS if name.endswith("strands") else SURVIVES))
     either = lambda whole, part: {"rolls": 1, "entries": [{"type": "minecraft:alternatives", "children": [{"type": "minecraft:item", "condition": "minecraft:tool/can_silk_touch", "name": mod(whole)}, part]}]}
     amount = lambda low, high: {"type": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": low, "max": high}}
     loot("glowcap_block", either("glowcap_block", {"type": "minecraft:item", "name": mod("glowcap"), "modifier": amount(0, 2)}))
+    metal = {"type": "minecraft:item", "name": mod("raw_novium"), "modifier": [{"type": "minecraft:apply_bonus", "enchantment": "minecraft:fortune", "formula": "minecraft:ore_drops"}, {"type": "minecraft:explosion_decay"}]}
+    loot("novium_ore", either("novium_ore", metal))
     # Raw tin belongs to the technology part. Without it the game leaves this table out.
     ore = {"type": "minecraft:item", "name": mod("raw_tin"), "modifier": [amount(2, 4), {"type": "minecraft:apply_bonus", "enchantment": "minecraft:fortune", "formula": "minecraft:ore_drops"}, {"type": "minecraft:explosion_decay"}]}
     loot("rich_tin_ore", either("rich_tin_ore", ore))
@@ -348,7 +357,7 @@ def drop_tables():
     write(DATA / "loot_table/blocks/thatch_slab.json", json.loads(slab.replace("willow_slab", "thatch_slab")))
 
     leaves = (VANILLA_DATA / "loot_table/blocks/yellow_poplar_leaves.json").read_text()
-    for block, tree in {"willow_leaves": "willow", "red_maple_leaves": "maple", "orange_maple_leaves": "maple", "larch_leaves": "larch", "hoarfrost_leaves": "spruce", "palm_leaves": "palm", "rubberwood_leaves": "rubberwood", "juniper_leaves": "juniper", "wisteria_leaves": "wisteria", **{f"{f}_leaves": f for f in FRUITS}}.items():
+    for block, tree in {"willow_leaves": "willow", "red_maple_leaves": "maple", "orange_maple_leaves": "maple", "larch_leaves": "larch", "hoarfrost_leaves": "spruce", "palm_leaves": "palm", "rubberwood_leaves": "rubberwood", "juniper_leaves": "juniper", "wisteria_leaves": "wisteria", "lumen_leaves": "lumen", **{f"{f}_leaves": f for f in FRUITS}}.items():
         table = json.loads(leaves.replace("minecraft:blocks/yellow_poplar_leaves", mod(f"blocks/{block}")).replace("minecraft:yellow_poplar_leaves", mod(block)).replace("minecraft:poplar_sapling", "minecraft:spruce_sapling" if tree == "spruce" else mod(f"{tree}_sapling")))
         if tree in FRUITS:
             fruit = "minecraft:apple" if tree == "apple" else mod(tree)
@@ -378,6 +387,15 @@ def shapeless(ingredients, result, count=1):
 
 
 def recipes():
+    ingot, block = mod("novium_ingot"), mod("novium_block")
+    recipe("novium_block", shaped(["###"] * 3, ingot, block), ingot, "building_blocks")
+    recipe("novium_ingot_from_novium_block", shapeless([block], ingot, 9), block, "misc")
+    for source in ("raw_novium", "novium_ore"):
+        for kind, ticks in (("smelting", 200), ("blasting", 100)):
+            recipe(f"novium_ingot_from_{kind}_{source}", {"type": f"minecraft:{kind}", "category": "misc", "ingredient": mod(source), "result": {"id": ingot}, "experience": 1.5, "cookingtime": ticks}, mod(source), "misc")
+    recipe("hull_light", shapeless([mod("hull_plating"), "minecraft:glowstone_dust"], mod("hull_light")), mod("hull_plating"), "building_blocks")
+    recipe("cyan_dye_from_sky_shards", shapeless([mod("sky_shards")], "minecraft:cyan_dye"), mod("sky_shards"))
+    recipe("magenta_dye_from_lumen_bulb", shapeless([mod("lumen_bulb")], "minecraft:magenta_dye"), mod("lumen_bulb"))
     thatch = mod("thatch")
     for plant in ("thatch_grass", "reeds"):
         recipe(f"thatch_from_{plant}", shaped(["##", "##"], mod(plant), thatch), mod(plant), "building_blocks")
@@ -429,17 +447,21 @@ def tags():
             members |= {
                 "bee_attractive": ["bluebells", "clover", "heather"],
                 "inside_step_sound_blocks": ["clover"],
-                "replaceable": ["thatch_grass"],
+                "replaceable": ["thatch_grass", "lumen_grass"],
                 "replaceable_by_trees": ["thatch_grass", "reeds", "giant_fern"],
+                "dirt": ["lumen_moss"],
+                "supports_vegetation": ["lumen_moss", "ash"],
                 "sword_efficient": ["hedge", "flowering_hedge", "willow_strands"],
-                "mineable/pickaxe": [*members["mineable/pickaxe"], "low_stone_wall", "pebbles", "salt_crust", "steam_vent", "hot_spring_stone", "hollow_stone", "rich_tin_ore"],
+                "mineable/pickaxe": [*members["mineable/pickaxe"], "low_stone_wall", "pebbles", "salt_crust", "steam_vent", "hot_spring_stone", "hollow_stone", "rich_tin_ore", *TOUGH],
+                "needs_iron_tool": [t for t in TOUGH if t != "sky_crystal"],
+                "mineable/shovel": ["ash"],
                 "needs_stone_tool": ["rich_tin_ore"],
                 # Ores and other things of the underground go into our stone as well.
                 "stone_ore_replaceables": ["chalk", "ochre_stone", "cinder_rock", "hollow_stone"],
-                "mineable/hoe": ["hedge", "flowering_hedge", "thatch", "thatch_stairs", "thatch_slab"],
+                "mineable/hoe": ["lumen_moss", "hedge", "flowering_hedge", "thatch", "thatch_stairs", "thatch_slab"],
             }
             members["mineable/axe"] = [*members.get("mineable/axe", []), "driftwood", "glowcap_block", "glowcap_stem"]
-            members["blocks_motion_no_leaves"] += ["low_stone_wall", "hedge", "flowering_hedge", "thatch", "thatch_stairs", "thatch_slab", "driftwood", "salt_crust", "steam_vent", "hot_spring_stone", "glowcap_block", "glowcap_stem", "hollow_stone", "rich_tin_ore"]
+            members["blocks_motion_no_leaves"] += ["low_stone_wall", "hedge", "flowering_hedge", "thatch", "thatch_stairs", "thatch_slab", "driftwood", "salt_crust", "steam_vent", "hot_spring_stone", "glowcap_block", "glowcap_stem", "hollow_stone", "rich_tin_ore", "ash", "lumen_moss", *TOUGH]
         members["stairs"] += ["thatch_stairs"]
         members["slabs"] += ["thatch_slab"]
         for name, values in members.items():
@@ -537,8 +559,21 @@ def land_shape():
     ochre = mul(mul(warm, dry), curve(erosion, (-0.37, 0.0), (-0.31, 1.0), (-0.02, 1.0), (0.05, 0.0)))
     write(DATA / "worldgen/density_function/overworld/ochre.json", {"type": "minecraft:cache", "input": ochre})
     mesas = mul(mod("overworld/ochre"), curve({"type": "minecraft:noise", "noise": mod("hills"), "xz_scale": 0.9, "y_scale": 0.0}, (-0.3, 0.02), (0.0, 0.14), (0.4, 0.42)))
+    # Skyfall lies between the dry and the wet land. Its shelves climb in high steps.
+    fallen = mul(warm, curve(rain, (-0.1, 0.0), (-0.07, 1.0), (0.07, 1.0), (0.1, 0.0)))
+    shelves = swap(mul(fallen, mul(curve(erosion, (-0.02, 1.0), (0.05, 0.0)), curve("minecraft:overworld/ridges", (0.0, 0.0), (0.06, 1.0)))),
+                   add(level(84), curve(noise("shelves", -7), (-0.45, 0.0), (-0.4, 0.14), (-0.1, 0.17), (-0.05, 0.32), (0.22, 0.34), (0.27, 0.5))))
+    # The meteor fields and the barrens are open and nearly level, so that craters and wreckage show from far away.
+    plains = mul(fallen, curve(erosion, (0.05, 0.0), (0.09, 1.0)))
+    write(DATA / "worldgen/density_function/overworld/ash_plains.json", {"type": "minecraft:cache", "input": plains})
+    ashes = swap(mod("overworld/ash_plains"), add(level(74), mul(0.045, noise("hills_small", -6))))
+    # The driest spots of the mild land are round. One big meteorite made each of them.
+    bowl_mask = mul(mul(mild, inland), mul(curve(rain, (-0.5, 1.0), (-0.44, 0.0)), curve(erosion, (-0.28, 0.0), (-0.2, 1.0))))
+    write(DATA / "worldgen/density_function/overworld/crater.json", {"type": "minecraft:cache", "input": bowl_mask})
+    crater = swap(mod("overworld/crater"),
+                  curve(rain, (-0.68, level(65)), (-0.575, level(68)), (-0.53, level(84)), (-0.5, level(104)), (-0.48, level(100)), (-0.44, level(76))))
     height = mod("overworld/land")
-    for change in (volcano, bowl, gorge, flats, delta, dunes, mesas):
+    for change in (volcano, bowl, gorge, flats, delta, dunes, mesas, shelves, ashes, crater):
         height = add(height, change)
     write(DATA / "worldgen/density_function/overworld/rolling.json", {"type": "minecraft:cache", "input": height})
     terraced = add(mod("overworld/ochre"), mul(mul(mild, inland), curve("minecraft:overworld/erosion", (-0.36, 1.0), (-0.28, 0.0))))
@@ -547,7 +582,7 @@ def land_shape():
     })
     # The higher the factor, the less the ground is broken up. The salt flats and the delta have to be really flat.
     steady = add(mod("overworld/salt"), mod("overworld/marsh"))
-    write(overworld / "factor.json", add(vanilla("worldgen/density_function/overworld/factor"), mul(14.0, steady)))
+    write(overworld / "factor.json", add(vanilla("worldgen/density_function/overworld/factor"), mul(14.0, add(steady, mul(0.6, add(mod("overworld/ash_plains"), mod("overworld/crater")))))))
     # Caves stay below this lid of solid ground, so that the water above them does not drain away.
     least = lambda left, right: {"type": "minecraft:min", "left": left, "right": right}
     lid = least(least("minecraft:overworld/depth", add(steady, -0.5)), {"type": "minecraft:gradient", "axis": "y", "from_coordinate": 42, "from_value": -1.0, "to_coordinate": 46, "to_value": 1.0})
@@ -707,9 +742,16 @@ def ground():
         when(biome("tinstone_galleries"), when(noise(-0.05, 0.05), block("calcite")), when(noise(0.5), block("andesite")), block("tuff")),
         when(biome("pale_hollows"), when(noise(0.0), own("hollow_stone"))),
     ]
+    skyfall = [
+        when(biome("meteor_fields"), when("minecraft:under_floor", when(noise(0.55), own("meteor_rock")), when(noise(-0.03, 0.02), block("magma_block")), when(noise(-0.06, 0.05), block("basalt")), when(noise(-1.0e9, -0.45), block("coarse_dirt")), own("ash"))),
+        when(biome("wreckfall_barrens"), when("minecraft:under_floor", when(noise(0.4), block("gravel")), when(noise(-1.0e9, -0.6), block("basalt")), own("ash"))),
+        when(biome("lumen_thicket"), when(STEEP, own("meteor_rock")), when("minecraft:on_floor", own("lumen_moss"))),
+        when(biome("crystal_shelf"), when("minecraft:on_floor", when({"type": "minecraft:not", "invert": STEEP}, when(noise(0.35), own("ash")), when(noise(-1.0e9, -0.5), own("lumen_moss")))), when(above(50), when(noise(-0.1, 0.1), own("meteor_rock")), block("blackstone"))),
+        when(biome("starfall_crater"), when("minecraft:under_floor", when(noise(0.3), own("ash")), when(noise(-0.02, 0.01), block("magma_block")), when(noise(-1.0e9, -0.35), block("tuff")), own("meteor_rock"))),
+    ]
     isles = when(biome("drifting_isles"), when("minecraft:on_ceiling", when(above(130), when(noise(0.2), block("moss_block")))))
     chalk = when(biome("chalk_headland"), when(above(36), when({"type": "minecraft:not", "invert": "minecraft:under_floor"}, own("chalk"))))
-    return {"type": "minecraft:sequence", "sequence": [patches, chalk, ochre, cinder, dunes, isles, *caves, "minecraft:overworld"]}
+    return {"type": "minecraft:sequence", "sequence": [patches, chalk, ochre, cinder, dunes, isles, *skyfall, *caves, "minecraft:overworld"]}
 
 
 # ---------------------------------------------------------------- what grows where
@@ -945,6 +987,23 @@ def features():
     feature("ore_rich_tin", {"type": "minecraft:ore", "discard_chance_on_air_exposure": 0.0, "size": 9, "targets": stone_target(mod("rich_tin_ore"))})
     feature("deep_lava_fall", {"type": "minecraft:spring_feature", "state": {"id": "minecraft:lava", "properties": {"level": "8", "source": "true"}}, "valid_blocks": [mod("cinder_rock"), "minecraft:smooth_basalt", "minecraft:magma_block", "minecraft:deepslate", "minecraft:stone"]})
 
+    feature("lumen_tree", tree(
+        mod("lumen_leaves"), mod("lumen_log"), {"type": "minecraft:bending_trunk_placer", "base_height": 8, "bend_length": between(2, 3), "height_rand_a": 5, "height_rand_b": 0, "min_height_for_leaves": 7}, ball(between(2, 3), 2.2),
+        [{"type": "bigfatmod:hanging_strands", "block": mod("lumen_strands"), "probability": 0.35, "max_length": 7}],
+    ))
+    feature("lumen_plants", simple(mix((mod("lumen_grass"), 7), (mod("lumen_bulb"), 2))))
+    feature("sky_shards", simple(mod("sky_shards")))
+    crust = mix((mod("meteor_rock"), 16), ("minecraft:magma_block", 1))
+    rock = mix((mod("meteor_rock"), 6), (mod("novium_ore"), 1), ("minecraft:magma_block", 1))
+    heart = mix((mod("meteor_rock"), 1), (mod("novium_ore"), 2))
+    crater = lambda low, high, rough: {"type": "bigfatmod:crater", "radius": between(low, high), "roughness": rough, "floor": crust, "rock": rock, "heart": heart}
+    feature("meteorite", crater(4, 8, 6)), feature("field_crater", crater(8, 14, 9)), feature("small_crater", crater(3, 5, 4)), feature("great_meteorite", crater(14, 15, 20))
+    feature("crystal", {"type": "bigfatmod:crystal", "length": between(7, 26), "radius": between(1, 3), "crystal": {"id": mod("sky_crystal")}})
+    feature("small_crystal", {"type": "bigfatmod:crystal", "length": between(3, 7), "radius": 1, "crystal": {"id": mod("sky_crystal")}})
+    feature("hull_scrap", {"type": "minecraft:block_blob", "can_place_on": {"type": "minecraft:solid"}, "state": mod("scorched_hull")})
+    feature("burnt_spike", {"type": "bigfatmod:crystal", "length": between(3, 9), "radius": between(1, 2), "crystal": mix((mod("hull_plating"), 1), (mod("scorched_hull"), 12))})
+    feature("hull_spike", {"type": "bigfatmod:crystal", "length": between(4, 12), "radius": between(1, 2), "crystal": mix((mod("hull_plating"), 12), (mod("scorched_hull"), 1))})
+
     pond = vanilla("worldgen/feature/lake_lava")
     # Without a rim block the pond keeps the soil around it.
     pond["barrier"], pond["fluid"]["id"] = {"id": "minecraft:air"}, "minecraft:water"
@@ -1022,6 +1081,19 @@ def features():
     placed("wisteria_trees", mod("wisteria_tree"), trees(sometimes((2, 1), (3, 2)), mod("wisteria_sapling")))
     placed("glowcap_trees", mod("glowcap_trees"), [sometimes((5, 2), (7, 1)), *on_land])
     placed("glowcaps", mod("glowcap"), patches(4, 30, 7, 2))
+    placed("lumen_trees", mod("lumen_tree"), [sometimes((7, 2), (9, 1)), *on_land])
+    placed("lumen_plants", mod("lumen_plants"), patches(9, 50, 7, 3))
+    placed("lumen_plants_sparse", mod("lumen_plants"), patches([rarity(2)], 24, 6, 3))
+    placed("crystals", mod("crystal"), [sometimes((0, 2), (1, 1)), *on_land])
+    placed("small_crystals", mod("small_crystal"), [sometimes((0, 1), (1, 1)), *on_land])
+    placed("sky_shards", mod("sky_shards"), patches(3, 24, 6, 3))
+    placed("field_craters", mod("field_crater"), [rarity(5), *on_land])
+    placed("small_craters", mod("small_crater"), [rarity(3), *on_land])
+    placed("burnt_spikes", mod("burnt_spike"), [rarity(7), *on_land])
+    placed("meteorites", mod("meteorite"), [rarity(260), *on_land])
+    placed("great_meteorites", mod("great_meteorite"), [rarity(10), *on_land])
+    placed("hull_scraps", mod("hull_scrap"), [rarity(3), *on_land])
+    placed("hull_spikes", mod("hull_spike"), [rarity(7), *on_land])
     placed("isle_trees", "minecraft:fancy_oak_bees_0002_leaf_litter", trees(sometimes((0, 1), (1, 2), (2, 1))))
 
     def in_cave(amount, low, high, direction="down", steps=12):
@@ -1082,7 +1154,8 @@ GROWTH = (
     "pebbles starfish driftwood sea_stacks chalk_stacks "
     "mineral_pools lava_pools mirror_pools spring_pools steam_vents spring_rocks cinder_spires palm_trees rubberwood_trees gorge_trees delta_trees juniper_trees ochre_trees bottletrees "
     "giant_ferns giant_ferns_sparse lotus dune_grass dry_grass jungle_grass "
-    "wisteria_trees glowcap_trees glowcaps isle_trees isle_vines"
+    "wisteria_trees glowcap_trees glowcaps isle_trees isle_vines "
+    "field_craters small_craters great_meteorites hull_scraps hull_spikes burnt_spikes lumen_trees lumen_plants lumen_plants_sparse crystals small_crystals sky_shards"
 ).split()
 
 
@@ -1202,6 +1275,12 @@ def biomes():
     biome("drifting_isles", "meadow", ["waterfalls", "isle_trees", "isle_vines", "cloud_flowers", "grass_thick"], [sheep, rabbit, goat], 0.5, 0.8, "#8fc4ff", "meadow",
           water_color="#4fc0e8", grass_color="#74c46a", foliage_color="#62b058")
 
+    biome("starfall_crater", "badlands", ["great_meteorites", "small_craters", "small_crystals", "sky_shards"], [], 0.8, 0.1, "#8f86c8", None, fog="#9f93b8", fog_end=220.0, water_color="#6f8fe0", grass_color="#8c8a6a", foliage_color="#7f7f66")
+    biome("meteor_fields", "badlands", ["field_craters", "small_craters", "dry_grass"], [], 1.1, 0.0, "#c08a86", None, fog="#b98f84", fog_end=230.0, water_color="#7a5f78", grass_color="#8f7f5c", foliage_color="#857654")
+    biome("wreckfall_barrens", "badlands", ["hull_scraps", "hull_spikes", "burnt_spikes", "dry_grass"], [], 1.0, 0.0, "#9aa4b4", None, fog="#a3a8ae", fog_end=190.0, water_color="#56707c", grass_color="#85836a", foliage_color="#7b7a62")
+    biome("lumen_thicket", "dark_forest", ["lumen_trees", "lumen_plants"], [], 0.9, 0.4, "#5f5fb8", None, fog="#4f4f9c", fog_end=170.0, water_color="#5f4fe0", grass_color="#4f86a8", foliage_color="#4a78a8")
+    biome("crystal_shelf", "badlands", ["crystals", "small_crystals", "sky_shards", "lumen_plants_sparse"], [], 0.9, 0.2, "#6fa0c8", None, fog="#7fa9bf", fog_end=300.0, water_color="#3fd0e0", grass_color="#5f9a98", foliage_color="#568c8c")
+
     cave("root_cellars", ["cellar_clay", "cellar_floor", "cellar_roof", "root_pillars"], "lush_caves")
     cave("glimmer_lakes", ["lake_shore", "lake_vines", "glimmer_lilies", "cave_glowcaps"], "lush_caves", water_color="#2fb8c8")
     cave("tinstone_galleries", [], ores=["ore_rich_tin"])
@@ -1216,7 +1295,8 @@ def biomes():
     vents, cinder, ochre, juniper = EMBERLANDS
     dunes, spring, salt, bottletrees = SUNSPAN
     rubber, gorge, basin, delta = GREENDEEP
-    glowcaps, wisteria, isles = RARE_FINDS
+    glowcaps, wisteria, isles, starfall = RARE_FINDS
+    fields, barrens, thicket, shelf = SKYFALL
     snowy = (hoarfrost, pines, tarns)
     groups = {
         "is_overworld": (*BIOMES, *CAVES), "is_forest": (wood, copper, larch, hollow, hoarfrost, pines), "is_beach": (cove, tidepool), "is_taiga": (pines,), "is_jungle": GREENDEEP, "is_savanna": (bottletrees, juniper), "spawns_warm_variant_farm_animals": (*EMBERLANDS, *SUNSPAN, *GREENDEEP), "spawns_warm_variant_frogs": (*SUNSPAN, *GREENDEEP),
@@ -1234,6 +1314,10 @@ def biomes():
     for name, members in groups.items():
         tag(f"worldgen/biome/{name}", *members)
     tag("worldgen/biome/has_structure/cottage", vale, orchard, wood, downs, copper, larch, namespace="bigfatmod")
+    tag("worldgen/biome/has_structure/engine", barrens, namespace="bigfatmod")
+    tag("worldgen/biome/has_structure/wreck", barrens, namespace="bigfatmod")
+    dry_land = [b for b in BIOMES if b not in (*COASTS, barrens, mere, bog, delta, gorge, basin, greywall, terraces, cinder, isles, starfall)]
+    tag("worldgen/biome/has_structure/lone_wreck", *dry_land, namespace="bigfatmod")
     tag("worldgen/biome/has_structure/standing_stones", moor, namespace="bigfatmod")
     tag("worldgen/biome/has_structure/lighthouse", *COASTS, namespace="bigfatmod")
     tag("worldgen/biome/has_structure/workshop", *EMBERLANDS, *HIGHCROWN, namespace="bigfatmod")
@@ -1243,11 +1327,11 @@ def biomes():
 
 # ---------------------------------------------------------------- the cottage
 
-def place(name, spacing, separation, salt):
+def place(name, spacing, separation, salt, pool=None):
     """Lets the game put a building on the ground of the biomes in its tag."""
     write(DATA / f"worldgen/template_pool/{name}.json", {
         "fallback": "minecraft:empty",
-        "elements": [{"weight": 1, "element": {"element_type": "minecraft:single_pool_element", "location": mod(f"{name}/{name}"), "processors": {"processors": []}, "projection": "rigid"}}],
+        "elements": [{"weight": 1, "element": {"element_type": "minecraft:single_pool_element", "location": mod(f"{pool or name}/{pool or name}"), "processors": {"processors": []}, "projection": "rigid"}}],
     })
     write(DATA / f"worldgen/structure/{name}.json", {
         "type": "minecraft:jigsaw", "biomes": f"#bigfatmod:has_structure/{name}", "max_distance_from_center": 80, "project_start_to_heightmap": "WORLD_SURFACE_WG",
@@ -1267,6 +1351,10 @@ def buildings():
     write_structure(DATA / "structure/workshop/workshop.nbt", *workshop())
     write_structure(DATA / "structure/hot_spring_bath/hot_spring_bath.nbt", *hot_spring_bath())
     place("workshop", 20, 7, 173205080), place("hot_spring_bath", 18, 6, 223606797)
+    write_structure(DATA / "structure/wreck/wreck.nbt", *wreck())
+    write_structure(DATA / "structure/engine/engine.nbt", *engine())
+    place("engine", 4, 2, 300000007)
+    place("wreck", 9, 4, 264575131), place("lone_wreck", 46, 16, 282842712, "wreck")
     place("lighthouse", 14, 5, 141421356)
     place("cottage", 20, 7, 271828183), place("standing_stones", 18, 6, 314159265), place("windmill", 24, 8, 161803398)
 
@@ -1297,6 +1385,14 @@ def sea_chest():
             ("iron_ingot", 12, 1, 5), ("copper_ingot", 12, 3, 9), ("coal", 10, 2, 8), ("redstone", 8, 2, 8), ("iron_nugget", 8, 4, 14), ("bucket", 3, 1, 1), ("iron_chain", 5, 1, 4), ("gold_ingot", 3, 1, 3), ("smooth_stone", 5, 2, 6),
         )],
     }]})
+
+    write(DATA / "loot_table/chests/wreck.json", {"type": "minecraft:chest", "random_sequence": mod("chests/wreck"), "pools": [
+        {"rolls": 1, "entries": [{"type": "minecraft:item", "name": mod("strange_circuit"), "modifier": count_of(1, 3)}]},
+        {"rolls": {"type": "minecraft:uniform", "min": 4, "max": 7}, "entries": [{"type": "minecraft:item", "name": n, "weight": w, "modifier": count_of(a, b)} for n, w, a, b in (
+            (mod("raw_novium"), 10, 1, 4), (mod("novium_ingot"), 4, 1, 2), (mod("hull_plating"), 10, 2, 7), (mod("sky_shards"), 6, 1, 4), ("minecraft:redstone", 8, 3, 9), ("minecraft:glowstone_dust", 8, 2, 7),
+            ("minecraft:iron_ingot", 8, 2, 6), ("minecraft:gold_ingot", 5, 1, 4), ("minecraft:ender_pearl", 3, 1, 2), ("minecraft:diamond", 1, 1, 2),
+        )]},
+    ]})
 
     chest = vanilla("loot_table/chests/shipwreck_map")
     chest["random_sequence"] = mod("chests/lighthouse")

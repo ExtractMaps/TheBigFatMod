@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/door_top_left_open",
+  "textures": {
+    "bottom": "bigfatmod:block/lumen_door_bottom",
+    "top": "bigfatmod:block/lumen_door_top"
+  }
+}

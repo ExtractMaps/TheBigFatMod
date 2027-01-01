@@ -24,12 +24,26 @@
     "bigfatmod:cinder_rock_bricks",
     "bigfatmod:cinder_rock_brick_stairs",
     "bigfatmod:cinder_rock_brick_slab",
+    "bigfatmod:meteor_rock_wall",
+    "bigfatmod:meteor_rock",
+    "bigfatmod:meteor_rock_stairs",
+    "bigfatmod:meteor_rock_slab",
+    "bigfatmod:meteor_rock_brick_wall",
+    "bigfatmod:meteor_rock_bricks",
+    "bigfatmod:meteor_rock_brick_stairs",
+    "bigfatmod:meteor_rock_brick_slab",
     "bigfatmod:low_stone_wall",
     "bigfatmod:pebbles",
     "bigfatmod:salt_crust",
     "bigfatmod:steam_vent",
     "bigfatmod:hot_spring_stone",
     "bigfatmod:hollow_stone",
-    "bigfatmod:rich_tin_ore"
+    "bigfatmod:rich_tin_ore",
+    "bigfatmod:novium_ore",
+    "bigfatmod:novium_block",
+    "bigfatmod:hull_plating",
+    "bigfatmod:scorched_hull",
+    "bigfatmod:hull_light",
+    "bigfatmod:sky_crystal"
   ]
 }

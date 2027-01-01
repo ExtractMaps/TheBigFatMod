@@ -48,12 +48,14 @@ public final class WorldBlocks {
 	public static final WoodSet PALM = new WoodSet("palm", MapColor.SAND, MapColor.TERRACOTTA_YELLOW);
 	public static final WoodSet RUBBERWOOD = new WoodSet("rubberwood", MapColor.TERRACOTTA_WHITE, MapColor.COLOR_LIGHT_GRAY);
 	public static final WoodSet WISTERIA = new WoodSet("wisteria", MapColor.TERRACOTTA_MAGENTA, MapColor.COLOR_GRAY);
-	public static final List<WoodSet> WOODS = List.of(WILLOW, MAPLE, LARCH, PALM, RUBBERWOOD, WISTERIA);
+	public static final WoodSet LUMEN = new WoodSet("lumen", MapColor.COLOR_LIGHT_BLUE, MapColor.COLOR_BLUE);
+	public static final List<WoodSet> WOODS = List.of(WILLOW, MAPLE, LARCH, PALM, RUBBERWOOD, WISTERIA, LUMEN);
 
 	public static final StoneSet CHALK = new StoneSet("chalk", MapColor.QUARTZ, 1.0F);
 	public static final StoneSet OCHRE_STONE = new StoneSet("ochre_stone", MapColor.COLOR_YELLOW, 1.2F);
 	public static final StoneSet CINDER_ROCK = new StoneSet("cinder_rock", MapColor.COLOR_BLACK, 1.5F);
-	public static final List<StoneSet> STONES = List.of(CHALK, OCHRE_STONE, CINDER_ROCK);
+	public static final StoneSet METEOR_ROCK = new StoneSet("meteor_rock", MapColor.TERRACOTTA_PURPLE, 3.0F);
+	public static final List<StoneSet> STONES = List.of(CHALK, OCHRE_STONE, CINDER_ROCK, METEOR_ROCK);
 	public static final Block SALT_CRUST = register(
 		"salt_crust", Block::new, BlockBehaviour.Properties.of().mapColor(MapColor.SNOW).instrument(NoteBlockInstrument.SNARE).strength(0.6F).sound(BlockSoundSets.CALCITE)
 	);
@@ -123,6 +125,40 @@ public final class WorldBlocks {
 		"rich_tin_ore", Block::new,
 		BlockBehaviour.Properties.of().mapColor(MapColor.STONE).instrument(NoteBlockInstrument.BASEDRUM).requiresCorrectToolForDrops().strength(3.0F, 3.0F)
 	);
+
+	public static final Block LUMEN_LEAVES = register(
+		"lumen_leaves", p -> new TintedParticleLeavesBlock(0.02F, p), Blocks.leavesProperties(BlockSoundSets.GRASS).mapColor(MapColor.COLOR_BLUE).lightLevel(state -> 5)
+	);
+	public static final Block LUMEN_STRANDS = register(
+		"lumen_strands", HangingMossBlock::new, plant().mapColor(MapColor.COLOR_LIGHT_BLUE).sound(BlockSoundSets.GRASS).lightLevel(state -> 8)
+	);
+	public static final Block LUMEN_SAPLING = sapling("lumen");
+	public static final Block POTTED_LUMEN_SAPLING = potted("lumen_sapling", LUMEN_SAPLING);
+	public static final Block LUMEN_MOSS = register(
+		"lumen_moss", Block::new, BlockBehaviour.Properties.of().mapColor(MapColor.WARPED_NYLIUM).strength(0.5F).sound(BlockSoundSets.MOSS).lightLevel(state -> 2)
+	);
+	public static final Block LUMEN_BULB = register("lumen_bulb", CaveSproutBlock::new, glowing(MapColor.COLOR_MAGENTA, 9));
+	public static final Block LUMEN_GRASS = register("lumen_grass", CaveSproutBlock::new, glowing(MapColor.COLOR_LIGHT_BLUE, 3).replaceable());
+
+	public static final Block NOVIUM_ORE = register(
+		"novium_ore", Block::new,
+		BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_PURPLE).instrument(NoteBlockInstrument.BASEDRUM).requiresCorrectToolForDrops().strength(5.0F, 6.0F).lightLevel(state -> 6)
+	);
+	public static final Block NOVIUM_BLOCK = register(
+		"novium_block", Block::new,
+		BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_BLUE).requiresCorrectToolForDrops().strength(5.0F, 9.0F).sound(BlockSoundSets.NETHERITE_BLOCK)
+	);
+	public static final Block HULL_PLATING = register("hull_plating", Block::new, hull());
+	public static final Block SCORCHED_HULL = register("scorched_hull", Block::new, hull().mapColor(MapColor.COLOR_GRAY));
+	public static final Block HULL_LIGHT = register("hull_light", Block::new, hull().lightLevel(state -> 13));
+	public static final Block ASH = register(
+		"ash", Block::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).strength(0.5F).sound(BlockSoundSets.SAND)
+	);
+	public static final Block SKY_CRYSTAL = register(
+		"sky_crystal", Block::new,
+		BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_CYAN).strength(1.5F).sound(BlockSoundSets.AMETHYST_BLOCK).requiresCorrectToolForDrops().lightLevel(state -> 8)
+	);
+	public static final Block SKY_SHARDS = register("sky_shards", CaveSproutBlock::new, glowing(MapColor.COLOR_CYAN, 6).sound(BlockSoundSets.AMETHYST_CLUSTER));
 
 	public static final Block APPLE_LEAVES = fruitLeaves("apple_leaves", p -> new FruitLeavesBlock(() -> Items.APPLE, p));
 	public static final Block PEAR_LEAVES = fruitLeaves("pear_leaves", p -> new FruitLeavesBlock(() -> WorldItems.PEAR, p));
@@ -195,6 +231,10 @@ public final class WorldBlocks {
 
 	private static BlockBehaviour.Properties glowing(MapColor color, int light) {
 		return plant().mapColor(color).instabreak().lightLevel(state -> light);
+	}
+
+	private static BlockBehaviour.Properties hull() {
+		return BlockBehaviour.Properties.of().mapColor(MapColor.METAL).requiresCorrectToolForDrops().strength(4.0F, 9.0F).sound(BlockSoundSets.NETHERITE_BLOCK);
 	}
 
 	private static BlockBehaviour.Properties hedge() {

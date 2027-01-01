@@ -6,6 +6,8 @@
     "bigfatmod:ochre_stone_bricks",
     "bigfatmod:cinder_rock",
     "bigfatmod:cinder_rock_bricks",
+    "bigfatmod:meteor_rock",
+    "bigfatmod:meteor_rock_bricks",
     "bigfatmod:low_stone_wall",
     "bigfatmod:hedge",
     "bigfatmod:flowering_hedge",
@@ -19,6 +21,14 @@
     "bigfatmod:glowcap_block",
     "bigfatmod:glowcap_stem",
     "bigfatmod:hollow_stone",
-    "bigfatmod:rich_tin_ore"
+    "bigfatmod:rich_tin_ore",
+    "bigfatmod:ash",
+    "bigfatmod:lumen_moss",
+    "bigfatmod:novium_ore",
+    "bigfatmod:novium_block",
+    "bigfatmod:hull_plating",
+    "bigfatmod:scorched_hull",
+    "bigfatmod:hull_light",
+    "bigfatmod:sky_crystal"
   ]
 }

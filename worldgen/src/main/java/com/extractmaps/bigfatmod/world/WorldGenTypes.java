@@ -4,6 +4,8 @@ import com.extractmaps.bigfatmod.world.gen.BoardwalkFeature;
 import com.extractmaps.bigfatmod.world.gen.BottleTrunkPlacer;
 import com.extractmaps.bigfatmod.world.gen.ButtressDecorator;
 import com.extractmaps.bigfatmod.world.gen.CliffCondition;
+import com.extractmaps.bigfatmod.world.gen.CraterFeature;
+import com.extractmaps.bigfatmod.world.gen.CrystalFeature;
 import com.extractmaps.bigfatmod.world.gen.FieldsFeature;
 import com.extractmaps.bigfatmod.world.gen.GiantCapFeature;
 import com.extractmaps.bigfatmod.world.gen.HangingStrandsDecorator;
@@ -56,6 +58,8 @@ public final class WorldGenTypes {
 		Registry.register(BuiltInRegistries.FEATURE_TYPE, BigFatWorld.id("sea_stack"), SeaStackFeature.CODEC);
 		Registry.register(BuiltInRegistries.FEATURE_TYPE, BigFatWorld.id("giant_cap"), GiantCapFeature.CODEC);
 		Registry.register(BuiltInRegistries.FEATURE_TYPE, BigFatWorld.id("root_pillar"), RootPillarFeature.CODEC);
+		Registry.register(BuiltInRegistries.FEATURE_TYPE, BigFatWorld.id("crater"), CraterFeature.CODEC);
+		Registry.register(BuiltInRegistries.FEATURE_TYPE, BigFatWorld.id("crystal"), CrystalFeature.CODEC);
 		Registry.register(BuiltInRegistries.MATERIAL_CONDITION_TYPE, BigFatWorld.id("cliff"), CliffCondition.CODEC);
 		Registry.register(BuiltInRegistries.PLACEMENT_MODIFIER_TYPE, BigFatWorld.id("rows"), RowsPlacement.CODEC);
 	}

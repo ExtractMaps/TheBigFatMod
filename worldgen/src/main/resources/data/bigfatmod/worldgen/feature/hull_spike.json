@@ -1,0 +1,26 @@
+{
+  "type": "bigfatmod:crystal",
+  "length": {
+    "type": "minecraft:uniform",
+    "min_inclusive": 4,
+    "max_inclusive": 12
+  },
+  "radius": {
+    "type": "minecraft:uniform",
+    "min_inclusive": 1,
+    "max_inclusive": 2
+  },
+  "crystal": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": "bigfatmod:hull_plating",
+        "weight": 12
+      },
+      {
+        "data": "bigfatmod:scorched_hull",
+        "weight": 1
+      }
+    ]
+  }
+}

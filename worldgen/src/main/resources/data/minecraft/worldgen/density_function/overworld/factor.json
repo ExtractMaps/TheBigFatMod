@@ -885,8 +885,20 @@
     "left": 14.0,
     "right": {
       "type": "minecraft:add",
-      "left": "bigfatmod:overworld/salt",
-      "right": "bigfatmod:overworld/marsh"
+      "left": {
+        "type": "minecraft:add",
+        "left": "bigfatmod:overworld/salt",
+        "right": "bigfatmod:overworld/marsh"
+      },
+      "right": {
+        "type": "minecraft:mul",
+        "left": 0.6,
+        "right": {
+          "type": "minecraft:add",
+          "left": "bigfatmod:overworld/ash_plains",
+          "right": "bigfatmod:overworld/crater"
+        }
+      }
     }
   }
 }

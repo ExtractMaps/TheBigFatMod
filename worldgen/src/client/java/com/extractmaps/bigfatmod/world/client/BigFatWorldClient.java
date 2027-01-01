@@ -20,7 +20,8 @@ public class BigFatWorldClient implements ClientModInitializer {
 		Map.entry(WorldBlocks.PALM_LEAVES, 0xFF9BBF4A),
 		Map.entry(WorldBlocks.RUBBERWOOD_LEAVES, 0xFF3F8038),
 		Map.entry(WorldBlocks.JUNIPER_LEAVES, 0xFF8AA878),
-		Map.entry(WorldBlocks.WISTERIA_LEAVES, 0xFFB48CE0)
+		Map.entry(WorldBlocks.WISTERIA_LEAVES, 0xFFB48CE0),
+		Map.entry(WorldBlocks.LUMEN_LEAVES, 0xFF5A78F0)
 	);
 
 	@Override

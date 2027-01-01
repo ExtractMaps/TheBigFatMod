@@ -55,6 +55,16 @@ RAMPS = {
     "glowpad": "123f4a 1b5a64 2a7a80 49a8a4",
     "tin": "6f7f86 93a5ac b6c6cb d9e6e9 f4fafa",
     "glimmer": "2a8fb0 52c8d8 9cf0ee e6ffff",
+    "lumen": "2f5a8c 3f78ac 5596c6 72b3dc 92cdec b8e6f8",
+    "lumen_bark": "15172e 1f2344 2b315c 394176 4a5490 5f6aac",
+    "glowblue": "3446c8 4f78f0 6fb0ff a8dcff e8f8ff",
+    "glowviolet": "5a2a9c 8a45d0 b872f2 e2b0ff fbe8ff",
+    "meteor_rock": "1d151c 2a2028 382c36 463945 564855 6a5a69",
+    "novium": "2a4a8c 3f7ad0 62b4f4 a6e4ff f0fcff",
+    "hull": "5f6b76 7c8994 97a4ae b1bdc5 cad4da e4ebee",
+    "burnt": "24262a 34373c 474b50 5c6066 737880 8c929a",
+    "ash": "3d3a3a 4a4645 545050 5e5958 696462 75706d",
+    "crystal": "1a6f9a 2aa0c8 54cce6 98ecf6 e0ffff f6ffff",
     "cattail": "4a2c16 6b4222 8a5a31",
 }
 RAMPS = {k: [tuple(bytes.fromhex(c)) + (255,) for c in v.split()] for k, v in RAMPS.items()}
@@ -326,6 +336,134 @@ def underground():
                 elif far < size + 1.1:
                     put(ore, x, y, c[0] if x - cx + y - cy > 0 else c[1])
     save(ore, "block/rich_tin_ore")
+    # The alien things.
+    c = RAMPS["glowblue"]
+    for name, tip in (("lumen_strands", False), ("lumen_strands_tip", True)):
+        img = image()
+        for i, x in enumerate((2, 6, 9, 13)):
+            end = (12, 7, 15, 10)[i] if tip else 16
+            for y in range(end):
+                put(img, x + ((y + i) % 6 > 3), y, c[1 if y % 2 else 0])
+                if (y + 2 * i) % 5 == 0:
+                    put(img, x, y, c[3]), put(img, x + 1, y, c[2])
+            if tip:
+                put(img, x, end - 1, c[4]), put(img, x + 1, end - 1, c[4]), put(img, x, end, c[3]), put(img, x + 1, end, c[3])
+        save(img, f"block/{name}")
+    save(leaves(311, 1.0), "block/lumen_leaves")
+    rng, moss = random.Random(312), image()
+    teal = [tuple(bytes.fromhex(h)) + (255,) for h in ("12303a", "183f48", "1f5058", "27636a")]
+    for y in range(16):
+        for x in range(16):
+            put(moss, x, y, rng.choice(teal))
+    for _ in range(9):
+        put(moss, rng.randrange(16), rng.randrange(16), rng.choice((c[2], c[3], RAMPS["glowviolet"][2])))
+    save(moss, "block/lumen_moss")
+    img, v = image(), RAMPS["glowviolet"]
+    for cx, top, size in ((5, 3, 2.6), (11, 7, 2.0)):
+        for y in range(top + 2, 16):
+            put(img, cx, y, teal[3 if y % 2 else 2])
+        for y in range(16):
+            for x in range(16):
+                far = math.hypot(x - cx, y - top - 1)
+                if far < size:
+                    put(img, x, y, v[4 if far < size * 0.35 else 3 if x <= cx and y <= top + 1 else 2 if far < size * 0.8 else 1])
+    save(img, "block/lumen_bulb")
+    img = image()
+    for i, (x0, high, lean) in enumerate(((2, 7, -0.1), (4, 10, 0.12), (7, 12, -0.08), (9, 9, 0.1), (11, 11, 0.12), (13, 6, 0.1))):
+        for k in range(high):
+            put(img, x0 + lean * k, 15 - k, c[3] if k == high - 1 else c[1] if k > high * 0.6 else teal[3])
+    save(img, "block/lumen_grass")
+    save(rock("meteor_rock", 313), "block/meteor_rock"), save(bricks("meteor_rock", 314), "block/meteor_rock_bricks")
+    ore, c = rock("meteor_rock", 315), RAMPS["novium"]
+    for cx, cy, size in ((4, 3, 2.3), (12, 5, 2.0), (7, 10, 2.8), (14, 13, 1.7), (2, 14, 1.5)):
+        for y in range(16):
+            for x in range(16):
+                far = max(abs(x - cx), abs(y - cy)) * 0.6 + (abs(x - cx) + abs(y - cy)) * 0.4
+                if far < size:
+                    put(ore, x, y, c[4 if x - cx + y - cy < -1 else 3 if x < cx else 2])
+                elif far < size + 0.9:
+                    put(ore, x, y, c[0])
+    save(ore, "block/novium_ore")
+    metal = image()
+    for y in range(16):
+        for x in range(16):
+            edge = min(x, y, 15 - x, 15 - y)
+            light = x + y < 15
+            put(metal, x, y, c[0] if edge == 0 and not light else c[3] if edge == 0 else c[2] if edge > 1 and (x + y) % 7 > 1 else c[3] if edge > 1 else c[1])
+    save(metal, "block/novium_block")
+
+    def plate(ramp, seed):
+        rng, img, c = random.Random(seed), image(), RAMPS[ramp]
+        for y in range(16):
+            for x in range(16):
+                put(img, x, y, c[rng.choice((3, 3, 3, 2, 4))])
+        for i in range(16):
+            put(img, i, 0, c[5]), put(img, 0, i, c[4]), put(img, i, 15, c[0]), put(img, 15, i, c[1]), put(img, i, 8, c[1]), put(img, i, 9, c[4])
+        for y in range(1, 8):
+            put(img, 9, y, c[1]), put(img, 10, y, c[4])
+        for y in range(10, 15):
+            put(img, 5, y, c[1]), put(img, 6, y, c[4])
+        for x, y in ((2, 2), (7, 2), (12, 2), (13, 6), (2, 12), (3, 6), (8, 12), (13, 12)):
+            put(img, x, y, c[0]), put(img, x, y - 1, c[5])
+        return img
+
+    save(plate("hull", 316), "block/hull_plating")
+    burnt, rng = plate("burnt", 317), random.Random(318)
+    for _ in range(26):
+        x, y = rng.randrange(16), rng.randrange(16)
+        put(burnt, x, y, RAMPS["burnt"][0]), put(burnt, x + 1, y, RAMPS["burnt"][1])
+    for x, y in ((3, 4), (4, 5), (5, 5), (11, 11), (12, 12)):
+        put(burnt, x, y, (150, 84, 46, 255))
+    save(burnt, "block/scorched_hull")
+    lamp, c = plate("hull", 316), RAMPS["novium"]
+    for y in range(5, 11):
+        for x in range(2, 14):
+            put(lamp, x, y, c[1] if y in (5, 10) or x in (2, 13) else c[4] if y in (7, 8) else c[3])
+    save(lamp, "block/hull_light")
+    save(rock("ash", 319, 3), "block/ash")
+    gem, c, rng = image(), RAMPS["crystal"], random.Random(320)
+    for y in range(16):
+        for x in range(16):
+            band = (x * 2 + y) % 16
+            put(gem, x, y, c[3 if band < 3 else 2 if band < 8 else 1 if band < 13 else 2])
+    for i in range(16):
+        put(gem, (20 - i // 2) % 16, i, c[4]), put(gem, (9 - i // 2) % 16, i, c[0])
+    for _ in range(5):
+        put(gem, rng.randrange(16), rng.randrange(16), c[5])
+    save(gem, "block/sky_crystal")
+    img = image()
+    for x0, high, lean in ((5, 9, -0.25), (8, 13, 0.05), (11, 8, 0.3), (7, 5, -0.6)):
+        for k in range(high):
+            wide = 1 if k < high - 3 else 0
+            for w in range(-wide, wide + 1):
+                put(img, x0 + lean * k + w, 15 - k, c[4 if w < 0 else 2 if w == 0 else 1] if wide else c[5])
+    save(img, "block/sky_shards")
+    img, c = image(), RAMPS["novium"]
+    for cx, cy, size in ((6, 9, 3.6), (10, 7, 3.2), (9, 11, 2.6)):
+        for y in range(16):
+            for x in range(16):
+                far = math.hypot(x - cx, y - cy)
+                if far < size:
+                    put(img, x, y, c[0] if far > size - 0.9 and y >= cy else c[4 if x + y < cx + cy - 2 else 3 if x + y < cx + cy else 2 if x + y < cx + cy + 2 else 1])
+    save(img, "item/raw_novium")
+    img = image()
+    for i in range(10):
+        for k in range(6):
+            x, y = 2 + i + k // 2, 11 - i // 2 + k // 2 - (k % 2)
+            put(img, x, y, c[4] if k < 2 else c[3] if k < 3 else c[2] if k < 5 else c[0])
+    save(img, "item/novium_ingot")
+    img, v = image(), RAMPS["glowviolet"]
+    for y in range(3, 14):
+        for x in range(2, 14):
+            put(img, x, y, teal[0] if x in (2, 13) or y in (3, 13) else teal[2 if (x + y) % 2 else 1])
+    for x, y in ((4, 5), (5, 5), (6, 5), (6, 6), (6, 7), (10, 11), (10, 10), (9, 10), (11, 6), (11, 7), (10, 7), (4, 9), (4, 10), (4, 11), (5, 11)):
+        put(img, x, y, c[3])
+    for x in (7, 8, 9):
+        for y in (7, 8, 9):
+            put(img, x, y, v[4 if x == 8 and y == 8 else 2])
+    for x in (4, 7, 10):
+        put(img, x, 2, c[2]), put(img, x + 1, 14, c[2])
+    save(img, "item/strange_circuit")
     for part, ramp, source in (("pad", "glowpad", "stem"), ("flower", "glimmer", "lotus")):
         img = Image.open(OUT / f"block/lotus_{part}.png").convert("RGBA")
         swap = dict(zip(RAMPS[source], RAMPS[ramp]))
@@ -545,7 +683,7 @@ def fruit_items():
 
 def saplings():
     rng = random.Random(61)
-    for name, colors in (("willow", "9db858 86a047 b6cf72"), ("apple", "5b9a36 48802a 75b64c"), ("pear", "6fa53c 588a2e 8cc254"), ("plum", "6a8a45 557136 86a75e"), ("maple", "d0432b ee8a2c b03020"), ("larch", "e3b23a c4922a f2cc62"), ("palm", "9bbf4a 7fa23a b6d664"), ("rubberwood", "3f8038 2f6a2c 58994a"), ("juniper", "8aa878 6f8d60 a4bd92"), ("wisteria", "b48ce0 9468c8 d8bcf6")):
+    for name, colors in (("willow", "9db858 86a047 b6cf72"), ("apple", "5b9a36 48802a 75b64c"), ("pear", "6fa53c 588a2e 8cc254"), ("plum", "6a8a45 557136 86a75e"), ("maple", "d0432b ee8a2c b03020"), ("larch", "e3b23a c4922a f2cc62"), ("palm", "9bbf4a 7fa23a b6d664"), ("rubberwood", "3f8038 2f6a2c 58994a"), ("juniper", "8aa878 6f8d60 a4bd92"), ("wisteria", "b48ce0 9468c8 d8bcf6"), ("lumen", "5a78f0 3f56c8 8fc0ff")):
         tint = [tuple(bytes.fromhex(c)) + (255,) for c in colors.split()]
         img = image()
         for y in range(8, 16):
@@ -561,7 +699,7 @@ def saplings():
             for x in (2, 4, 11, 13):
                 for y in range(6, rng.randint(11, 14)):
                     put(img, x, y, rng.choice(tint))
-        elif name in RAMPS and name not in ("maple", "larch", "palm", "rubberwood", "wisteria"):
+        elif name in RAMPS and name not in ("maple", "larch", "palm", "rubberwood", "wisteria", "lumen"):
             for x, y in ((4, 3), (9, 2), (11, 6), (6, 7)):
                 put(img, x, y, RAMPS[name][2])
                 put(img, x + 1, y, RAMPS[name][1])
@@ -767,7 +905,7 @@ def icon():
 
 
 def main():
-    for wood in ("willow", "maple", "larch", "palm", "rubberwood", "wisteria"):
+    for wood in ("willow", "maple", "larch", "palm", "rubberwood", "wisteria", "lumen"):
         save(planks(wood), f"block/{wood}_planks")
         save(log_side(f"{wood}_bark", 3, cracks=wood not in ("maple", "rubberwood")), f"block/{wood}_log")
         save(log_top(wood, f"{wood}_bark"), f"block/{wood}_log_top")

@@ -49,6 +49,9 @@ public final class WorldItems {
 		plant("wisteria_leaves", WorldBlocks.WISTERIA_LEAVES);
 		plant("wisteria_strands", WorldBlocks.WISTERIA_STRANDS);
 		plant("wisteria_sapling", WorldBlocks.WISTERIA_SAPLING);
+		plant("lumen_leaves", WorldBlocks.LUMEN_LEAVES);
+		plant("lumen_strands", WorldBlocks.LUMEN_STRANDS);
+		plant("lumen_sapling", WorldBlocks.LUMEN_SAPLING);
 		plant("apple_leaves", WorldBlocks.APPLE_LEAVES);
 		plant("pear_leaves", WorldBlocks.PEAR_LEAVES);
 		plant("plum_leaves", WorldBlocks.PLUM_LEAVES);
@@ -59,6 +62,11 @@ public final class WorldItems {
 
 	public static final Item PEAR = register("pear", Item::new, new Item.Properties().food(Foods.APPLE).compostable(ContextIntProviders.COMPOSTABLE_MEDIUM));
 	public static final Item PLUM = register("plum", Item::new, new Item.Properties().food(Foods.APPLE).compostable(ContextIntProviders.COMPOSTABLE_MEDIUM));
+	/** A metal that only comes from the sky. */
+	public static final Item RAW_NOVIUM = register("raw_novium", Item::new, new Item.Properties());
+	public static final Item NOVIUM_INGOT = register("novium_ingot", Item::new, new Item.Properties());
+	/** Salvaged from a crashed spacecraft. */
+	public static final Item STRANGE_CIRCUIT = register("strange_circuit", Item::new, new Item.Properties());
 	/** Planting the berries grows a new mat. */
 	public static final Item CRANBERRIES = block(
 		"cranberries", WorldBlocks.CRANBERRY_MAT, BlockItem::new, new Item.Properties().food(Foods.SWEET_BERRIES).compostable(ContextIntProviders.COMPOSTABLE_LOW)
@@ -83,6 +91,17 @@ public final class WorldItems {
 		plant("pale_sprout", WorldBlocks.PALE_SPROUT);
 		block("hollow_stone", WorldBlocks.HOLLOW_STONE);
 		block("rich_tin_ore", WorldBlocks.RICH_TIN_ORE);
+		block("novium_ore", WorldBlocks.NOVIUM_ORE);
+		block("novium_block", WorldBlocks.NOVIUM_BLOCK);
+		block("hull_plating", WorldBlocks.HULL_PLATING);
+		block("scorched_hull", WorldBlocks.SCORCHED_HULL);
+		block("hull_light", WorldBlocks.HULL_LIGHT);
+		block("ash", WorldBlocks.ASH);
+		block("sky_crystal", WorldBlocks.SKY_CRYSTAL);
+		block("sky_shards", WorldBlocks.SKY_SHARDS);
+		plant("lumen_moss", WorldBlocks.LUMEN_MOSS);
+		plant("lumen_bulb", WorldBlocks.LUMEN_BULB);
+		plant("lumen_grass", WorldBlocks.LUMEN_GRASS);
 		block("salt_crust", WorldBlocks.SALT_CRUST);
 		block("steam_vent", WorldBlocks.STEAM_VENT);
 		block("hot_spring_stone", WorldBlocks.HOT_SPRING_STONE);

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "tip=false": {
+      "model": "bigfatmod:block/lumen_strands"
+    },
+    "tip=true": {
+      "model": "bigfatmod:block/lumen_strands_tip"
+    }
+  }
+}

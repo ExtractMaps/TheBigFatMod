@@ -95,10 +95,13 @@ public class WorldTourTest implements FabricClientGameTest {
 				shoot(context, world, door.relative(in, 1), yaw + 20, 15, "cottage_inside");
 			}
 			for (var place : Map.of("windmill", Blocks.GRINDSTONE, "standing_stones", Blocks.CHISELED_STONE_BRICKS, "lighthouse", Blocks.SEA_LANTERN,
-				"workshop", Blocks.BLAST_FURNACE, "hot_spring_bath", Blocks.LANTERN).entrySet()) {
+				"workshop", Blocks.BLAST_FURNACE, "hot_spring_bath", Blocks.LANTERN, "wreck", Blocks.REDSTONE_LAMP).entrySet()) {
 				if (wanted(place.getKey())) {
 					BlockPos pos = server.computeOnServer(s -> nearest(s.overworld(), place.getKey(), place.getValue()));
 					shoot(context, world, pos.offset(-5, 13, 20), 195, 22, place.getKey());
+					if (place.getKey().equals("wreck")) {
+						shoot(context, world, pos.offset(24, 12, -10), 65, 22, "wreck_other_side");
+					}
 				}
 			}
 			if (wanted("waterfall")) {
@@ -314,7 +317,7 @@ public class WorldTourTest implements FabricClientGameTest {
 			throw new AssertionError("no " + place + " in this world");
 		}
 		BlockPos start = found.getFirst();
-		for (BlockPos pos : BlockPos.betweenClosed(start.getX() - 20, 50, start.getZ() - 20, start.getX() + 36, 250, start.getZ() + 36)) {
+		for (BlockPos pos : BlockPos.betweenClosed(start.getX() - 36, 50, start.getZ() - 36, start.getX() + 36, 250, start.getZ() + 36)) {
 			if (level.getBlockState(pos).is(middle)) {
 				return pos.immutable();
 			}

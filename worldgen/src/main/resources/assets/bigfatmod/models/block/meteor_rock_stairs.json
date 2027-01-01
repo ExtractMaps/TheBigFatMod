@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/stairs",
+  "textures": {
+    "bottom": "bigfatmod:block/meteor_rock",
+    "side": "bigfatmod:block/meteor_rock",
+    "top": "bigfatmod:block/meteor_rock"
+  }
+}

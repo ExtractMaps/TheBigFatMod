@@ -1,0 +1,16 @@
+{
+  "type": "bigfatmod:crystal",
+  "length": {
+    "type": "minecraft:uniform",
+    "min_inclusive": 7,
+    "max_inclusive": 26
+  },
+  "radius": {
+    "type": "minecraft:uniform",
+    "min_inclusive": 1,
+    "max_inclusive": 3
+  },
+  "crystal": {
+    "id": "bigfatmod:sky_crystal"
+  }
+}
