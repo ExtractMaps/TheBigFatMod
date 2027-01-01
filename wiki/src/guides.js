@@ -1,0 +1,285 @@
+// The guides. [[crusher]] is a link with an icon, {{layout:first-power}} a 3D layout, {{recipe:crusher}} its recipes.
+const GUIDES = [
+{id: 'getting-started', n: 'Getting started', i: 'fuel_generator', line: 'From an empty world to your first chip, in order.', body: `
+<p class="lead">You need iron, copper, a little redstone and some flint. Everything else in the mod grows from four small machines.</p>
+<h2>1. Build the first four machines</h2>
+<p>Each of them starts with a [[basic_frame]]. Build the [[fuel_generator]] and [[crusher]] first, then the [[alloy_smelter]] and the [[plate_press]].</p>
+<div class="note"><p><b>For all four you need</b> 39 iron, 28 copper, 6 redstone and 4 flint, and wood and cobblestone for two pistons.</p></div>
+{{recipe:basic_frame}}
+{{layout:first-power}}
+<p>One fuel generator runs two crushers, or a crusher and a press. Add a second generator when you build more.</p>
+<h2>2. Crush every ore</h2>
+<p>An ore in the crusher gives 2 dust, and each dust smelts into an ingot. Do this from now on with iron, copper, gold and tin, and you get twice as much from every ore.</p>
+<h2>3. Make bronze and steel</h2>
+<p>Find [[tin_ore]] underground, most of it around height 30. Three copper and one tin in the alloy smelter make four [[bronze_ingot]]. One iron and two [[coal_dust]] make a [[steel_ingot]].</p>
+<p>Press both into plates. Bronze plates lead to <a href="#steam">steam power</a>, and steel plates to the white hull that later machines need.</p>
+<h2>4. Find a meteorite</h2>
+<p>Look for a crater on the surface. Bring an iron pickaxe, and one with silk touch if you have it. Take the [[novium_ore]], and every [[fine_seed_block]] and [[perfect_seed_block]] you can find. <a href="#finding-things">More on finding things.</a></p>
+<h2>5. Build a machine hull</h2>
+<p>One [[novium_ingot]] and four steel plates make 4 [[hull_plating]]. Four of those, four more steel plates and a block of redstone make a [[machine_hull]]. In all that is 8 steel and 1 novium for each hull.</p>
+<p>Your first hull is best spent on an [[etcher]] for chips, or an [[electric_furnace]] if you have a lot to smelt.</p>
+<h2>6. Grow crystals and make chips</h2>
+<p>Put your seed blocks up at home and let <a href="#crystals">crystals</a> grow. Then look for a crashed spacecraft, which holds the templates for <a href="#chips">chips</a>.</p>
+<p>The <a href="#progression">Progression</a> page lists every step with a tip, and you can tick them off.</p>`},
+
+{id: 'how-it-fits', n: 'How it all fits together', i: 'machine_hull', line: 'Six lines from raw material to finished part.', body: `
+<p class="lead">Almost everything belongs to one of these lines. Click anything to see how it is made and what it is for.</p>
+{{chains}}
+<h2>Where the lines meet</h2>
+<ul>
+<li><b>Power</b> runs all of them. You start with fuel generators and move on to steam.</li>
+<li><b>Steel and novium</b> meet in the [[machine_hull]], which the etcher, electric furnace, matter compactor and large battery need.</li>
+<li><b>Crystals and chips</b> meet in the etcher: novium crystals become memory circuits, and novium dust becomes silicon.</li>
+<li><b>Nexite</b> goes into cores and pearls now, and will carry the network later.</li>
+</ul>`},
+
+{id: 'power', n: 'Power', i: 'small_battery', line: 'How it moves, how much you need, and where to put things.', body: `
+<p class="lead">Power is measured in NV. Blocks that touch share it, so there is nothing to wire up yet.</p>
+<h2>The rules</h2>
+<ul>
+<li>A generator gives power to everything it touches, and to everything that touches that, and so on.</li>
+<li>Power passes through generators, machines, batteries, pumps, [[basic_frame]], [[hull_plating]] and [[machine_hull]]. Other blocks stop it.</li>
+<li>It works in all six directions, so you can also stack machines.</li>
+<li>Machines get power first. Batteries take what is left.</li>
+<li>One group can have up to 512 blocks.</li>
+</ul>
+{{layout:power-around-corners}}
+<h2>What makes it and what uses it</h2>
+{{powerbars}}
+<p>A machine only uses power while it works. The electric furnace uses 10 NV/t for each of its four lanes that is busy.</p>
+<h2>How much do I need?</h2>
+{{calculator}}
+<h2>Batteries</h2>
+<p>A battery helps when your machines work now and then. The generator keeps filling it, and the battery helps out when many machines run at once.</p>
+{{layout:battery-tower}}
+<p>A [[large_battery]] holds 2 million NV, as much as 20 small ones. Keep each tower to one kind, because small and large ones don’t join.</p>`},
+
+{id: 'steam', n: 'Steam power', i: 'boiler_casing', line: 'Build a boiler, and get six times as much from your coal.', body: `
+<p class="lead">A boiler with turbines takes more building than fuel generators, but one coal gives 384,000 NV instead of 64,000.</p>
+<h2>Build it</h2>
+{{layout:small-boiler}}
+<h2>How big should it be?</h2>
+<p>Each lit [[firebox]] makes steam for one [[steam_turbine]]. A taller boiler can use more fireboxes. This is the most that each size can do:</p>
+<div class="scroll"><table><thead><tr><th>Height</th><th>Casings</th><th>Fireboxes</th><th>Turbines</th><th>Power</th></tr></thead><tbody>
+<tr><td>2</td><td>18</td><td>2</td><td>2</td><td>240 NV/t</td></tr>
+<tr><td>3</td><td>27</td><td>4</td><td>4</td><td>480 NV/t</td></tr>
+<tr><td>4</td><td>36</td><td>6</td><td>6</td><td>720 NV/t</td></tr>
+<tr><td>5</td><td>45</td><td>8</td><td>8</td><td>960 NV/t</td></tr></tbody></table></div>
+<p>More fireboxes than that only waste fuel. For more power, build a second boiler with at least one block between the two, because casings that touch count as one boiler.</p>
+<h2>Water</h2>
+<p>One bucket of water becomes 20 buckets of steam, which keeps one turbine going for 50 seconds. Click the boiler with a water bucket, or let a [[pump]] do it.</p>
+<div class="note"><p><b>The first start:</b> a pump needs power, and the turbines need steam. So pour in the first bucket by hand, or put a fuel generator or battery beside the pump.</p></div>
+<h2>Good to know</h2>
+<ul>
+<li>Fireboxes only work directly under a casing. One in the middle of the 3 by 3 is hard to reach, so use the outer ones first.</li>
+<li>When steam isn’t used, the fireboxes stop lighting new fuel. Nothing is wasted.</li>
+<li>A turbine can be anywhere if you lead the steam there with [[fluid_pipe]].</li>
+<li>The boiler itself doesn’t carry power. Connect turbines on two sides with frames.</li>
+</ul>`},
+
+{id: 'fluids', n: 'Pipes, pumps and tanks', i: 'pump', line: 'Move water and steam around.', body: `
+<p class="lead">Pipes are only the way. Something has to push: a pump, or a boiler for its own steam.</p>
+{{layout:pump-to-tank}}
+<h2>The rules</h2>
+<ul>
+<li>A [[pump]] takes from the block behind it, and from everything that pipes behind it reach.</li>
+<li>One block of still water is enough. It never runs dry, and the water stays where it is.</li>
+<li>If a pump’s pipes lead to several places, they share the water evenly.</li>
+<li>A pump moves 2 buckets a second. That is plenty for any boiler.</li>
+<li>Pipes join everything beside them by themselves. Leave a block of space between two lines that should stay apart.</li>
+<li>A [[valve]] sits in the line like a pipe. Place it against the end of a pipe, so that it points the right way.</li>
+</ul>
+<h2>Tanks</h2>
+<p>Each [[tank]] block holds 8 buckets, and a stack of them counts as one. Click with a bucket to fill or empty it. A comparator beside it tells you how full it is, so you can switch a pump off when it is full.</p>`},
+
+{id: 'automation', n: 'Lines that run themselves', i: 'mc-hopper', line: 'Use hoppers to go from ore to ingot without you.', body: `
+<p class="lead">Hoppers can feed a machine from any side, and a hopper underneath takes out what is finished.</p>
+{{layout:ore-line}}
+<h2>Two ways to get items out</h2>
+<ul>
+<li><b>A hopper under the machine.</b> It only takes finished items, never what is still waiting. This always works.</li>
+<li><b>The chest button</b> on the left of the screen. The machine then pushes finished items into any chest, barrel or machine that touches it.</li>
+</ul>
+<div class="note"><p><b>Watch out with the chest button:</b> it also pushes into a hopper that feeds the machine, and that blocks the line. If a hopper feeds the machine, take items out with a hopper underneath instead.</p></div>
+<h2>Machines side by side</h2>
+<p>With the chest button on, a [[crusher]] right beside an [[electric_furnace]] hands its dust straight over. You don’t need anything in between, as long as you fill the crusher by hand.</p>
+<h2>Turn it on and off</h2>
+<p>The redstone button on the left of the screen has three settings: always work, only with a signal, or only without one. A comparator on a [[small_battery]] gives a stronger signal the fuller it is, so you can start a generator when the battery runs low.</p>`},
+
+{id: 'crystals', n: 'Growing crystals', i: 'novium_crystal', line: 'Seed blocks, charging, and mixing in water.', body: `
+<p class="lead">Novium crystals grow by themselves on seed blocks. They are the start of nexite and chips.</p>
+{{layout:crystal-garden}}
+<h2>Seed blocks wear out</h2>
+<p>A seed block grows a step about once a minute, on a random side. About once in 24 steps it wears down. That is 6 full crystals, or 24 [[novium_crystal]], before you need to mend it.</p>
+<div class="chain"><a class="slot" href="#perfect-seed-block" data-s="perfect_seed_block"></a> <span>never wears out</span></div>
+<div class="chain"><a class="slot" data-s="fine_seed_block"></a><span class="arrow"></span><a class="slot" data-s="worn_seed_block"></a><span class="arrow"></span><a class="slot" data-s="spent_seed_block"></a> <span>grows nothing</span></div>
+<p>More seed blocks side by side give you more crystals, but keep a gap so that they have room.</p>
+<h2>Mix things in water</h2>
+<p>A [[charged_crystal]] reacts with other items when they float together. It makes [[nexite_crystal]], and it mends seed blocks one step, up to fine.</p>
+{{layout:water-mixing}}
+{{recipe:nexite_crystal}}
+{{recipe:fine_seed_block}}`},
+
+{id: 'chips', n: 'Making chips', i: 'signal_chip', line: 'Templates, circuits, wafers, and a line that does it all.', body: `
+<p class="lead">A chip is a circuit and a silicon wafer, joined with redstone. The etcher does every step.</p>
+<h2>What goes into one chip</h2>
+<ol>
+<li><b>Silicon.</b> Crush novium crystals or nether quartz, and smelt the dust into [[silicon]].</li>
+<li><b>Wafer.</b> Etch the silicon with the [[wafer_template]].</li>
+<li><b>Circuit.</b> Etch the chip’s own material with its template.</li>
+<li><b>Chip.</b> Etch the circuit, the wafer and redstone together.</li>
+</ol>
+<div class="scroll"><table class="stack"><thead><tr><th>Chip</th><th>Template</th><th>Material</th><th>For</th></tr></thead><tbody>
+<tr><td>[[signal_chip]]</td><td>[[signal_template]]</td><td>[[gold_plate]]</td><td>Cores now, most network devices later</td></tr>
+<tr><td>[[memory_chip]]</td><td>[[memory_template]]</td><td>[[novium_crystal]]</td><td>Storage, later</td></tr>
+<tr><td>[[quantum_chip]]</td><td>[[quantum_template]]</td><td>[[mc-diamond]]</td><td>The largest machines, later</td></tr></tbody></table></div>
+<h2>Getting templates</h2>
+<p>Wrecks sometimes hold one. If you are missing one, put a [[strange_circuit]] and a [[steel_block]] in the etcher, and click the third button on the left until it shows the template you want. Once you have one, you can copy it with another block of steel.</p>
+<p>Templates are never used up, so one of each is enough for one etcher. Make copies when you build more.</p>
+<h2>Let it run by itself</h2>
+{{layout:chip-line}}
+<p>For the other chips, change the template and put novium crystals or diamonds in the first hopper.</p>`},
+
+{id: 'dense-matter-guide', n: 'Dense matter and singularities', i: 'singularity', line: 'What to do with all that cobblestone.', body: `
+<p class="lead">The [[matter_compactor]] turns things you don’t want into the most expensive material in the mod.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>To get</th><th>You need</th><th>Items in all</th><th>Power in all</th></tr></thead><tbody>
+<tr><td>[[dense_matter]]</td><td>256 of anything</td><td>256</td><td>2,560 NV</td></tr>
+<tr><td>[[singularity]]</td><td>64 dense matter</td><td>16,384</td><td>About 164,000 NV</td></tr>
+<tr><td>[[linked_singularity]], a pair</td><td>2 singularities and a [[nexite_pearl]]</td><td>32,768</td><td>About 349,000 NV, without the pearl</td></tr></tbody></table></div>
+<p>It takes 4 items a tick, much faster than one hopper can bring. Put several hoppers on it if you have a big quarry or cobblestone farm.</p>
+<h2>Linked singularities</h2>
+<p>The [[charger]] makes them two at a time. Each pair gets its own number, and only those two belong together. Keep them in one place.</p>
+{{recipe:linked_singularity}}
+<p>Nothing uses them yet. They are for quantum gates, the Quantum Connector and the Quantum Ring, which are still planned.</p>`},
+
+{id: 'finding-things', n: 'Finding tin, meteorites and wrecks', i: 'novium_ore', line: 'Where to look, and what to bring.', body: `
+<p class="lead">New things only appear in parts of the world you haven’t visited yet, so start a new world or travel far.</p>
+<h2>Tin</h2>
+<p>[[tin_ore]] is in every part of the Overworld, between heights -20 and 80. Dig around height 30, where there is most of it.</p>
+<h2>Meteorites</h2>
+<figure><img class="screen" src="img/meteorite.jpg" alt="A dark crater in the snow with a ball of rock and blue crystals in the middle"><figcaption>A meteorite in a snowy field, seen from above.</figcaption></figure>
+<ul>
+<li>They lie on land, about one every 250 blocks. The crater is 10 to 18 blocks wide.</li>
+<li>Bring an iron pickaxe for [[novium_ore]], and silk touch for a [[perfect_seed_block]].</li>
+<li>About one in three has a perfect seed block in the very middle. The others have a fine one there.</li>
+<li>Some of the ground is magma, so watch your feet.</li>
+</ul>
+<h2>Crashed spacecraft</h2>
+<figure><img class="screen" src="img/wreck.jpg" alt="A white spacecraft with its nose in a wooded hill"><figcaption>A wreck in the woods. The white hull stands out from far away.</figcaption></figure>
+<ul>
+<li>They are about 500 blocks apart, in plains, forests, taiga, savanna, deserts, badlands and meadows.</li>
+<li>Look for the chest and the barrel. Each has 1 to 3 [[strange_circuit]], some novium, and two times out of three a template.</li>
+<li>The [[hull_plating]] is free. Take it, and you need less novium for machine hulls.</li>
+<li>With cheats on, <code>/locate structure bigfatmod:spacecraft</code> finds the nearest one.</li>
+</ul>`},
+
+{id: 'what-works-with-what', n: 'What works with what', i: 'basic_frame', line: 'One table for power, hoppers, pipes and redstone.', body: `
+<p class="lead">Look here when you plan a base and wonder whether two things can connect.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Block</th><th>Power</th><th>Hoppers</th><th>Pipes</th><th>Redstone signal</th><th>Comparator</th></tr></thead><tbody>
+{{matrix}}
+</tbody></table></div>
+<h2>Which blocks touch which</h2>
+<ul>
+<li><b>Power</b> needs blocks that touch with a full side. Corners don’t count.</li>
+<li><b>Any side</b> of a machine works for power, hoppers and pipes. The front only matters for looks.</li>
+<li><b>A pump</b> is the one block where the direction matters. Its back takes in and its front pushes out.</li>
+<li><b>A firebox</b> has to be directly under a boiler casing.</li>
+</ul>`},
+
+{id: 'screens', n: 'Screens and buttons', i: 'crusher', line: 'What everything on a machine’s screen means.', body: `
+<p class="lead">All machines share one layout: what goes in, an arrow that fills up, and what comes out.</p>
+<figure><img class="screen" src="img/screen-crusher.png" alt="The crusher’s screen with raw iron going in and iron dust coming out"><figcaption>The crusher at work.</figcaption></figure>
+<ul>
+<li><b>The tall bar on the left</b> is the machine’s own power. Point at it to see the number.</li>
+<li><b>The arrow</b> shows how far the current item is.</li>
+<li><b>The line under the arrow</b> says what it is doing, or what it needs. Point at it for a hint.</li>
+</ul>
+<h3>The buttons on the left</h3>
+<ul>
+<li><b>Redstone:</b> always work, work with a signal, or work without one.</li>
+<li><b>Chest:</b> push finished items into chests and machines that touch it.</li>
+<li><b>Template,</b> only on the etcher: which template to make. It shows up when a strange circuit and a block of steel are inside.</li>
+</ul>
+<figure><img class="screen" src="img/screen-battery.png" alt="The large battery’s screen with power in, power out and the time until it is full"><figcaption>Batteries show what goes in and out, and how long until they are full or empty.</figcaption></figure>
+<figure><img class="screen" src="img/screen-boiler.png" alt="The boiler’s screen with water on the left and steam on the right"><figcaption>The boiler shows its water on the left and its steam on the right.</figcaption></figure>`},
+
+{id: 'when-it-stops', n: 'When something stops', i: 'mc-redstone', line: 'What each message means, and how to fix it.', body: `
+<p class="lead">Open the machine and read the line under the arrow. It always says why it isn’t working.</p>
+<table class="stack"><thead><tr><th>It says</th><th>What to do</th></tr></thead><tbody>
+<tr><td>Needs power</td><td>Put a generator or a battery against it, or connect it with frames. If it has one already, you use more than you make: <a href="#power">work out what you need</a>.</td></tr>
+<tr><td>Output is full</td><td>Take the items out. To stop it from happening, put a hopper underneath.</td></tr>
+<tr><td>Nothing to do</td><td>The items don’t make anything in this machine, or one is missing. Look them up with the search above.</td></tr>
+<tr><td>Switched off</td><td>Click the redstone button until it says “Always works”.</td></tr>
+<tr><td>Needs fuel</td><td>Anything that burns in a furnace works.</td></tr>
+<tr><td>Full of power</td><td>That is fine. Nothing needs power right now, and no fuel is wasted.</td></tr>
+<tr><td>Needs steam</td><td>Put the turbine against a boiler that is running, or bring steam with pipes.</td></tr>
+<tr><td>Not a full boiler yet</td><td>It has to be a solid box, 3 by 3 and 2 to 5 tall. Check the middle for a hole, and the outside for an extra casing.</td></tr>
+<tr><td>Needs lit fireboxes</td><td>Put fuel in the fireboxes, and check that they are right under the casings.</td></tr>
+<tr><td>Needs water</td><td>Use a water bucket on the boiler, or a pump.</td></tr>
+<tr><td>Nothing above needs heat</td><td>The boiler above isn’t complete, has no water, or has plenty of steam already.</td></tr>
+<tr><td>Has nothing to pump or nowhere to put it</td><td>The pump may face the wrong way. Its back goes against the water. Or what it fills is full.</td></tr></tbody></table>
+<h3>Water items don’t react</h3>
+<p>Drop all of them in the same block of water, and wait two seconds. One of them has to be a charged crystal.</p>
+<h3>Crystals don’t grow</h3>
+<p>Seed blocks only work while you are near, like crops. Check that it isn’t a spent one, and that there is air or water on its sides.</p>`},
+
+{id: 'progression', n: 'Progression', i: 'quantum_chip', line: 'Every step in the game, with a tip. Tick them off here.', body: `
+<p class="lead">These are the same steps as in the game, where Progression replaces Advancements in the pause menu. What you tick here is only saved in your browser.</p>
+{{progression}}`},
+
+{id: 'options', n: 'Options', i: 'mc-comparator', line: 'What you can change, and where.', body: `
+<p class="lead">With the quality of life mod installed, its settings screen has a Technology tab for this mod.</p>
+<table class="stack"><thead><tr><th>Setting</th><th>What it does</th></tr></thead><tbody>
+<tr><td>Machine sounds</td><td>How loud working machines are</td></tr>
+<tr><td>Machine effects</td><td>Smoke and sparks: all, fewer or none</td></tr>
+<tr><td>Numbers</td><td>Short, such as 42k, or in full, such as 42,000</td></tr>
+<tr><td>Progression tips</td><td>Shows a tip when you finish a step</td></tr>
+<tr><td>Warn when power is out</td><td>Tells you when a machine near you has no power left</td></tr></tbody></table>
+<h2>For the whole world</h2>
+<p>The game rule <code>bigfatmod:power_made</code> sets how much all generators make, in percent. Normal is 100. For twice as much power, use <code>/gamerule bigfatmod:power_made 200</code>.</p>
+<h2>Other mods</h2>
+<ul>
+<li><b>Roughly Enough Items</b> shows all machine recipes in the game. The plus button fills the machine for you.</li>
+<li><b>Our world generation mod</b> brings its own meteorites and wrecks. With both installed, only its own appear.</li>
+</ul>`},
+
+{id: 'coming-next', n: 'What is still to come', i: 'nexite_pearl', line: 'Planned, and not in the game yet.', body: `
+<p class="lead">This wiki only describes what is in version ${WIKI.version}. These parts are planned and may still change.</p>
+<ul>
+<li><b>Crystals:</b> the growth accelerator and the meteor compass.</li>
+<li><b>Network and storage:</b> cables, the Nexus core, drives, storage cells and terminals.</li>
+<li><b>Moving items:</b> importers, exporters, and machines that craft by themselves.</li>
+<li><b>The far end:</b> wormholes, quantum gates, the pocket realm, the Quantum Ring and the Starforge.</li>
+</ul>
+<p>Some things you can make already are waiting for these: [[rubber]], [[sender_core]], [[receiver_core]], [[memory_chip]], [[quantum_chip]] and [[linked_singularity]].</p>
+<p><a href="https://claude.ai/artifact/VhW2TkhuCQerycfwXrQ6NS">Open the technology plan</a> to see all of it, with a tick next to everything that is done.</p>`},
+];
+
+// [what goes in, how, what comes out]. Each line reads from left to right.
+const CHAINS = [
+  ['The steel line', 'For every later machine.', ['raw_iron>mc'], 'crusher', ['iron_dust', 'coal_dust'], 'alloy_smelter', ['steel_ingot'], 'plate_press', ['steel_plate', 'novium_ingot'], 0, ['hull_plating', 'steel_plate'], 0, ['machine_hull']],
+  ['The bronze line', 'For steam, pumps and everything that turns.', ['raw_copper>mc', 'raw_tin'], 'crusher', ['copper_dust', 'tin_dust'], 'alloy_smelter', ['bronze_ingot'], 'plate_press', ['bronze_plate', 'copper_plate'], 0, ['motor'], 0, ['steam_turbine']],
+  ['The crystal line', 'For nexite, which will carry the network.', ['fine_seed_block'], 0, ['novium_crystal'], 'charger', ['charged_crystal', 'redstone>mc', 'amethyst_shard>mc'], 'water_bucket>mc', ['nexite_crystal'], 0, ['nexite_pearl']],
+  ['The silicon line', 'One wafer for every chip.', ['novium_crystal'], 'crusher', ['novium_dust'], 'furnace>mc', ['silicon', 'wafer_template'], 'etcher', ['silicon_wafer']],
+  ['The chip line', 'Here for signal chips. The other two work the same way.', ['strange_circuit', 'steel_block'], 'etcher', ['signal_template', 'gold_plate'], 'etcher', ['signal_circuit', 'silicon_wafer', 'redstone>mc'], 'etcher', ['signal_chip', 'nexite_dust'], 0, ['sender_core']],
+  ['The matter line', 'For the far end of the mod.', ['cobblestone>mc'], 'matter_compactor', ['dense_matter'], 'matter_compactor', ['singularity', 'nexite_pearl'], 'charger', ['linked_singularity']],
+].map(([n, line, ...rest]) => [n, line, rest.map(x => Array.isArray(x) ? x.map(mc) : x && mc(x))]);
+function mc(x) { return x.endsWith('>mc') ? 'mc-' + x.slice(0, -3) : x; }
+
+const POWER = [['steam_turbine', 120, 1], ['fuel_generator', 40, 1], ['charger', 50], ['matter_compactor', 40], ['electric_furnace', 40], ['alloy_smelter', 30], ['etcher', 30], ['crusher', 20], ['plate_press', 20], ['pump', 5]];
+
+const MATRIX = [
+  [['fuel_generator'], 'Gives', 'Fuel in, empty buckets out', 0, 'With the button', 'How much fuel is inside'],
+  [['steam_turbine'], 'Gives', 0, 'Steam in', 'With the button', 0],
+  [['small_battery', 'large_battery'], 'Stores', 0, 0, 'With the button', 'How much power is inside'],
+  [['crusher', 'plate_press', 'alloy_smelter', 'electric_furnace', 'charger', 'etcher', 'matter_compactor'], 'Uses', 'In from any side, finished items out', 0, 'With the button', 'How many items are inside'],
+  [['firebox'], 0, 'Fuel in, empty buckets out', 0, 0, 'How much fuel is inside'],
+  [['boiler_casing'], 0, 0, 'Water in, steam out', 0, 0],
+  [['pump'], 'Uses', 0, 'In at the back, out at the front', 'Stops it', 0],
+  [['fluid_pipe'], 0, 0, 'Carries', 0, 0],
+  [['valve'], 0, 0, 'Carries while open', 'Closes it', 0],
+  [['tank'], 0, 0, 'In and out', 0, 'How full it is'],
+  [['tapper'], 0, 'Sap out', 0, 0, 0],
+  [['basic_frame', 'hull_plating', 'machine_hull'], 'Carries', 0, 0, 0, 0],
+  [['steel_block', 'scorched_hull', 'hull_light'], 0, 0, 0, 0, 0],
+];

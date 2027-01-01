@@ -6,3 +6,4 @@ run/
 .vscode/
 bin/
 __pycache__/
+wiki/site/

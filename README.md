@@ -35,6 +35,14 @@ The mod is `build/libs/thebigfatmod-<version>.jar`.
 | `./gradlew runClientGameTest -Pwith=<jar>,<jar>` | The same, together with other mods, such as our world generation and quality of life mods |
 | `./gradlew runClient` | Starts the game with the mod, to play it yourself |
 
+## The wiki
+
+`wiki/` makes the wiki's pages from the mod's own recipes, names, models and Progression steps. The words are in `wiki/content.py` (one entry for each block and item) and `wiki/src/guides.js`. The 3D layouts are in `src/gametest/resources/wiki_layouts.json`, and the game tests build each of them and check that it works.
+
+1. `./gradlew runGameTest` tests the layouts and saves how their blocks look.
+2. `CLIENT_TEST=wiki ./gradlew runClientGameTest` takes the pictures of the screens.
+3. `cd wiki && python3 build.py <vanilla assets> <folder with those pictures>` writes `wiki/site/`, which isn't in the repository because it holds pictures of Minecraft's own blocks.
+
 ## Where things are
 
 - `src/main/java/.../power`: what holds power, and how it gets from one block to another

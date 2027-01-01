@@ -56,6 +56,13 @@ public class TechnologyClientTest implements FabricClientGameTest {
 				this.server.runCommand("gamemode spectator @a");
 				this.server.runCommand("time set noon");
 				this.origin = this.server.computeOnServer(s -> s.getPlayerList().getPlayers().getFirst().blockPosition()).offset(0, 0, 10);
+				if ("wiki".equals(part)) {
+					this.buildPlant();
+					this.showScreens();
+					this.showCrystalScreens();
+					return;
+				}
+
 				if (!"steps".equals(part)) {
 					if (!"crystals".equals(part)) {
 						this.buildPlant();
@@ -193,6 +200,26 @@ public class TechnologyClientTest implements FabricClientGameTest {
 		}
 
 		this.context.setScreen(() -> null);
+	}
+
+	/** The pictures of screens in the wiki, which are best taken without other mods. */
+	private void showCrystalScreens() {
+		String[] blocks = {"charger", "etcher", "matter_compactor"};
+		for (int i = 0; i < blocks.length; i++) {
+			this.set("%d 1 -12".formatted(i * 2), "bigfatmod:%s[facing=north]".formatted(blocks[i]));
+			this.set("%d 0 -12".formatted(i * 2), "bigfatmod:creative_battery");
+		}
+
+		this.fill("0 1 -12", 0, "bigfatmod:novium_crystal 32");
+		this.fill("2 1 -12", 0, "bigfatmod:signal_template 1");
+		this.fill("2 1 -12", 1, "bigfatmod:gold_plate 16");
+		this.fill("4 1 -12", 0, "cobblestone 64");
+		this.context.waitTicks(150);
+		this.fill("4 1 -12", 0, "cobblestone 64");
+		this.screen("0 1 -12", "screen_charger", DeviceScreen.class);
+		this.fill("4 1 -12", 0, "cobblestone 64");
+		this.screen("4 1 -12", "screen_compactor", DeviceScreen.class);
+		this.screen("2 1 -12", "screen_etcher", DeviceScreen.class);
 	}
 
 	private void showScreens() {
@@ -342,6 +369,8 @@ public class TechnologyClientTest implements FabricClientGameTest {
 		this.context.waitForScreen(type);
 		this.context.getInput().setCursorPos(1, 1);
 		this.context.waitTicks(3);
+		this.context.runOnClient(client -> client.gui.toastManager().clear());
+		this.context.waitTick();
 		this.context.takeScreenshot(picture);
 		this.context.setScreen(() -> null);
 	}

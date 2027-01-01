@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Big Fat Mod wiki</title>
+<meta name="claude:search" content="A wiki for a Minecraft technology mod, laid out like a game wiki with a list of guides, blocks and items on the left. Read how power, steam, crystals and chips work, turn 3D block layouts step by step, look up recipes and uses, and work out how much power a base needs. Light, with pixel art icons.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Jersey+10&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <button id="menu" aria-expanded="false" aria-controls="nav">Pages</button>
+  <a class="brand" href="#home"><i class="pic" data-i="crusher"></i><span>The Big Fat Mod</span></a>
+  <div class="find">
+    <input id="search" type="search" placeholder="Search blocks, items and guides" aria-label="Search the wiki" autocomplete="off">
+    <div id="found" hidden></div>
+  </div>
+</header>
+<div class="page">
+  <nav id="nav" aria-label="Pages"></nav>
+  <main id="main" tabindex="-1"><p>Loading the wiki…</p></main>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="data.js"></script>
+<script src="guides.js"></script>
+<script src="view3d.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
