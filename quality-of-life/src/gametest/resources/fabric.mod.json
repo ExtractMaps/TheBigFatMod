@@ -6,10 +6,12 @@
   "environment": "*",
   "entrypoints": {
     "fabric-gametest": [
-      "com.extractmaps.bigfatmod.qol.test.TooltipTests"
+      "com.extractmaps.bigfatmod.qol.test.TooltipTests",
+      "com.extractmaps.bigfatmod.qol.test.FeatureTests"
     ],
     "fabric-client-gametest": [
-      "com.extractmaps.bigfatmod.qol.test.TooltipClientTest"
+      "com.extractmaps.bigfatmod.qol.test.TooltipClientTest",
+      "com.extractmaps.bigfatmod.qol.test.FeatureClientTest"
     ]
   }
 }

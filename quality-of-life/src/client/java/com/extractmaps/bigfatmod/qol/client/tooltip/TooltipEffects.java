@@ -1,7 +1,7 @@
 package com.extractmaps.bigfatmod.qol.client.tooltip;
 
 import com.extractmaps.bigfatmod.qol.QualityOfLife;
-import com.extractmaps.bigfatmod.qol.client.ClientSettings;
+import com.extractmaps.bigfatmod.qol.client.Setting;
 import com.extractmaps.bigfatmod.qol.tooltip.ItemTier;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.resources.Identifier;
@@ -37,7 +37,7 @@ public final class TooltipEffects {
 			divider(graphics, x, y + titleHeight, width, tier.color());
 		}
 
-		if (ClientSettings.tooltipAnimations()) {
+		if (Setting.TOOLTIP_ANIMATIONS.isOn()) {
 			double seconds = Util.getMillis() / 1000.0;
 			specks(graphics, tier, x, y, width, height, seconds);
 			lights(graphics, tier, x - FRAME, y - FRAME, width + 2 * FRAME, height + 2 * FRAME, seconds);

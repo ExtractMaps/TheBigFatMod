@@ -3,7 +3,14 @@
   "package": "com.extractmaps.bigfatmod.qol.mixin.client",
   "compatibilityLevel": "JAVA_25",
   "client": [
+    "AbstractContainerScreenAccessor",
+    "BossHealthOverlayAccessor",
+    "ClientPacketListenerMixin",
     "GuiGraphicsExtractorMixin",
+    "ItemContainerContentsMixin",
+    "ItemEntityRenderStateMixin",
+    "ItemEntityRendererMixin",
+    "ItemStackMixin",
     "SessionSearchTreesMixin",
     "TooltipMixin"
   ],

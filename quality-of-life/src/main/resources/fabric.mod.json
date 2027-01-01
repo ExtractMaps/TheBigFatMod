@@ -3,7 +3,7 @@
   "id": "bigfatmod_qol",
   "version": "${version}",
   "name": "The Big Fat Mod: Quality of Life",
-  "description": "Animated tooltips that show how rare an item is and what it is for. Works on its own and with the rest of The Big Fat Mod.",
+  "description": "Animated tooltips by tier and category, a look-at panel, inventory sorting, a pick-up list, a glow on rare drops and shulker box previews. Works on its own and with the rest of The Big Fat Mod.",
   "authors": [
     "Callum"
   ],
@@ -14,6 +14,9 @@
   "icon": "assets/bigfatmod_qol/icon.png",
   "environment": "*",
   "entrypoints": {
+    "main": [
+      "com.extractmaps.bigfatmod.qol.QualityOfLifeMod"
+    ],
     "client": [
       "com.extractmaps.bigfatmod.qol.client.QualityOfLifeClient"
     ],
@@ -28,6 +31,7 @@
     "fabric-api": "*"
   },
   "mixins": [
+    "bigfatmod_qol.mixins.json",
     {
       "config": "bigfatmod_qol.client.mixins.json",
       "environment": "client"

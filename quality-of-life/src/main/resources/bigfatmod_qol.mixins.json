@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "package": "com.extractmaps.bigfatmod.qol.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": [
+    "AbstractFurnaceBlockEntityAccessor",
+    "BrewingStandBlockEntityAccessor"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

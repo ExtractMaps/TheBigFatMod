@@ -322,7 +322,47 @@ def icon():
     img.resize((SIZE * 4, SIZE * 4), Image.Resampling.NEAREST).save(path)
 
 
+BUTTONS = {
+    # Three bars, from long to short
+    "sort": ["######", "......", "####..", "......", "##...."],
+    # An arrow into a tray
+    "deposit": ["..##..", "..##..", "######", ".####.", "..##.."],
+}
+
+
+def buttons():
+    """Small square buttons for the inventory and the gear button for the settings, each with a brighter one for the mouse."""
+    folder = ASSETS / "textures/gui/sprites/button"
+    folder.mkdir(parents=True, exist_ok=True)
+    for suffix, edge, light, face, shade, ink in (
+        ("", "2b2f35", "b9c0c7", "868e97", "5a616a", "ffffff"),
+        ("_highlighted", "ffffff", "ffe08a", "cf8417", "84480d", "fff2a8"),
+    ):
+        for name, size in (("sort", 10), ("deposit", 10), ("settings", 20)):
+            img = Image.new("RGBA", (size, size), rgb(edge))
+            img.paste(rgb(shade), (1, 1, size - 1, size - 1))
+            img.paste(rgb(light), (1, 1, size - 2, size - 2))
+            img.paste(rgb(face), (2, 2, size - 2, size - 2))
+            if name == "settings":
+                for y in range(size):
+                    for x in range(size):
+                        dx, dy = x - 9.5, y - 9.5
+                        away = math.hypot(dx, dy)
+                        tooth = math.cos(8 * math.atan2(dy, dx)) > 0
+                        if 2.2 < away < (7.2 if tooth else 5.2):
+                            img.putpixel((x, y), rgb(ink))
+                        elif 2.2 < math.hypot(dx - 1, dy - 1) < 6.2 and away >= 5.2:
+                            img.putpixel((x, y), rgb(shade))
+            else:
+                for y, row in enumerate(BUTTONS[name]):
+                    for x, ch in enumerate(row):
+                        if ch == "#":
+                            img.putpixel((x + 2, y + (3 if name == "sort" else 2)), rgb(ink))
+            img.save(folder / f"{name}{suffix}.png")
+
+
 def main():
+    buttons()
     for name, (*codes, top, bottom) in TIERS.items():
         colors = [rgb(c) for c in codes]
         count, time = {"rare": (12, 3), "epic": (12, 3), "legendary": (8, 3), "artifact": (12, 2)}.get(name, (1, None))

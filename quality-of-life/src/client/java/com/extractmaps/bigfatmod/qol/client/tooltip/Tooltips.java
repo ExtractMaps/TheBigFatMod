@@ -1,7 +1,7 @@
 package com.extractmaps.bigfatmod.qol.client.tooltip;
 
 import com.extractmaps.bigfatmod.qol.QualityOfLife;
-import com.extractmaps.bigfatmod.qol.client.ClientSettings;
+import com.extractmaps.bigfatmod.qol.client.Setting;
 import com.extractmaps.bigfatmod.qol.tooltip.ItemCategory;
 import com.extractmaps.bigfatmod.qol.tooltip.ItemTier;
 import java.util.List;
@@ -42,7 +42,7 @@ public final class Tooltips {
 
 	public static void init() {
 		ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> {
-			if (ClientSettings.tooltips() && !stack.isEmpty() && !lines.isEmpty()) {
+			if (Setting.TOOLTIPS.isOn() && !stack.isEmpty() && !lines.isEmpty()) {
 				decorate(stack, lines);
 			}
 		});
@@ -51,7 +51,7 @@ public final class Tooltips {
 	/** The frame for an item, unless the item already asks for one of its own. */
 	@Nullable
 	public static Identifier style(@Nullable Identifier own, ItemStack stack) {
-		return own != null || !ClientSettings.tooltips() || stack.isEmpty() ? own : ItemTier.of(stack).style();
+		return own != null || !Setting.TOOLTIPS.isOn() || stack.isEmpty() ? own : ItemTier.of(stack).style();
 	}
 
 	private static void decorate(ItemStack stack, List<Component> lines) {

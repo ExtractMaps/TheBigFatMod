@@ -6,7 +6,14 @@ A separate mod for now. It will be merged into The Big Fat Mod at the end. It ru
 
 - Animated tooltips: every item shows its tier (common, uncommon, rare, epic, legendary, artifact) and its category, and enchantment levels sit on coloured plates
 
-Players can switch the tooltips or only their movement off in `config/bigfatmod-quality-of-life.properties`.
+- Look-at panel: names the block or mob you look at, with the health of mobs, the growth of crops and the speed, load and progress of machines
+- Inventory sorting: small buttons sort a chest or the inventory by category and tier, or move matching items into the chest. The hotbar is never touched
+- Pick-up list: what you just picked up, at the right side of the screen, in the colour of its tier
+- Tier glow: a beam over dropped items that are rare or better
+- Shulker preview: the slots of a shulker box in its tooltip. It works for every item with the `container` component, so also for later backpacks
+- Settings screen: one switch for each of these, behind the gear button in the pause menu and the options
+
+The settings are kept in `config/bigfatmod-quality-of-life.properties`. Sorting, and the speed and progress of machines, need this mod on the server too. Everything else also works on servers without it.
 
 ## Building and testing
 
@@ -15,7 +22,7 @@ Needs Java 25. Run these in this folder.
 | Command | What it does |
 | --- | --- |
 | `./gradlew build` | Makes `build/libs/thebigfatmod-quality-of-life-<version>.jar` and runs the server tests |
-| `./gradlew runClientGameTest` | Takes a picture of every tier in `build/run/clientGameTest/screenshots` |
+| `./gradlew runClientGameTest` | Uses every feature in the real game and takes pictures in `build/run/clientGameTest/screenshots` |
 
 Add `-PwithRei` to test with Roughly Enough Items, whose item list gets our frames too. Add `-Ptechnology=<path to the technology jar>` to either one to test both mods together. Then a test also checks that every item of the technology mod has a category.
 
@@ -23,8 +30,11 @@ Add `-PwithRei` to test with Roughly Enough Items, whose item list gets our fram
 
 - `src/main/resources/data/bigfatmod/tags/item/tier` and `.../category`: which tooltip an item gets. Other parts of The Big Fat Mod can have files with the same names, and the game puts them together.
 - `src/client/java/.../client/tooltip`: the tags, the running lights and the specks
-- `tools/tooltips.py`: draws the frames, the letters of the tags and the icon
+- `src/main/java/.../look/MachineInfo.java`: reads machines. A block entity of The Big Fat Mod shows up in the panel by itself if it has a public `Component status()`, `float progress()` (0 to 1, or less than 0 without work), or both
+- `src/main/java/.../sort/Sorting.java`: the order, and which screens count as storage
+- `src/client/java/.../client/Setting.java`: add a line here (and its two texts) for a new switch
+- `tools/tooltips.py`: draws the frames, the letters of the tags, the small buttons and the icon
 
 ## Merging it later
 
-Textures, names and tags already use `bigfatmod`, so the folders can be moved into the main mod as they are. Then the Java package, the entry point and the mixin file need to be added to the main `fabric.mod.json`.
+Textures, names and tags already use `bigfatmod`, so the folders can be moved into the main mod as they are. Then the Java package, the entry points and the mixin files need to be added to the main `fabric.mod.json`.

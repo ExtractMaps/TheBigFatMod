@@ -9,41 +9,43 @@ import java.util.Properties;
 import net.fabricmc.loader.api.FabricLoader;
 import org.slf4j.LoggerFactory;
 
-/** What a player can switch off, kept in config/bigfatmod-quality-of-life.properties. */
+/** Keeps the settings in config/bigfatmod-quality-of-life.properties. */
 public final class ClientSettings {
-	private static boolean tooltips = true;
-	private static boolean tooltipAnimations = true;
-
 	private ClientSettings() {
 	}
 
-	public static void load() {
-		Path file = FabricLoader.getInstance().getConfigDir().resolve("bigfatmod-quality-of-life.properties");
-		Properties properties = new Properties();
-		try {
-			if (Files.exists(file)) {
-				try (Reader reader = Files.newBufferedReader(file)) {
-					properties.load(reader);
-				}
-			}
-			tooltips = Boolean.parseBoolean(properties.getProperty("tooltips", "true"));
-			tooltipAnimations = Boolean.parseBoolean(properties.getProperty("tooltip_animations", "true"));
+	private static Path file() {
+		return FabricLoader.getInstance().getConfigDir().resolve("bigfatmod-quality-of-life.properties");
+	}
 
-			properties.setProperty("tooltips", Boolean.toString(tooltips));
-			properties.setProperty("tooltip_animations", Boolean.toString(tooltipAnimations));
-			try (Writer writer = Files.newBufferedWriter(file)) {
-				properties.store(writer, "The Big Fat Mod: Quality of Life. Set a line to false to switch it off, then restart the game.");
+	public static void load() {
+		Properties properties = new Properties();
+		if (Files.exists(file())) {
+			try (Reader reader = Files.newBufferedReader(file())) {
+				properties.load(reader);
+			} catch (IOException | IllegalArgumentException e) {
+				LoggerFactory.getLogger("bigfatmod").warn("Could not read {}", file(), e);
 			}
-		} catch (IOException | IllegalArgumentException e) {
-			LoggerFactory.getLogger("bigfatmod").warn("Could not read or write {}", file, e);
+		}
+		for (Setting setting : Setting.values()) {
+			setting.set(Boolean.parseBoolean(properties.getProperty(setting.key(), "true")));
 		}
 	}
 
-	public static boolean tooltips() {
-		return tooltips;
+	public static void set(Setting setting, boolean on) {
+		setting.set(on);
+		save();
 	}
 
-	public static boolean tooltipAnimations() {
-		return tooltipAnimations;
+	private static void save() {
+		Properties properties = new Properties();
+		for (Setting setting : Setting.values()) {
+			properties.setProperty(setting.key(), Boolean.toString(setting.isOn()));
+		}
+		try (Writer writer = Files.newBufferedWriter(file())) {
+			properties.store(writer, "The Big Fat Mod: Quality of Life. These can also be changed in the game, with the gear button in the pause menu.");
+		} catch (IOException e) {
+			LoggerFactory.getLogger("bigfatmod").warn("Could not write {}", file(), e);
+		}
 	}
 }
