@@ -73,16 +73,15 @@ public class WaterWheelBlockEntity extends RotationBlockEntity {
 		this.direction = somethingInTheWay || Math.abs(push) < MIN_PUSH ? 0 : push > 0.0 ? 1 : -1;
 	}
 
-	Component status() {
+	@Override
+	public Component status() {
 		if (this.blocked) {
 			return Component.translatable("message.bigfatmod.water_wheel.blocked");
-		} else if (this.isOverloaded()) {
-			return Component.translatable("gui.bigfatmod.overloaded.hint");
 		} else if (this.direction == 0) {
 			return Component.translatable("message.bigfatmod.water_wheel.no_flow");
 		}
 
-		return Component.translatable("gui.bigfatmod.turning", Math.round(Math.abs(this.speed())));
+		return super.status();
 	}
 
 	@Override

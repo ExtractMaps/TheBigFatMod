@@ -23,10 +23,14 @@ import net.minecraft.world.item.Items;
 /** Builds a small scene in a real game, checks that the turning reaches the player's side, and takes pictures to look at. */
 public class TechnologyClientTest implements FabricClientGameTest {
 	/** Number of steps in the technology tab, with the first one. */
-	private static final int STEPS = 17;
+	private static final int STEPS = 22;
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
+		if ("scene".equals(System.getenv("CLIENT_TEST"))) {
+			return;
+		}
+
 		try (TestSingleplayerContext world = context.worldBuilder().create()) {
 			var server = world.getServer();
 			server.runCommand("gamemode creative @a");
@@ -81,7 +85,7 @@ public class TechnologyClientTest implements FabricClientGameTest {
 			check(finishedSteps(server) < STEPS, "every step was finished before the items were given");
 			String[] items = {
 				"tin_ore", "deepslate_tin_ore", "raw_tin", "tin_ingot", "bronze_blend", "bronze_ingot", "forge_hammer", "bronze_plate", "iron_plate", "copper_plate",
-				"bronze_gear", "timber_frame", "shaft", "gearbox", "hand_crank", "water_wheel", "millstone", "tin_dust", "iron_dust", "copper_dust", "gold_dust", "coal_dust", "flour"
+				"bronze_gear", "timber_frame", "shaft", "gearbox", "hand_crank", "water_wheel", "millstone", "tin_dust", "iron_dust", "copper_dust", "gold_dust", "coal_dust", "flour", "small_cog", "large_cog", "clutch", "windmill_hub", "windmill_sail"
 			};
 			for (String item : items) {
 				server.runCommand("give @a bigfatmod:" + item);

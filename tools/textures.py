@@ -343,6 +343,44 @@ def wheel_beam():
     return img
 
 
+def cog_metal():
+    """Brushed bronze without a pattern, so that it can wrap around any shape."""
+    rng = random.Random(9)
+    img = blank()
+    for y in range(16):
+        shade = rng.choice([2, 3, 3])
+        for x in range(16):
+            img.putpixel((x, y), RAMPS["bronze"][min(4, shade + (1 if rng.random() < 0.15 else 0))])
+    return img
+
+
+def sail():
+    """Off-white cloth with a weave and two seams."""
+    rng = random.Random(4)
+    img = blank()
+    for y in range(16):
+        for x in range(16):
+            shade = 2 if x in (5, 10) else 4 if (x + y) % 2 else 3
+            if rng.random() < 0.08:
+                shade = 2
+            img.putpixel((x, y), RAMPS["flour"][shade])
+    return img
+
+
+def clutch(on):
+    """Planks with a round plate that carries a redstone light."""
+    img = planks(5)
+    light = ["#ff4a30", "#ffb09a"] if on else ["#5a1410", "#7d2a22"]
+    for y in range(16):
+        for x in range(16):
+            r = math.hypot(x - 7.5, y - 7.5)
+            if r < 4.6:
+                img.putpixel((x, y), RAMPS["iron"][1 if r > 3.7 else 3])
+    ImageDraw.Draw(img).rectangle((6, 6, 9, 9), light[0])
+    ImageDraw.Draw(img).point((6, 6), light[1])
+    return img
+
+
 def technology_background():
     """Dim planks, so that the steps of the advancement tab stand out."""
     return planks(11).convert("RGB").point(lambda v: int(v * 0.62))
@@ -376,6 +414,10 @@ def main():
     save(shaft_side(), "block/shaft_side")
     save(shaft_end(), "block/shaft_end")
     save(wheel_beam(), "block/wheel_beam")
+    save(cog_metal(), "block/cog_metal")
+    save(sail(), "block/sail")
+    save(clutch(False), "block/clutch")
+    save(clutch(True), "block/clutch_on")
     save(technology_background(), "gui/advancements/backgrounds/technology")
     save(millstone_screen(), "gui/container/millstone")
 

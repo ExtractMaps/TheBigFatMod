@@ -33,9 +33,14 @@ public final class ModItems {
 
 	public static final Item TIMBER_FRAME = block("timber_frame", ModBlocks.TIMBER_FRAME);
 	public static final Item SHAFT = block("shaft", ModBlocks.SHAFT);
+	public static final Item SMALL_COG = block("small_cog", ModBlocks.SMALL_COG);
+	public static final Item LARGE_COG = block("large_cog", ModBlocks.LARGE_COG);
 	public static final Item GEARBOX = block("gearbox", ModBlocks.GEARBOX);
+	public static final Item CLUTCH = block("clutch", ModBlocks.CLUTCH);
 	public static final Item HAND_CRANK = block("hand_crank", ModBlocks.HAND_CRANK);
 	public static final Item WATER_WHEEL = block("water_wheel", ModBlocks.WATER_WHEEL);
+	public static final Item WINDMILL_HUB = block("windmill_hub", ModBlocks.WINDMILL_HUB);
+	public static final Item WINDMILL_SAIL = block("windmill_sail", ModBlocks.WINDMILL_SAIL);
 	public static final Item MILLSTONE = block("millstone", ModBlocks.MILLSTONE);
 
 	public static final Item TIN_DUST = item("tin_dust");

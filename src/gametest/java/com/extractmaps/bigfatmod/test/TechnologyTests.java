@@ -9,6 +9,9 @@ import com.extractmaps.bigfatmod.tech.MillstoneBlockEntity;
 import com.extractmaps.bigfatmod.tech.ShaftBlock;
 import com.extractmaps.bigfatmod.tech.WaterWheelBlock;
 import com.extractmaps.bigfatmod.tech.WaterWheelBlockEntity;
+import com.extractmaps.bigfatmod.tech.WindmillHubBlock;
+import com.extractmaps.bigfatmod.tech.WindmillHubBlockEntity;
+import com.extractmaps.bigfatmod.tech.WindmillSailBlock;
 import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
@@ -232,6 +235,102 @@ public class TechnologyTests {
 		});
 	}
 
+	/** A crank on a large cog, which turns a small cog at its corner twice as fast, and that one a second small cog beside it. */
+	@GameTest(maxTicks = 60)
+	public void cogsTradeSpeedForLoad(GameTestHelper helper) {
+		BlockPos large = new BlockPos(3, 2, 3);
+		BlockPos small = large.offset(1, 0, 1);
+		BlockPos second = small.east();
+		helper.setBlock(large, ModBlocks.LARGE_COG);
+		helper.setBlock(large.above(), ModBlocks.HAND_CRANK);
+		helper.setBlock(small, ModBlocks.SMALL_COG);
+		helper.setBlock(second, ModBlocks.SMALL_COG);
+		keepTurning(helper, large.above(), 50);
+		float crank = HandCrankBlockEntity.SPEED;
+		helper.runAtTickTime(8, () -> {
+			assertSpeed(helper, large, crank);
+			assertSpeed(helper, small, -2 * crank);
+			assertSpeed(helper, second, 2 * crank);
+			// Twice as fast takes twice the power, which is more than one crank gives.
+			helper.setBlock(second.above(), ModBlocks.MILLSTONE);
+		});
+		helper.runAtTickTime(12, () -> {
+			helper.assertTrue(rotation(helper, second).isOverloaded(), "the fast millstone should be too much for a crank");
+			helper.setBlock(second.above(), Blocks.AIR);
+			helper.setBlock(large.below(), ModBlocks.MILLSTONE);
+		});
+		helper.runAtTickTime(18, () -> {
+			assertSpeed(helper, large.below(), crank);
+			// Three cogs in a triangle cannot turn: these two would have to go both ways.
+			helper.setBlock(small.below(), ModBlocks.GEARBOX);
+			helper.setBlock(second.below(), ModBlocks.GEARBOX);
+		});
+		helper.runAtTickTime(24, () -> {
+			helper.assertTrue(rotation(helper, large).isJammed(), "cogs that work against each other should jam");
+			assertSpeed(helper, large, 0);
+			helper.destroyBlock(small.below());
+		});
+		helper.runAtTickTime(30, () -> {
+			assertSpeed(helper, second, 2 * crank);
+			helper.succeed();
+		});
+	}
+
+	@GameTest(maxTicks = 60)
+	public void clutchLetsGoWhenPowered(GameTestHelper helper) {
+		helper.setBlock(MILL, ModBlocks.MILLSTONE);
+		helper.setBlock(MILL.above(), ModBlocks.CLUTCH);
+		helper.setBlock(MILL.above(2), ModBlocks.HAND_CRANK);
+		keepTurning(helper, MILL.above(2), 50);
+		helper.runAtTickTime(8, () -> {
+			assertSpeed(helper, MILL, HandCrankBlockEntity.SPEED);
+			helper.setBlock(MILL.above().east(), Blocks.REDSTONE_BLOCK);
+		});
+		helper.runAtTickTime(14, () -> {
+			assertSpeed(helper, MILL, 0);
+			assertSpeed(helper, MILL.above(2), HandCrankBlockEntity.SPEED);
+			helper.setBlock(MILL.above().east(), Blocks.AIR);
+		});
+		helper.runAtTickTime(20, () -> {
+			assertSpeed(helper, MILL, HandCrankBlockEntity.SPEED);
+			helper.succeed();
+		});
+	}
+
+	@GameTest(maxTicks = 140)
+	public void windmillNeedsSailsAndRoom(GameTestHelper helper) {
+		BlockPos hub = new BlockPos(3, 3, 3);
+		helper.setBlock(hub, ModBlocks.WINDMILL_HUB.defaultBlockState().setValue(WindmillHubBlock.AXIS, Direction.Axis.X));
+		var sail = ModBlocks.WINDMILL_SAIL.defaultBlockState().setValue(WindmillSailBlock.AXIS, Direction.Axis.X);
+		for (BlockPos pos : List.of(hub.above(), hub.below(), hub.north())) {
+			helper.setBlock(pos, sail);
+		}
+		helper.runAtTickTime(25, () -> {
+			assertSpeed(helper, hub, 0);
+			helper.setBlock(hub.south(), sail);
+			helper.setBlock(hub.south(2), sail);
+		});
+		helper.runAtTickTime(50, () -> {
+			assertSpeed(helper, hub, WindmillHubBlockEntity.SPEED);
+			helper.assertTrue(rotation(helper, hub).powerProvided() == 20, "5 sails should give 20 power");
+			helper.assertBlockProperty(hub.south(2), WindmillSailBlock.ATTACHED, true);
+			helper.setBlock(hub.offset(0, 1, 1), Blocks.STONE);
+		});
+		helper.runAtTickTime(75, () -> {
+			assertSpeed(helper, hub, 0);
+			helper.assertBlockProperty(hub.south(2), WindmillSailBlock.ATTACHED, false);
+			helper.setBlock(hub.offset(0, 1, 1), Blocks.AIR);
+		});
+		helper.runAtTickTime(100, () -> {
+			assertSpeed(helper, hub, WindmillHubBlockEntity.SPEED);
+			helper.destroyBlock(hub);
+		});
+		helper.runAtTickTime(103, () -> {
+			helper.assertBlockProperty(hub.above(), WindmillSailBlock.ATTACHED, false);
+			helper.succeed();
+		});
+	}
+
 	@GameTest(maxTicks = 300)
 	public void hoppersFeedAndEmptyTheMillstone(GameTestHelper helper) {
 		BlockPos crank = buildMill(helper);
@@ -256,7 +355,8 @@ public class TechnologyTests {
 		helper.destroyBlock(MILL);
 		helper.assertItemEntityPresent(Items.RAW_COPPER);
 		for (net.minecraft.world.level.block.Block block : List.of(
-			ModBlocks.TIMBER_FRAME, ModBlocks.SHAFT, ModBlocks.HAND_CRANK, ModBlocks.WATER_WHEEL, ModBlocks.GEARBOX, ModBlocks.MILLSTONE, ModBlocks.TIN_ORE, ModBlocks.DEEPSLATE_TIN_ORE
+			ModBlocks.TIMBER_FRAME, ModBlocks.SHAFT, ModBlocks.HAND_CRANK, ModBlocks.WATER_WHEEL, ModBlocks.GEARBOX, ModBlocks.MILLSTONE, ModBlocks.SMALL_COG, ModBlocks.LARGE_COG,
+			ModBlocks.CLUTCH, ModBlocks.WINDMILL_HUB, ModBlocks.WINDMILL_SAIL, ModBlocks.TIN_ORE, ModBlocks.DEEPSLATE_TIN_ORE
 		)) {
 			List<ItemStack> drops = net.minecraft.world.level.block.Block.getDrops(
 				block.defaultBlockState(), helper.getLevel(), helper.absolutePos(MILL), null, null, new ItemStack(Items.STONE_PICKAXE)

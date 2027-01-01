@@ -6,6 +6,6 @@
   "environment": "*",
   "entrypoints": {
     "fabric-gametest": ["com.extractmaps.bigfatmod.test.TechnologyTests"],
-    "fabric-client-gametest": ["com.extractmaps.bigfatmod.test.TechnologyClientTest"]
+    "fabric-client-gametest": ["com.extractmaps.bigfatmod.test.TechnologyClientTest", "com.extractmaps.bigfatmod.test.MachineSceneTest"]
   }
 }

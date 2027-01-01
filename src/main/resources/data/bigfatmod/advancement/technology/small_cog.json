@@ -1,0 +1,26 @@
+{
+  "parent": "bigfatmod:technology/bronze_gear",
+  "criteria": {
+    "small_cog": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:small_cog"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:small_cog"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.technology.small_cog.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.technology.small_cog.description"
+    }
+  }
+}
