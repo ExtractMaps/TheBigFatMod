@@ -304,22 +304,39 @@ def font():
     (ASSETS / "font/tag.json").write_text(json.dumps(definition, indent=2) + "\n")
 
 
+# The pale steel of the machines, like the icon of The Big Fat Mod, with a heart and a star in place of the fire.
+ICON = """
+aaaaaaaaaaaaaaab
+accccccccccccccb
+acddddddddddddcb
+aedffffffffyfhcb
+acdfddddddywyhcb
+acdfdddddddyfhcb
+acdfddddddddfhcb
+acdfdooddoodfhcb
+acdfopooooorfhcb
+acdfooooooorfhcb
+acdfdoooorrdfhcb
+acdfddoorrddfhcb
+acdfdddordddfhcb
+acdhhhhhhhhhhhcb
+aeeeeeeeeeeeeeeb
+abbbbbbbbbbbbbbb
+"""
+ICON_COLORS = {
+    "a": "f4f6fa", "b": "717b90", "c": "dbe1ea", "d": "272d3d", "e": "bcc5d3", "f": "343b4e", "h": "4d566b",
+    "o": "e8453c", "r": "a82433", "p": "ffc2b0", "y": "f2bd55", "w": "ffe7ad",
+}
+
+
 def icon():
-    """The artifact frame around the letters of a tag."""
-    frame = mirrored(quarter("artifact", [rgb(c) for c in TIERS["artifact"][:5]], 0))
-    img = background(*TIERS["artifact"][5:])
-    img.alpha_composite(frame)
-    x = 16
-    for letter in "QOL":
-        rows = LETTERS[letter].split(" ")
-        for dy, line in enumerate(rows):
-            for dx, dot in enumerate(line):
-                if dot == "#":
-                    img.putpixel((x + dx + 1, 21 + dy), rgb("ffd08a"))
-        x += len(rows[0]) + 2
+    img = Image.new("RGBA", (16, 16))
+    for y, row in enumerate(ICON.split()):
+        for x, dot in enumerate(row):
+            img.putpixel((x, y), rgb(ICON_COLORS[dot]))
     path = Path("src/main/resources/assets/bigfatmod_qol/icon.png")
     path.parent.mkdir(parents=True, exist_ok=True)
-    img.resize((SIZE * 4, SIZE * 4), Image.Resampling.NEAREST).save(path)
+    img.resize((128, 128), Image.Resampling.NEAREST).save(path)
 
 
 BUTTONS = {
