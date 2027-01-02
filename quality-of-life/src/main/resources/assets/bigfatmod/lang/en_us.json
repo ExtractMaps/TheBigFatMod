@@ -105,6 +105,8 @@
   "block.bigfatmod.waystone": "Waystone",
   "itemGroup.bigfatmod.quality_of_life": "Big Fat Mod: Quality of Life",
   "key.bigfatmod.backpack": "Open Backpack",
+  "key.bigfatmod.trinket": "Use Worn Trinket",
+  "message.bigfatmod.no_usable_trinket": "You are not wearing a trinket you can use",
   "tooltip.bigfatmod.backpack": "%s slots. Press %s to open",
   "tooltip.bigfatmod.worn.ring": "When worn on a finger:",
   "tooltip.bigfatmod.worn.necklace": "When worn around the neck:",

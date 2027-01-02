@@ -37,7 +37,6 @@ public class HudClientTest implements FabricClientGameTest {
 	@Override
 	public void runTest(ClientGameTestContext context) {
 		if (ClientTests.runs("hud")) {
-			keys(context);
 			run(context, false);
 		}
 		if (ClientTests.runs("map")) {
@@ -94,7 +93,7 @@ public class HudClientTest implements FabricClientGameTest {
 	}
 
 	/** A key of ours that the game already uses would do two things at once. */
-	private static void keys(ClientGameTestContext context) {
+	static void keys(ClientGameTestContext context) {
 		context.runOnClient(client -> {
 			Map<InputConstants.Key, String> used = new HashMap<>();
 			for (KeyMapping key : client.options.keyMappings) {

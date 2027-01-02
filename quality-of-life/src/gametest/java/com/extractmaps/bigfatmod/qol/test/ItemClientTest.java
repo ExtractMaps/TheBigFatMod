@@ -30,6 +30,7 @@ public class ItemClientTest implements FabricClientGameTest {
 		if (!ClientTests.runs("item")) {
 			return;
 		}
+		HudClientTest.keys(context);
 		try (TestSingleplayerContext world = context.worldBuilder().create()) {
 			TestServerContext server = world.getServer();
 			server.runCommand("gamemode survival @a");
@@ -71,6 +72,12 @@ public class ItemClientTest implements FabricClientGameTest {
 		picture(context, "item_inventory_worn");
 		close(context);
 		check(context.computeOnClient(client -> client.player.getMaxHealth()) == 22, "the necklace gives a heart");
+
+		server.runOnServer(running -> TrinketContainer.of(running.getPlayerList().getPlayers().getFirst()).setItem(TrinketSlot.RIGHT_RING.ordinal(), new ItemStack(TestTrinket.item)));
+		context.getInput().pressKey(Keys.TRINKET);
+		context.waitTicks(5);
+		check(server.computeOnServer(running -> running.getPlayerList().getPlayers().getFirst().experienceLevel) == 1, "the key uses the worn ring");
+		server.runCommand("xp set @a 0 levels");
 	}
 
 	private static void backpack(ClientGameTestContext context, TestServerContext server) {

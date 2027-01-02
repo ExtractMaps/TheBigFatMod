@@ -4,6 +4,7 @@ import com.extractmaps.bigfatmod.qol.QualityOfLife;
 import com.extractmaps.bigfatmod.qol.backpack.OpenRequest;
 import com.extractmaps.bigfatmod.qol.client.map.PlaceScreen;
 import com.extractmaps.bigfatmod.qol.client.map.WorldMapScreen;
+import com.extractmaps.bigfatmod.qol.trinket.UseRequest;
 import com.extractmaps.bigfatmod.qol.world.VeinMode;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -20,6 +21,7 @@ public final class Keys {
 	public static final KeyMapping FREECAM = key("freecam", InputConstants.KEY_F6);
 	public static final KeyMapping VEIN = key("vein", InputConstants.KEY_GRAVE);
 	public static final KeyMapping BACKPACK = key("backpack", InputConstants.KEY_B);
+	public static final KeyMapping TRINKET = key("trinket", InputConstants.KEY_V);
 	public static final KeyMapping MAP = key("map", InputConstants.KEY_M);
 	public static final KeyMapping NEW_PLACE = key("new_place", InputConstants.KEY_N);
 	public static final KeyMapping INVENTORY = key("inventory_hud", InputConstants.KEY_H);
@@ -59,6 +61,11 @@ public final class Keys {
 			while (BACKPACK.consumeClick()) {
 				if (client.player != null && ClientPlayNetworking.canSend(OpenRequest.TYPE)) {
 					ClientPlayNetworking.send(new OpenRequest());
+				}
+			}
+			while (TRINKET.consumeClick()) {
+				if (client.player != null && ClientPlayNetworking.canSend(UseRequest.TYPE)) {
+					ClientPlayNetworking.send(new UseRequest());
 				}
 			}
 		});

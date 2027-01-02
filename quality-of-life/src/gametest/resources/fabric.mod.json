@@ -5,6 +5,9 @@
   "name": "The Big Fat Mod: Quality of Life tests",
   "environment": "*",
   "entrypoints": {
+    "main": [
+      "com.extractmaps.bigfatmod.qol.test.TestTrinket"
+    ],
     "bigfatmod:settings": [
       "com.extractmaps.bigfatmod.qol.test.TestSettings"
     ],

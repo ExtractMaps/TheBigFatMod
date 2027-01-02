@@ -14,6 +14,8 @@ import com.extractmaps.bigfatmod.qol.sort.DepositRequest;
 import com.extractmaps.bigfatmod.qol.sort.SortRequest;
 import com.extractmaps.bigfatmod.qol.sort.Sorting;
 import com.extractmaps.bigfatmod.qol.trinket.Trinkets;
+import com.extractmaps.bigfatmod.qol.trinket.UseRequest;
+import com.extractmaps.bigfatmod.qol.trinket.WornUse;
 import com.extractmaps.bigfatmod.qol.villager.VillagerNames;
 import com.extractmaps.bigfatmod.qol.waystone.TravelRequest;
 import com.extractmaps.bigfatmod.qol.waystone.WaystoneList;
@@ -47,6 +49,7 @@ public class QualityOfLifeMod implements ModInitializer {
 		PayloadTypeRegistry.serverboundPlay().register(DepositRequest.TYPE, DepositRequest.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(VeinMode.TYPE, VeinMode.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(OpenRequest.TYPE, OpenRequest.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(UseRequest.TYPE, UseRequest.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(TravelRequest.TYPE, TravelRequest.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(WaystoneList.TYPE, WaystoneList.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(MapMarks.TYPE, MapMarks.CODEC);
@@ -61,6 +64,7 @@ public class QualityOfLifeMod implements ModInitializer {
 		ServerPlayNetworking.registerGlobalReceiver(DepositRequest.TYPE, (request, context) -> Sorting.deposit(context.player(), request.menu()));
 		ServerPlayNetworking.registerGlobalReceiver(VeinMode.TYPE, (mode, context) -> VeinMining.setOn(context.player(), mode.on()));
 		ServerPlayNetworking.registerGlobalReceiver(OpenRequest.TYPE, (request, context) -> BackpackItem.openFirst(context.player()));
+		ServerPlayNetworking.registerGlobalReceiver(UseRequest.TYPE, (request, context) -> WornUse.useFirst(context.player()));
 		ServerPlayNetworking.registerGlobalReceiver(TravelRequest.TYPE, (request, context) -> Waystones.travel(context.player(), request));
 	}
 }

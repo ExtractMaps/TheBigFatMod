@@ -9,6 +9,7 @@ import com.extractmaps.bigfatmod.qol.item.QolItems;
 import com.extractmaps.bigfatmod.qol.trinket.TrinketContainer;
 import com.extractmaps.bigfatmod.qol.trinket.TrinketSlot;
 import com.extractmaps.bigfatmod.qol.trinket.Trinkets;
+import com.extractmaps.bigfatmod.qol.trinket.WornUse;
 import com.extractmaps.bigfatmod.qol.waystone.TravelRequest;
 import com.extractmaps.bigfatmod.qol.waystone.Waystones;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -78,6 +79,21 @@ public class ItemTests {
 		helper.assertValueEqual(player.getInventory().countItem(QolItems.DIAMOND_RING), 1, "third ring");
 		player.inventoryMenu.clicked(47, 0, ContainerInput.QUICK_MOVE, player);
 		helper.assertTrue(worn.get(TrinketSlot.LEFT_RING).isEmpty() && player.getInventory().countItem(QolItems.COPPER_RING) == 1, "the ring was not taken off");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aWornTrinketOfAnotherModCanBeUsed(GameTestHelper helper) {
+		ServerPlayer player = player(helper);
+		TrinketContainer worn = TrinketContainer.of(player);
+		player.getInventory().setItem(0, new ItemStack(TestTrinket.item));
+		worn.setItem(TrinketSlot.LEFT_RING.ordinal(), new ItemStack(QolItems.COPPER_RING));
+		WornUse.useFirst(player);
+		helper.assertValueEqual(player.experienceLevel, 0, "uses without wearing it");
+		worn.setItem(TrinketSlot.RIGHT_RING.ordinal(), new ItemStack(TestTrinket.item));
+		WornUse.useFirst(player);
+		WornUse.useFirst(player);
+		helper.assertValueEqual(player.experienceLevel, 1, "uses, with the second one during the cooldown");
 		helper.succeed();
 	}
 

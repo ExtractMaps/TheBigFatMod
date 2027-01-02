@@ -17,7 +17,7 @@ A separate mod for now. It will be merged into The Big Fat Mod at the end. It ru
 - XP clusters: orbs close to each other join into one, which is taken at once
 - Easy harvest: a right click harvests a ripe crop and plants it again
 - Tree and vein mining: one log cut with an axe takes the whole tree, and one ore the whole vein. Switched on or off in the settings or with the key under Escape (`). Sneak to take one block. Logs without leaves that grew there, such as a log house, are left alone. Costs the normal durability and more hunger, takes at most 128 blocks, and stops before the tool breaks
-- Trinkets: five more slots in the inventory for a necklace, two rings, a belt and a backpack, and nine trinkets for them. A shift click or a right click puts one on
+- Trinkets: five more slots in the inventory for a necklace, two rings, a belt and a backpack, and nine trinkets for them. A shift click or a right click puts one on. V uses a worn trinket that can do something
 - Backpacks: 18, 27 and 45 slots, opened with B or a right click, and seen on the back of players who wear one. An upgrade keeps the items
 - Gravestone: keeps the items of a player who died, each with its old slot. Only that player can open it. Experience drops as usual
 - Waystones: travel between the ones you have found, for 1 to 5 levels. A name tag renames one
@@ -57,7 +57,7 @@ Add `-PwithRei` to test with Roughly Enough Items, whose item list gets our fram
 - `src/client/java/.../client/hud/HudPart.java`: add a line here for a new part of the screen that players can move
 - `src/client/java/.../client/map`: `WorldMapper` draws the land a few milliseconds at a time, `MapStore` keeps it on disk, `CaveView` is the view underground
 - `src/main/java/.../map`: tells each player which waystones and graves are theirs
-- `src/main/java/.../trinket`: the extra slots. An item of another mod fits in one if it is in the item tag `bigfatmod:trinket/ring`, `necklace`, `belt` or `back`
+- `src/main/java/.../trinket`: the extra slots. An item of another mod fits in one if it is in the item tag `bigfatmod:trinket/ring`, `necklace`, `belt` or `back`. The key for using a worn trinket calls `public void useWorn(ServerPlayer player, ItemStack stack)` on the server, if the class of the item has it and the item is not on cooldown
 - `src/main/java/.../item/QolItems.java`: all items, with what the trinkets do
 - `src/client/java/.../client/OtherSettings.java`: how the other parts add their own tab to the settings screen, through the entry point `bigfatmod:settings`
 - `tools/items.py`: draws the items and blocks and writes their models, recipes, loot tables, tags and names. Edit that and not the files it writes
