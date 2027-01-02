@@ -466,7 +466,8 @@ def fallen_things():
     core = mix(("perfect_seed_block", 1), ("fine_seed_block", 2))
     write(D / "worldgen/feature/fallen_meteorite.json", {"type": M + "fallen_meteorite", "radius": between(5, 9), "roughness": 7, "floor": crust, "rock": rock, "heart": heart, "core": core})
     write(D / "worldgen/placed_feature/fallen_meteorite.json", {"feature": M + "fallen_meteorite", "placement": [
-        {"type": M + "spread", "spacing": 11, "salt": 73141}, {"type": "minecraft:biome"},
+        # In chunks: never closer than 1000 blocks, and one or two within 1000 blocks of any place.
+        {"type": M + "spread", "spacing": 88, "separation": 64, "salt": 73141}, {"type": "minecraft:biome"},
     ]})
     write(D / "fabric/biome_modifier/add_meteorites.json", {
         **WITHOUT_WORLD_MOD, "type": "fabric:add_features", "biomes": "#minecraft:is_overworld", "features": M + "fallen_meteorite", "step": "local_modifications",

@@ -38,7 +38,9 @@ import org.jspecify.annotations.Nullable;
 public class MeteorCompassItem extends Item {
 	private static final int CHECK_INTERVAL = 20;
 	/** How many squares of the grid it looks at in every direction. */
-	private static final int SQUARES = 6;
+	private static final int SQUARES = 2;
+	/** With nothing in reach it looks again less often. */
+	private static final int SEARCH_INTERVAL = 600;
 	private static final int CLOSE = 64;
 	private static final int MAX_SKIPPED = 128;
 	/** How far below the surface a crater's own rock is looked for. */
@@ -52,7 +54,7 @@ public class MeteorCompassItem extends Item {
 
 	@Override
 	public void inventoryTick(ItemStack stack, ServerLevel level, Entity owner, @Nullable EquipmentSlot slot) {
-		if (owner instanceof Player && (level.getGameTime() + owner.getId()) % CHECK_INTERVAL == 0) {
+		if (owner instanceof Player && (level.getGameTime() + owner.getId()) % (foundNothing(stack) ? SEARCH_INTERVAL : CHECK_INTERVAL) == 0) {
 			update(stack, level, owner.blockPosition());
 		}
 	}
@@ -78,6 +80,10 @@ public class MeteorCompassItem extends Item {
 		stack.set(DataComponents.LODESTONE_TRACKER, new LodestoneTracker(Optional.ofNullable(found).map(pos -> GlobalPos.of(level.dimension(), pos)), false));
 	}
 
+	private static boolean foundNothing(ItemStack stack) {
+		return stack.has(DataComponents.LODESTONE_TRACKER) && target(stack) == null;
+	}
+
 	public static @Nullable BlockPos target(ItemStack stack) {
 		LodestoneTracker tracker = stack.get(DataComponents.LODESTONE_TRACKER);
 		return tracker == null ? null : tracker.target().map(GlobalPos::pos).orElse(null);
@@ -97,33 +103,39 @@ public class MeteorCompassItem extends Item {
 			return null;
 		}
 
-		ChunkPos here = ChunkPos.containing(from);
-		List<BlockPos> places = new ArrayList<>();
-		for (int x = -SQUARES; x <= SQUARES; x++) {
-			for (int z = -SQUARES; z <= SQUARES; z++) {
-				ChunkPos chunk = spread.chosenChunk(level.getSeed(), here.x() + x * spread.spacing(), here.z() + z * spread.spacing());
-				if (!skipped.contains(chunk.pack())) {
-					places.add(chunk.getMiddleBlockPosition(from.getY()));
-				}
+		List<Square> squares = new ArrayList<>();
+		int size = spread.spacing() * 16;
+		int range = spread.range() * 16;
+		int squareX = Math.floorDiv(from.getX(), size);
+		int squareZ = Math.floorDiv(from.getZ(), size);
+		for (int x = squareX - SQUARES; x <= squareX + SQUARES; x++) {
+			for (int z = squareZ - SQUARES; z <= squareZ + SQUARES; z++) {
+				double dx = from.getX() - Math.clamp(from.getX(), x * size, x * size + range);
+				double dz = from.getZ() - Math.clamp(from.getZ(), z * size, z * size + range);
+				squares.add(new Square(x, z, dx * dx + dz * dz));
 			}
 		}
 
-		places.sort(Comparator.comparingDouble(from::distSqr));
-		for (BlockPos place : places) {
-			ChunkPos chunk = ChunkPos.containing(place);
-			if (level.hasChunk(chunk.x(), chunk.z()) ? hasMeteorite(level, chunk) : isDry(level, place)) {
-				return place;
+		// Looking at the land takes time, so this stops as soon as the squares that are left can't have a nearer one.
+		squares.sort(Comparator.comparingDouble(Square::nearest));
+		BlockPos best = null;
+		for (Square square : squares) {
+			if (best != null && best.distSqr(from) <= square.nearest) {
+				break;
+			}
+
+			ChunkPos chunk = spread.chosenChunk(level, square.x, square.z);
+			if (chunk != null && !skipped.contains(chunk.pack()) && (!level.hasChunk(chunk.x(), chunk.z()) || hasMeteorite(level, chunk))) {
+				BlockPos place = chunk.getMiddleBlockPosition(from.getY());
+				best = best == null || place.distSqr(from) < best.distSqr(from) ? place : best;
 			}
 		}
 
-		return null;
+		return best;
 	}
 
-	/** Meteorites never land in water. */
-	private static boolean isDry(ServerLevel level, BlockPos pos) {
-		var source = level.getChunkSource();
-		return source.getGenerator().getFirstFreeHeight(pos.getX(), pos.getZ(), Heightmap.Types.OCEAN_FLOOR_WG, level, source.randomState())
-			== source.getGenerator().getFirstFreeHeight(pos.getX(), pos.getZ(), Heightmap.Types.WORLD_SURFACE_WG, level, source.randomState());
+	/** One square of the grid, and how near something in it can be at best. */
+	private record Square(int x, int z, double nearest) {
 	}
 
 	public static boolean hasMeteorite(ServerLevel level, ChunkPos chunk) {

@@ -222,9 +222,26 @@ public class CrystalTests {
 			helper.assertTrue(theirs instanceof MeteoriteFeature, "the meteorites of the world mod have no seed blocks");
 		}
 
-		SpreadPlacement spread = new SpreadPlacement(11, 1);
-		ChunkPos chosen = spread.chosenChunk(5L, -3, 20);
-		helper.assertTrue(spread.chosenChunk(5L, chosen.x(), chosen.z()).equals(chosen), "chunks of one square disagree");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void meteoritesAreFarApart(GameTestHelper helper) {
+		var level = helper.getLevel();
+		var placed = level.registryAccess().lookupOrThrow(Registries.PLACED_FEATURE).getOrThrow(ResourceKey.create(Registries.PLACED_FEATURE, BigFatMod.id("fallen_meteorite"))).value();
+		SpreadPlacement spread = (SpreadPlacement)placed.placement().getFirst();
+		java.util.List<ChunkPos> all = new java.util.ArrayList<>();
+		for (int x = -8; x < 8; x++) {
+			for (int z = -8; z < 8; z++) {
+				ChunkPos chunk = spread.chosenChunk(level, x, z);
+				helper.assertTrue(chunk != null && chunk.equals(spread.chosenChunk(level, x, z)), "one square disagrees with itself");
+				for (ChunkPos other : all) {
+					double away = Math.hypot(chunk.x() - other.x(), chunk.z() - other.z()) * 16 - 16;
+					helper.assertTrue(away >= 1000, "two meteorites are " + away + " blocks apart");
+				}
+				all.add(chunk);
+			}
+		}
 		helper.succeed();
 	}
 }

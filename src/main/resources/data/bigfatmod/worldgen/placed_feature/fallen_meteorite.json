@@ -3,7 +3,8 @@
   "placement": [
     {
       "type": "bigfatmod:spread",
-      "spacing": 11,
+      "spacing": 88,
+      "separation": 64,
       "salt": 73141
     },
     {

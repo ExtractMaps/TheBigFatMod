@@ -1088,14 +1088,20 @@ public class TechnologyClientTest implements FabricClientGameTest {
 			var placed = level.registryAccess().lookupOrThrow(Registries.PLACED_FEATURE).getOrThrow(ResourceKey.create(Registries.PLACED_FEATURE, BigFatMod.id("fallen_meteorite"))).value();
 			SpreadPlacement spread = (SpreadPlacement)placed.placement().getFirst();
 			BlockPos best = null;
+			this.countMeteorites(level, spread);
 			for (int x = -2; x <= 1; x++) {
 				for (int z = -2; z <= 1; z++) {
-					ChunkPos chunk = spread.chosenChunk(level.getSeed(), x * spread.spacing(), z * spread.spacing());
-					BlockPos seed = findSeed(level, chunk);
+					ChunkPos chunk = spread.chosenChunk(level, x, z);
+					BlockPos seed = chunk == null ? null : findSeed(level, chunk);
 					tries[0]++;
 					if (seed != null) {
 						tries[1]++;
 						best = seed;
+						int ore = 0;
+						for (BlockPos pos : BlockPos.betweenClosed(seed.offset(-8, -8, -8), seed.offset(8, 8, 8))) {
+							ore += level.getBlockState(pos).is(ModBlocks.NOVIUM_ORE) ? 1 : 0;
+						}
+						System.out.println("zzz a meteorite with " + ore + " novium ore");
 					}
 				}
 			}
@@ -1106,6 +1112,37 @@ public class TechnologyClientTest implements FabricClientGameTest {
 		check(found != null, "no meteorite was generated");
 		this.followCompass();
 		this.visit(found.above(17).north(11), 0, 58, "meteorite");
+	}
+
+	/** How many there are within 1000 blocks of any place on a big part of the map. */
+	private void countMeteorites(ServerLevel level, SpreadPlacement spread) {
+		long start = System.nanoTime();
+		java.util.List<BlockPos> all = new java.util.ArrayList<>();
+		for (int x = -6; x < 6; x++) {
+			for (int z = -6; z < 6; z++) {
+				ChunkPos chunk = spread.chosenChunk(level, x, z);
+				if (chunk != null) {
+					all.add(chunk.getMiddleBlockPosition(0));
+				}
+			}
+		}
+		long time = (System.nanoTime() - start) / 1_000_000;
+		int[] places = new int[8];
+		int edge = 5 * spread.spacing() * 16;
+		for (int x = -edge; x <= edge; x += 200) {
+			for (int z = -edge; z <= edge; z += 200) {
+				BlockPos here = new BlockPos(x, 0, z);
+				places[(int)Math.min(7, all.stream().filter(pos -> pos.closerThan(here, 1000)).count())]++;
+			}
+		}
+		double nearest = Double.MAX_VALUE;
+		for (BlockPos a : all) {
+			for (BlockPos b : all) {
+				nearest = a.equals(b) ? nearest : Math.min(nearest, Math.sqrt(a.distSqr(b)));
+			}
+		}
+		System.out.println("zzz " + all.size() + " of 144 squares have good land, in " + time + " ms. Meteorites within 1000 blocks: " + java.util.Arrays.toString(places) + ", nearest two " + (int)nearest);
+		check(nearest >= 1000, "two meteorites are too close");
 	}
 
 	/** Goes where the needle points, as often as it changes its mind. */

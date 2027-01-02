@@ -303,7 +303,7 @@ const GUIDES = [
 <figure><img class="screen" src="img/meteorite.jpg" alt="A dark crater in the snow with a ball of rock and blue crystals in the middle"><figcaption>A meteorite in a snowy field, seen from above.</figcaption></figure>
 <ul>
 <li>A [[meteor_compass]] points to the nearest one. Use it to see how far it is, and sneak and use it to find another.</li>
-<li>They lie on land, about one every 250 blocks. The crater is 10 to 18 blocks wide.</li>
+<li>They are rare: never closer than 1000 blocks to each other, and usually one or two within 1000 blocks of you. They only land on dry, flat ground. The crater is 10 to 18 blocks wide.</li>
 <li>Bring an iron pickaxe for [[novium_ore]], and silk touch for a [[perfect_seed_block]].</li>
 <li>About one in three has a perfect seed block in the very middle. The others have a fine one there.</li>
 <li>Some of the ground is magma, so watch your feet.</li>
