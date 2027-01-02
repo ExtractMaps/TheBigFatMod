@@ -1,5 +1,6 @@
 package com.extractmaps.bigfatmod.registry;
 
+import com.extractmaps.bigfatmod.tool.DroneDockBlockEntity;
 import com.extractmaps.bigfatmod.realm.RealmConsoleBlockEntity;
 import com.extractmaps.bigfatmod.far.ConnectorBlockEntity;
 import com.extractmaps.bigfatmod.far.StarforgeBlockEntity;
@@ -118,6 +119,7 @@ public final class ModBlockEntities {
 	public static final BlockEntityType<GateBlockEntity> QUANTUM_GATE = register("quantum_gate", GateBlockEntity::new, ModBlocks.QUANTUM_GATE);
 	public static final BlockEntityType<StarforgeBlockEntity> STARFORGE = register("starforge", StarforgeBlockEntity::new, ModBlocks.STARFORGE);
 	public static final BlockEntityType<ConnectorBlockEntity> QUANTUM_CONNECTOR = register("quantum_connector", ConnectorBlockEntity::new, ModBlocks.QUANTUM_CONNECTOR);
+	public static final BlockEntityType<DroneDockBlockEntity> DRONE_DOCK = register("drone_dock", DroneDockBlockEntity::new, ModBlocks.DRONE_DOCK);
 	public static final BlockEntityType<RealmConsoleBlockEntity> REALM_CONSOLE = register("realm_console", RealmConsoleBlockEntity::new, ModBlocks.REALM_CONSOLE);
 
 	private ModBlockEntities() {

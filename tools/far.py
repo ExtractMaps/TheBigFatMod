@@ -317,7 +317,7 @@ def texts():
         "connector.alone": "No partner", "connector.alone.hint": "Place the other one of the pair, in any dimension", "connector.linked": "Linked to: %s", "connector.asleep": "Not loaded: %s",
         "connector.entrance": "This end: power in", "connector.exit": "This end: power out", "connector.carries": "Carries %s of %s NV/t", "connector.holds": "%s NV waiting",
         "connector.sending": "Sends %s NV/t", "connector.giving": "Gives %s NV/t",
-        "engraver.name": "Name", "engraver.hint": "Use the plate on a machine or animal",
+        "engraver.name": "Name",
     }
     lang = {"gui.bigfatmod." + k: v for k, v in gui.items()}
     lang.update({

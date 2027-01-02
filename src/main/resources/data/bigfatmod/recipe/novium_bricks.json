@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "XX",
+    "XX"
+  ],
+  "key": {
+    "X": "bigfatmod:novium_block"
+  },
+  "result": {
+    "id": "bigfatmod:novium_bricks",
+    "count": 16
+  }
+}

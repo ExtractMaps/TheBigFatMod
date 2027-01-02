@@ -1,0 +1,28 @@
+{
+  "parent": "bigfatmod:power/root",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:guide_tablet"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.power.guide.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.power.guide.description",
+      "extra": [
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.bigfatmod.power.guide.tip",
+          "color": "gold"
+        }
+      ]
+    }
+  }
+}

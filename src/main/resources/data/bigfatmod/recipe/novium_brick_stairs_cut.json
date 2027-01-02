@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "bigfatmod:novium_bricks",
+  "result": {
+    "id": "bigfatmod:novium_brick_stairs"
+  }
+}

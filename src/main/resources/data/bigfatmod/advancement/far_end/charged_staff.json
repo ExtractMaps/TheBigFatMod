@@ -1,0 +1,28 @@
+{
+  "parent": "bigfatmod:far_end/wormhole_link",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:charged_staff"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.far_end.charged_staff.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.far_end.charged_staff.description",
+      "extra": [
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.bigfatmod.far_end.charged_staff.tip",
+          "color": "gold"
+        }
+      ]
+    }
+  }
+}

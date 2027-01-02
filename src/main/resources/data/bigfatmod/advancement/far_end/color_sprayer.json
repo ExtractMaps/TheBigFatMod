@@ -1,0 +1,28 @@
+{
+  "parent": "bigfatmod:far_end/wormhole_link",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:color_sprayer"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.far_end.color_sprayer.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.far_end.color_sprayer.description",
+      "extra": [
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.bigfatmod.far_end.color_sprayer.tip",
+          "color": "gold"
+        }
+      ]
+    }
+  }
+}

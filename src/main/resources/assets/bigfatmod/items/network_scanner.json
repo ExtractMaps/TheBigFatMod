@@ -1,0 +1,6 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "bigfatmod:item/network_scanner"
+  }
+}

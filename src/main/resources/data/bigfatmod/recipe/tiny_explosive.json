@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:gunpowder",
+    "#c:dusts/coal",
+    "minecraft:paper"
+  ],
+  "result": {
+    "id": "bigfatmod:tiny_explosive",
+    "count": 4
+  }
+}

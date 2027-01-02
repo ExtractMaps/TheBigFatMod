@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GS",
+    "SC",
+    " S"
+  ],
+  "key": {
+    "G": "minecraft:glass",
+    "S": "#c:plates/steel",
+    "C": "bigfatmod:signal_chip"
+  },
+  "result": {
+    "id": "bigfatmod:color_sprayer"
+  }
+}

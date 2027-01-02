@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "bigfatmod:hull_bricks",
+  "result": {
+    "id": "bigfatmod:hull_pillar"
+  }
+}

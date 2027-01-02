@@ -1,5 +1,11 @@
 package com.extractmaps.bigfatmod.client;
 
+import net.minecraft.core.BlockPos;
+import net.minecraft.gizmos.GizmoStyle;
+import net.minecraft.gizmos.Gizmos;
+import com.extractmaps.bigfatmod.tool.ScannerItem;
+import com.extractmaps.bigfatmod.tool.GuideTabletItem;
+import com.extractmaps.bigfatmod.client.far.DroneRenderer;
 import com.extractmaps.bigfatmod.far.FarMenu;
 import com.extractmaps.bigfatmod.far.FarKind;
 import com.extractmaps.bigfatmod.client.far.StarRenderer;
@@ -60,6 +66,8 @@ public class BigFatModClient implements ClientModInitializer {
 	private static final SystemToast.SystemToastId TIP = new SystemToast.SystemToastId(8000L);
 	private static final SystemToast.SystemToastId LOW_POWER = new SystemToast.SystemToastId();
 
+	private static final int SHOW_BROKEN_MILLIS = 10_000;
+
 	@Override
 	public void onInitializeClient() {
 		FluidSprites.register();
@@ -101,6 +109,15 @@ public class BigFatModClient implements ClientModInitializer {
 		}
 
 		register(ModBlockEntities.STARFORGE, StarRenderer::new);
+		register(ModBlockEntities.DRONE_DOCK, DroneRenderer::new);
+		GuideTabletItem.open = GuideScreen::open;
+		ClientPlayNetworking.registerGlobalReceiver(ScannerItem.Broken.TYPE, (broken, context) -> {
+			try (Gizmos.TemporaryCollection ignored = context.client().collectPerTickGizmos()) {
+				for (BlockPos pos : broken.places()) {
+					Gizmos.cuboid(pos, GizmoStyle.strokeAndFill(0xFFE04040, 3.0F, 0x40E04040)).setAlwaysOnTop().persistForMillis(SHOW_BROKEN_MILLIS);
+				}
+			}
+		});
 		ClientPlayNetworking.registerGlobalReceiver(FarMenu.Lines.TYPE, (lines, context) -> {
 			if (context.player().containerMenu instanceof FarMenu menu && menu.containerId == lines.menu()) {
 				menu.receive(lines);

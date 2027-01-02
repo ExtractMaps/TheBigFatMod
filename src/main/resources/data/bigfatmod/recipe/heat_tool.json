@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "HI ",
+    "SCS",
+    "B  "
+  ],
+  "key": {
+    "H": "bigfatmod:heating_coil",
+    "I": "minecraft:blue_ice",
+    "S": "#c:plates/steel",
+    "C": "bigfatmod:memory_chip",
+    "B": "bigfatmod:small_battery"
+  },
+  "result": {
+    "id": "bigfatmod:heat_tool"
+  }
+}

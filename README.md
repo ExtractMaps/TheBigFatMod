@@ -9,6 +9,8 @@ Technology, magic, mobs and world generation that all work together, in one Fabr
 - Batteries that join when they are stacked, and keep their power when they are moved
 - Machines with a screen: crusher, plate press, alloy smelter and electric furnace. Each can wait for redstone and push its items into a chest
 - Pipes, valves, pumps and tanks, and the tapper, which collects sap for rubber
+- The far end: wormholes, wireless terminals, quantum gates, space cells, chunk anchors, the Starforge, and a pocket realm for each player
+- Tools, a drone that mends cables, building blocks, an engineer villager, and the wiki inside the game
 - "Progression", the game's advancements with a tab of our own. Every step says how to make the next part and gives a tip
 - Pages for our machines in Roughly Enough Items, if the player has it
 - A Technology tab in the settings of the quality of life mod, if the player has it
@@ -53,10 +55,14 @@ The mod is `build/libs/thebigfatmod-<version>.jar`.
 - `src/main/java/.../network`: cables, the core, channels and what is on a network
 - `src/main/java/.../storage`: cells, drives and everything else that holds items or fluids
 - `src/main/java/.../terminal`: the screens that show a whole store, and crafting from it
+- `src/main/java/.../far` and `realm`: the far end and the pocket realm
+- `src/main/java/.../tool` and `building`: tools, the drone dock, building blocks and the engineer
 - `src/client`: how screens and fluids are drawn
 - `src/main/java/.../progression` and `settings`: the tips, and what each player can choose
 - `src/main/resources/data`: recipes, drops, tags and ore generation
 - `tools/resources.py`: writes all models, recipes, drops, tags, texts and Progression steps, apart from the tin ore ones. Every new item gets a step in `progression()`
 - `tools/network.py`: the same for everything of the network, called by the other two
 - `tools/logistics.py`: the same for moving items, upgrade cards and autocrafting
+- `tools/far.py`, `tools/gear.py`: the same for the far end, and for tools and building blocks
+- `tools/guide.py`: turns the words of the wiki into the guide in the game. Run `tools/resources.py` after changing the wiki
 - `tools/textures.py`: draws all textures, with one colour palette per material

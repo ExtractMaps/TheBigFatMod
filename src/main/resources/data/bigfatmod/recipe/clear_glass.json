@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GGG",
+    "GQG",
+    "GGG"
+  ],
+  "key": {
+    "G": "minecraft:glass",
+    "Q": "#c:dusts/quartz"
+  },
+  "result": {
+    "id": "bigfatmod:clear_glass",
+    "count": 8
+  }
+}

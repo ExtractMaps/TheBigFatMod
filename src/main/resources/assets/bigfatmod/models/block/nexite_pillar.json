@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "side": "bigfatmod:block/nexite_pillar",
+    "end": "bigfatmod:block/nexite_pillar_end"
+  }
+}

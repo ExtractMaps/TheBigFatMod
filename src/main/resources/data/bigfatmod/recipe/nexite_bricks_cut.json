@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "bigfatmod:nexite_block",
+  "result": {
+    "id": "bigfatmod:nexite_bricks",
+    "count": 4
+  }
+}

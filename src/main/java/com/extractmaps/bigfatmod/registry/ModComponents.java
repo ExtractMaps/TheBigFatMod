@@ -1,5 +1,6 @@
 package com.extractmaps.bigfatmod.registry;
 
+import com.extractmaps.bigfatmod.tool.SprayerItem;
 import com.extractmaps.bigfatmod.far.SpaceRooms;
 import java.util.UUID;
 import net.minecraft.core.UUIDUtil;
@@ -96,6 +97,19 @@ public final class ModComponents {
 		BuiltInRegistries.DATA_COMPONENT_TYPE,
 		BigFatMod.id("realm"),
 		DataComponentType.<UUID>builder().persistent(UUIDUtil.CODEC).networkSynchronized(UUIDUtil.STREAM_CODEC).build()
+	);
+
+	/** What is in a colour sprayer. */
+	public static final DataComponentType<SprayerItem.Paint> PAINT = Registry.register(
+		BuiltInRegistries.DATA_COMPONENT_TYPE,
+		BigFatMod.id("paint"),
+		DataComponentType.<SprayerItem.Paint>builder().persistent(SprayerItem.Paint.CODEC).networkSynchronized(SprayerItem.Paint.STREAM_CODEC).build()
+	);
+	/** Whether a heat and cold tool freezes things. */
+	public static final DataComponentType<Boolean> COLD = Registry.register(
+		BuiltInRegistries.DATA_COMPONENT_TYPE,
+		BigFatMod.id("cold"),
+		DataComponentType.<Boolean>builder().persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL).build()
 	);
 
 	private ModComponents() {

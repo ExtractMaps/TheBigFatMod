@@ -51,7 +51,7 @@ public class StarforgeBlockEntity extends FarMachineBlockEntity implements Power
 	private static final int FIRST_HEAT = 3000;
 	private static final int COLD = 1000;
 	private static final int HEAT_FOR_MATTER = 10_000;
-	private static final int TICKS_FOR_MATTER = 1200;
+	private static final int TICKS_FOR_MATTER = 2400;
 	/** In tenths of a percent. */
 	private static final int WEAK_FIELD = 200;
 	private static final int FEED_STEP = 4;

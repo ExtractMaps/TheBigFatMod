@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "bigfatmod:nexite_block"
+  ],
+  "result": {
+    "id": "bigfatmod:nexite_crystal",
+    "count": 9
+  }
+}

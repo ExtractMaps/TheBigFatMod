@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/stairs",
+  "textures": {
+    "bottom": "bigfatmod:block/nexite_bricks",
+    "top": "bigfatmod:block/nexite_bricks",
+    "side": "bigfatmod:block/nexite_bricks"
+  }
+}

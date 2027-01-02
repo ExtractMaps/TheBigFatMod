@@ -242,6 +242,91 @@ const GUIDES = [
 <li><b>[[settings_card]]</b> copies the list and buttons from one device to the next.</li>
 </ul>`},
 
+{id: 'far-end', n: 'The far end', i: 'quantum_gate', line: 'Wormholes, gates, wireless terminals and folded rooms.', body: `
+<p class="lead">Once you can make quantum chips, distance stops being a problem. Everything here needs a network with power.</p>
+<h2>Through a wall: wormholes</h2>
+<p>A pair of [[wormhole_link]] carries 32 channels, and items, fluid, power, redstone or light if you like. Put both on one network, copy one with a [[settings_card]] and use the card on the other.</p>
+{{layout:wormhole}}
+<h2>From your pocket: wireless terminals</h2>
+<p>Put a [[wireless_beacon]] on a cable, and use a [[wireless_nexus_terminal]] on it once. It now opens anywhere within 16 blocks. Every [[wireless_booster]] in the beacon adds 8.</p>
+<h2>Into another dimension: quantum gates</h2>
+<p>Build two rings of 16 [[quantum_gate]] blocks. A [[linked_singularity]] comes as a pair: put one in each ring.</p>
+{{layout:gate}}
+<p>Each side needs its own power, and the other side has to be loaded. A [[chunk_anchor]] beside it takes care of that.</p>
+<h2>A room in your hand: space cells</h2>
+<p>The [[space_port]] swaps everything between 8 pylons with what is in a [[space_cell_4]] or a bigger cell. Use it to move a machine hall, or to have two rooms in the same place.</p>
+{{layout:space-folder}}`},
+
+{id: 'pocket-realm', n: 'The pocket realm', i: 'quantum_ring', line: 'A small world of your own that you carry with you.', body: `
+<p class="lead">A [[quantum_ring]] takes you to a white room that only you can enter. Build your power in there, and take it with you.</p>
+<h2>Getting in and out</h2>
+<ol>
+<li>Use the ring. You are in your realm, 9 blocks wide.</li>
+<li>Use it again, and you are back where you stood. The [[return_pad]] does the same.</li>
+<li>Sneak and use it to choose the realm of a friend who invited you.</li>
+</ol>
+<h2>Make it bigger</h2>
+<p>Put a [[realm_expansion_17]] in the [[realm_console]], then a [[realm_expansion_33]], then a [[realm_expansion_65]]. What you built stays where it is.</p>
+<figure><img class="screen" src="img/screen-realm.png" alt="The realm console with its size, wall colours, light and guests"><figcaption>The console also changes the walls and the light, and lets friends in.</figcaption></figure>
+<h2>Power anywhere</h2>
+<p>A pair of [[quantum_connector]] is expensive, and worth it. Put one against a battery in your realm. Carry the other one, and place it beside whatever needs power, in any dimension.</p>
+<p>A pair carries 2,000 NV/t. Every [[connector_upgrade]] adds 2,000.</p>`},
+
+{id: 'starforge-guide', n: 'Running a Starforge', i: 'starforge', line: 'Build a star, light it, and keep it calm.', body: `
+<p class="lead">One [[starforge]] makes as much power as 160 steam turbines. It is the last machine of the mod.</p>
+<h2>Build it</h2>
+<ol>
+<li>Place the Starforge with a lot of room behind it. The ring is 15 blocks across and lies flat.</li>
+<li>Open it and press the button on the left. Sparks show where the 39 [[star_ring]] blocks go.</li>
+<li>Keep the middle free, 5 blocks each way.</li>
+<li>Put batteries against it. They charge it for the start, and take the power afterwards.</li>
+</ol>
+<h2>Light it</h2>
+<p>It needs 1,000,000 NV and one [[singularity]]. Put fuel in first, or the star cools down and goes out.</p>
+<table class="stack"><thead><tr><th>Fuel</th><th>Lasts, with feed 3</th></tr></thead><tbody>
+<tr><td>[[dense_matter]]</td><td>50 seconds</td></tr>
+<tr><td>[[nexite_crystal]]</td><td>12 seconds</td></tr>
+<tr><td>[[charged_crystal]]</td><td>6 seconds</td></tr>
+<tr><td>[[novium_crystal]]</td><td>3 seconds</td></tr></tbody></table>
+<h2>Keep it calm</h2>
+<p>More feed means more heat, and more heat means more power. Above 15,000 heat the ring field gets weaker. Below 20% field the star goes out.</p>
+<ul>
+<li><b>Feed 3</b> is steady: about 12,000 heat and 19,000 NV/t.</li>
+<li><b>Feed 4</b> makes about 25,000 NV/t, and the field stays at 80%.</li>
+<li><b>Feed 5</b> is only for a short time. Turn it down before the field fails.</li>
+</ul>
+<p>Above 10,000 heat the star makes new dense matter, about half of what it burns.</p>
+<figure><img class="screen" src="img/screen-starforge.png" alt="The screen of the Starforge with heat, ring field and feed"><figcaption>Heat and ring field are the two bars to watch.</figcaption></figure>
+<p>Normally a star that fails only goes out. With the game rule <code>bigfatmod:starforge_accidents</code> it explodes.</p>`},
+
+{id: 'tools-guide', n: 'Tools and drones', i: 'wrench', line: 'What to carry, and what flies for you.', body: `
+<p class="lead">Two tools help from the first day: the [[wrench]] and the [[guide_tablet]]. The rest make life easier later.</p>
+<h2>For your network</h2>
+<ul>
+<li><b>[[wrench]]:</b> turns our blocks. Sneak to pick one up at once.</li>
+<li><b>[[network_scanner]]:</b> use it on a cable when something doesn’t work. What is off lights up red through walls.</li>
+<li><b>[[color_sprayer]]:</b> colours cables that are already there.</li>
+<li><b>[[engraver]]:</b> makes a [[name_plate]], so you know which machine is which.</li>
+</ul>
+<figure><img class="screen" src="img/screen-scanner.png" alt="The network scanner showing a network without power"><figcaption>This network has no power, so both of its devices are off.</figcaption></figure>
+<h2>For everything else</h2>
+<p>The [[heat_tool]] and the [[charged_staff]] need power. Fill them in a [[charger]]. The [[rail_cannon]] only needs something to shoot.</p>
+<h2>The drone</h2>
+<p>A [[drone_dock]] sends out a drone when a cable is blown up, and puts it back with a cable from your network. It also brings you what is in its list, such as torches or food.</p>
+{{layout:drone-dock}}`},
+
+{id: 'building', n: 'Building blocks and the engineer', i: 'hull_bricks', line: 'Make your base look the part, and trade for parts.', body: `
+<p class="lead">Three sets of bricks go with the machines: pale hull, blue novium and purple nexite.</p>
+<h2>Bricks</h2>
+<p>[[hull_bricks]], [[novium_bricks]] and [[nexite_bricks]] each have stairs, a slab, a wall and a pillar. A stonecutter cuts them all.</p>
+<h2>Glass and light</h2>
+<p>[[clear_glass]] and [[glowing_glass]] join into one big window. A [[light_fixture]] goes on any surface, and a [[sensor_light]] turns itself on at night.</p>
+<h2>The engineer</h2>
+<p>Put a [[cell_workbench]] near a villager without a job, and it becomes an engineer. It buys plates, steel, rubber and crystals, and sells dusts, silicon and crystals.</p>
+<p>At the higher levels it sells chips. A master can have a [[quantum_chip]] or a [[worn_seed_block]], for a lot of emeralds.</p>
+<h2>Small explosions</h2>
+<p>A [[tiny_explosive]] breaks only what is right beside it.</p>`},
+
 {id: 'crystals', n: 'Growing crystals', i: 'novium_crystal', line: 'Seed blocks, charging, and mixing in water.', body: `
 <p class="lead">Novium crystals grow by themselves on seed blocks. They are the start of nexite and chips.</p>
 {{layout:crystal-garden}}
@@ -404,6 +489,7 @@ const GUIDES = [
 <h2>For the whole world</h2>
 <p>The game rule <code>bigfatmod:power_made</code> sets how much all generators make, in percent. Normal is 100. For twice as much power, use <code>/gamerule bigfatmod:power_made 200</code>.</p>
 <p>The game rule <code>bigfatmod:channels</code> sets how much cables carry. It can be <code>normal</code>, <code>loose</code> for 4 times as many channels, or <code>off</code> for no limit at all.</p>
+<p>The game rule <code>bigfatmod:chunk_anchors</code> sets how many [[chunk_anchor]] blocks each player can have. Normal is 4. With <code>bigfatmod:starforge_accidents</code>, a star that fails explodes. It is off at first.</p>
 <h2>Other mods</h2>
 <ul>
 <li><b>Roughly Enough Items</b> shows all machine recipes in the game. The plus button fills the machine, the crafting terminal or a blueprint for you.</li>
@@ -411,11 +497,12 @@ const GUIDES = [
 </ul>`},
 
 {id: 'coming-next', n: 'What is still to come', i: 'nexite_pearl', line: 'Planned, and not in the game yet.', body: `
-<p class="lead">This wiki only describes what is in version ${WIKI.version}. These parts are planned and may still change.</p>
+<p class="lead">All five batches of the technology plan are in version ${WIKI.version}. What is left is small, and may still change.</p>
 <ul>
-<li><b>The far end:</b> wormholes, quantum gates, the pocket realm, the Quantum Ring and the Starforge.</li>
+<li><b>Settings:</b> lights on cables and connected textures, each with its own switch.</li>
+<li><b>Names on machines</b> that stay when you move the machine.</li>
 </ul>
-<p>Some things you can make already are waiting for these: [[rubber]] and [[linked_singularity]].</p>
+<p>After technology come magic, mobs, items and the world itself.</p>
 <p><a href="https://claude.ai/artifact/VhW2TkhuCQerycfwXrQ6NS">Open the technology plan</a> to see all of it, with a tick next to everything that is done.</p>`},
 ];
 
@@ -433,7 +520,7 @@ const CHAINS = [
 ].map(([n, line, ...rest]) => [n, line, rest.map(x => Array.isArray(x) ? x.map(mc) : x && mc(x))]);
 function mc(x) { return x.endsWith('>mc') ? 'mc-' + x.slice(0, -3) : x; }
 
-const POWER = [['steam_turbine', 120, 1], ['fuel_generator', 40, 1], ['resonance_generator', 10, 1], ['solar_panel', 8, 1], ['laser_drill', 100], ['charger', 50], ['matter_compactor', 40], ['electric_furnace', 40], ['alloy_smelter', 30], ['etcher', 30], ['crusher', 20], ['plate_press', 20], ['growth_accelerator', 10], ['pump', 5], ['nexus_core', 3], ['drive_bay', 5], ['transfer_port', 10], ['cell_chest', 3], ['nexus_terminal', 2], ['crafting_terminal', 2], ['stock_display', 1], ['light_panel', 1], ['importer', 2], ['exporter', 2], ['storage_link', 2], ['interface', 3], ['level_sensor', 1], ['blueprint_terminal', 2], ['machine_terminal', 2], ['dispatcher', 3], ['fabricator', 100], ['mainframe_unit', 2]];
+const POWER = [['steam_turbine', 120, 1], ['fuel_generator', 40, 1], ['resonance_generator', 10, 1], ['solar_panel', 8, 1], ['laser_drill', 100], ['charger', 50], ['matter_compactor', 40], ['electric_furnace', 40], ['alloy_smelter', 30], ['etcher', 30], ['crusher', 20], ['plate_press', 20], ['growth_accelerator', 10], ['pump', 5], ['nexus_core', 3], ['drive_bay', 5], ['transfer_port', 10], ['cell_chest', 3], ['nexus_terminal', 2], ['crafting_terminal', 2], ['stock_display', 1], ['light_panel', 1], ['importer', 2], ['exporter', 2], ['storage_link', 2], ['interface', 3], ['level_sensor', 1], ['blueprint_terminal', 2], ['machine_terminal', 2], ['dispatcher', 3], ['fabricator', 100], ['mainframe_unit', 2], ['quantum_gate', 200], ['chunk_anchor', 60], ['drone_dock', 10], ['wireless_beacon', 5], ['space_port', 5], ['wormhole_link', 4]];
 
 const MATRIX = [
   [['fuel_generator'], 'Gives', 'Fuel in, empty buckets out', 0, 'With the button', 'How much fuel is inside'],

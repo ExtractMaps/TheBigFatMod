@@ -1,5 +1,8 @@
 package com.extractmaps.bigfatmod.terminal;
 
+import com.extractmaps.bigfatmod.registry.ModItems;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
 import com.extractmaps.bigfatmod.BigFatMod;
 import com.extractmaps.bigfatmod.crafting.BlueprintItem;
 import com.extractmaps.bigfatmod.crafting.DispatcherBlockEntity;
@@ -112,7 +115,7 @@ public class MachineTerminalMenu extends AbstractContainerMenu {
 		List<Line> now = this.terminal
 			.dispatchers()
 			.stream()
-			.map(dispatcher -> new Line(dispatcher.getBlockPos(), dispatcher.machine(), dispatcher.inventory().getItems().stream().map(ItemStack::copy).toList()))
+			.map(dispatcher -> new Line(dispatcher.getBlockPos(), icon(dispatcher), dispatcher.inventory().getItems().stream().map(ItemStack::copy).toList()))
 			.toList();
 		boolean same = this.sent && now.size() == this.lines.size();
 		for (int i = 0; same && i < now.size(); i++) {
@@ -124,6 +127,18 @@ public class MachineTerminalMenu extends AbstractContainerMenu {
 			this.lines = now;
 			ServerPlayNetworking.send(serverPlayer, new Lines(this.containerId, now));
 		}
+	}
+
+	/** Goes by the name on its plate, if it has one. */
+	private static ItemStack icon(DispatcherBlockEntity dispatcher) {
+		Component name = dispatcher.components().get(DataComponents.CUSTOM_NAME);
+		ItemStack machine = dispatcher.machine();
+		if (name == null) {
+			return machine;
+		}
+		ItemStack named = machine.isEmpty() ? new ItemStack(ModItems.DISPATCHER) : machine.copy();
+		named.set(DataComponents.ITEM_NAME, name);
+		return named;
 	}
 
 	private @Nullable DispatcherBlockEntity find(BlockPos pos) {

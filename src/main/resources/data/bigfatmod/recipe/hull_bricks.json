@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "XX",
+    "XX"
+  ],
+  "key": {
+    "X": "bigfatmod:hull_plating"
+  },
+  "result": {
+    "id": "bigfatmod:hull_bricks",
+    "count": 16
+  }
+}

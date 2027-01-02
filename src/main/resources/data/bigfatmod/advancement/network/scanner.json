@@ -1,0 +1,28 @@
+{
+  "parent": "bigfatmod:network/root",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:network_scanner"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.network.scanner.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.network.scanner.description",
+      "extra": [
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.bigfatmod.network.scanner.tip",
+          "color": "gold"
+        }
+      ]
+    }
+  }
+}

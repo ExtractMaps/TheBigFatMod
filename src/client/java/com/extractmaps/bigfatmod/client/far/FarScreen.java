@@ -1,5 +1,6 @@
 package com.extractmaps.bigfatmod.client.far;
 
+import com.extractmaps.bigfatmod.tool.DroneDockBlockEntity;
 import com.extractmaps.bigfatmod.client.ScreenParts;
 import com.extractmaps.bigfatmod.client.network.PanelScreen;
 import com.extractmaps.bigfatmod.far.BeaconBlockEntity;
@@ -120,6 +121,10 @@ public class FarScreen extends PanelScreen<FarMenu> {
 			case CONNECTOR -> this.button(
 				10, 32, 156, 16, () -> text("connector." + (this.is(0) ? "entrance" : "exit")), () -> true, () -> this.press(ConnectorBlockEntity.BUTTON_SWAP)
 			);
+			case DOCK -> {
+				this.button(8, 66, 78, 16, () -> text("dock.repair." + (this.is(1) ? "on" : "off")), () -> true, () -> this.press(DroneDockBlockEntity.BUTTON_REPAIR));
+				this.button(90, 66, 78, 16, () -> text("dock.bring." + (this.is(2) ? "on" : "off")), () -> true, () -> this.press(DroneDockBlockEntity.BUTTON_BRING));
+			}
 			case ENGRAVER -> {
 				this.input = this.addInput(36, 22, 130, typed);
 				this.input.setHint(text("engraver.name"));
@@ -385,7 +390,17 @@ public class FarScreen extends PanelScreen<FarMenu> {
 				this.write(graphics, text("connector.carries", ScreenParts.number(this.number(2)), ScreenParts.number(this.number(3))), 10, 53, plain);
 				this.write(graphics, text("connector.holds", ScreenParts.number(this.number(4))), 10, 73, plain);
 			}
-			case ENGRAVER -> this.write(graphics, text("engraver.hint"), 8, 72, plain);
+			case DOCK -> {
+				if (!this.drawNetworkProblem(graphics, 8, 18)) {
+					this.write(graphics, text("dock.doing." + this.number(4)), 8, 18, GOOD_COLOR);
+					if (this.is(3)) {
+						Component broken = text("dock.broken", this.number(3));
+						this.write(graphics, broken, WIDTH - 8 - this.font.width(broken), 18, ScreenParts.WARNING_COLOR);
+					}
+				}
+				this.write(graphics, text("dock.list", lines.isEmpty() ? "" : lines.getFirst()), 8, 31, plain);
+				this.write(graphics, text("dock.range", DroneDockBlockEntity.RANGE), 8, 86, plain);
+			}
 		}
 	}
 

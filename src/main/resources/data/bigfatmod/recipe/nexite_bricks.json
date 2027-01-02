@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "XX",
+    "XX"
+  ],
+  "key": {
+    "X": "bigfatmod:nexite_block"
+  },
+  "result": {
+    "id": "bigfatmod:nexite_bricks",
+    "count": 16
+  }
+}

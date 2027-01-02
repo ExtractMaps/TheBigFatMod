@@ -1,5 +1,13 @@
 package com.extractmaps.bigfatmod.registry;
 
+import net.minecraft.world.level.block.TransparentBlock;
+import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.level.block.WallBlock;
+import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.StairBlock;
+import com.extractmaps.bigfatmod.building.TinyExplosiveBlock;
+import com.extractmaps.bigfatmod.building.LightFixtureBlock;
+import com.extractmaps.bigfatmod.tool.DroneDockBlock;
 import com.extractmaps.bigfatmod.realm.RealmConsoleBlockEntity;
 import com.extractmaps.bigfatmod.realm.ReturnPadBlock;
 import com.extractmaps.bigfatmod.realm.RealmWallBlock;
@@ -207,6 +215,7 @@ public final class ModBlocks {
 	);
 	public static final Block STAR_RING = register("star_ring", Block::new, steel().strength(5.0F, 1200.0F));
 	public static final Block STARFORGE = far("starforge", StarforgeBlockEntity::new, steel().strength(5.0F, 1200.0F), 11);
+	public static final Block DRONE_DOCK = register("drone_dock", DroneDockBlock::new, steel().lightLevel(state -> state.getValue(NetworkDevice.ONLINE) ? 7 : 0));
 	public static final Block QUANTUM_CONNECTOR = far("quantum_connector", ConnectorBlockEntity::new, steel(), 9);
 	public static final Block REALM_WALL = register(
 		"realm_wall", RealmWallBlock::new, unbreakable().lightLevel(state -> RealmWallBlock.LIGHTS[state.getValue(RealmWallBlock.LIGHT)])
@@ -218,6 +227,60 @@ public final class ModBlocks {
 	}
 
 	public static void init() {
+	}
+
+	/** The materials with a set of building blocks. Null where the world generation mod brings the block. */
+	public static final List<String> BUILDING_SETS = List.of("hull", "novium", "nexite");
+	public static final @Nullable Block NOVIUM_BLOCK = unlessWorldMod("novium_block", steel().mapColor(MapColor.COLOR_PURPLE).strength(5.0F, 6.0F).requiresCorrectToolForDrops());
+	public static final Block NEXITE_BLOCK = register("nexite_block", Block::new, building("nexite").lightLevel(state -> 5));
+	/** In the order of the creative tab, by name. */
+	public static final Map<String, Block> BUILDING = new LinkedHashMap<>();
+
+	static {
+		for (String set : BUILDING_SETS) {
+			Block bricks = building(set + "_bricks", set, Block::new);
+			building(set + "_brick_stairs", set, p -> new StairBlock(bricks.defaultBlockState(), p));
+			building(set + "_brick_slab", set, SlabBlock::new);
+			building(set + "_brick_wall", set, WallBlock::new);
+			building(set + "_pillar", set, RotatedPillarBlock::new);
+		}
+	}
+
+	public static final Block CLEAR_GLASS = register("clear_glass", TransparentBlock::new, glass());
+	public static final Block GLOWING_GLASS = register("glowing_glass", TransparentBlock::new, glass().lightLevel(state -> 15));
+	public static final Block LIGHT_FIXTURE = register("light_fixture", p -> new LightFixtureBlock(false, p), fixture());
+	public static final Block SENSOR_LIGHT = register("sensor_light", p -> new LightFixtureBlock(true, p), fixture());
+	public static final Block TINY_EXPLOSIVE = register(
+		"tiny_explosive", TinyExplosiveBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.FIRE).strength(0.0F).sound(BlockSoundSets.GRASS).noOcclusion().lightLevel(state -> state.getValue(TinyExplosiveBlock.LIT) ? 7 : 0)
+	);
+
+	private static Block building(String name, String set, Function<BlockBehaviour.Properties, Block> factory) {
+		Block block = register(name, factory, building(set));
+		BUILDING.put(name, block);
+		return block;
+	}
+
+	private static BlockBehaviour.Properties building(String set) {
+		return switch (set) {
+			case "novium" -> steel().mapColor(MapColor.COLOR_PURPLE);
+			case "nexite" -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_BLUE).strength(3.0F, 6.0F).sound(BlockSoundSets.AMETHYST_BLOCK);
+			default -> steel();
+		};
+	}
+
+	private static BlockBehaviour.Properties glass() {
+		return BlockBehaviour.Properties.of()
+			.instrument(NoteBlockInstrument.HAT)
+			.strength(0.3F)
+			.sound(BlockSoundSets.GLASS)
+			.noOcclusion()
+			.isValidSpawn((state, level, pos, type) -> false)
+			.isRedstoneConductor((state, level, pos) -> false)
+			.isSuffocating((state, level, pos) -> false);
+	}
+
+	private static BlockBehaviour.Properties fixture() {
+		return steel().strength(0.5F).noOcclusion().noCollision().lightLevel(state -> state.getValue(LightFixtureBlock.LIT) ? 15 : 0);
 	}
 
 	private static BlockBehaviour.Properties stone(MapColor color) {

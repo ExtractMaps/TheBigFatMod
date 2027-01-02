@@ -54,6 +54,10 @@ public final class NetworkModels {
 				return new CoreModel(model, context, state.getValue(NexusCoreBlock.LIT));
 			}
 
+			if (state.is(ModBlocks.CLEAR_GLASS) || state.is(ModBlocks.GLOWING_GLASS)) {
+				return new GlassModel(model, context, state.is(ModBlocks.GLOWING_GLASS) ? "glowing_glass_edge" : "clear_glass_edge");
+			}
+
 			return model;
 		}));
 	}
@@ -154,6 +158,48 @@ public final class NetworkModels {
 				}
 
 				rect(emitter, this.faces[index], face, 0, 0, PIXELS, PIXELS, 0, column * PIXELS, row * PIXELS, size * PIXELS).emit();
+			}
+		}
+	}
+
+	/** Only has an edge where the glass ends. */
+	private static class GlassModel extends Joined {
+		private final Material.Baked edge;
+
+		GlassModel(BlockStateModel model, ModelModifier.AfterBakeBlock.Context context, String edge) {
+			super(model);
+			this.edge = material(context, edge);
+		}
+
+		@Override
+		public void emitQuads(QuadEmitter emitter, BlockAndTintGetter level, BlockPos pos, BlockState state, RandomSource random, Predicate<@Nullable Direction> cull) {
+			super.emitQuads(emitter, level, pos, state, random, cull);
+			for (Direction face : Direction.values()) {
+				if (cull.test(face)) {
+					continue;
+				}
+
+				Direction left = leftOf(face);
+				Direction top = topOf(face);
+				boolean[] open = new boolean[9];
+				for (int i = 0; i < 9; i++) {
+					BlockPos next = pos.relative(left, 1 - i % 3).relative(top, 1 - i / 3);
+					open[i] = !level.getBlockState(next).is(state.getBlock());
+				}
+
+				for (int i = 0; i < 9; i++) {
+					int column = i % 3;
+					int row = i / 3;
+					boolean corner = column != 1 && row != 1;
+					// Inner corners are only needed where both sides go on.
+					if (i == 4 || !(corner ? open[i] || open[row * 3 + 1] || open[3 + column] : open[i])) {
+						continue;
+					}
+
+					float x = column == 0 ? 0 : column == 1 ? 1 : PIXELS - 1;
+					float y = row == 0 ? 0 : row == 1 ? 1 : PIXELS - 1;
+					rect(emitter, this.edge, face, x, y, x + (column == 1 ? PIXELS - 2 : 1), y + (row == 1 ? PIXELS - 2 : 1), 0, x, y, PIXELS).emit();
+				}
 			}
 		}
 	}

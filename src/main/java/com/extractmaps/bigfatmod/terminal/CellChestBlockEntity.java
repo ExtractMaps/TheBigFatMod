@@ -76,7 +76,7 @@ public class CellChestBlockEntity extends NetworkDevice implements MenuProvider 
 
 	@Override
 	public Component getDisplayName() {
-		return this.getBlockState().getBlock().getName();
+		return com.extractmaps.bigfatmod.tool.NamePlateItem.nameOf(this);
 	}
 
 	@Override

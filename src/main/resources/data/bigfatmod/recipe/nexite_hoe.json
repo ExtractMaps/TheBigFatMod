@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "XX",
+    " S",
+    " S"
+  ],
+  "key": {
+    "X": "bigfatmod:nexite_crystal",
+    "S": "#c:ingots/steel"
+  },
+  "result": {
+    "id": "bigfatmod:nexite_hoe"
+  }
+}

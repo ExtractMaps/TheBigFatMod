@@ -1,0 +1,28 @@
+{
+  "parent": "bigfatmod:far_end/wormhole_link",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:heat_tool"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.far_end.heat_tool.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.far_end.heat_tool.description",
+      "extra": [
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.bigfatmod.far_end.heat_tool.tip",
+          "color": "gold"
+        }
+      ]
+    }
+  }
+}

@@ -285,6 +285,8 @@ public class PowerTests {
 			// Its recipe takes any full block, so it can't be looked up.
 			if (found.contains(ModItems.CABLE_ANCHOR)) {
 				found.add(ModItems.COVER_PANEL);
+				// Comes out of the engraver.
+				found.add(ModItems.NAME_PLATE);
 			}
 
 			for (RecipeHolder<?> holder : helper.getLevel().recipeAccess().getRecipes()) {

@@ -9,6 +9,8 @@ import sys
 from pathlib import Path
 
 import far
+import gear
+import guide
 import logistics
 import network
 import spacecraft
@@ -809,6 +811,8 @@ def main():
     network.resources(sys.modules[__name__])
     logistics.resources(sys.modules[__name__])
     far.resources(sys.modules[__name__])
+    gear.resources(sys.modules[__name__])
+    guide.write(A, LANG)
     categories()
     texts()
     for path, values in TAGS.items():

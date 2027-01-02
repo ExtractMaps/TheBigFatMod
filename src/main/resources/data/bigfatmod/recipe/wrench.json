@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "S S",
+    " N ",
+    " S "
+  ],
+  "key": {
+    "S": "#c:plates/steel",
+    "N": "#c:ingots/novium"
+  },
+  "result": {
+    "id": "bigfatmod:wrench"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "  C",
+    " S ",
+    "S  "
+  ],
+  "key": {
+    "C": "bigfatmod:novium_crystal",
+    "S": "#c:ingots/steel"
+  },
+  "result": {
+    "id": "bigfatmod:engraver"
+  }
+}

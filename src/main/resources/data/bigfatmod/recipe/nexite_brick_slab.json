@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "XXX"
+  ],
+  "key": {
+    "X": "bigfatmod:nexite_bricks"
+  },
+  "result": {
+    "id": "bigfatmod:nexite_brick_slab",
+    "count": 6
+  }
+}

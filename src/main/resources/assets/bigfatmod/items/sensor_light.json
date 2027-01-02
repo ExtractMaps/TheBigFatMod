@@ -1,0 +1,6 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "bigfatmod:block/sensor_light_on"
+  }
+}

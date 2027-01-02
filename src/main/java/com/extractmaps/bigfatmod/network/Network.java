@@ -1,5 +1,6 @@
 package com.extractmaps.bigfatmod.network;
 
+import net.minecraft.world.level.Level;
 import com.extractmaps.bigfatmod.far.WormholeBlockEntity;
 import com.extractmaps.bigfatmod.crafting.Crafting;
 import com.extractmaps.bigfatmod.crafting.MainframeBlockEntity;
@@ -65,6 +66,12 @@ public final class Network {
 			return false;
 		}
 
+		Block block = level.getBlockState(pos).getBlock();
+		return block instanceof NetworkPart || block instanceof CableBlock cable && cable.kind() != CableBlock.Kind.LINK;
+	}
+
+	/** Whether a block belongs to networks at all. Works on both sides. */
+	public static boolean isPartOfAny(Level level, BlockPos pos) {
 		Block block = level.getBlockState(pos).getBlock();
 		return block instanceof NetworkPart || block instanceof CableBlock cable && cable.kind() != CableBlock.Kind.LINK;
 	}
@@ -360,6 +367,11 @@ public final class Network {
 		this.devices.forEach(device -> places.add(device.getBlockPos()));
 		this.load.keySet().stream().filter(pos -> this.load.get(pos) > 0).forEach(places::add);
 		return places;
+	}
+
+	/** Where its cables are, without the links that only carry power. */
+	public List<BlockPos> cablePlaces() {
+		return this.parts.keySet().stream().filter(pos -> this.level.getBlockState(pos).getBlock() instanceof CableBlock).toList();
 	}
 
 	public Set<Long> chunks() {

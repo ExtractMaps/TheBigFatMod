@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "bigfatmod:light_fixture",
+    "minecraft:redstone",
+    "#c:dusts/quartz"
+  ],
+  "result": {
+    "id": "bigfatmod:sensor_light"
+  }
+}

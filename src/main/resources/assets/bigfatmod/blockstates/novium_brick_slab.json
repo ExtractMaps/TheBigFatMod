@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "bigfatmod:block/novium_brick_slab"
+    },
+    "type=top": {
+      "model": "bigfatmod:block/novium_brick_slab_top"
+    },
+    "type=double": {
+      "model": "bigfatmod:block/novium_bricks"
+    }
+  }
+}

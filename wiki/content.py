@@ -1,7 +1,7 @@
 """What the wiki says about each block and item. Recipes, uses, names and pictures come from the mod itself."""
 
 # Sections of the list on the left, and of the overview.
-GROUPS = ['Power', 'Machines', 'Network', 'Storage', 'Terminals', 'Moving items', 'Autocrafting', 'Upgrade cards', 'Steam and fluids', 'Frames and hull', 'Crystals', 'Templates and circuits', 'Chips and cores', 'Dense matter', 'Metals and plates', 'Dusts', 'Parts', 'Sap and food', 'Found in the world']
+GROUPS = ['Power', 'Machines', 'Network', 'Storage', 'Terminals', 'Moving items', 'Autocrafting', 'Upgrade cards', 'The far end', 'Pocket realm', 'Tools', 'Building blocks', 'Steam and fluids', 'Frames and hull', 'Crystals', 'Templates and circuits', 'Chips and cores', 'Dense matter', 'Metals and plates', 'Dusts', 'Parts', 'Sap and food', 'Found in the world']
 
 # id: (group, what it is in one line, paragraphs, facts, layouts, guides)
 P = {}
@@ -335,6 +335,95 @@ for name, line, text, fits in (
 add('Upgrade cards', 'terminal_filter_card', 'Shows only some things in a terminal.', ['Choose what is on it in a cell workbench, as you would for a cell. Then put it in the slot beside a terminal.'], [('Fits in', 'Terminals')], [], ['cards'])
 add('Upgrade cards', 'settings_card', 'Copies the settings of one device to others.', ['Sneak and use it on a device to copy its list and buttons. Use it on others of the same kind to paste them.'], [], [], ['cards'])
 
+# ---- the far end
+add('The far end', 'wormhole_link', 'Two of them carry a whole cable through solid walls.',
+    ['Put both on the same network, each on a cable. Copy one with a settings card and use the card on the other, and they are linked.',
+     'In the screen you choose what goes through: items, fluid, power, redstone, light or the network’s own channels. Redstone and light only go one way, and a button swaps it.'],
+    [('Channels', '32 through one pair'), ('Uses', '4 NV/t each'), ('One recipe', '2 links')], ['wormhole'], ['far-end'])
+add('The far end', 'wireless_beacon', 'Lets wireless terminals into its network.',
+    ['Use a wireless terminal on it once to link them. After that the terminal works anywhere in range.', 'Put wireless boosters in it to reach further.'],
+    [('Range', '16 blocks, and 8 more for each booster'), ('Uses', '5 NV/t'), ('Channel', 'Uses one')], [], ['far-end'])
+add('The far end', 'wireless_receiver', 'The part that lets things talk without a cable.', ['It goes into the beacon and every wireless terminal.'], [], [], ['far-end'])
+add('The far end', 'wireless_booster', 'Makes a wireless beacon reach 8 blocks further.', ['Put them in the beacon’s slot.'], [('One recipe', '2 boosters')], [], ['far-end'])
+for name, title in (('nexus', 'nexus terminal'), ('crafting', 'crafting terminal'), ('blueprint', 'blueprint terminal'), ('machine', 'machine terminal')):
+    add('The far end', f'wireless_{name}_terminal', f'A {title} that you carry with you.',
+        ['Use it on a wireless beacon to link it. Charge it in a charger.'], [('Holds', '100,000 NV'), ('Opening it', '100 NV'), ('Moving something', '20 NV')], [], ['far-end'])
+add('The far end', 'space_port', 'Swaps a whole room with what is in a space cell.',
+    ['Mark the room with a space pylon in each of its 8 corners, and put the port against one of them. Put a space cell in, and press Swap room.',
+     'Everything inside goes into the cell, animals and you included. What was in the cell comes out. A cell with a room in it only fits a place of the same size.'],
+    [('Largest room', '32 blocks each way'), ('Uses', '5 NV/t'), ('One swap', '1,000 NV, and 2 NV for each block of space')], ['space-folder'], ['far-end'])
+add('The far end', 'space_pylon', 'Marks a corner of the room that a space port swaps.', ['You need 8, one for each corner of a box.'], [('One recipe', '4 pylons')], ['space-folder'], ['far-end'])
+for size in (4, 16, 32):
+    add('The far end', f'space_cell_{size}', f'Holds a room of up to {size} blocks each way.', ['Put it in a space port. It keeps the room inside when you carry it around.'], [('Room', f'{size} x {size} x {size} at most')], ['space-folder'], ['far-end'])
+add('The far end', 'chunk_anchor', 'Keeps your base running while you are away.',
+    ['It keeps every chunk running that its network has a cable or device in, also when nobody is near. Its screen shows which ones. A machine in a chunk without any cable still stops.', 'Each player can have 4 of them. A game rule changes that.'],
+    [('Reaches', '3 chunks each way from the anchor'), ('Uses', '60 NV/t')], [], ['far-end'])
+add('The far end', 'quantum_gate', 'A ring of these joins two networks, even in two dimensions.',
+    ['Build an upright ring of 5 by 5 with an empty middle, which takes 16 blocks. Build a second one somewhere else. Then put one half of a pair of linked singularities in each.',
+     'While both have power and the other side is loaded, the two networks share everything that is stored. You can walk through too, and a button turns that off.'],
+    [('Ring', '16 blocks'), ('Uses', '200 NV/t while open, 2 NV/t while closed'), ('Channel', 'One for the whole ring')], ['gate'], ['far-end'])
+add('The far end', 'starforge', 'Lights a small star, and makes more power than anything else.',
+    ['It stands in a ring of star rings, 15 blocks across. Press the button on the left of its screen to see where they go. Keep the middle free.',
+     'To light it, charge it from your batteries and give it a singularity. Then it burns dense matter and crystals. The Feed buttons set how fast.'],
+    [('Makes', 'About 19,000 NV/t with feed 3'), ('To light it', '1,000,000 NV and 1 singularity'), ('Ring', '39 star rings'), ('Hot enough', 'It also makes dense matter')], [], ['starforge-guide'])
+add('The far end', 'star_ring', 'The ring that holds a star in place.', ['A Starforge needs 39 of them. If one goes missing, the star goes out.'], [('One recipe', '4 rings')], [], ['starforge-guide'])
+
+# ---- the pocket realm
+add('Pocket realm', 'quantum_ring', 'Takes you into your own pocket realm, and back.',
+    ['Use it, and you are in a small room that is only yours. Use it again and you are back where you stood.',
+     'Sneak and use it to choose a friend’s realm that you may enter. With the quality of life mod you can wear it in the ring slot and press V.'],
+    [('Wait between uses', '2 seconds')], [], ['pocket-realm'])
+add('Pocket realm', 'realm_console', 'Where you make your realm bigger, and choose who may come in.',
+    ['Every realm has one from the start. Put a realm expansion in it and press Expand. You can also change the colour and the light of the walls there, and invite players by name.'],
+    [('Guests', 'Up to 16')], [], ['pocket-realm'])
+for size, more in ((17, 'The first step up from 9 blocks.'), (33, 'Enough room for a Starforge.'), (65, 'The biggest there is.')):
+    add('Pocket realm', f'realm_expansion_{size}', f'Makes your realm {size} blocks wide.', [f'Put it in the realm console. {more} Everything that is already inside stays where it is, and you have to use the sizes in order.'], [('Room', f'{size} blocks wide')], [], ['pocket-realm'])
+add('Pocket realm', 'quantum_connector', 'Takes power from one place and gives it out in any other.',
+    ['You get two that belong together. Put one against a battery and the other against what needs power, in any dimension.',
+     'Keep one in your pocket realm with your generators, and carry the other. Pick it up and place it again, and it stays linked. A button swaps which end takes power in.'],
+    [('Carries', '2,000 NV/t, and 2,000 more for each upgrade'), ('Holds', '1,000,000 NV'), ('One recipe', 'A pair')], [], ['pocket-realm'])
+add('Pocket realm', 'connector_upgrade', 'Lets a pair of connectors carry 2,000 NV/t more.', ['Put it in either end. Upgrades in both ends count.'], [], [], ['pocket-realm'])
+add('Pocket realm', 'realm_wall', 'The walls of every pocket realm.', ['You can’t break or craft it. Change its colour and light at the realm console.'], [], [], ['pocket-realm'])
+add('Pocket realm', 'return_pad', 'Takes you home from a pocket realm.', ['There is one in every realm, in case you lose your ring.'], [], [], ['pocket-realm'])
+add('The far end', 'gate_surface', 'The shimmer inside an open quantum gate.', ['Walk into it to come out of the other gate. It is there by itself while the gate is open.'], [], [], ['far-end'])
+
+# ---- tools
+add('Tools', 'guide_tablet', 'This wiki, inside the game.', ['You get one when you first join a world. Use it on any of our blocks to open that block’s page.'], [], [], ['tools-guide'])
+add('Tools', 'wrench', 'Turns our blocks, and picks them up at once.', ['Use it on a block to turn it. Sneak and use it to take the block into your inventory, without breaking anything else.'], [], [], ['tools-guide'])
+add('Tools', 'network_scanner', 'Tells you what is wrong with a network.',
+    ['Use it on any cable or device. You see the power, the channels and every kind of device, and how many are off.', 'The ones that are off light up red through walls.'], [('Shows', 'Up to 64 broken devices')], [], ['tools-guide', 'when-it-stops'])
+add('Tools', 'color_sprayer', 'Colours cables and building blocks.',
+    ['It uses dye from your inventory. Sneak and use it to choose the next colour that you have, or to clean.', 'It works on our cables, and on wool, carpet, concrete, terracotta, glass, candles and shulker boxes.'], [('One dye', '8 blocks')], [], ['tools-guide'])
+add('Tools', 'heat_tool', 'Melts, smelts, lights and freezes blocks.',
+    ['Hot: it smelts the block you point at, melts ice, turns obsidian to lava and lights fires. Cold: it turns water to ice and lava to obsidian.', 'Sneak and use it in the air to swap between the two.'], [('Holds', '100,000 NV'), ('One use', '500 NV')], [], ['tools-guide'])
+add('Tools', 'charged_staff', 'Hits much harder while it has power.', ['Charge it in a charger. Without power it is only a stick.'], [('Holds', '100,000 NV'), ('One hit', '1,000 NV'), ('Extra damage', '9')], [], ['tools-guide'])
+add('Tools', 'rail_cannon', 'Shoots dense matter a long way.', ['Keep dense matter or metal nuggets in your inventory. Dense matter hits hardest.'], [('Range', '64 blocks'), ('Damage', '24 with dense matter, 9 with a nugget')], [], ['tools-guide'])
+add('Tools', 'engraver', 'Writes names on name plates.', ['Use it to open its screen. Put a steel plate in, type a name and take the name plate out.'], [], [], ['tools-guide'])
+add('Tools', 'name_plate', 'Gives a machine or an animal a name.', ['Use it on a machine, and its screen and the machine terminal show the name. Use it on an animal like a name tag.', 'A machine forgets its name when you break it.'], [], [], ['tools-guide'])
+add('Tools', 'drone_dock', 'Its drone fixes cables and brings you what runs out.',
+    ['It remembers every cable of its network. When one is blown up, the drone takes a new one from the network and puts it back. Cables that you break yourself stay gone.',
+     'Put things in its list, and the drone keeps that many on the player who placed the dock.'],
+    [('Works within', '48 blocks'), ('Uses', '10 NV/t, and 500 NV for each trip'), ('Channel', 'Uses one')], ['drone-dock'], ['tools-guide'])
+for kind, made, facts in (('novium', 'novium ingots', [('Uses', '900'), ('Mines like', 'Iron, but faster')]), ('nexite', 'nexite crystals', [('Uses', '1,800'), ('Mines like', 'Diamond, and a little faster')])):
+    for tool, what in (('sword', 'A sword'), ('pickaxe', 'A pickaxe'), ('axe', 'An axe'), ('shovel', 'A shovel'), ('hoe', 'A hoe')):
+        luck = '' if kind == 'novium' else (' It comes with Looting II.' if tool == 'sword' else ' It comes with Fortune II.')
+        add('Tools', f'{kind}_{tool}', f'{what} made of {made}.', [('Between iron and diamond.' if kind == 'novium' else 'A little better than diamond.') + luck], facts, [], ['tools-guide'])
+
+# ---- building blocks
+for kind, look, base in (('hull', 'Pale grey', 'hull plating'), ('novium', 'Blue', 'novium blocks'), ('nexite', 'Purple', 'nexite blocks')):
+    add('Building blocks', f'{kind}_bricks', f'{look} bricks made of {base}.', ['4 of them make 16 bricks. A stonecutter works too, and cuts every other shape.'], [], [], ['building'])
+    add('Building blocks', f'{kind}_brick_stairs', f'{look} brick stairs.', [], [], [], ['building'])
+    add('Building blocks', f'{kind}_brick_slab', f'A {look.lower()} brick slab.', [], [], [], ['building'])
+    add('Building blocks', f'{kind}_brick_wall', f'A {look.lower()} brick wall.', [], [], [], ['building'])
+    add('Building blocks', f'{kind}_pillar', f'A {look.lower()} pillar that you can lay on its side.', [], [], [], ['building'])
+add('Building blocks', 'novium_block', '9 novium ingots in one block.', ['It turns back into 9 ingots. Use it to store them, or to make bricks.'], [], [], ['building'])
+add('Building blocks', 'nexite_block', '9 nexite crystals in one block.', ['It turns back into 9 crystals. Use it to store them, or to make bricks.'], [], [], ['building'])
+add('Building blocks', 'clear_glass', 'Glass without lines between the blocks.', ['Blocks next to each other join into one big window.'], [('One recipe', '8 blocks')], [], ['building'])
+add('Building blocks', 'glowing_glass', 'Clear glass that gives light.', ['It joins up like clear glass.'], [('One recipe', '8 blocks')], [], ['building'])
+add('Building blocks', 'light_fixture', 'A flat lamp for any wall, floor or ceiling.', ['A redstone signal turns it off.'], [('One recipe', '4 lamps')], [], ['building'])
+add('Building blocks', 'sensor_light', 'A lamp that turns itself on when it gets dark.', ['It is on at night, and always where there is no sky. A redstone signal turns it off.'], [], [], ['building'])
+add('Building blocks', 'tiny_explosive', 'A small charge that only breaks what is right beside it.', ['Light it with flint and steel or redstone. It stays where it is, so it is good for mining without a big hole.'], [('Fuse', '2 seconds'), ('One recipe', '4')], [], ['building'])
+
 # Minecraft's own things that stand for a whole group in our recipes.
 TAGS = {
     'bigfatmod:network_cables': 'bigfatmod:network_cable', 'minecraft:wool': 'minecraft:white_wool', 'c:player_workstations/crafting_tables': 'minecraft:crafting_table', 'c:chests/wooden': 'minecraft:chest',
@@ -365,12 +454,16 @@ FOUND = {
     'tin_ore': 'Underground in the Overworld, between heights -20 and 80', 'deepslate_tin_ore': 'Underground in the Overworld, in deepslate', 'novium_ore': 'In meteorites',
     'meteor_rock': 'In meteorites', 'scorched_hull': 'In crashed spacecraft', 'hull_light': 'In crashed spacecraft', 'ash': 'Around crashed spacecraft',
     'creative_battery': 'In the creative inventory',
+    'realm_console': 'In every pocket realm', 'realm_wall': 'Around every pocket realm', 'return_pad': 'In every pocket realm', 'gate_surface': 'Inside an open quantum gate',
+    'name_plate': 'Made in the screen of an engraver, from a steel plate',
 }
 SCREENS = {'fuel_generator': 'generator', 'crusher': 'crusher', 'alloy_smelter': 'smelter', 'electric_furnace': 'furnace', 'steam_turbine': 'turbine', 'large_battery': 'battery', 'small_battery': None,
            'boiler_casing': 'boiler', 'firebox': 'firebox', 'charger': 'charger', 'matter_compactor': 'compactor', 'etcher': 'etcher',
            'solar_panel': 'solar', 'resonance_generator': 'resonance', 'growth_accelerator': 'accelerator', 'laser_drill': 'drill',
            'nexus_terminal': 'terminal', 'crafting_terminal': 'crafting', 'cell_chest': 'cell_chest', 'drive_bay': 'drive', 'transfer_port': 'port', 'cell_workbench': 'workbench', 'power_inlet': 'network',
            'importer': 'importer', 'storage_link': 'storage_link', 'interface': 'interface', 'placer_panel': 'placer', 'level_sensor': 'sensor', 'blueprint_terminal': 'blueprints',
-           'dispatcher': 'dispatcher', 'fabricator': 'fabricator', 'mainframe_unit': 'mainframe', 'machine_terminal': 'machine_terminal'}
+           'dispatcher': 'dispatcher', 'fabricator': 'fabricator', 'mainframe_unit': 'mainframe', 'machine_terminal': 'machine_terminal',
+           'wormhole_link': 'wormhole', 'wireless_beacon': 'beacon', 'chunk_anchor': 'anchor', 'space_port': 'folder', 'quantum_gate': 'gate', 'starforge': 'starforge', 'quantum_connector': 'connector', 'realm_console': 'realm',
+           'drone_dock': 'dock', 'network_scanner': 'scanner', 'engraver': 'engraver', 'guide_tablet': 'guide'}
 # Screens that only the guides show.
 MORE_SCREENS = ['plan', 'amount', 'jobs', 'machine_cards']

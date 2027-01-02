@@ -1,5 +1,10 @@
 package com.extractmaps.bigfatmod;
 
+import com.extractmaps.bigfatmod.building.Engineer;
+import com.extractmaps.bigfatmod.tool.ScannerItem;
+import com.extractmaps.bigfatmod.tool.GuideTabletItem;
+import com.extractmaps.bigfatmod.tool.RepairMemory;
+import com.extractmaps.bigfatmod.tool.BlockTool;
 import com.extractmaps.bigfatmod.far.FarMenu;
 import com.extractmaps.bigfatmod.far.StarforgeBlockEntity;
 import com.extractmaps.bigfatmod.far.ChunkAnchorBlockEntity;
@@ -59,6 +64,11 @@ public class BigFatMod implements ModInitializer {
 		StarforgeBlockEntity.init();
 		NetworkManager.init();
 		ProgressionTip.init();
+		BlockTool.init();
+		RepairMemory.init();
+		GuideTabletItem.init();
+		Engineer.init();
+		PayloadTypeRegistry.clientboundPlay().register(ScannerItem.Broken.TYPE, ScannerItem.Broken.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(ProgressionTip.TYPE, ProgressionTip.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(LowPowerWarning.TYPE, LowPowerWarning.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(NetworkMenu.Report.TYPE, NetworkMenu.Report.CODEC);

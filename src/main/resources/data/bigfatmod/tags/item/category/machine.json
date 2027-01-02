@@ -60,6 +60,7 @@
     "bigfatmod:quantum_gate",
     "bigfatmod:quantum_connector",
     "bigfatmod:starforge",
+    "bigfatmod:drone_dock",
     "bigfatmod:fuel_generator",
     "bigfatmod:steam_turbine",
     "bigfatmod:small_battery",

@@ -15,7 +15,8 @@ public enum FarKind {
 	STARFORGE(14, 132, 8, 88, 26, 88, 134, 88, 152, 88),
 	REALM(8, 146, 8, 42),
 	CONNECTOR(9, 104, 181, 8, 181, 26),
-	ENGRAVER(1, 84, 12, 22, 134, 50);
+	ENGRAVER(1, 84, 12, 22, 134, 50),
+	DOCK(5, 110, 8, 42, 26, 42, 44, 42, 62, 42, 80, 42, 98, 42, 116, 42, 134, 42, 152, 42);
 
 	private final int numbers;
 	private final int inventoryY;
@@ -52,6 +53,11 @@ public enum FarKind {
 		return this.slots[slot * 2 + 1];
 	}
 
+	/** Whether its slots only show what is meant, and the items stay with the player. */
+	public boolean hasGhosts() {
+		return this == DOCK;
+	}
+
 	public int slotLimit() {
 		return this == GATE || this == FOLDER ? 1 : this == CONNECTOR ? 4 : 64;
 	}
@@ -66,6 +72,7 @@ public enum FarKind {
 			case STARFORGE -> slot < StarforgeBlockEntity.FUEL_SLOTS && StarforgeBlockEntity.heatOf(stack) > 0;
 			case REALM -> RealmExpansionItem.sizeOf(stack) > 0;
 			case CONNECTOR -> stack.is(ModItems.CONNECTOR_UPGRADE);
+			case DOCK -> true;
 			case ENGRAVER -> slot == 0 && stack.is(ModItems.STEEL_PLATE);
 		};
 	}

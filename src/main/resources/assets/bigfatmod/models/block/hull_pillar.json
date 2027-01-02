@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "side": "bigfatmod:block/hull_pillar",
+    "end": "bigfatmod:block/hull_pillar_end"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "gives": {
+    "id": "bigfatmod:memory_chip"
+  },
+  "max_uses": 12,
+  "reputation_discount": 0.2,
+  "wants": {
+    "id": "minecraft:emerald",
+    "count": 9
+  },
+  "xp": 15
+}

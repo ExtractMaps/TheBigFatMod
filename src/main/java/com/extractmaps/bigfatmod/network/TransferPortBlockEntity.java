@@ -105,7 +105,7 @@ public class TransferPortBlockEntity extends NetworkDevice implements MenuProvid
 
 	@Override
 	public Component getDisplayName() {
-		return this.getBlockState().getBlock().getName();
+		return com.extractmaps.bigfatmod.tool.NamePlateItem.nameOf(this);
 	}
 
 	@Override

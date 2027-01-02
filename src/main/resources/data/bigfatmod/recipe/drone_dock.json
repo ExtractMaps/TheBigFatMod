@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "MQM",
+    "PHP",
+    " D "
+  ],
+  "key": {
+    "M": "bigfatmod:motor",
+    "Q": "bigfatmod:quantum_chip",
+    "P": "bigfatmod:nexite_pearl",
+    "H": "bigfatmod:machine_hull",
+    "D": "bigfatmod:dense_matter"
+  },
+  "result": {
+    "id": "bigfatmod:drone_dock"
+  }
+}

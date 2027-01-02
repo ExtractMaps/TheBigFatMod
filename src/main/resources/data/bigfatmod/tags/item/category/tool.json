@@ -23,6 +23,20 @@
     "bigfatmod:space_cell_4",
     "bigfatmod:space_cell_16",
     "bigfatmod:space_cell_32",
+    "bigfatmod:guide_tablet",
+    "bigfatmod:wrench",
+    "bigfatmod:network_scanner",
+    "bigfatmod:color_sprayer",
+    "bigfatmod:heat_tool",
+    "bigfatmod:engraver",
+    "bigfatmod:novium_pickaxe",
+    "bigfatmod:novium_axe",
+    "bigfatmod:novium_shovel",
+    "bigfatmod:novium_hoe",
+    "bigfatmod:nexite_pickaxe",
+    "bigfatmod:nexite_axe",
+    "bigfatmod:nexite_shovel",
+    "bigfatmod:nexite_hoe",
     "bigfatmod:meteor_compass"
   ]
 }

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SSD",
+    "QBM",
+    "S  "
+  ],
+  "key": {
+    "S": "#c:plates/steel",
+    "D": "bigfatmod:dense_matter",
+    "Q": "bigfatmod:quantum_chip",
+    "B": "bigfatmod:small_battery",
+    "M": "bigfatmod:motor"
+  },
+  "result": {
+    "id": "bigfatmod:rail_cannon"
+  }
+}

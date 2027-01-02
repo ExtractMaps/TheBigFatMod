@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "bigfatmod:block/tiny_explosive"
+    },
+    "lit=true": {
+      "model": "bigfatmod:block/tiny_explosive_on"
+    }
+  }
+}

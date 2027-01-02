@@ -1,5 +1,6 @@
 package com.extractmaps.bigfatmod.network;
 
+import net.minecraft.network.chat.Component;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -85,6 +86,11 @@ public class NetworkMenu extends AbstractContainerMenu {
 		return new SimpleMenuProvider((id, inventory, player) -> new NetworkMenu(id, level, pos), level.getBlockState(pos).getBlock().getName());
 	}
 
+	/** For looking at a network from any of its parts. */
+	public static MenuProvider scan(Level level, BlockPos pos, Component title) {
+		return new SimpleMenuProvider((id, inventory, player) -> new NetworkMenu(id, level, pos), title);
+	}
+
 	public @Nullable Report report() {
 		return this.report;
 	}
@@ -128,7 +134,7 @@ public class NetworkMenu extends AbstractContainerMenu {
 	public boolean stillValid(Player player) {
 		this.viewer = player;
 		return this.level == null
-			|| this.level.getBlockState(this.pos).getBlock() instanceof NetworkPart && player.isWithinBlockInteractionRange(this.pos, 4.0);
+			|| Network.isPartOfAny(this.level, this.pos) && player.isWithinBlockInteractionRange(this.pos, 4.0);
 	}
 
 	@Override

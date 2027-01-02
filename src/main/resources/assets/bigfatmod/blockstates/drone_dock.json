@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "bigfatmod:block/drone_dock"
+    },
+    "lit=true": {
+      "model": "bigfatmod:block/drone_dock_on"
+    }
+  }
+}

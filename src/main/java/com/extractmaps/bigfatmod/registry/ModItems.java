@@ -1,5 +1,25 @@
 package com.extractmaps.bigfatmod.registry;
 
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
+import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.tags.TagKey;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.item.ToolMaterial;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
+import com.extractmaps.bigfatmod.tool.NamePlateItem;
+import com.extractmaps.bigfatmod.tool.EngraverItem;
+import com.extractmaps.bigfatmod.tool.StaffItem;
+import com.extractmaps.bigfatmod.tool.RailCannonItem;
+import com.extractmaps.bigfatmod.tool.HeatToolItem;
+import com.extractmaps.bigfatmod.tool.SprayerItem;
+import com.extractmaps.bigfatmod.tool.ScannerItem;
+import com.extractmaps.bigfatmod.tool.WrenchItem;
+import com.extractmaps.bigfatmod.tool.GuideTabletItem;
 import net.minecraft.world.item.Rarity;
 import com.extractmaps.bigfatmod.terminal.WirelessTerminalItem;
 import com.extractmaps.bigfatmod.terminal.TerminalKind;
@@ -241,6 +261,78 @@ public final class ModItems {
 	public static final Item CONNECTOR_UPGRADE = item("connector_upgrade");
 	public static final Item STARFORGE = block("starforge", ModBlocks.STARFORGE);
 	public static final Item STAR_RING = block("star_ring", ModBlocks.STAR_RING);
+
+	public static final Item DRONE_DOCK = block("drone_dock", ModBlocks.DRONE_DOCK);
+
+	public static final Item GUIDE_TABLET = register("guide_tablet", GuideTabletItem::new, new Item.Properties().stacksTo(1));
+	public static final Item WRENCH = register("wrench", WrenchItem::new, new Item.Properties().stacksTo(1));
+	public static final Item NETWORK_SCANNER = register("network_scanner", ScannerItem::new, new Item.Properties().stacksTo(1));
+	public static final Item COLOR_SPRAYER = register("color_sprayer", SprayerItem::new, new Item.Properties().stacksTo(1));
+	public static final Item HEAT_TOOL = register("heat_tool", HeatToolItem::new, new Item.Properties().stacksTo(1));
+	public static final Item RAIL_CANNON = register("rail_cannon", RailCannonItem::new, new Item.Properties().stacksTo(1).rarity(Rarity.RARE));
+	public static final Item CHARGED_STAFF = register(
+		"charged_staff",
+		StaffItem::new,
+		new Item.Properties()
+			.stacksTo(1)
+			.attributes(
+				ItemAttributeModifiers.builder()
+					.add(Attributes.ATTACK_DAMAGE, new AttributeModifier(Item.BASE_ATTACK_DAMAGE_ID, 3.0, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
+					.add(Attributes.ATTACK_SPEED, new AttributeModifier(Item.BASE_ATTACK_SPEED_ID, -2.4, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
+					.build()
+			)
+	);
+	public static final Item ENGRAVER = register("engraver", EngraverItem::new, new Item.Properties().stacksTo(1));
+	public static final Item NAME_PLATE = register("name_plate", NamePlateItem::new, new Item.Properties());
+
+	private static final ToolMaterial NOVIUM = new ToolMaterial(BlockTags.INCORRECT_FOR_IRON_TOOL, 900, 7.0F, 2.5F, 14, TagKey.create(Registries.ITEM, BigFatMod.id("novium_tool_materials")));
+	private static final ToolMaterial NEXITE = new ToolMaterial(BlockTags.INCORRECT_FOR_DIAMOND_TOOL, 1800, 8.5F, 3.0F, 18, TagKey.create(Registries.ITEM, BigFatMod.id("nexite_tool_materials")));
+
+	static {
+		tools("novium", NOVIUM, false);
+		tools("nexite", NEXITE, true);
+	}
+
+	public static final @Nullable Item NOVIUM_BLOCK = unlessWorldMod("novium_block", ModBlocks.NOVIUM_BLOCK);
+	public static final Item NEXITE_BLOCK = block("nexite_block", ModBlocks.NEXITE_BLOCK);
+
+	static {
+		ModBlocks.BUILDING.forEach(ModItems::block);
+	}
+
+	public static final Item CLEAR_GLASS = block("clear_glass", ModBlocks.CLEAR_GLASS);
+	public static final Item GLOWING_GLASS = block("glowing_glass", ModBlocks.GLOWING_GLASS);
+	public static final Item LIGHT_FIXTURE = block("light_fixture", ModBlocks.LIGHT_FIXTURE);
+	public static final Item SENSOR_LIGHT = block("sensor_light", ModBlocks.SENSOR_LIGHT);
+	public static final Item TINY_EXPLOSIVE = block("tiny_explosive", ModBlocks.TINY_EXPLOSIVE);
+
+	/** @param lucky whether they bring more loot from the start */
+	private static void tools(String name, ToolMaterial material, boolean lucky) {
+		Item.Properties sword = new Item.Properties().sword(material, 3.0F, -2.4F);
+		Item.Properties pickaxe = new Item.Properties().pickaxe(material, 1.0F, -2.8F);
+		Item.Properties axe = new Item.Properties().axe(material, 5.0F, -3.0F);
+		Item.Properties shovel = new Item.Properties().shovel(material, 1.5F, -3.0F);
+		Item.Properties hoe = new Item.Properties().hoe(material, -2.0F, -0.5F);
+		if (lucky) {
+			enchant(sword, Enchantments.LOOTING);
+			for (Item.Properties tool : List.of(pickaxe, axe, shovel, hoe)) {
+				enchant(tool, Enchantments.FORTUNE);
+			}
+		}
+		register(name + "_sword", Item::new, sword);
+		register(name + "_pickaxe", Item::new, pickaxe);
+		register(name + "_axe", Item::new, axe);
+		register(name + "_shovel", Item::new, shovel);
+		register(name + "_hoe", Item::new, hoe);
+	}
+
+	private static void enchant(Item.Properties properties, ResourceKey<Enchantment> enchantment) {
+		properties.delayedComponent(DataComponents.ENCHANTMENTS, context -> {
+			ItemEnchantments.Mutable enchantments = new ItemEnchantments.Mutable(ItemEnchantments.EMPTY);
+			enchantments.set(context.getOrThrow(enchantment), 2);
+			return enchantments.toImmutable();
+		});
+	}
 
 	static {
 		ModBlocks.COLORED_CABLES.forEach((color, cable) -> block(color.getName() + "_network_cable", cable));

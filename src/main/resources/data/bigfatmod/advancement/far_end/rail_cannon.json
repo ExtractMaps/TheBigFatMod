@@ -1,0 +1,28 @@
+{
+  "parent": "bigfatmod:far_end/charged_staff",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:rail_cannon"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.far_end.rail_cannon.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.far_end.rail_cannon.description",
+      "extra": [
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.bigfatmod.far_end.rail_cannon.tip",
+          "color": "gold"
+        }
+      ]
+    }
+  }
+}

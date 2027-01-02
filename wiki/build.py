@@ -29,6 +29,8 @@ NETWORK_SCREENS = {
     'drive': (176, [(6, 26), (28, 20), (50, 20), (72, 26)]), 'port': (176, [(6, 20)]), 'workbench': (176, [(6, 20), (28, 20), (50, 20)]), 'network': (176, []),
     'importer': (176, [(6, 20)], 4), 'storage_link': (176, [(6, 20)], 4), 'interface': (176, [], 1), 'placer': (176, [(6, 20)], 3), 'sensor': (176, [(6, 20)], 1), 'machine_cards': (176, [(6, 20), (28, 20)], 3),
     'blueprints': (194, [(y, 20) for y in (6, 28, 50, 72, 94)], 1), 'dispatcher': (176, [(6, 20), (28, 20)]), 'fabricator': (176, [], 5), 'mainframe': (176, []), 'machine_terminal': (194, []),
+    'guide': (378, []), **{n: (176, []) for n in ('wormhole', 'beacon', 'anchor', 'folder', 'gate', 'connector', 'realm', 'dock', 'scanner', 'engraver')},
+    'starforge': (176, [(5, 20)]),
     'plan': (248, []), 'amount': (176, []), 'jobs': (210, []),
 }
 
@@ -53,7 +55,7 @@ for f in sorted(DATA.glob('recipe/**/*.json')):
         r = dict(t='shapeless', i=[[short(one(i)), 1] for i in d['ingredients']])
     elif kind == 'smelting':
         r = dict(t='smelt', i=[[short(one(d['ingredient'])), 1]], s=d['cookingtime'] / 20, also='smoker or campfire' if 'bread' in f.name else 'blast furnace')
-    elif kind in ('blasting', 'smoking', 'campfire_cooking'):
+    elif kind in ('blasting', 'smoking', 'campfire_cooking', 'stonecutting'):
         continue
     else:
         machine, rate = RATE[kind]
@@ -140,9 +142,16 @@ def find_model(d):
         for x in d:
             if found := find_model(x):
                 return found
+def look(full):
+    """Blocks that nobody can hold have no model as an item."""
+    try:
+        return find_model(json.loads(S.file('items', full, '.json').read_text()))
+    except FileNotFoundError:
+        state = json.loads(S.file('blockstates', full, '.json').read_text())
+        return find_model(list(state['variants'].values()))
 for n, w in enumerate(wanted):
     full = w.replace('mc-', 'minecraft:') if w.startswith('mc-') else 'bigfatmod:' + w
-    model = find_model(json.loads(S.file('items', full, '.json').read_text()))
+    model = look(full)
     textures, elements = S.model(model) if model else ({}, [])
     if w == 'mc-chest':
         # The game draws a chest in code. This is its front, from the texture that it uses.
@@ -173,7 +182,7 @@ assert not missing, f'no page for {missing}'
 
 # Progression
 tabs = []
-for tab in ('power', 'crystals', 'network', 'autocrafting'):
+for tab in ('power', 'crystals', 'network', 'autocrafting', 'far_end'):
     found = {f.stem: json.loads(f.read_text()) for f in (DATA / 'advancement' / tab).glob('*.json')}
     order = []
     def walk(name):

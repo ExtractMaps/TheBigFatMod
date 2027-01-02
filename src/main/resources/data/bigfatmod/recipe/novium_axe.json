@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "XX",
+    "XS",
+    " S"
+  ],
+  "key": {
+    "X": "#c:ingots/novium",
+    "S": "minecraft:stick"
+  },
+  "result": {
+    "id": "bigfatmod:novium_axe"
+  }
+}

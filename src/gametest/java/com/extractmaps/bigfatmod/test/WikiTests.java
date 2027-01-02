@@ -313,4 +313,24 @@ public class WikiTests {
 	public void largeMainframe(GameTestHelper helper) {
 		build(helper, "large-mainframe");
 	}
+
+	@GameTest(maxTicks = 200)
+	public void wormhole(GameTestHelper helper) {
+		build(helper, "wormhole");
+	}
+
+	@GameTest(maxTicks = 200)
+	public void gate(GameTestHelper helper) {
+		build(helper, "gate");
+	}
+
+	@GameTest(maxTicks = 200)
+	public void spaceFolder(GameTestHelper helper) {
+		build(helper, "space-folder");
+	}
+
+	@GameTest(maxTicks = 200)
+	public void droneDock(GameTestHelper helper) {
+		build(helper, "drone-dock");
+	}
 }

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:book",
+    "minecraft:redstone",
+    "#c:plates/iron"
+  ],
+  "result": {
+    "id": "bigfatmod:guide_tablet"
+  }
+}

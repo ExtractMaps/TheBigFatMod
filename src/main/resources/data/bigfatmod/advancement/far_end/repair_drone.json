@@ -1,0 +1,28 @@
+{
+  "parent": "bigfatmod:far_end/starforge",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:drone_dock"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.far_end.repair_drone.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.far_end.repair_drone.description",
+      "extra": [
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.bigfatmod.far_end.repair_drone.tip",
+          "color": "gold"
+        }
+      ]
+    }
+  }
+}

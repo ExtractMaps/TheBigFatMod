@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/outer_stairs",
+  "textures": {
+    "bottom": "bigfatmod:block/novium_bricks",
+    "top": "bigfatmod:block/novium_bricks",
+    "side": "bigfatmod:block/novium_bricks"
+  }
+}

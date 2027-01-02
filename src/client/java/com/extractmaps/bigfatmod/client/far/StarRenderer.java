@@ -74,7 +74,7 @@ public class StarRenderer implements BlockEntityRenderer<StarforgeBlockEntity, S
 		}
 	}
 
-	private static void cube(PoseStack.Pose pose, VertexConsumer buffer, int color) {
+	static void cube(PoseStack.Pose pose, VertexConsumer buffer, int color) {
 		float[][] sides = {
 			{-1, -1, 1, 1, -1, 1, 1, 1, 1, -1, 1, 1}, {1, -1, -1, -1, -1, -1, -1, 1, -1, 1, 1, -1}, {1, -1, 1, 1, -1, -1, 1, 1, -1, 1, 1, 1},
 			{-1, -1, -1, -1, -1, 1, -1, 1, 1, -1, 1, -1}, {-1, 1, 1, 1, 1, 1, 1, 1, -1, -1, 1, -1}, {-1, -1, -1, 1, -1, -1, 1, -1, 1, -1, -1, 1}

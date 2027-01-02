@@ -23,6 +23,11 @@ public final class Steps {
 		}
 	}
 
+	public static boolean isFinished(ServerPlayer player, String step) {
+		AdvancementHolder holder = player.level().getServer().getAdvancements().get(BigFatMod.id(step));
+		return holder == null || player.getAdvancements().getOrStartProgress(holder).isDone();
+	}
+
 	/** For everyone who stands near a place. */
 	public static void finishNear(ServerLevel level, BlockPos pos, String step) {
 		for (ServerPlayer player : level.players()) {

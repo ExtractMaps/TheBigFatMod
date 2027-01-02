@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "bigfatmod:light_panel",
+    "bigfatmod:signal_chip",
+    "#bigfatmod:network_cables",
+    "#c:plates/steel"
+  ],
+  "result": {
+    "id": "bigfatmod:network_scanner"
+  }
+}

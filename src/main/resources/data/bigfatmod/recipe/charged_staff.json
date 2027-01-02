@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "  C",
+    " S ",
+    "B  "
+  ],
+  "key": {
+    "C": "bigfatmod:charged_crystal",
+    "S": "#c:ingots/steel",
+    "B": "bigfatmod:small_battery"
+  },
+  "result": {
+    "id": "bigfatmod:charged_staff"
+  }
+}

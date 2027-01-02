@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "bigfatmod:hull_plating",
+  "result": {
+    "id": "bigfatmod:hull_bricks",
+    "count": 4
+  }
+}

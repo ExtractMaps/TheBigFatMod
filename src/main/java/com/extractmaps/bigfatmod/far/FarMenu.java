@@ -1,5 +1,6 @@
 package com.extractmaps.bigfatmod.far;
 
+import net.minecraft.world.inventory.ContainerInput;
 import com.extractmaps.bigfatmod.BigFatMod;
 import com.extractmaps.bigfatmod.logistics.LongData;
 import java.util.List;
@@ -145,11 +146,51 @@ public class FarMenu extends AbstractContainerMenu {
 		return true;
 	}
 
+	/** A left click in a list adds what the player holds, and a right click counts one up or down. */
+	@Override
+	public void clicked(int slotIndex, int button, ContainerInput input, Player player) {
+		if (!this.kind.hasGhosts() || slotIndex < 0 || slotIndex >= this.kind.slots()) {
+			super.clicked(slotIndex, button, input, player);
+			return;
+		}
+		if (input != ContainerInput.PICKUP && input != ContainerInput.QUICK_MOVE) {
+			return;
+		}
+		Slot slot = this.slots.get(slotIndex);
+		ItemStack listed = slot.getItem();
+		ItemStack carried = this.getCarried();
+		if (carried.isEmpty()) {
+			slot.set(button == 1 && input == ContainerInput.PICKUP ? listed.copyWithCount(listed.getCount() - 1) : ItemStack.EMPTY);
+		} else if (ItemStack.isSameItemSameComponents(listed, carried)) {
+			slot.set(listed.copyWithCount(Math.min(listed.getMaxStackSize(), listed.getCount() + (button == 1 ? 1 : carried.getCount()))));
+		} else {
+			slot.set(carried.copyWithCount(button == 1 ? 1 : carried.getCount()));
+		}
+	}
+
+	private ItemStack list(ItemStack stack) {
+		for (int i = 0; i < this.kind.slots(); i++) {
+			if (ItemStack.isSameItemSameComponents(this.slots.get(i).getItem(), stack)) {
+				return ItemStack.EMPTY;
+			}
+		}
+		for (int i = 0; i < this.kind.slots(); i++) {
+			if (!this.slots.get(i).hasItem()) {
+				this.slots.get(i).set(stack.copy());
+				break;
+			}
+		}
+		return ItemStack.EMPTY;
+	}
+
 	@Override
 	public ItemStack quickMoveStack(Player player, int slotIndex) {
 		Slot slot = this.slots.get(slotIndex);
 		if (!slot.hasItem() || !slot.mayPickup(player)) {
 			return ItemStack.EMPTY;
+		}
+		if (this.kind.hasGhosts()) {
+			return this.list(slot.getItem());
 		}
 		ItemStack stack = slot.getItem();
 		ItemStack before = stack.copy();

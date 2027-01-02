@@ -48,6 +48,7 @@ import com.extractmaps.bigfatmod.machine.DeviceMenu;
 import com.extractmaps.bigfatmod.machine.RedstoneMode;
 import com.extractmaps.bigfatmod.registry.ModBlocks;
 import com.extractmaps.bigfatmod.card.SettingsCardItem;
+import com.extractmaps.bigfatmod.tool.DroneDockBlockEntity;
 import com.extractmaps.bigfatmod.client.far.FarScreen;
 import com.extractmaps.bigfatmod.far.ConnectorBlockEntity;
 import com.extractmaps.bigfatmod.far.GateBlockEntity;
@@ -128,6 +129,11 @@ public class TechnologyClientTest implements FabricClientGameTest {
 					return;
 				}
 
+				if ("gear".equals(part)) {
+					this.showGear();
+					return;
+				}
+
 				if ("crafting".equals(part)) {
 					this.showCrafting();
 					return;
@@ -140,6 +146,7 @@ public class TechnologyClientTest implements FabricClientGameTest {
 					this.showNewest();
 					this.showNetwork();
 					this.showCrafting();
+					this.showGear();
 					this.showFarEnd();
 					return;
 				}
@@ -161,7 +168,7 @@ public class TechnologyClientTest implements FabricClientGameTest {
 			}
 		}
 
-		if (!List.of("scene", "steps", "crystals", "far").contains(String.valueOf(part))) {
+		if (!List.of("scene", "steps", "crystals", "far", "gear").contains(String.valueOf(part))) {
 			this.checkNormalWorld();
 		}
 	}
@@ -939,7 +946,7 @@ public class TechnologyClientTest implements FabricClientGameTest {
 		this.set("-61 0 0", "bigfatmod:power_inlet");
 		this.set("-61 1 0", "bigfatmod:creative_battery");
 		this.set("-60 1 0", "bigfatmod:drive_bay[facing=north]");
-		this.fill("-60 1 0", 0, "bigfatmod:item_cell_16k");
+		this.server.runOnServer(s -> ((DriveBayBlockEntity)s.overworld().getBlockEntity(this.at("-60 1 0"))).inventory().setItem(0, new ItemStack(ModItems.ITEM_CELLS.get(16))));
 		this.set("-58 1 0", "bigfatmod:wormhole_link[facing=up]");
 		this.set("-56 1 0", "bigfatmod:wormhole_link[facing=up]");
 		this.set("-54 1 0", "bigfatmod:wireless_beacon");
@@ -1032,6 +1039,150 @@ public class TechnologyClientTest implements FabricClientGameTest {
 		this.visitRealm();
 	}
 
+	/** Building blocks, tools, the engineer and a drone. */
+	private void showGear() {
+		this.server.runCommand("gamemode creative @a");
+		this.server.runCommand("clear @a");
+		this.look(60, 5, -8, 0, 15);
+		this.context.waitTicks(40);
+		for (int x = 50; x <= 82; x++) {
+			for (int z = -3; z <= 6; z++) {
+				this.set("%d -1 %d".formatted(x, z), "smooth_stone");
+			}
+		}
+		String[] sets = {"hull", "novium", "nexite"};
+		for (int i = 0; i < sets.length; i++) {
+			int x = 50 + i * 6;
+			String name = "bigfatmod:" + sets[i];
+			for (int dx = 0; dx < 3; dx++) {
+				for (int y = 0; y < 3; y++) {
+					this.set("%d %d 4".formatted(x + dx, y), name + "_bricks");
+				}
+				this.set("%d 0 2".formatted(x + dx), name + "_brick_wall[up=%s,%s]".formatted(dx != 1, dx == 0 ? "east=low" : dx == 2 ? "west=low" : "east=low,west=low"));
+			}
+			for (int y = 0; y < 3; y++) {
+				this.set("%d %d 4".formatted(x + 3, y), name + "_pillar");
+			}
+			this.set("%d 0 3".formatted(x), name + "_brick_stairs[facing=south]");
+			this.set("%d 0 3".formatted(x + 1), name + "_brick_slab");
+			this.set("%d 0 3".formatted(x + 3), i == 0 ? "bigfatmod:hull_plating" : name + "_block");
+		}
+		for (int i = 0; i < 9; i++) {
+			this.set("%d %d 4".formatted(69 + i % 3, i / 3), "bigfatmod:clear_glass");
+			if (i != 2) {
+				this.set("%d %d 4".formatted(73 + i % 3, i / 3), "bigfatmod:glowing_glass");
+			}
+		}
+		this.set("69 0 3", "bigfatmod:light_fixture[facing=up]");
+		this.set("71 0 3", "bigfatmod:sensor_light[facing=up,lit=false]");
+		this.set("73 0 3", "bigfatmod:tiny_explosive");
+		this.look(59, 4, -6, 0, 15);
+		this.context.waitTicks(30);
+		this.picture("gear_blocks");
+		this.look(71, 3, -2, 0, 15);
+		this.context.waitTicks(10);
+		this.picture("gear_glass");
+
+		// A network with a dock and a drive bay that gets no channel, because the cable to it is cut.
+		for (int x = 77; x <= 81; x++) {
+			this.set("%d 0 4".formatted(x), "bigfatmod:network_cable");
+		}
+		this.set("76 0 4", "bigfatmod:power_inlet");
+		this.set("76 1 4", "bigfatmod:creative_battery");
+		this.set("78 1 4", "bigfatmod:drive_bay[facing=north]");
+		this.server.runOnServer(s -> ((DriveBayBlockEntity)s.overworld().getBlockEntity(this.at("78 1 4"))).inventory().setItem(0, new ItemStack(ModItems.ITEM_CELLS.get(16))));
+		this.set("77 1 4", "bigfatmod:drone_dock");
+		BlockPos dockPos = this.at("77 1 4");
+		BlockPos gap = this.at("80 0 4");
+		this.context.waitTicks(80);
+		this.server.runOnServer(s -> {
+			DroneDockBlockEntity dock = (DroneDockBlockEntity)s.overworld().getBlockEntity(dockPos);
+			dock.setOwner(s.getPlayerList().getPlayers().getFirst());
+			dock.container().setItem(0, new ItemStack(net.minecraft.world.item.Items.TORCH, 32));
+			dock.container().setItem(1, new ItemStack(net.minecraft.world.item.Items.COOKED_BEEF, 16));
+			check(dock.stock() != null, "the dock is " + dock.networkState());
+			try (Transaction transaction = Transaction.openOuter()) {
+				long put = dock.stock().insert(ItemVariant.of(ModItems.NETWORK_CABLE), 20, transaction);
+				check(put == 20, "only " + put + " cables fit, power " + dock.network().storedPower());
+				transaction.commit();
+			}
+			s.overworld().setBlockAndUpdate(gap, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+		});
+		this.look(79, 3, -1, 0, 20);
+		for (int i = 0; i < 60 && !this.server.computeOnServer(s -> ((DroneDockBlockEntity)s.overworld().getBlockEntity(dockPos)).isFlying()); i++) {
+			this.context.waitTick();
+		}
+		this.context.waitTicks(12);
+		this.context.takeScreenshot("gear_drone");
+		this.context.waitTicks(60);
+		check(this.server.computeOnServer(s -> s.overworld().getBlockState(gap).is(ModBlocks.NETWORK_CABLE)), "the drone mended nothing: " + this.server.computeOnServer(s -> ((DroneDockBlockEntity)s.overworld().getBlockEntity(dockPos)).numbers().stream().map(n -> n.getAsLong()).toList() + " " + ((DroneDockBlockEntity)s.overworld().getBlockEntity(dockPos)).network().storedPower()));
+		this.screen("77 1 4", "screen_dock", FarScreen.class);
+		this.close();
+
+		// With real clicks: the scanner on a network where nothing has power.
+		this.set("76 1 4", "air");
+		this.server.runCommand("setblock %d %d %d air".formatted(this.at("76 0 4").getX(), this.at("76 0 4").getY(), this.at("76 0 4").getZ()));
+		this.context.waitTicks(20);
+		this.server.runCommand("item replace entity @a weapon.mainhand with bigfatmod:network_scanner");
+		this.look(79.5, 1.62, 1.5, 0, 22);
+		this.context.waitTicks(10);
+		this.context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+		this.context.waitForScreen(com.extractmaps.bigfatmod.client.network.NetworkScreen.class);
+		this.picture("screen_scanner");
+		this.close();
+		this.look(79, 3, -1, 0, 20);
+		this.context.waitTicks(10);
+		this.picture("gear_broken");
+
+		this.server.runCommand("item replace entity @a weapon.mainhand with bigfatmod:guide_tablet");
+		this.look(78.5, 2.9, -3, 180, -30);
+		this.context.waitTicks(10);
+		this.context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+		this.context.waitForScreen(com.extractmaps.bigfatmod.client.GuideScreen.class);
+		this.picture("screen_guide");
+		this.context.setScreen(() -> {
+			var guide = new com.extractmaps.bigfatmod.client.GuideScreen("guide-network");
+			return guide;
+		});
+		this.picture("screen_guide_network");
+		this.close();
+
+		this.server.runCommand("item replace entity @a weapon.mainhand with bigfatmod:engraver");
+		this.look(65, 3, -6, 180, -20);
+		this.context.waitTicks(5);
+		this.context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+		this.context.waitForScreen(FarScreen.class);
+		this.server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().containerMenu.getSlot(0).set(new ItemStack(ModItems.STEEL_PLATE, 4)));
+		this.context.waitTicks(3);
+		this.context.getInput().typeChars("Ore line 1");
+		this.context.waitTicks(5);
+		this.picture("screen_engraver");
+		this.close();
+
+		BlockPos stand = this.at("65 0 -1");
+		this.server.runCommand("summon villager %d %d %d {VillagerData:{profession:\"bigfatmod:engineer\",level:3,type:\"plains\"},NoAI:1b,Rotation:[180f,0f]}".formatted(stand.getX(), stand.getY(), stand.getZ()));
+		this.set("66 0 -1", "bigfatmod:cell_workbench[facing=north]");
+		String[] held = {"novium_sword", "nexite_pickaxe", "wrench", "color_sprayer", "heat_tool", "rail_cannon", "charged_staff", "network_scanner", "name_plate"};
+		for (int i = 0; i < held.length; i++) {
+			this.server.runCommand("item replace entity @a hotbar.%d with bigfatmod:%s".formatted(i, held[i]));
+		}
+		this.look(65.5, 1.9, -4, 0, 10);
+		this.context.waitTicks(20);
+		this.picture("gear_engineer");
+		var villager = new java.util.concurrent.atomic.AtomicReference<String>();
+		this.server.runOnServer(s -> {
+			var found = s.overworld().getEntitiesOfClass(net.minecraft.world.entity.npc.villager.Villager.class, new net.minecraft.world.phys.AABB(stand).inflate(2)).getFirst();
+			villager.set(found.getName().getString() + " " + found.getOffers().size());
+			var player = s.getPlayerList().getPlayers().getFirst();
+			found.setTradingPlayer(player);
+			found.openTradingScreen(player, found.getDisplayName(), 3);
+		});
+		check(villager.get().startsWith("Engineer") && !villager.get().endsWith(" 0"), "the villager is " + villager.get());
+		this.context.waitTicks(10);
+		this.picture("screen_trades");
+		this.close();
+	}
+
 	private void visitRealm() {
 		this.look(-64, 1.62, -10, 0, 0);
 		this.context.waitTicks(5);
@@ -1097,6 +1248,12 @@ public class TechnologyClientTest implements FabricClientGameTest {
 		this.context.waitForScreen(type);
 		this.context.getInput().setCursorPos(1, 1);
 		this.context.waitTicks(3);
+	}
+
+	/** As a player does it, so that the server knows too. */
+	private void close() {
+		this.context.runOnClient(client -> client.player.closeContainer());
+		this.context.waitTicks(2);
 	}
 
 	private void picture(String name) {
