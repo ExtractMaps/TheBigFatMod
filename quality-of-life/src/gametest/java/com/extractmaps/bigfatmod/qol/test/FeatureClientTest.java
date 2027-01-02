@@ -1,6 +1,5 @@
 package com.extractmaps.bigfatmod.qol.test;
 
-import java.util.Optional;
 import net.minecraft.client.gui.components.ContainerObjectSelectionList;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
@@ -281,37 +280,30 @@ public class FeatureClientTest implements FabricClientGameTest {
 		context.waitTicks(3);
 	}
 
-	private static Optional<AbstractWidget> gear(Screen screen) {
-		return Screens.getWidgets(screen).stream().filter(widget -> widget.getMessage().equals(SettingsScreen.TITLE)).findFirst();
-	}
-
-	/** Opens the settings the way the button in Mod Menu does. */
+	/** Finds both of our mods in the list of Mod Menu, and clicks on their pictures, which turn into a settings button below the mouse. */
 	private static void modMenu(ClientGameTestContext context) {
-		context.runOnClient(client -> {
-			if (gear(client.gui.screen()).isPresent()) {
-				throw new AssertionError("The gear is still there");
-			}
-			try {
-				Class<?> api = Class.forName("com.terraformersmc.modmenu.api.ModMenuApi");
-				client.gui.setScreen((Screen)api.getMethod("createModsScreen", Screen.class).invoke(null, (Object)null));
-			} catch (ReflectiveOperationException e) {
-				throw new AssertionError(e);
-			}
-		});
-		context.waitTicks(10);
-		picture(context, "settings_mod_menu");
-		context.runOnClient(client -> {
-			try {
-				var screen = Class.forName("com.terraformersmc.modmenu.ModMenu").getMethod("getConfigScreen", String.class, Screen.class);
-				if (FabricLoader.getInstance().isModLoaded("bigfatmod") && !(screen.invoke(null, "bigfatmod", null) instanceof SettingsScreen)) {
-					throw new AssertionError("The main mod has no settings in Mod Menu");
+		boolean both = FabricLoader.getInstance().isModLoaded("bigfatmod");
+		for (int row = both ? 1 : 0; row >= 0; row--) {
+			context.runOnClient(client -> {
+				try {
+					Class<?> api = Class.forName("com.terraformersmc.modmenu.api.ModMenuApi");
+					client.gui.setScreen((Screen)api.getMethod("createModsScreen", Screen.class).invoke(null, (Object)null));
+				} catch (ReflectiveOperationException e) {
+					throw new AssertionError(e);
 				}
-				client.gui.setScreen((SettingsScreen)screen.invoke(null, "bigfatmod_qol", client.gui.screen()));
-			} catch (ReflectiveOperationException e) {
-				throw new AssertionError(e);
+			});
+			context.waitTicks(5);
+			search(context, "big fat");
+			double scale = context.computeOnClient(client -> (double)client.getWindow().getGuiScale());
+			context.getInput().setCursorPos(22 * scale, (88 + 36 * row) * scale);
+			context.waitTicks(3);
+			picture(context, "settings_mod_menu_" + row);
+			click(context, 22, 88 + 36 * row);
+			if (!context.computeOnClient(client -> client.gui.screen() instanceof SettingsScreen)) {
+				throw new AssertionError("Mod Menu did not open our settings from row " + row);
 			}
-		});
-		context.waitTicks(3);
+			picture(context, "settings_from_row_" + row);
+		}
 	}
 
 	private static void settings(ClientGameTestContext context) {
@@ -321,8 +313,8 @@ public class FeatureClientTest implements FabricClientGameTest {
 		if (FabricLoader.getInstance().isModLoaded("modmenu")) {
 			modMenu(context);
 		} else {
-			int[] gear = context.computeOnClient(client -> gear(client.gui.screen()).map(widget -> new int[] {widget.getX() + 10, widget.getY() + 10}).orElseThrow());
-			click(context, gear[0], gear[1]);
+			context.setScreen(() -> new SettingsScreen(null));
+			context.waitTicks(3);
 		}
 		picture(context, "settings_screen");
 		technologySettings(context);

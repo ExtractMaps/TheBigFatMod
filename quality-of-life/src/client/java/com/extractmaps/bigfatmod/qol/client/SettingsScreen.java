@@ -8,11 +8,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.function.Predicate;
-import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
-import net.fabricmc.fabric.api.client.screen.v1.Screens;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -23,9 +19,7 @@ import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.navigation.ScreenDirection;
-import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.screens.options.OptionsScreen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.CommonComponents;
@@ -34,7 +28,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 import org.jspecify.annotations.Nullable;
 
-/** All settings of The Big Fat Mod: a search box and the categories on the left, and the settings of one category on the right. Mod Menu opens it. */
+/** All settings of The Big Fat Mod: a search box and the categories on the left, and the settings of one category on the right. Only Mod Menu opens it. */
 public class SettingsScreen extends Screen {
 	public static final Component TITLE = Component.translatable("options.bigfatmod.title");
 	public static final String GENERAL = "general";
@@ -360,29 +354,5 @@ public class SettingsScreen extends Screen {
 				return List.of(this.option.control);
 			}
 		}
-	}
-
-	/** Without Mod Menu there is no list of mods, so then a gear button in the pause menu and in the options opens the settings. */
-	static void addButtons() {
-		if (FabricLoader.getInstance().isModLoaded("modmenu")) {
-			return;
-		}
-		ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
-			if (screen instanceof PauseScreen) {
-				addButton(screen, "menu.options");
-			} else if (screen instanceof OptionsScreen) {
-				addButton(screen, "gui.done");
-			}
-		});
-	}
-
-	/** Puts the gear to the left of the button with the given text. */
-	private static void addButton(Screen screen, String beside) {
-		List<AbstractWidget> widgets = Screens.getWidgets(screen);
-		widgets.stream().filter(widget -> widget.getMessage().equals(Component.translatable(beside))).findFirst().ifPresent(widget -> {
-			IconButton button = new IconButton(20, "settings", TITLE, () -> Minecraft.getInstance().gui.setScreen(new SettingsScreen(screen)));
-			button.setPosition(widget.getX() - 24, widget.getY());
-			widgets.add(button);
-		});
 	}
 }

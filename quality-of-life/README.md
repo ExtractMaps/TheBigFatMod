@@ -27,7 +27,7 @@ A separate mod for now. It will be merged into The Big Fat Mod at the end. It ru
 - Inventory (H), armour and tools, and effects on the screen, with the time and durability left
 - Move the Parts, in the settings: drag each part of the screen to another place and scroll to change its size
 - Villager names: every villager has one, shown from close by and in the trade screen
-- Settings screen: search and categories on the left, and the options on the right. Mod Menu opens it, from this mod and from the main mod. Without Mod Menu, a gear button in the pause menu and the options does
+- Settings screen: search and categories on the left, and the options on the right. Mod Menu opens it, from this mod and from the main mod. There is no other way in, so changing settings needs Mod Menu
 
 The settings are kept in `config/bigfatmod-quality-of-life.properties`. What happens in the world is a game rule instead: `bigfatmod:xp_clusters`, `bigfatmod:easy_harvest`, `bigfatmod:vein_mining`, `bigfatmod:gravestones`, `bigfatmod:villager_names` and `bigfatmod:monsters_on_map`. The map and its places are kept with the world, or for a server in the folder `bigfatmod-map`.
 

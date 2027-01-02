@@ -22,7 +22,6 @@ public class QualityOfLifeClient implements ClientModInitializer {
 		ClientSettings.load();
 		FavouriteWorlds.load();
 		Keys.init();
-		SettingsScreen.addButtons();
 		Tooltips.init();
 		ContainerPreview.init();
 		DurabilityBar.init();
