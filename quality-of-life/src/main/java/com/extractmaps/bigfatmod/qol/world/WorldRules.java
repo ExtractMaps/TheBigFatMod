@@ -13,6 +13,10 @@ public final class WorldRules {
 	public static final GameRule<Boolean> VEIN_MINING = rule("vein_mining", GameRuleCategory.PLAYER);
 	public static final GameRule<Boolean> GRAVESTONES = rule("gravestones", GameRuleCategory.PLAYER);
 
+	public static final GameRule<Boolean> VILLAGER_NAMES = rule("villager_names", GameRuleCategory.MOBS);
+	/** Whether maps may show where monsters are. */
+	public static final GameRule<Boolean> MONSTERS_ON_MAP = rule("monsters_on_map", GameRuleCategory.PLAYER);
+
 	private WorldRules() {
 	}
 

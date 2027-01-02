@@ -1,11 +1,15 @@
 package com.extractmaps.bigfatmod.qol.grave;
 
+import com.extractmaps.bigfatmod.qol.QualityOfLife;
 import com.extractmaps.bigfatmod.qol.item.QolBlocks;
 import com.extractmaps.bigfatmod.qol.trinket.TrinketContainer;
 import com.extractmaps.bigfatmod.qol.world.WorldRules;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
@@ -24,6 +28,11 @@ public final class Graves {
 	private static final int REACH = 6;
 	/** Where each player last stood, for deaths in the void or in lava. */
 	private static final Map<ServerPlayer, GlobalPos> LAST_GROUND = new WeakHashMap<>();
+
+	/** The gravestones that still wait for their player. */
+	private static final AttachmentType<List<GlobalPos>> WAITING = AttachmentRegistry.create(
+		QualityOfLife.id("graves"), builder -> builder.persistent(GlobalPos.CODEC.listOf()).copyOnDeath()
+	);
 
 	private Graves() {
 	}
@@ -57,8 +66,24 @@ public final class Graves {
 		if (level.getBlockEntity(pos) instanceof GraveBlockEntity entity) {
 			List<ItemStackWithSlot> items = GraveBlockEntity.takeAll(player);
 			entity.fill(player, items);
+			List<GlobalPos> graves = new ArrayList<>(player.getAttachedOrElse(WAITING, List.of()));
+			graves.add(GlobalPos.of(level.dimension(), pos.immutable()));
+			player.setAttached(WAITING, List.copyOf(graves));
 			player.sendSystemMessage(Component.translatable("message.bigfatmod.grave", pos.getX(), pos.getY(), pos.getZ()));
 		}
+	}
+
+	/** For the map. Those that are gone are forgotten as soon as somebody is near enough to tell. */
+	public static List<GlobalPos> of(ServerPlayer player) {
+		List<GlobalPos> graves = player.getAttachedOrElse(WAITING, List.of());
+		List<GlobalPos> left = graves.stream().filter(grave -> {
+			ServerLevel level = player.level().getServer().getLevel(grave.dimension());
+			return level != null && (!level.isLoaded(grave.pos()) || level.getBlockEntity(grave.pos()) instanceof GraveBlockEntity entity && entity.belongsTo(player));
+		}).toList();
+		if (left.size() < graves.size()) {
+			player.setAttached(WAITING, left);
+		}
+		return left;
 	}
 
 	private static BlockPos start(ServerPlayer player, ServerLevel level) {

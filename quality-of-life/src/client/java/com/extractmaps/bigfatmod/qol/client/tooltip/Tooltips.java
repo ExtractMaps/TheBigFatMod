@@ -16,6 +16,7 @@ import net.minecraft.network.chat.FontDescription;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.TextColor;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.world.item.ItemStack;
@@ -42,6 +43,10 @@ public final class Tooltips {
 
 	public static void init() {
 		ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> {
+			if (DurabilityBar.of(stack) != null) {
+				// The line that the game adds with F3 and H says the same.
+				lines.removeIf(line -> line.getContents() instanceof TranslatableContents text && text.getKey().equals("item.durability"));
+			}
 			if (Setting.TOOLTIPS.isOn() && !stack.isEmpty() && !lines.isEmpty()) {
 				decorate(stack, lines);
 			}

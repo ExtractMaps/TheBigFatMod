@@ -1,5 +1,6 @@
 package com.extractmaps.bigfatmod.qol.mixin.client;
 
+import com.extractmaps.bigfatmod.qol.client.Amount;
 import com.extractmaps.bigfatmod.qol.client.Setting;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import net.minecraft.world.level.block.FallingParticlesLeavesBlock;
@@ -15,6 +16,10 @@ abstract class FallingParticlesLeavesBlockMixin {
 		at = @At(value = "FIELD", target = "Lnet/minecraft/world/level/block/FallingParticlesLeavesBlock;leafParticleChance:F", opcode = Opcodes.GETFIELD)
 	)
 	private float bigfatmod$moreLeaves(float chance) {
-		return Setting.FALLING_LEAVES.isOn() && chance > 0 && chance < 0.06F ? Math.min(chance * 6, 0.06F) : chance;
+		if (!Setting.FALLING_LEAVES.isOn()) {
+			return chance;
+		}
+		float more = chance > 0 && chance < 0.06F ? Math.min(chance * 6, 0.06F) : chance;
+		return more * (float)Amount.LEAVES_AMOUNT.value() / 100;
 	}
 }

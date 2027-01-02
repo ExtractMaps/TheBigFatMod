@@ -2,6 +2,7 @@ package com.extractmaps.bigfatmod.qol.waystone;
 
 import com.extractmaps.bigfatmod.qol.QualityOfLife;
 import com.extractmaps.bigfatmod.qol.item.QolBlocks;
+import com.extractmaps.bigfatmod.qol.map.MapMarks;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
@@ -109,6 +110,16 @@ public final class Waystones extends SavedData {
 		player.sendOverlayMessage(Component.translatable("message.bigfatmod.waystone_found", name));
 		player.level().playSound(null, place.pos(), SoundEvents.LODESTONE_COMPASS_LOCK, SoundSource.BLOCKS, 1, 1);
 		return true;
+	}
+
+	/** For the map: every waystone the player has found and that still stands. */
+	public static List<MapMarks.Named> found(ServerPlayer player) {
+		Waystones all = get(player.level());
+		return player.getAttachedOrElse(FOUND, List.of())
+			.stream()
+			.filter(all.names::containsKey)
+			.map(place -> new MapMarks.Named(place, all.name(place)))
+			.toList();
 	}
 
 	static void use(ServerPlayer player, BlockPos pos) {

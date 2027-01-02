@@ -53,14 +53,14 @@ public class ViewClientTest implements FabricClientGameTest {
 		worlds(context);
 	}
 
-	/** The server is told about the key, and a right click harvests. */
+	/** The server is told that the setting is on, and a right click harvests. */
 	private static void vein(ClientGameTestContext context, TestServerContext server) {
 		server.runCommand("fill 4 100 4 4 103 4 oak_log");
+		// Without leaves of its own it is not a tree, and stays.
+		server.runCommand("setblock 4 104 4 oak_leaves");
 		server.runCommand("item replace entity @a weapon.mainhand with iron_axe");
-		context.getInput().holdKey(Keys.VEIN);
 		context.waitTicks(3);
 		server.runOnServer(running -> running.getPlayerList().getPlayers().getFirst().gameMode.destroyBlock(new BlockPos(4, 100, 4)));
-		context.getInput().releaseKey(Keys.VEIN);
 		context.waitTicks(3);
 		check(server.computeOnServer(running -> running.overworld().getBlockState(new BlockPos(4, 103, 4)).isAir()), "the whole trunk falls");
 

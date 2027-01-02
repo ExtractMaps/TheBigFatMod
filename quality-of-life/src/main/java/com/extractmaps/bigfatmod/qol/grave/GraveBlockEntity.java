@@ -62,6 +62,10 @@ public class GraveBlockEntity extends BlockEntity {
 		this.setChanged();
 	}
 
+	boolean belongsTo(ServerPlayer player) {
+		return player.getUUID().equals(this.owner);
+	}
+
 	void open(ServerPlayer player) {
 		if (this.owner != null && !this.owner.equals(player.getUUID()) && !player.hasInfiniteMaterials()) {
 			player.sendOverlayMessage(Component.translatable("message.bigfatmod.grave_of", this.ownerName));

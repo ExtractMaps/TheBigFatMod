@@ -2,27 +2,30 @@ package com.extractmaps.bigfatmod.qol.client.pickup;
 
 import com.extractmaps.bigfatmod.qol.QualityOfLife;
 import com.extractmaps.bigfatmod.qol.client.Setting;
+import com.extractmaps.bigfatmod.qol.client.hud.HudPart;
 import com.extractmaps.bigfatmod.qol.tooltip.ItemTier;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
-import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.network.chat.Component;
 import net.minecraft.util.Util;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 /** Lists what the player just picked up at the right side of the screen, with the newest at the bottom. */
-public final class PickupList implements HudElement {
+public final class PickupList implements HudPart.Content {
 	private static final int MOST_LINES = 7;
 	private static final int LINE = 18;
 	private static final long STAYS = 4000;
 	private static final long SLIDES = 250;
 	private static final List<Entry> ENTRIES = new ArrayList<>();
+
+	/** What was measured last. */
+	private List<Entry> shown = List.of();
 
 	private PickupList() {
 	}
@@ -38,6 +41,10 @@ public final class PickupList implements HudElement {
 			this.start = now;
 		}
 
+		private int width(Font font) {
+			return 4 + font.width("+" + this.count) + 4 + font.width(this.stack.getHoverName()) + 4 + 16 + 5;
+		}
+
 		/** How much of it is on the screen: it slides in, stays and slides out. */
 		private float shown(long now) {
 			return Math.clamp(Math.min(now - this.start, this.end - now) / (float)SLIDES, 0, 1);
@@ -45,7 +52,8 @@ public final class PickupList implements HudElement {
 	}
 
 	public static void init() {
-		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, QualityOfLife.id("pickup_list"), new PickupList());
+		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, QualityOfLife.id("pickup_list"), HudPart.PICKUP_LIST::extract);
+		HudPart.PICKUP_LIST.setContent(new PickupList());
 		ClientPlayConnectionEvents.DISCONNECT.register((listener, client) -> client.execute(ENTRIES::clear));
 	}
 
@@ -68,35 +76,45 @@ public final class PickupList implements HudElement {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics) {
-		if (ENTRIES.isEmpty()) {
-			return;
-		}
-		if (!Setting.PICKUP_LIST.isOn()) {
-			ENTRIES.clear();
-			return;
-		}
+	public int[] measure(Minecraft client, boolean example) {
 		long now = Util.getMillis();
-		ENTRIES.removeIf(entry -> entry.end <= now);
+		ENTRIES.removeIf(entry -> entry.end <= now || !Setting.PICKUP_LIST.isOn());
+		this.shown = ENTRIES;
+		if (ENTRIES.isEmpty() && example) {
+			Entry entry = new Entry(new ItemStack(Items.OAK_LOG), now - SLIDES);
+			entry.count = 3;
+			entry.end = now + STAYS;
+			this.shown = List.of(entry);
+		}
+		int width = 0;
+		for (Entry entry : this.shown) {
+			width = Math.max(width, entry.width(client.font));
+		}
+		return this.shown.isEmpty() ? null : new int[] {width, this.shown.size() * LINE};
+	}
 
-		Minecraft client = Minecraft.getInstance();
-		// The subtitles for sounds are in the same corner.
-		int bottom = graphics.guiHeight() - (client.options.showSubtitles().get() ? 96 : 28);
-		for (int i = ENTRIES.size() - 1; i >= 0; i--) {
-			Entry entry = ENTRIES.get(i);
-			float shown = entry.shown(now);
-			bottom -= LINE;
-			draw(graphics, client.font, entry, shown, bottom);
+	@Override
+	public void draw(GuiGraphicsExtractor graphics, Minecraft client) {
+		long now = Util.getMillis();
+		int widest = 0;
+		for (Entry entry : this.shown) {
+			widest = Math.max(widest, entry.width(client.font));
+		}
+		float side = HudPart.PICKUP_LIST.side();
+		for (int i = 0; i < this.shown.size(); i++) {
+			Entry entry = this.shown.get(i);
+			int width = entry.width(client.font);
+			// It comes from the side of the screen where the list is. In the middle it just appears.
+			int hidden = Math.round(width * (1 - entry.shown(now)) * (side - 0.5F) * 2);
+			draw(graphics, client.font, entry, Math.round((widest - width) * side) + hidden, i * LINE);
 		}
 	}
 
-	private static void draw(GuiGraphicsExtractor graphics, Font font, Entry entry, float shown, int y) {
+	private static void draw(GuiGraphicsExtractor graphics, Font font, Entry entry, int left, int y) {
 		int color = ItemTier.of(entry.stack).color();
-		Component name = entry.stack.getHoverName().copy().withColor(color);
 		String count = "+" + entry.count;
-		int width = 4 + font.width(count) + 4 + font.width(name) + 4 + 16 + 5;
-		int right = graphics.guiWidth() + Math.round(width * (1 - shown));
-		int left = right - width;
+		int width = entry.width(font);
+		int right = left + width;
 
 		// The plate gets lighter to the left.
 		int steps = 8;
@@ -106,7 +124,7 @@ public final class PickupList implements HudElement {
 		graphics.fill(right - 2, y, right, y + LINE - 1, 0xFF000000 | color);
 
 		graphics.text(font, count, left + 4, y + 5, 0xFFFFFFFF);
-		graphics.text(font, name, left + 8 + font.width(count), y + 5, 0xFF000000 | color);
+		graphics.text(font, entry.stack.getHoverName().copy().withColor(color), left + 8 + font.width(count), y + 5, 0xFF000000 | color);
 		graphics.fakeItem(entry.stack, right - 21, y);
 	}
 }

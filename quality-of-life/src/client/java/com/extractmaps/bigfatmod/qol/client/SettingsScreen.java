@@ -1,7 +1,8 @@
 package com.extractmaps.bigfatmod.qol.client;
 
 import com.extractmaps.bigfatmod.qol.QualityOfLife;
-import java.util.Arrays;
+import com.extractmaps.bigfatmod.qol.client.hud.MovePartsScreen;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
@@ -12,7 +13,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
-import net.minecraft.client.gui.components.CycleButton;
+import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.OptionsList;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.tabs.GridLayoutTab;
@@ -53,7 +54,16 @@ public class SettingsScreen extends OptionsSubScreen {
 		OptionsList general = new OptionsList(this.minecraft, this.width, this);
 		for (Setting.Group group : Setting.Group.values()) {
 			general.addHeader(group.label());
-			general.addSmall(Arrays.stream(Setting.values()).filter(setting -> setting.group() == group).map(SettingsScreen::createSwitch).toList());
+			List<AbstractWidget> widgets = new ArrayList<>();
+			ClientOption.all().stream().filter(option -> option.group() == group).map(ClientOption::createWidget).forEach(widgets::add);
+			if (group == Setting.Group.HUD && this.minecraft.level != null) {
+				widgets.add(
+					Button.builder(Component.translatable("options.bigfatmod.move_parts"), button -> this.minecraft.gui.setScreen(new MovePartsScreen(this)))
+						.tooltip(Tooltip.create(Component.translatable("options.bigfatmod.move_parts.description")))
+						.build()
+				);
+			}
+			general.addSmall(widgets);
 		}
 		builder.addTab(tabTitle("general"), new ListTab(general));
 
@@ -131,12 +141,6 @@ public class SettingsScreen extends OptionsSubScreen {
 		public void doLayout(ScreenRectangle area) {
 			this.list.updateSizeAndPosition(area.width(), area.height(), area.top());
 		}
-	}
-
-	private static AbstractWidget createSwitch(Setting setting) {
-		return CycleButton.onOffBuilder(setting.isOn())
-			.withTooltip(on -> Tooltip.create(setting.description()))
-			.create(setting.label(), (button, on) -> ClientSettings.set(setting, on));
 	}
 
 	static void addButtons() {

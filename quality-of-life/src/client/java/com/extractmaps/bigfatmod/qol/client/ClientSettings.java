@@ -1,5 +1,6 @@
 package com.extractmaps.bigfatmod.qol.client;
 
+import com.extractmaps.bigfatmod.qol.client.hud.HudPart;
 import java.io.IOException;
 import java.io.Reader;
 import java.io.Writer;
@@ -27,20 +28,34 @@ public final class ClientSettings {
 				LoggerFactory.getLogger("bigfatmod").warn("Could not read {}", file(), e);
 			}
 		}
-		for (Setting setting : Setting.values()) {
-			setting.set(Boolean.parseBoolean(properties.getProperty(setting.key(), "true")));
+		for (ClientOption option : ClientOption.all()) {
+			String saved = properties.getProperty(option.key());
+			option.reset();
+			if (saved != null) {
+				option.load(saved);
+			}
+		}
+		for (HudPart part : HudPart.values()) {
+			part.load(properties.getProperty(part.key(), ""));
 		}
 	}
 
 	public static void set(Setting setting, boolean on) {
-		setting.set(on);
+		set(setting, Boolean.toString(on));
+	}
+
+	public static void set(ClientOption option, String value) {
+		option.load(value);
 		save();
 	}
 
-	private static void save() {
+	public static void save() {
 		Properties properties = new Properties();
-		for (Setting setting : Setting.values()) {
-			properties.setProperty(setting.key(), Boolean.toString(setting.isOn()));
+		for (ClientOption option : ClientOption.all()) {
+			properties.setProperty(option.key(), option.save());
+		}
+		for (HudPart part : HudPart.values()) {
+			properties.setProperty(part.key(), part.save());
 		}
 		try (Writer writer = Files.newBufferedWriter(file())) {
 			properties.store(writer, "The Big Fat Mod: Quality of Life. These can also be changed in the game, with the gear button in the pause menu.");

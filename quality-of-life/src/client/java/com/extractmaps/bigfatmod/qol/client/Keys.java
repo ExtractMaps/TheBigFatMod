@@ -2,6 +2,8 @@ package com.extractmaps.bigfatmod.qol.client;
 
 import com.extractmaps.bigfatmod.qol.QualityOfLife;
 import com.extractmaps.bigfatmod.qol.backpack.OpenRequest;
+import com.extractmaps.bigfatmod.qol.client.map.PlaceScreen;
+import com.extractmaps.bigfatmod.qol.client.map.WorldMapScreen;
 import com.extractmaps.bigfatmod.qol.world.VeinMode;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -18,6 +20,9 @@ public final class Keys {
 	public static final KeyMapping FREECAM = key("freecam", InputConstants.KEY_F6);
 	public static final KeyMapping VEIN = key("vein", InputConstants.KEY_GRAVE);
 	public static final KeyMapping BACKPACK = key("backpack", InputConstants.KEY_B);
+	public static final KeyMapping MAP = key("map", InputConstants.KEY_M);
+	public static final KeyMapping NEW_PLACE = key("new_place", InputConstants.KEY_N);
+	public static final KeyMapping INVENTORY = key("inventory_hud", InputConstants.KEY_H);
 	/** What the server was last told. It starts with off for everyone. */
 	private static boolean veinSent;
 
@@ -37,6 +42,19 @@ public final class Keys {
 			if (vein != veinSent && client.player != null && ClientPlayNetworking.canSend(VeinMode.TYPE)) {
 				veinSent = vein;
 				ClientPlayNetworking.send(new VeinMode(vein));
+			}
+			while (MAP.consumeClick()) {
+				if (client.player != null && client.gui.screen() == null) {
+					client.gui.setScreen(new WorldMapScreen());
+				}
+			}
+			while (NEW_PLACE.consumeClick()) {
+				if (client.player != null && client.gui.screen() == null) {
+					PlaceScreen.openHere(client);
+				}
+			}
+			while (INVENTORY.consumeClick()) {
+				ClientSettings.set(Setting.INVENTORY_HUD, !Setting.INVENTORY_HUD.isOn());
 			}
 			while (BACKPACK.consumeClick()) {
 				if (client.player != null && ClientPlayNetworking.canSend(OpenRequest.TYPE)) {

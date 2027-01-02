@@ -82,7 +82,7 @@ final class OtherSettings {
 		};
 	}
 
-	private static class Slider extends AbstractSliderButton {
+	static class Slider extends AbstractSliderButton {
 		private final Component label;
 		private final double min;
 		private final double max;

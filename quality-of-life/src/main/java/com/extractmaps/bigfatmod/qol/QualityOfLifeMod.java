@@ -8,10 +8,13 @@ import com.extractmaps.bigfatmod.qol.item.QolItems;
 import com.extractmaps.bigfatmod.qol.look.LookReply;
 import com.extractmaps.bigfatmod.qol.look.LookRequest;
 import com.extractmaps.bigfatmod.qol.look.MachineInfo;
+import com.extractmaps.bigfatmod.qol.map.MapMarks;
+import com.extractmaps.bigfatmod.qol.map.MapSync;
 import com.extractmaps.bigfatmod.qol.sort.DepositRequest;
 import com.extractmaps.bigfatmod.qol.sort.SortRequest;
 import com.extractmaps.bigfatmod.qol.sort.Sorting;
 import com.extractmaps.bigfatmod.qol.trinket.Trinkets;
+import com.extractmaps.bigfatmod.qol.villager.VillagerNames;
 import com.extractmaps.bigfatmod.qol.waystone.TravelRequest;
 import com.extractmaps.bigfatmod.qol.waystone.WaystoneList;
 import com.extractmaps.bigfatmod.qol.waystone.Waystones;
@@ -35,6 +38,8 @@ public class QualityOfLifeMod implements ModInitializer {
 		Trinkets.init();
 		Graves.init();
 		Waystones.init();
+		VillagerNames.init();
+		MapSync.init();
 
 		PayloadTypeRegistry.serverboundPlay().register(LookRequest.TYPE, LookRequest.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(LookReply.TYPE, LookReply.CODEC);
@@ -44,6 +49,7 @@ public class QualityOfLifeMod implements ModInitializer {
 		PayloadTypeRegistry.serverboundPlay().register(OpenRequest.TYPE, OpenRequest.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(TravelRequest.TYPE, TravelRequest.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(WaystoneList.TYPE, WaystoneList.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(MapMarks.TYPE, MapMarks.CODEC);
 
 		ServerPlayNetworking.registerGlobalReceiver(LookRequest.TYPE, (request, context) -> {
 			LookReply reply = MachineInfo.read(context.player(), request.pos());
