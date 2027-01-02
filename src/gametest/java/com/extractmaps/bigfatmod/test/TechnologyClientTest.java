@@ -134,6 +134,11 @@ public class TechnologyClientTest implements FabricClientGameTest {
 					return;
 				}
 
+				if ("ring".equals(part)) {
+					this.wearRing();
+					return;
+				}
+
 				if ("crafting".equals(part)) {
 					this.showCrafting();
 					return;
@@ -168,7 +173,7 @@ public class TechnologyClientTest implements FabricClientGameTest {
 			}
 		}
 
-		if (!List.of("scene", "steps", "crystals", "far", "gear").contains(String.valueOf(part))) {
+		if (!List.of("scene", "steps", "crystals", "far", "gear", "ring").contains(String.valueOf(part))) {
 			this.checkNormalWorld();
 		}
 	}
@@ -1223,6 +1228,121 @@ public class TechnologyClientTest implements FabricClientGameTest {
 		this.context.waitTicks(20);
 		double away = this.server.computeOnServer(s -> s.getPlayerList().getPlayers().getFirst().position().distanceTo(before));
 		check(away < 1.5, "came back " + away + " blocks away");
+	}
+
+	/** Needs the quality of life mod beside this one: the ring is put on with a real click, and used with that mod's key. */
+	private void wearRing() {
+		this.server.runCommand("gamemode survival @a");
+		this.server.runCommand("clear @a");
+		this.server.runCommand("item replace entity @a hotbar.0 with bigfatmod:quantum_ring");
+		this.server.runCommand("item replace entity @a hotbar.1 with minecraft:stick");
+		this.context.runOnClient(client -> client.player.getInventory().setSelectedSlot(1));
+		this.context.waitTicks(5);
+		Vec3 before = this.server.computeOnServer(s -> s.getPlayerList().getPlayers().getFirst().position());
+
+		this.context.getInput().pressKey(options -> options.keyInventory);
+		this.context.waitForScreen(net.minecraft.client.gui.screens.inventory.InventoryScreen.class);
+		// Once carried into the slot by hand, and then off and on again as a shift click does it.
+		this.clickSlot(36);
+		this.clickSlot(47);
+		check(!wornRing(this.server).isEmpty(), "the ring does not fit in its slot");
+		for (int slot : new int[] {47, -1}) {
+			this.context.runOnClient(client -> client.gameMode.handleContainerInput(client.player.containerMenu.containerId, slot < 0 ? ringIn(client.player.containerMenu) : slot, 0, ContainerInput.QUICK_MOVE, client.player));
+			this.context.waitTicks(3);
+			check(wornRing(this.server).isEmpty() == (slot == 47), "shift click on slot " + slot);
+		}
+		this.picture("ring_worn");
+		this.close();
+		check(this.server.computeOnServer(s -> s.getPlayerList().getPlayers().getFirst().getInventory().countItem(ModItems.QUANTUM_RING)) == 0, "the ring is not worn");
+		check(!wornRing(this.server).isEmpty(), "the ring is gone");
+
+		var key = this.context.computeOnClient(client -> java.util.Arrays.stream(client.options.keyMappings).filter(each -> each.getName().contains("trinket")).findFirst().orElseThrow());
+		this.context.runOnClient(client -> {
+			for (var other : client.options.keyMappings) {
+				check(other == key || other.getName().startsWith("key.debug") || !other.same(key), "the same key does " + other.getName());
+			}
+		});
+
+		this.context.getInput().pressKey(key);
+		this.context.waitFor(client -> client.level != null && client.level.dimension() == Realms.DIMENSION, 200);
+		this.context.waitTicks(10);
+		this.context.getInput().pressKey(key);
+		this.context.waitTicks(10);
+		check(this.context.computeOnClient(client -> client.level.dimension() == Realms.DIMENSION), "the ring did not wait");
+		this.picture("ring_realm");
+		this.context.waitTicks(40);
+		this.context.getInput().pressKey(key);
+		this.context.waitFor(client -> client.level != null && client.level.dimension() == net.minecraft.world.level.Level.OVERWORLD, 200);
+		this.context.waitTicks(50);
+		double away = this.server.computeOnServer(s -> s.getPlayerList().getPlayers().getFirst().position().distanceTo(before));
+		check(away < 1.5, "came back " + away + " blocks away");
+
+		// With sneak it chooses the realm of someone who let this player in, and remembers that.
+		java.util.UUID friend = java.util.UUID.randomUUID();
+		this.server.runOnServer(s -> {
+			var player = s.getPlayerList().getPlayers().getFirst();
+			addRealm(Realms.of(s), friend, player.getUUID());
+		});
+		this.context.getInput().holdKey(options -> options.keyShift);
+		this.context.waitTicks(5);
+		this.context.getInput().pressKey(key);
+		this.context.waitTicks(5);
+		this.picture("ring_choice");
+		this.context.getInput().releaseKey(options -> options.keyShift);
+		this.context.waitTicks(5);
+		check(friend.equals(wornRing(this.server).get(ModComponents.REALM)), "the worn ring did not remember the realm");
+		this.context.getInput().pressKey(key);
+		this.context.waitFor(client -> client.level != null && client.level.dimension() == Realms.DIMENSION, 200);
+		this.context.waitTicks(5);
+		check(this.server.computeOnServer(s -> {
+			var player = s.getPlayerList().getPlayers().getFirst();
+			return friend.equals(Realms.of(s).at(player.blockPosition()).owner());
+		}), "this is another realm");
+		check(!wornRing(this.server).isEmpty(), "the ring was lost on the way");
+	}
+
+	private static int ringIn(net.minecraft.world.inventory.AbstractContainerMenu menu) {
+		return menu.slots.stream().filter(slot -> slot.getItem().is(ModItems.QUANTUM_RING)).findFirst().orElseThrow().index;
+	}
+
+	private void clickSlot(int index) {
+		int[] place = this.context.computeOnClient(client -> {
+			var slot = client.player.containerMenu.getSlot(index);
+			return new int[] {slot.x + 8, slot.y + 8};
+		});
+		this.click(place[0], place[1]);
+	}
+
+	/** A second player can't join this test, so their realm is made from the saved form. */
+	@SuppressWarnings("unchecked")
+	private static void addRealm(Realms realms, java.util.UUID owner, java.util.UUID guest) {
+		try {
+			var make = Realm.class.getDeclaredConstructor(java.util.UUID.class, String.class, int.class, int.class, int.class, int.class, List.class);
+			make.setAccessible(true);
+			var list = Realms.class.getDeclaredField("realms");
+			list.setAccessible(true);
+			((List<Realm>)list.get(realms)).add(make.newInstance(owner, "Friend", 1, 9, 0, 1, List.of(new Realm.Guest(guest, "Guest"))));
+		} catch (ReflectiveOperationException e) {
+			throw new AssertionError(e);
+		}
+	}
+
+	/** The quality of life mod is not there when this is compiled. */
+	private static ItemStack wornRing(TestServerContext server) {
+		return server.computeOnServer(s -> {
+			try {
+				var type = Class.forName("com.extractmaps.bigfatmod.qol.trinket.TrinketContainer");
+				var worn = (net.minecraft.world.Container)type.getMethod("of", net.minecraft.world.entity.player.Player.class).invoke(null, s.getPlayerList().getPlayers().getFirst());
+				for (int i = 0; i < worn.getContainerSize(); i++) {
+					if (worn.getItem(i).is(ModItems.QUANTUM_RING)) {
+						return worn.getItem(i);
+					}
+				}
+				return ItemStack.EMPTY;
+			} catch (ReflectiveOperationException e) {
+				throw new AssertionError("run this with the quality of life mod", e);
+			}
+		});
 	}
 
 	private static Entry entry(Item item, long amount) {
