@@ -1,5 +1,7 @@
 package com.extractmaps.bigfatmod.qol.test;
 
+import net.minecraft.client.gui.components.debug.DebugScreenEntries;
+import net.minecraft.client.gui.components.debug.DebugScreenEntryStatus;
 import com.extractmaps.bigfatmod.qol.client.Choice;
 import com.extractmaps.bigfatmod.qol.client.ClientSettings;
 import com.extractmaps.bigfatmod.qol.client.Keys;
@@ -126,6 +128,18 @@ public class HudClientTest implements FabricClientGameTest {
 		server.runCommand("effect give @a fire_resistance 250");
 		context.waitTicks(25);
 		picture(context, "hud_normal");
+		context.runOnClient(client -> client.debugEntries.setStatus(DebugScreenEntries.FPS, DebugScreenEntryStatus.ALWAYS_ON));
+		context.waitTicks(3);
+		check(context.computeOnClient(client -> (HudPart.MINIMAP.last() != null) && (HudPart.ARMOR.last() != null)), "the parts stay beside the lines of F3 that are always on");
+		picture(context, "hud_with_fps");
+		context.runOnClient(client -> client.debugEntries.setOverlayVisible(true));
+		context.waitTicks(3);
+		check(context.computeOnClient(client -> HudPart.MINIMAP.last() == null), "the parts make way for the whole F3 screen");
+		context.runOnClient(client -> {
+			client.debugEntries.setOverlayVisible(false);
+			client.debugEntries.setStatus(DebugScreenEntries.FPS, DebugScreenEntryStatus.NEVER);
+		});
+		context.waitTicks(3);
 		context.getInput().pressKey(Keys.INVENTORY);
 		context.waitTicks(3);
 		check(Setting.INVENTORY_HUD.isOn(), "the key shows the inventory");

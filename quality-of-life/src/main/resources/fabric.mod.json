@@ -20,6 +20,9 @@
     "client": [
       "com.extractmaps.bigfatmod.qol.client.QualityOfLifeClient"
     ],
+    "modmenu": [
+      "com.extractmaps.bigfatmod.qol.client.ModMenuEntry"
+    ],
     "rei_client": [
       "com.extractmaps.bigfatmod.qol.client.rei.ReiPlugin"
     ]

@@ -3,7 +3,6 @@ package com.extractmaps.bigfatmod.qol.client;
 import java.util.Locale;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.CycleButton;
-import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
 
 /** Everything a player can switch on and off. */
@@ -48,8 +47,12 @@ public enum Setting implements ClientOption {
 		VIEW,
 		MENUS;
 
+		public String key() {
+			return "options.bigfatmod.group." + this.name().toLowerCase(Locale.ROOT);
+		}
+
 		public Component label() {
-			return Component.translatable("options.bigfatmod.group." + this.name().toLowerCase(Locale.ROOT));
+			return Component.translatable(this.key());
 		}
 	}
 
@@ -94,7 +97,7 @@ public enum Setting implements ClientOption {
 	@Override
 	public AbstractWidget createWidget() {
 		return CycleButton.onOffBuilder(this.on)
-			.withTooltip(on -> Tooltip.create(this.description()))
+			.displayOnlyValue()
 			.create(this.label(), (button, on) -> ClientSettings.set(this, on));
 	}
 }

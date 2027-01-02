@@ -3,7 +3,6 @@ package com.extractmaps.bigfatmod.qol.client;
 import java.util.List;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.CycleButton;
-import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
 
 /** Settings with a few fixed values. The first one is the normal one. */
@@ -56,7 +55,7 @@ public enum Choice implements ClientOption {
 	public AbstractWidget createWidget() {
 		return CycleButton.<String>builder(value -> Component.translatable("options.bigfatmod." + this.key() + "." + value), this.value)
 			.withValues(this.values)
-			.withTooltip(value -> Tooltip.create(this.description()))
+			.displayOnlyValue()
 			.create(this.label(), (button, value) -> ClientSettings.set(this, value));
 	}
 }

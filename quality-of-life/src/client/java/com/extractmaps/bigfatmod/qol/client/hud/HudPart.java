@@ -134,12 +134,12 @@ public enum HudPart {
 		this.moved = true;
 	}
 
-	/** Called for each frame of the game. */
+	/** Called for each frame of the game. Hidden below the whole F3 screen, but not for the few lines of it that a player can have on all the time. */
 	public void extract(GuiGraphicsExtractor graphics) {
 		Minecraft client = Minecraft.getInstance();
 		this.last = null;
 		Screen screen = client.gui.screen();
-		if (!moving && this.setting.isOn() && client.level != null && client.player != null && !client.gui.hud.getDebugOverlay().showDebugScreen()
+		if (!moving && this.setting.isOn() && client.level != null && client.player != null && !client.debugEntries.isOverlayVisible()
 			&& (screen == null || screen instanceof ChatScreen || this != LOOK_AT_PANEL)) {
 			this.draw(graphics, client, false);
 		}

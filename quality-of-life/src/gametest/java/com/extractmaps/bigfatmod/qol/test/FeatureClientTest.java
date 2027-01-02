@@ -1,5 +1,9 @@
 package com.extractmaps.bigfatmod.qol.test;
 
+import java.util.Optional;
+import net.minecraft.client.gui.components.ContainerObjectSelectionList;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.screens.Screen;
 import com.extractmaps.bigfatmod.qol.client.ClientSettings;
 import com.extractmaps.bigfatmod.qol.client.Keys;
 import com.extractmaps.bigfatmod.qol.client.Setting;
@@ -219,25 +223,54 @@ public class FeatureClientTest implements FabricClientGameTest {
 		context.setScreen(() -> null);
 	}
 
-	/** The second tab, with the settings of {@link TestSettings} or, next to the technology mod, its own. */
+	/** The section of the technology mod, with the settings of {@link TestSettings} or, next to that mod, its own. */
 	private static void technologySettings(ClientGameTestContext context) {
-		click(context, context.computeOnClient(client -> client.getWindow().getGuiScaledWidth() / 2 + 60), 12);
+		context.setScreen(() -> new SettingsScreen(null, "technology"));
+		context.waitTicks(3);
 		picture(context, "settings_technology");
 		if (!FabricLoader.getInstance().isModLoaded("bigfatmod")) {
-			int middle = context.computeOnClient(client -> client.getWindow().getGuiScaledWidth() / 2);
-			click(context, middle - 80, 24 + 32);
-			click(context, middle + 80, 24 + 32);
-			click(context, middle - 8, 24 + 57);
-			picture(context, "settings_technology_changed");
+			press(context, "machine sounds", 0.5);
+			press(context, "pipe detail", 0.5);
+			press(context, "draw distance", 0.98);
 			if (!TestSettings.drawDistance.equals(2.0) || !TestSettings.machineSounds.equals(false) || !TestSettings.pipeDetail.equals("high")) {
 				throw new AssertionError("The settings of the other mod did not change: " + TestSettings.machineSounds + ", " + TestSettings.pipeDetail + ", " + TestSettings.drawDistance);
 			}
 		}
-		context.getInput().resizeWindow(1280, 720);
+		press(context, "biome", 0.5);
+		picture(context, "settings_search");
+		if (context.computeOnClient(client -> Setting.MINIMAP_BIOME.isOn())) {
+			throw new AssertionError("The setting did not change");
+		}
+		click(context, 40, 64);
+		if (context.computeOnClient(client -> client.gui.screen().children().stream().filter(EditBox.class::isInstance).map(EditBox.class::cast).anyMatch(box -> !box.getValue().isEmpty()))) {
+			throw new AssertionError("Choosing a category did not end the search");
+		}
+		context.getInput().resizeWindow(1906, 1068);
 		context.waitTicks(3);
-		picture(context, "settings_technology_large");
+		picture(context, "settings_large");
 		context.getInput().resizeWindow(854, 480);
 		context.waitTicks(3);
+	}
+
+	private static void search(ClientGameTestContext context, String text) {
+		context.runOnClient(client -> client.gui.screen().children().stream().filter(EditBox.class::isInstance).map(EditBox.class::cast).findFirst().orElseThrow().setValue(text));
+		context.waitTicks(2);
+	}
+
+	/** Searches for a setting and clicks on its button, this far from the left. */
+	private static void press(ClientGameTestContext context, String name, double part) {
+		search(context, name);
+		int[] place = context.computeOnClient(client -> {
+			AbstractWidget button = client.gui.screen().children().stream()
+				.filter(ContainerObjectSelectionList.class::isInstance)
+				.flatMap(list -> ((ContainerObjectSelectionList<?>)list).children().stream())
+				.flatMap(row -> row.children().stream())
+				.map(AbstractWidget.class::cast)
+				.findFirst()
+				.orElseThrow(() -> new AssertionError("Nothing found for " + name));
+			return new int[] {button.getX() + (int)(button.getWidth() * part), button.getY() + 10};
+		});
+		click(context, place[0], place[1]);
 	}
 
 	private static void click(ClientGameTestContext context, int x, int y) {
@@ -248,19 +281,49 @@ public class FeatureClientTest implements FabricClientGameTest {
 		context.waitTicks(3);
 	}
 
+	private static Optional<AbstractWidget> gear(Screen screen) {
+		return Screens.getWidgets(screen).stream().filter(widget -> widget.getMessage().equals(SettingsScreen.TITLE)).findFirst();
+	}
+
+	/** Opens the settings the way the button in Mod Menu does. */
+	private static void modMenu(ClientGameTestContext context) {
+		context.runOnClient(client -> {
+			if (gear(client.gui.screen()).isPresent()) {
+				throw new AssertionError("The gear is still there");
+			}
+			try {
+				Class<?> api = Class.forName("com.terraformersmc.modmenu.api.ModMenuApi");
+				client.gui.setScreen((Screen)api.getMethod("createModsScreen", Screen.class).invoke(null, (Object)null));
+			} catch (ReflectiveOperationException e) {
+				throw new AssertionError(e);
+			}
+		});
+		context.waitTicks(10);
+		picture(context, "settings_mod_menu");
+		context.runOnClient(client -> {
+			try {
+				var screen = Class.forName("com.terraformersmc.modmenu.ModMenu").getMethod("getConfigScreen", String.class, Screen.class);
+				if (FabricLoader.getInstance().isModLoaded("bigfatmod") && !(screen.invoke(null, "bigfatmod", null) instanceof SettingsScreen)) {
+					throw new AssertionError("The main mod has no settings in Mod Menu");
+				}
+				client.gui.setScreen((SettingsScreen)screen.invoke(null, "bigfatmod_qol", client.gui.screen()));
+			} catch (ReflectiveOperationException e) {
+				throw new AssertionError(e);
+			}
+		});
+		context.waitTicks(3);
+	}
+
 	private static void settings(ClientGameTestContext context) {
 		context.setScreen(() -> new PauseScreen(true));
 		context.waitTicks(3);
 		picture(context, "settings_pause");
-		double[] cursor = context.computeOnClient(client -> {
-			AbstractWidget gear = Screens.getWidgets(client.gui.screen()).stream().filter(widget -> widget.getMessage().equals(SettingsScreen.TITLE)).findFirst().orElseThrow();
-			double scale = client.getWindow().getGuiScale();
-			return new double[] {(gear.getX() + 10) * scale, (gear.getY() + 10) * scale};
-		});
-		context.getInput().setCursorPos(cursor[0], cursor[1]);
-		context.waitTicks(2);
-		context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
-		context.waitTicks(3);
+		if (FabricLoader.getInstance().isModLoaded("modmenu")) {
+			modMenu(context);
+		} else {
+			int[] gear = context.computeOnClient(client -> gear(client.gui.screen()).map(widget -> new int[] {widget.getX() + 10, widget.getY() + 10}).orElseThrow());
+			click(context, gear[0], gear[1]);
+		}
 		picture(context, "settings_screen");
 		technologySettings(context);
 

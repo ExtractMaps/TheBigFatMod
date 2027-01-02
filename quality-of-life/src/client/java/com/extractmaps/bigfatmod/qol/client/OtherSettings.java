@@ -13,9 +13,9 @@ import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CycleButton;
-import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import org.slf4j.LoggerFactory;
 
 /**
@@ -24,8 +24,8 @@ import org.slf4j.LoggerFactory;
  * <p>They name a class under the entry point {@code bigfatmod:settings}, which is a {@code Supplier<List<Map<String, Object>>>}.
  * That way neither mod needs the classes of the other. Each map is one setting:
  * <ul>
- * <li>{@code tab}: such as {@code "technology"}, with the text {@code options.bigfatmod.tab.technology}
- * <li>{@code group}, {@code label} and {@code description}: translation keys of the heading, the name and the tooltip
+ * <li>{@code tab}: the section of the categories, such as {@code "technology"}, with the text {@code options.bigfatmod.tab.technology}
+ * <li>{@code group}, {@code label} and {@code description}: translation keys of the category, the name and the explanation. The category can have a second line, with {@code .summary} behind its key
  * <li>{@code type}: {@code "switch"}, {@code "choice"} or {@code "slider"}
  * <li>{@code options}: for a choice the list of its values, which are translation keys, and for a slider the list of its lowest and highest number and its step
  * <li>{@code get}: a {@code Supplier} of the value now: a Boolean, one of the options, or a Number
@@ -38,45 +38,44 @@ final class OtherSettings {
 	private OtherSettings() {
 	}
 
-	/** The buttons, by tab and then by group, both in the order in which they were added. */
-	static Map<String, Map<String, List<AbstractWidget>>> create() {
-		Map<String, Map<String, List<AbstractWidget>>> tabs = new LinkedHashMap<>();
+	/** One category for each tab and group, both in the order in which they were added. */
+	static List<SettingsScreen.Category> create() {
+		Map<String, Map<String, List<SettingsScreen.Option>>> tabs = new LinkedHashMap<>();
 		for (EntrypointContainer<Supplier> container : FabricLoader.getInstance().getEntrypointContainers(ENTRY_POINT, Supplier.class)) {
 			String mod = container.getProvider().getMetadata().getId();
 			try {
 				for (Object entry : (List<?>)container.getEntrypoint().get()) {
 					Map<?, ?> setting = (Map<?, ?>)entry;
-					AbstractWidget button = createButton(setting);
+					Component label = Component.translatable((String)setting.get("label"));
+					var option = new SettingsScreen.Option(label, Component.translatable((String)setting.get("description")), createControl(label, setting));
 					tabs.computeIfAbsent((String)setting.get("tab"), tab -> new LinkedHashMap<>())
 						.computeIfAbsent((String)setting.get("group"), group -> new ArrayList<>())
-						.add(button);
+						.add(option);
 				}
 			} catch (RuntimeException e) {
 				// A mistake in another mod must not take our own settings away.
 				LoggerFactory.getLogger("bigfatmod").error("Could not read the settings of {}", mod, e);
 			}
 		}
-		return tabs;
+		List<SettingsScreen.Category> categories = new ArrayList<>();
+		tabs.forEach((tab, groups) -> groups.forEach((group, options) -> categories.add(new SettingsScreen.Category(tab, group, Component.translatable(group), options))));
+		return categories;
 	}
 
 	@SuppressWarnings("unchecked")
-	private static AbstractWidget createButton(Map<?, ?> setting) {
-		Component label = Component.translatable((String)setting.get("label"));
-		Tooltip tooltip = Tooltip.create(Component.translatable((String)setting.get("description")));
+	private static AbstractWidget createControl(Component label, Map<?, ?> setting) {
 		Object value = ((Supplier<Object>)setting.get("get")).get();
 		Consumer<Object> set = (Consumer<Object>)setting.get("set");
 		String type = (String)setting.get("type");
 		return switch (type) {
-			case "switch" -> CycleButton.onOffBuilder((Boolean)value).withTooltip(now -> tooltip).create(label, (button, now) -> set.accept(now));
+			case "switch" -> CycleButton.onOffBuilder((Boolean)value).displayOnlyValue().create(label, (button, now) -> set.accept(now));
 			case "choice" -> CycleButton.builder(Component::translatable, (String)value)
 				.withValues((List<String>)setting.get("options"))
-				.withTooltip(now -> tooltip)
+				.displayOnlyValue()
 				.create(label, (button, now) -> set.accept(now));
 			case "slider" -> {
 				List<Number> range = (List<Number>)setting.get("options");
-				Slider slider = new Slider(label, range.get(0).doubleValue(), range.get(1).doubleValue(), range.get(2).doubleValue(), ((Number)value).doubleValue(), set);
-				slider.setTooltip(tooltip);
-				yield slider;
+				yield new Slider(label, range.get(0).doubleValue(), range.get(1).doubleValue(), range.get(2).doubleValue(), ((Number)value).doubleValue(), set);
 			}
 			default -> throw new IllegalArgumentException("Unknown type of setting: " + type);
 		};
@@ -107,7 +106,13 @@ final class OtherSettings {
 
 		@Override
 		protected void updateMessage() {
-			this.setMessage(CommonComponents.optionNameValue(this.label, Component.literal(this.number().stripTrailingZeros().toPlainString())));
+			this.setMessage(Component.literal(this.number().stripTrailingZeros().toPlainString()));
+		}
+
+		/** The name is beside the slider and not on it, so the narrator needs to hear it here. */
+		@Override
+		protected MutableComponent createNarrationMessage() {
+			return Component.translatable("gui.narrate.slider", CommonComponents.optionNameValue(this.label, this.getMessage()));
 		}
 
 		@Override

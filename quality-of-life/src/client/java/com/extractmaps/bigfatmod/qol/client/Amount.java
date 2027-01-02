@@ -1,7 +1,6 @@
 package com.extractmaps.bigfatmod.qol.client;
 
 import net.minecraft.client.gui.components.AbstractWidget;
-import net.minecraft.client.gui.components.Tooltip;
 
 /** Settings that are a number. */
 public enum Amount implements ClientOption {
@@ -58,8 +57,6 @@ public enum Amount implements ClientOption {
 
 	@Override
 	public AbstractWidget createWidget() {
-		var slider = new OtherSettings.Slider(this.label(), this.min, this.max, this.step, this.value, value -> ClientSettings.set(this, value.toString()));
-		slider.setTooltip(Tooltip.create(this.description()));
-		return slider;
+		return new OtherSettings.Slider(this.label(), this.min, this.max, this.step, this.value, value -> ClientSettings.set(this, value.toString()));
 	}
 }

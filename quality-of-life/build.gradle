@@ -32,6 +32,14 @@ loom {
 	}
 }
 
+// The few lines of Mod Menu's interface that we use, so that building needs nothing of it. They don't go into the jar.
+sourceSets {
+	stubs
+	client {
+		compileClasspath += sourceSets.stubs.output
+	}
+}
+
 fabricApi {
 	configureTests {
 		createSourceSet = true
@@ -59,7 +67,13 @@ dependencies {
 	if (project.hasProperty('technology')) {
 		localRuntime files(project.property('technology'))
 	}
+	// "-PmodMenu=<path to its jar>" does the same with Mod Menu, which puts our settings in its list of mods.
+	if (project.hasProperty('modMenu')) {
+		localRuntime files(project.property('modMenu').split(','))
+	}
 }
+
+sourceSets.stubs.compileClasspath = files(configurations.named('clientCompileClasspath'))
 
 processResources {
 	def props = [version: project.version, minecraft: project.minecraft_version, loader: project.loader_version]

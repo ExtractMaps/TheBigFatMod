@@ -27,7 +27,7 @@ A separate mod for now. It will be merged into The Big Fat Mod at the end. It ru
 - Inventory (H), armour and tools, and effects on the screen, with the time and durability left
 - Move the Parts, in the settings: drag each part of the screen to another place and scroll to change its size
 - Villager names: every villager has one, shown from close by and in the trade screen
-- Settings screen: a General tab with the options for everything that only changes what a player sees, behind the gear button in the pause menu and the options
+- Settings screen: search and categories on the left, and the options on the right. Mod Menu opens it, from this mod and from the main mod. Without Mod Menu, a gear button in the pause menu and the options does
 
 The settings are kept in `config/bigfatmod-quality-of-life.properties`. What happens in the world is a game rule instead: `bigfatmod:xp_clusters`, `bigfatmod:easy_harvest`, `bigfatmod:vein_mining`, `bigfatmod:gravestones`, `bigfatmod:villager_names` and `bigfatmod:monsters_on_map`. The map and its places are kept with the world, or for a server in the folder `bigfatmod-map`.
 
@@ -46,6 +46,8 @@ Needs Java 25. Run these in this folder.
 
 Add `-PwithRei` to test with Roughly Enough Items, whose item list gets our frames too. Add `-Ptechnology=<path to the technology jar>` to either one to test both mods together. Then a test also checks that every item of the technology mod has a category.
 
+Add `-PmodMenu=<path to its jar>,<path to the Placeholder API jar>` to test with Mod Menu. `src/stubs` has the few lines of its interface that the compiler needs.
+
 ## Where things are
 
 - `src/main/resources/data/bigfatmod/tags/item/tier` and `.../category`: which tooltip an item gets. Other parts of The Big Fat Mod can have files with the same names, and the game puts them together.
@@ -59,7 +61,7 @@ Add `-PwithRei` to test with Roughly Enough Items, whose item list gets our fram
 - `src/main/java/.../map`: tells each player which waystones and graves are theirs
 - `src/main/java/.../trinket`: the extra slots. An item of another mod fits in one if it is in the item tag `bigfatmod:trinket/ring`, `necklace`, `belt` or `back`. The key for using a worn trinket calls `public void useWorn(ServerPlayer player, ItemStack stack)` on the server, if the class of the item has it and the item is not on cooldown
 - `src/main/java/.../item/QolItems.java`: all items, with what the trinkets do
-- `src/client/java/.../client/OtherSettings.java`: how the other parts add their own tab to the settings screen, through the entry point `bigfatmod:settings`
+- `src/client/java/.../client/OtherSettings.java`: how the other parts add their own categories to the settings screen, through the entry point `bigfatmod:settings`
 - `tools/items.py`: draws the items and blocks and writes their models, recipes, loot tables, tags and names. Edit that and not the files it writes
 - `tools/tooltips.py`: draws the frames, the letters of the tags, the small buttons and the icon
 
