@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " P ",
+    "PSP",
+    " Q "
+  ],
+  "key": {
+    "P": "bigfatmod:nexite_pearl",
+    "S": "bigfatmod:cell_shell",
+    "Q": "bigfatmod:quantum_chip"
+  },
+  "result": {
+    "id": "bigfatmod:space_cell_4"
+  }
+}

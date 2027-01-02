@@ -3,7 +3,7 @@ package com.extractmaps.bigfatmod.machine;
 import com.extractmaps.bigfatmod.machine.DeviceMenu.Value;
 import com.extractmaps.bigfatmod.registry.ModComponents;
 import com.extractmaps.bigfatmod.registry.ModItems;
-import com.extractmaps.bigfatmod.terminal.PortableCellItem;
+import com.extractmaps.bigfatmod.terminal.ChargedItem;
 import java.util.List;
 import com.extractmaps.bigfatmod.card.Card;
 import net.minecraft.core.BlockPos;
@@ -141,12 +141,12 @@ public class MachineBlockEntity extends DeviceBlockEntity {
 		if (this.device == Device.CHARGER) {
 			for (int slot = 0; slot < input.size(); slot++) {
 				ItemStack stack = input.getItem(slot);
-				if (stack.getItem() instanceof PortableCellItem) {
+				if (stack.getItem() instanceof ChargedItem item) {
 					ItemStack charged = stack.copy();
-					charged.set(ModComponents.POWER, PortableCellItem.POWER_CAPACITY);
+					charged.set(ModComponents.POWER, item.powerCapacity());
 					int[] counts = new int[input.size()];
 					counts[slot] = 1;
-					return new Job(charged, (int)Math.max(1, (PortableCellItem.POWER_CAPACITY - PortableCellItem.power(stack)) / this.device.rate()), counts);
+					return new Job(charged, (int)Math.max(1, (item.powerCapacity() - ChargedItem.power(stack)) / this.device.rate()), counts);
 				}
 			}
 		}

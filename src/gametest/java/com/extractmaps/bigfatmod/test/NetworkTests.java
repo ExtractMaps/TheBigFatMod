@@ -19,6 +19,7 @@ import com.extractmaps.bigfatmod.storage.CellFilter;
 import com.extractmaps.bigfatmod.storage.CellStock;
 import com.extractmaps.bigfatmod.storage.Stock;
 import com.extractmaps.bigfatmod.terminal.CellChestBlockEntity;
+import com.extractmaps.bigfatmod.terminal.ChargedItem;
 import com.extractmaps.bigfatmod.terminal.PortableCellItem;
 import com.extractmaps.bigfatmod.terminal.TerminalMenu;
 import java.util.List;
@@ -448,7 +449,7 @@ public class NetworkTests {
 		helper.getBlockEntity(charger, DeviceBlockEntity.class).setItem(0, new ItemStack(ModItems.PORTABLE_CELLS.get(1)));
 		helper.succeedWhen(() -> {
 			ItemStack out = helper.getBlockEntity(charger, DeviceBlockEntity.class).getItem(2);
-			helper.assertTrue(PortableCellItem.power(out) == PortableCellItem.POWER_CAPACITY, "the cell holds " + PortableCellItem.power(out));
+			helper.assertTrue(ChargedItem.isFull(out), "the cell holds " + ChargedItem.power(out));
 		});
 	}
 

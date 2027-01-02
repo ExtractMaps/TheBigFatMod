@@ -453,6 +453,14 @@ public class TerminalMenu extends AbstractContainerMenu implements Ghosts.Menu {
 				this.stock.unwatch(this.watcher);
 			}
 
+			if (this.host.charge() >= 0 && this.kind.isInNetwork()) {
+				// A terminal that is carried has no place to keep these.
+				this.clearContainer(player, this.filterSlot.container);
+				if (this.kind == TerminalKind.BLUEPRINT) {
+					this.clearContainer(player, this.desk.papers);
+				}
+			}
+
 			this.stock = now;
 			this.changed.addAll(this.sent.keySet());
 			if (now != null) {

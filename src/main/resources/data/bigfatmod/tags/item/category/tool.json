@@ -16,6 +16,13 @@
     "bigfatmod:portable_cell_64k",
     "bigfatmod:portable_cell_256k",
     "bigfatmod:settings_card",
+    "bigfatmod:wireless_nexus_terminal",
+    "bigfatmod:wireless_crafting_terminal",
+    "bigfatmod:wireless_blueprint_terminal",
+    "bigfatmod:wireless_machine_terminal",
+    "bigfatmod:space_cell_4",
+    "bigfatmod:space_cell_16",
+    "bigfatmod:space_cell_32",
     "bigfatmod:meteor_compass"
   ]
 }

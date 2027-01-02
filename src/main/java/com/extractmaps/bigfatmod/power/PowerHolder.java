@@ -16,4 +16,9 @@ public interface PowerHolder {
 
 	/** @return how much of it went in */
 	long insert(long amount);
+
+	/** Whether power also passes through it, to what touches it. */
+	default boolean conducts() {
+		return true;
+	}
 }

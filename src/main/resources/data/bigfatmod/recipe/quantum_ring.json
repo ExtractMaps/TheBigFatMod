@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GPG",
+    "QLQ",
+    "G G"
+  ],
+  "key": {
+    "G": "#c:ingots/gold",
+    "P": "bigfatmod:nexite_pearl",
+    "Q": "bigfatmod:quantum_chip",
+    "L": "bigfatmod:linked_singularity"
+  },
+  "result": {
+    "id": "bigfatmod:quantum_ring"
+  }
+}

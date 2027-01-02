@@ -47,6 +47,14 @@ import com.extractmaps.bigfatmod.machine.Device;
 import com.extractmaps.bigfatmod.machine.DeviceMenu;
 import com.extractmaps.bigfatmod.machine.RedstoneMode;
 import com.extractmaps.bigfatmod.registry.ModBlocks;
+import com.extractmaps.bigfatmod.card.SettingsCardItem;
+import com.extractmaps.bigfatmod.client.far.FarScreen;
+import com.extractmaps.bigfatmod.far.ConnectorBlockEntity;
+import com.extractmaps.bigfatmod.far.GateBlockEntity;
+import com.extractmaps.bigfatmod.far.StarforgeBlockEntity;
+import com.extractmaps.bigfatmod.realm.Realm;
+import com.extractmaps.bigfatmod.realm.RealmConsoleBlockEntity;
+import com.extractmaps.bigfatmod.realm.Realms;
 import com.extractmaps.bigfatmod.registry.ModItems;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.extractmaps.bigfatmod.gen.MeteorCompassItem;
@@ -115,6 +123,11 @@ public class TechnologyClientTest implements FabricClientGameTest {
 					return;
 				}
 
+				if ("far".equals(part)) {
+					this.showFarEnd();
+					return;
+				}
+
 				if ("crafting".equals(part)) {
 					this.showCrafting();
 					return;
@@ -127,6 +140,7 @@ public class TechnologyClientTest implements FabricClientGameTest {
 					this.showNewest();
 					this.showNetwork();
 					this.showCrafting();
+					this.showFarEnd();
 					return;
 				}
 
@@ -147,7 +161,7 @@ public class TechnologyClientTest implements FabricClientGameTest {
 			}
 		}
 
-		if (!List.of("scene", "steps", "crystals").contains(String.valueOf(part))) {
+		if (!List.of("scene", "steps", "crystals", "far").contains(String.valueOf(part))) {
 			this.checkNormalWorld();
 		}
 	}
@@ -910,6 +924,154 @@ public class TechnologyClientTest implements FabricClientGameTest {
 		}
 
 		check(made == 24, made + " of 24 pickaxes were made");
+	}
+
+	/** The far end: every screen, an open gate, a burning star and a pocket realm. Everything stands far to the west. */
+	private void showFarEnd() {
+		this.server.runCommand("gamemode creative @a");
+		this.server.runCommand("clear @a");
+		this.look(-72, 4, -8, 0, 10);
+		this.context.waitTicks(40);
+		// A network with one of each.
+		for (int x = -60; x <= -50; x++) {
+			this.set("%d 0 0".formatted(x), "bigfatmod:network_cable");
+		}
+		this.set("-61 0 0", "bigfatmod:power_inlet");
+		this.set("-61 1 0", "bigfatmod:creative_battery");
+		this.set("-60 1 0", "bigfatmod:drive_bay[facing=north]");
+		this.fill("-60 1 0", 0, "bigfatmod:item_cell_16k");
+		this.set("-58 1 0", "bigfatmod:wormhole_link[facing=up]");
+		this.set("-56 1 0", "bigfatmod:wormhole_link[facing=up]");
+		this.set("-54 1 0", "bigfatmod:wireless_beacon");
+		this.set("-52 1 0", "bigfatmod:chunk_anchor");
+		// A room of 3 for the space folder.
+		for (int i = 0; i < 8; i++) {
+			this.set("%d %d %d".formatted(-50 + (i & 1) * 4, (i >> 1 & 1) * 4, 2 + (i >> 2) * 4), "bigfatmod:space_pylon");
+		}
+		this.set("-50 0 1", "bigfatmod:space_port[facing=north]");
+		this.set("-48 1 4", "crafting_table");
+		// Two gates.
+		for (int gate = 0; gate < 2; gate++) {
+			int left = -70 - gate * 8;
+			for (int i = 0; i < 25; i++) {
+				if (i % 5 == 0 || i % 5 == 4 || i / 5 == 0 || i / 5 == 4) {
+					this.set("%d %d 3".formatted(left + i % 5, i / 5), "bigfatmod:quantum_gate");
+				}
+			}
+			this.set("%d 0 3".formatted(left - 1), "bigfatmod:power_inlet");
+			this.set("%d 1 3".formatted(left - 1), "bigfatmod:creative_battery");
+		}
+		BlockPos port = this.at("-50 0 1");
+		BlockPos first = this.at("-70 0 3");
+		BlockPos second = this.at("-78 0 3");
+		BlockPos start = this.at("-58 1 0");
+		BlockPos end = this.at("-56 1 0");
+		BlockPos forgePos = this.at("-90 3 0");
+		this.set("-90 3 0", "bigfatmod:starforge[facing=north]");
+		this.set("-90 2 0", "bigfatmod:large_battery");
+		this.server.runOnServer(s -> {
+			ServerLevel level = s.overworld();
+			ItemStack linked = new ItemStack(ModItems.LINKED_SINGULARITY);
+			linked.set(ModComponents.LINK, 4242L);
+			((com.extractmaps.bigfatmod.far.SpaceFolderBlockEntity)level.getBlockEntity(port)).container().setItem(0, new ItemStack(ModItems.SPACE_CELLS.get(4)));
+			for (BlockPos gate : List.of(first, second)) {
+				((GateBlockEntity)level.getBlockEntity(gate)).container().setItem(0, linked.copy());
+			}
+			var player = s.getPlayerList().getPlayers().getFirst();
+			ItemStack card = new ItemStack(ModItems.SETTINGS_CARD);
+			player.setShiftKeyDown(true);
+			SettingsCardItem.use(card, level.getBlockEntity(start), player);
+			player.setShiftKeyDown(false);
+			SettingsCardItem.use(card, level.getBlockEntity(end), player);
+			StarforgeBlockEntity forge = (StarforgeBlockEntity)level.getBlockEntity(forgePos);
+			forge.ring().forEach(pos -> level.setBlockAndUpdate(pos, ModBlocks.STAR_RING.defaultBlockState()));
+			forge.insert(forge.capacity());
+			forge.container().setItem(0, new ItemStack(ModItems.SINGULARITY));
+			forge.container().setItem(1, new ItemStack(ModItems.DENSE_MATTER, 64));
+		});
+		this.look(-55, 4.5, -7, 0, 25);
+		this.context.waitTicks(60);
+		this.picture("far_network");
+		this.look(-48, 4.5, -5, 0, 20);
+		this.context.waitTicks(30);
+		this.picture("far_folder");
+		this.look(-72, 4, -8, 0, 10);
+		this.context.waitTicks(60);
+		this.picture("far_gates");
+		this.server.runOnServer(s -> ((StarforgeBlockEntity)s.overworld().getBlockEntity(forgePos)).press(s.getPlayerList().getPlayers().getFirst(), StarforgeBlockEntity.BUTTON_LIGHT));
+		for (int i = 0; i < 5; i++) {
+			this.server.runOnServer(s -> ((StarforgeBlockEntity)s.overworld().getBlockEntity(forgePos)).press(s.getPlayerList().getPlayers().getFirst(), StarforgeBlockEntity.BUTTON_MORE));
+		}
+		this.server.runCommand("gamemode spectator @a");
+		this.look(-90, 11, -7, 0, 30);
+		this.context.waitTicks(300);
+		this.picture("far_star");
+		this.server.runCommand("gamemode creative @a");
+		String[][] screens = {
+			{"-58 1 0", "wormhole"}, {"-54 1 0", "beacon"}, {"-52 1 0", "anchor"}, {"-50 0 1", "folder"}, {"-70 0 3", "gate"}, {"-90 3 0", "starforge"}
+		};
+		for (String[] screen : screens) {
+			this.screen(screen[0], "screen_" + screen[1], FarScreen.class);
+		}
+
+		this.server.runCommand("item replace entity @a weapon.mainhand with bigfatmod:quantum_connector 2");
+		this.context.waitTicks(3);
+		BlockPos into = this.at("-64 0 0");
+		BlockPos out = this.at("-64 0 -4");
+		this.set("-64 1 0", "bigfatmod:creative_battery");
+		this.set("-64 1 -4", "bigfatmod:small_battery");
+		this.server.runOnServer(s -> {
+			ItemStack held = s.getPlayerList().getPlayers().getFirst().getMainHandItem();
+			for (BlockPos pos : List.of(into, out)) {
+				s.overworld().setBlockAndUpdate(pos, ModBlocks.QUANTUM_CONNECTOR.defaultBlockState());
+				((ConnectorBlockEntity)s.overworld().getBlockEntity(pos)).applyComponentsFromItemStack(held);
+			}
+		});
+		this.context.waitTicks(25);
+		this.screen("-64 0 0", "screen_connector", FarScreen.class);
+		this.visitRealm();
+	}
+
+	private void visitRealm() {
+		this.look(-64, 1.62, -10, 0, 0);
+		this.context.waitTicks(5);
+		net.minecraft.world.phys.Vec3 before = this.server.computeOnServer(s -> s.getPlayerList().getPlayers().getFirst().position());
+		this.server.runCommand("item replace entity @a weapon.mainhand with bigfatmod:quantum_ring");
+		this.context.waitTicks(5);
+		this.context.getInput().pressKey(options -> options.keyUse);
+		this.context.waitFor(client -> client.level != null && client.level.dimension() == Realms.DIMENSION, 200);
+		this.context.waitTicks(40);
+		this.picture("realm_small");
+		this.server.runOnServer(s -> {
+			var player = s.getPlayerList().getPlayers().getFirst();
+			Realms realms = Realms.of(s);
+			Realm realm = realms.ofOwner(player.getUUID());
+			ServerLevel level = s.getLevel(Realms.DIMENSION);
+			BlockPos wall = realm.pad().offset(5, 3, 0);
+			check(level.getBlockState(wall).is(ModBlocks.REALM_WALL), "no wall");
+			RealmConsoleBlockEntity console = (RealmConsoleBlockEntity)level.getBlockEntity(realm.console());
+			console.container().setItem(0, new ItemStack(ModItems.REALM_EXPANSIONS.get(33)));
+			console.press(player, RealmConsoleBlockEntity.BUTTON_EXPAND);
+			check(realm.size() == 9, "it skipped a size");
+			console.container().setItem(0, new ItemStack(ModItems.REALM_EXPANSIONS.get(17)));
+			console.press(player, RealmConsoleBlockEntity.BUTTON_EXPAND);
+			check(realm.size() == 17, "the realm is " + realm.size());
+			check(level.getBlockState(wall).isAir(), "the old wall is still there");
+			check(level.getBlockState(realm.pad().offset(9, 18, 9)).is(ModBlocks.REALM_WALL), "no new corner");
+			check(realms.at(realm.console()) == realm, "the console does not find its realm");
+			check(!realm.mayEnter(java.util.UUID.randomUUID()), "strangers may come in");
+			player.openMenu(console);
+		});
+		this.context.waitForScreen(FarScreen.class);
+		this.context.waitTicks(5);
+		this.picture("screen_realm");
+		this.context.setScreen(() -> null);
+		this.picture("realm_large");
+		this.context.getInput().pressKey(options -> options.keyUse);
+		this.context.waitFor(client -> client.level != null && client.level.dimension() == net.minecraft.world.level.Level.OVERWORLD, 200);
+		this.context.waitTicks(20);
+		double away = this.server.computeOnServer(s -> s.getPlayerList().getPlayers().getFirst().position().distanceTo(before));
+		check(away < 1.5, "came back " + away + " blocks away");
 	}
 
 	private static Entry entry(Item item, long amount) {

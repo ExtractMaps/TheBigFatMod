@@ -1,0 +1,13 @@
+{
+  "type": "bigfatmod:pocket_realm",
+  "generator": {
+    "type": "minecraft:flat",
+    "settings": {
+      "biome": "bigfatmod:pocket_realm",
+      "features": false,
+      "lakes": false,
+      "layers": [],
+      "structure_overrides": []
+    }
+  }
+}

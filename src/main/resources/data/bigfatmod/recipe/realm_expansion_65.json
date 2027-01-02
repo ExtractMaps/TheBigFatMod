@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "DED",
+    "EQE",
+    "DED"
+  ],
+  "key": {
+    "D": "bigfatmod:dense_matter",
+    "E": "bigfatmod:realm_expansion_33",
+    "Q": "bigfatmod:quantum_chip"
+  },
+  "result": {
+    "id": "bigfatmod:realm_expansion_65"
+  }
+}

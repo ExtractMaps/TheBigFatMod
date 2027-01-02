@@ -1,5 +1,9 @@
 package com.extractmaps.bigfatmod.registry;
 
+import com.extractmaps.bigfatmod.far.SpaceRooms;
+import java.util.UUID;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.core.GlobalPos;
 import com.extractmaps.bigfatmod.BigFatMod;
 import com.extractmaps.bigfatmod.card.Card;
 import com.extractmaps.bigfatmod.card.SettingsCardItem;
@@ -73,6 +77,25 @@ public final class ModComponents {
 		BuiltInRegistries.DATA_COMPONENT_TYPE,
 		BigFatMod.id("settings"),
 		DataComponentType.<SettingsCardItem.Settings>builder().persistent(SettingsCardItem.Settings.CODEC).networkSynchronized(SettingsCardItem.Settings.STREAM_CODEC).build()
+	);
+
+	/** The beacon that a wireless terminal is linked to. */
+	public static final DataComponentType<GlobalPos> PLACE = Registry.register(
+		BuiltInRegistries.DATA_COMPONENT_TYPE,
+		BigFatMod.id("place"),
+		DataComponentType.<GlobalPos>builder().persistent(GlobalPos.CODEC).networkSynchronized(GlobalPos.STREAM_CODEC).build()
+	);
+	/** The room in a space cell. */
+	public static final DataComponentType<SpaceRooms.Key> SPACE = Registry.register(
+		BuiltInRegistries.DATA_COMPONENT_TYPE,
+		BigFatMod.id("space"),
+		DataComponentType.<SpaceRooms.Key>builder().persistent(SpaceRooms.Key.CODEC).networkSynchronized(SpaceRooms.Key.STREAM_CODEC).build()
+	);
+	/** Whose pocket realm a quantum ring goes to. */
+	public static final DataComponentType<UUID> REALM = Registry.register(
+		BuiltInRegistries.DATA_COMPONENT_TYPE,
+		BigFatMod.id("realm"),
+		DataComponentType.<UUID>builder().persistent(UUIDUtil.CODEC).networkSynchronized(UUIDUtil.STREAM_CODEC).build()
 	);
 
 	private ModComponents() {

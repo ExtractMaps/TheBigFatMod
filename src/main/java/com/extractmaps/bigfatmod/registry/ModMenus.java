@@ -1,5 +1,7 @@
 package com.extractmaps.bigfatmod.registry;
 
+import com.extractmaps.bigfatmod.far.FarMenu;
+import com.extractmaps.bigfatmod.far.FarKind;
 import com.extractmaps.bigfatmod.BigFatMod;
 import com.extractmaps.bigfatmod.machine.Device;
 import com.extractmaps.bigfatmod.machine.DeviceMenu;
@@ -43,7 +45,13 @@ public final class ModMenus {
 	public static final MenuType<MainframeMenu> MAINFRAME = register("mainframe", (id, inventory) -> new MainframeMenu(id));
 	public static final MenuType<MachineTerminalMenu> MACHINE_TERMINAL = register("machine_terminal", MachineTerminalMenu::new);
 
+	public static final Map<FarKind, MenuType<FarMenu>> FAR = new EnumMap<>(FarKind.class);
+
 	static {
+		for (FarKind kind : FarKind.values()) {
+			FAR.put(kind, register("far_" + kind.name().toLowerCase(Locale.ROOT), (id, inventory) -> new FarMenu(kind, id, inventory)));
+		}
+
 		for (Logistics kind : Logistics.values()) {
 			LOGISTICS.put(kind, register(kind.name().toLowerCase(Locale.ROOT), (id, inventory) -> new LogisticsMenu(kind, id, inventory)));
 		}

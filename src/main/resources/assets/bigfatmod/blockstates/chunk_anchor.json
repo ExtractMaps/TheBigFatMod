@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "bigfatmod:block/chunk_anchor"
+    },
+    "lit=true": {
+      "model": "bigfatmod:block/chunk_anchor_on"
+    }
+  }
+}

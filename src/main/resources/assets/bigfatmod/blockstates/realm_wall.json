@@ -1,0 +1,25 @@
+{
+  "variants": {
+    "color=0": {
+      "model": "bigfatmod:block/realm_wall_0"
+    },
+    "color=1": {
+      "model": "bigfatmod:block/realm_wall_1"
+    },
+    "color=2": {
+      "model": "bigfatmod:block/realm_wall_2"
+    },
+    "color=3": {
+      "model": "bigfatmod:block/realm_wall_3"
+    },
+    "color=4": {
+      "model": "bigfatmod:block/realm_wall_4"
+    },
+    "color=5": {
+      "model": "bigfatmod:block/realm_wall_5"
+    },
+    "color=6": {
+      "model": "bigfatmod:block/realm_wall_6"
+    }
+  }
+}

@@ -13,7 +13,6 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Prediction;
-import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -64,7 +63,14 @@ public class MachineTerminalMenu extends AbstractContainerMenu {
 		}
 	}
 
-	private final @Nullable MachineTerminalBlockEntity terminal;
+	/** What the dispatchers come from. */
+	public interface Source {
+		List<DispatcherBlockEntity> dispatchers();
+
+		boolean stillValid(Player player);
+	}
+
+	private final @Nullable Source terminal;
 	private final Player player;
 	private List<Line> lines = List.of();
 	private boolean sent;
@@ -75,7 +81,7 @@ public class MachineTerminalMenu extends AbstractContainerMenu {
 		this(containerId, inventory, null);
 	}
 
-	MachineTerminalMenu(int containerId, Inventory inventory, @Nullable MachineTerminalBlockEntity terminal) {
+	MachineTerminalMenu(int containerId, Inventory inventory, @Nullable Source terminal) {
 		super(ModMenus.MACHINE_TERMINAL, containerId);
 		this.terminal = terminal;
 		this.player = inventory.player;
@@ -170,6 +176,6 @@ public class MachineTerminalMenu extends AbstractContainerMenu {
 
 	@Override
 	public boolean stillValid(Player player) {
-		return this.terminal == null || Container.stillValidBlockEntity(this.terminal, player);
+		return this.terminal == null || this.terminal.stillValid(player);
 	}
 }

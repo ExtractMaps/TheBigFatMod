@@ -1,0 +1,28 @@
+{
+  "parent": "bigfatmod:far_end/wormhole_link",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:quantum_gate"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.far_end.quantum_gate.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.far_end.quantum_gate.description",
+      "extra": [
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.bigfatmod.far_end.quantum_gate.tip",
+          "color": "gold"
+        }
+      ]
+    }
+  }
+}

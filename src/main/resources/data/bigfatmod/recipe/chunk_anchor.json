@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "bigfatmod:machine_hull",
+    "bigfatmod:space_pylon",
+    "bigfatmod:quantum_chip"
+  ],
+  "result": {
+    "id": "bigfatmod:chunk_anchor"
+  }
+}

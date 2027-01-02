@@ -1,0 +1,28 @@
+{
+  "parent": "bigfatmod:far_end/quantum_ring",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:quantum_connector"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.far_end.quantum_connector.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.far_end.quantum_connector.description",
+      "extra": [
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.bigfatmod.far_end.quantum_connector.tip",
+          "color": "gold"
+        }
+      ]
+    }
+  }
+}

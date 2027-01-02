@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "QPQ",
+    " D "
+  ],
+  "key": {
+    "Q": "bigfatmod:quantum_chip",
+    "P": "bigfatmod:nexite_pearl",
+    "D": "bigfatmod:drive_bay"
+  },
+  "result": {
+    "id": "bigfatmod:space_port"
+  }
+}

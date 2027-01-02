@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "bigfatmod:wireless_receiver",
+    "bigfatmod:memory_chip",
+    "#bigfatmod:network_cables"
+  ],
+  "result": {
+    "id": "bigfatmod:wireless_beacon"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "parent": "bigfatmod:far_end/wormhole_link",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:space_port"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.far_end.space_folder.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.far_end.space_folder.description",
+      "extra": [
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.bigfatmod.far_end.space_folder.tip",
+          "color": "gold"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "parent": "bigfatmod:far_end/root",
+  "criteria": {
+    "wormhole_link": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:wormhole_link"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:wormhole_link"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.far_end.wormhole_link.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.far_end.wormhole_link.description",
+      "extra": [
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.bigfatmod.far_end.wormhole_link.tip",
+          "color": "gold"
+        }
+      ]
+    }
+  }
+}

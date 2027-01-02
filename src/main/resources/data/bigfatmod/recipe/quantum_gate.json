@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "HNH",
+    "NQN",
+    "HNH"
+  ],
+  "key": {
+    "H": "bigfatmod:hull_plating",
+    "N": "bigfatmod:nexite_crystal",
+    "Q": "bigfatmod:quantum_chip"
+  },
+  "result": {
+    "id": "bigfatmod:quantum_gate",
+    "count": 4
+  }
+}

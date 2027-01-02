@@ -37,6 +37,11 @@ public abstract class NetworkDevice extends BlockEntity {
 		return List.of();
 	}
 
+	/** Whether its cells belong to another network. */
+	public boolean sharesOtherNetwork() {
+		return false;
+	}
+
 	/** Called each tick while the device works. */
 	protected void onlineTick(ServerLevel level, Network network) {
 	}

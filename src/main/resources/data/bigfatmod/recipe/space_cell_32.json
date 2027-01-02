@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " C ",
+    "CQC",
+    " C "
+  ],
+  "key": {
+    "C": "bigfatmod:space_cell_16",
+    "Q": "bigfatmod:quantum_chip"
+  },
+  "result": {
+    "id": "bigfatmod:space_cell_32"
+  }
+}

@@ -1,5 +1,8 @@
 package com.extractmaps.bigfatmod;
 
+import com.extractmaps.bigfatmod.far.FarMenu;
+import com.extractmaps.bigfatmod.far.StarforgeBlockEntity;
+import com.extractmaps.bigfatmod.far.ChunkAnchorBlockEntity;
 import com.extractmaps.bigfatmod.crystal.WaterMixing;
 import com.extractmaps.bigfatmod.gen.Meteorites;
 import com.extractmaps.bigfatmod.machine.LowPowerWarning;
@@ -52,6 +55,8 @@ public class BigFatMod implements ModInitializer {
 		WaterMixing.init();
 		Power.init();
 		ChannelRule.init();
+		ChunkAnchorBlockEntity.init();
+		StarforgeBlockEntity.init();
 		NetworkManager.init();
 		ProgressionTip.init();
 		PayloadTypeRegistry.clientboundPlay().register(ProgressionTip.TYPE, ProgressionTip.CODEC);
@@ -69,6 +74,13 @@ public class BigFatMod implements ModInitializer {
 		PayloadTypeRegistry.serverboundPlay().register(MachineTerminalMenu.Swap.TYPE, MachineTerminalMenu.Swap.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Ghosts.SetGhost.TYPE, Ghosts.SetGhost.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Ghosts.SetNumber.TYPE, Ghosts.SetNumber.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(FarMenu.Lines.TYPE, FarMenu.Lines.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(FarMenu.Written.TYPE, FarMenu.Written.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(FarMenu.Written.TYPE, (written, context) -> {
+			if (context.player().containerMenu instanceof FarMenu menu && menu.containerId == written.menu()) {
+				menu.handle(written);
+			}
+		});
 		ServerPlayNetworking.registerGlobalReceiver(Orders.Order.TYPE, (order, context) -> {
 			if (context.player().containerMenu instanceof TerminalMenu menu && menu.containerId == order.menu()) {
 				menu.handle(order);

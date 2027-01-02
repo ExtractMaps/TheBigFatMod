@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "NLN",
+    "QSQ",
+    "NLN"
+  ],
+  "key": {
+    "N": "minecraft:netherite_ingot",
+    "L": "bigfatmod:linked_singularity",
+    "Q": "bigfatmod:quantum_chip",
+    "S": "bigfatmod:singularity"
+  },
+  "result": {
+    "id": "bigfatmod:quantum_connector",
+    "count": 2
+  }
+}

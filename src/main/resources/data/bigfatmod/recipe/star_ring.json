@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "HSH",
+    "SDS",
+    "HSH"
+  ],
+  "key": {
+    "H": "bigfatmod:hull_plating",
+    "S": "#c:plates/steel",
+    "D": "bigfatmod:dense_matter"
+  },
+  "result": {
+    "id": "bigfatmod:star_ring",
+    "count": 4
+  }
+}

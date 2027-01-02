@@ -87,6 +87,12 @@ public final class PowerReach {
 		return amount - left;
 	}
 
+	/** Whether power can go into this block. */
+	public static boolean holdsPower(ServerLevel level, BlockPos pos) {
+		BlockState state = level.getBlockState(pos);
+		return state.getBlock() instanceof CableBlock || state.is(CONDUCTS) || state.hasBlockEntity() && level.getBlockEntity(pos) instanceof PowerHolder;
+	}
+
 	/** A cable only gives power to what it joins, and other blocks to everything they touch. */
 	private static boolean isOpen(BlockState state, Direction side) {
 		return !(state.getBlock() instanceof CableBlock cable) || cable.isOn(state) && state.getValue(CableBlock.SIDES.get(side));
@@ -120,6 +126,10 @@ public final class PowerReach {
 				case MAKES -> group.makers.add(pos);
 			}
 
+			if (!holder.conducts()) {
+				seen.add(pos);
+				return;
+			}
 			groups.put(pos, group);
 		} else if (!state.is(CONDUCTS) && !(state.getBlock() instanceof CableBlock) && !pos.equals(this.from)) {
 			return;

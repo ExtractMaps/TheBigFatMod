@@ -9,6 +9,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
+import far
 import logistics
 import network
 
@@ -1077,6 +1078,7 @@ def main():
     save(rock("meteor", 313).convert("RGB").point(lambda v: int(v * 0.9)), "gui/advancements/backgrounds/crystals")
     network.textures(sys.modules[__name__])
     logistics.textures(sys.modules[__name__])
+    far.textures(sys.modules[__name__])
     generator(0).resize((128, 128), Image.Resampling.NEAREST).save(OUT / "icon.png")
 
 

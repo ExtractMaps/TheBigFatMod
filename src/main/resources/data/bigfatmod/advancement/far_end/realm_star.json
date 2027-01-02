@@ -1,0 +1,29 @@
+{
+  "parent": "bigfatmod:far_end/bigger_realm",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:star_ring"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.far_end.realm_star.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.far_end.realm_star.description",
+      "extra": [
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.bigfatmod.far_end.realm_star.tip",
+          "color": "gold"
+        }
+      ]
+    },
+    "frame": "challenge"
+  }
+}

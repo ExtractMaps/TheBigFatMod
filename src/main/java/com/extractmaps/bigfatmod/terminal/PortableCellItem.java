@@ -24,7 +24,7 @@ import net.minecraft.world.level.Level;
 import org.jspecify.annotations.Nullable;
 
 /** A cell with a screen, which works from the hand until its charge is used up. */
-public class PortableCellItem extends CellItem {
+public class PortableCellItem extends CellItem implements ChargedItem {
 	public static final long POWER_CAPACITY = 20_000;
 	private static final long POWER_PER_MOVE = 20;
 
@@ -32,8 +32,9 @@ public class PortableCellItem extends CellItem {
 		super(kilobytes, false, List.of(), properties);
 	}
 
-	public static long power(ItemStack stack) {
-		return stack.getOrDefault(ModComponents.POWER, 0L);
+	@Override
+	public long powerCapacity() {
+		return POWER_CAPACITY;
 	}
 
 	@Override
@@ -52,7 +53,7 @@ public class PortableCellItem extends CellItem {
 
 	@Override
 	public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display, Consumer<Component> builder, TooltipFlag flag) {
-		builder.accept(Device.amountText(power(stack), POWER_CAPACITY).copy().withStyle(ChatFormatting.GRAY));
+		builder.accept(Device.amountText(ChargedItem.power(stack), POWER_CAPACITY).copy().withStyle(ChatFormatting.GRAY));
 		super.appendHoverText(stack, context, display, builder, flag);
 	}
 
@@ -71,17 +72,17 @@ public class PortableCellItem extends CellItem {
 
 		@Override
 		public @Nullable Stock stock() {
-			return power(this.stack) > 0 ? this.cell : null;
+			return ChargedItem.power(this.stack) > 0 ? this.cell : null;
 		}
 
 		@Override
 		public NetworkState state() {
-			return power(this.stack) > 0 ? NetworkState.ONLINE : NetworkState.NO_POWER;
+			return ChargedItem.power(this.stack) > 0 ? NetworkState.ONLINE : NetworkState.NO_POWER;
 		}
 
 		@Override
 		public boolean pay() {
-			long power = power(this.stack);
+			long power = ChargedItem.power(this.stack);
 			if (power <= 0) {
 				return false;
 			}
@@ -98,7 +99,7 @@ public class PortableCellItem extends CellItem {
 
 		@Override
 		public int charge() {
-			return (int)(power(this.stack) * 1000 / POWER_CAPACITY);
+			return (int)(ChargedItem.power(this.stack) * 1000 / POWER_CAPACITY);
 		}
 	}
 }

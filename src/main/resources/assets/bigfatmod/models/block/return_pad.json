@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "bigfatmod:block/return_pad",
+    "bottom": "bigfatmod:block/realm_wall_0",
+    "side": "bigfatmod:block/realm_wall_0"
+  }
+}

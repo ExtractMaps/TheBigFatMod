@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "bigfatmod:block/wireless_beacon"
+    },
+    "lit=true": {
+      "model": "bigfatmod:block/wireless_beacon_on"
+    }
+  }
+}

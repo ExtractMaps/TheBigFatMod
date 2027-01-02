@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "III",
+    " Q ",
+    " N "
+  ],
+  "key": {
+    "I": "#c:ingots/iron",
+    "Q": "bigfatmod:quantum_chip",
+    "N": "bigfatmod:nexite_crystal"
+  },
+  "result": {
+    "id": "bigfatmod:wormhole_link",
+    "count": 2
+  }
+}

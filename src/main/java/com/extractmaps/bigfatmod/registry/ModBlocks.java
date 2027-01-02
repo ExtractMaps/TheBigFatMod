@@ -1,5 +1,18 @@
 package com.extractmaps.bigfatmod.registry;
 
+import com.extractmaps.bigfatmod.realm.RealmConsoleBlockEntity;
+import com.extractmaps.bigfatmod.realm.ReturnPadBlock;
+import com.extractmaps.bigfatmod.realm.RealmWallBlock;
+import com.extractmaps.bigfatmod.far.FarMachineBlockEntity;
+import com.extractmaps.bigfatmod.far.FarMachineBlock;
+import com.extractmaps.bigfatmod.far.ConnectorBlockEntity;
+import com.extractmaps.bigfatmod.far.StarforgeBlockEntity;
+import com.extractmaps.bigfatmod.far.GateSurfaceBlock;
+import com.extractmaps.bigfatmod.far.GateRingBlock;
+import com.extractmaps.bigfatmod.far.SpaceFolderBlockEntity;
+import com.extractmaps.bigfatmod.far.ChunkAnchorBlock;
+import com.extractmaps.bigfatmod.far.BeaconBlockEntity;
+import com.extractmaps.bigfatmod.far.WormholeBlock;
 import com.extractmaps.bigfatmod.BigFatMod;
 import com.extractmaps.bigfatmod.crafting.DispatcherBlockEntity;
 import com.extractmaps.bigfatmod.crafting.FabricatorBlockEntity;
@@ -179,6 +192,28 @@ public final class ModBlocks {
 	public static final Block BLUEPRINT_TERMINAL = panel("blueprint_terminal", TerminalBlockEntity::new, 7);
 	public static final Block MACHINE_TERMINAL = panel("machine_terminal", MachineTerminalBlockEntity::new, 7);
 
+	public static final Block WORMHOLE_LINK = register(
+		"wormhole_link", WormholeBlock::new, steel().strength(1.0F).noOcclusion().lightLevel(state -> Math.max(state.getValue(WormholeBlock.LIGHT), state.getValue(NetworkDevice.ONLINE) ? 5 : 0))
+	);
+	public static final Block WIRELESS_BEACON = register(
+		"wireless_beacon", p -> new NetworkBlock(BeaconBlockEntity::new, p), steel().noOcclusion().lightLevel(state -> state.getValue(NetworkDevice.ONLINE) ? 7 : 0)
+	);
+	public static final Block CHUNK_ANCHOR = register("chunk_anchor", ChunkAnchorBlock::new, steel().lightLevel(state -> state.getValue(NetworkDevice.ONLINE) ? 7 : 0));
+	public static final Block SPACE_PORT = device("space_port", SpaceFolderBlockEntity::new, 4);
+	public static final Block SPACE_PYLON = register("space_pylon", Block::new, steel().lightLevel(state -> 5));
+	public static final Block QUANTUM_GATE = register("quantum_gate", GateRingBlock::new, steel().lightLevel(state -> state.getValue(NetworkDevice.ONLINE) ? 7 : 0));
+	public static final Block GATE_SURFACE = register(
+		"gate_surface", GateSurfaceBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).noCollision().strength(-1.0F, 6.0F).noLootTable().noOcclusion().lightLevel(state -> 11)
+	);
+	public static final Block STAR_RING = register("star_ring", Block::new, steel().strength(5.0F, 1200.0F));
+	public static final Block STARFORGE = far("starforge", StarforgeBlockEntity::new, steel().strength(5.0F, 1200.0F), 11);
+	public static final Block QUANTUM_CONNECTOR = far("quantum_connector", ConnectorBlockEntity::new, steel(), 9);
+	public static final Block REALM_WALL = register(
+		"realm_wall", RealmWallBlock::new, unbreakable().lightLevel(state -> RealmWallBlock.LIGHTS[state.getValue(RealmWallBlock.LIGHT)])
+	);
+	public static final Block RETURN_PAD = register("return_pad", ReturnPadBlock::new, unbreakable().lightLevel(state -> 12));
+	public static final Block REALM_CONSOLE = far("realm_console", RealmConsoleBlockEntity::new, unbreakable(), 0);
+
 	private ModBlocks() {
 	}
 
@@ -199,6 +234,14 @@ public final class ModBlocks {
 
 	private static BlockBehaviour.Properties cable() {
 		return BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(0.5F).sound(BlockSoundSets.METAL).noOcclusion().dynamicShape();
+	}
+
+	private static BlockBehaviour.Properties unbreakable() {
+		return BlockBehaviour.Properties.of().mapColor(MapColor.SNOW).strength(-1.0F, 3600000.0F).sound(BlockSoundSets.METAL).noLootTable().isValidSpawn((state, level, pos, type) -> false);
+	}
+
+	private static Block far(String name, BiFunction<BlockPos, BlockState, FarMachineBlockEntity> entity, BlockBehaviour.Properties properties, int light) {
+		return register(name, p -> new FarMachineBlock(entity, p), properties.lightLevel(state -> state.getValue(FarMachineBlock.LIT) ? light : 0));
 	}
 
 	private static Block device(String name, BiFunction<BlockPos, BlockState, NetworkDevice> entity, int light) {

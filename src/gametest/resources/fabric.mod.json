@@ -5,7 +5,7 @@
   "name": "The Big Fat Mod tests",
   "environment": "*",
   "entrypoints": {
-    "fabric-gametest": ["com.extractmaps.bigfatmod.test.PowerTests", "com.extractmaps.bigfatmod.test.CrystalTests", "com.extractmaps.bigfatmod.test.BatchTwoTests", "com.extractmaps.bigfatmod.test.NetworkTests", "com.extractmaps.bigfatmod.test.LogisticsTests", "com.extractmaps.bigfatmod.test.SteamTests", "com.extractmaps.bigfatmod.test.WikiTests",
+    "fabric-gametest": ["com.extractmaps.bigfatmod.test.PowerTests", "com.extractmaps.bigfatmod.test.CrystalTests", "com.extractmaps.bigfatmod.test.BatchTwoTests", "com.extractmaps.bigfatmod.test.NetworkTests", "com.extractmaps.bigfatmod.test.LogisticsTests", "com.extractmaps.bigfatmod.test.SteamTests", "com.extractmaps.bigfatmod.test.FarTests", "com.extractmaps.bigfatmod.test.WikiTests",
  "com.extractmaps.bigfatmod.test.WorldTests"],
     "fabric-client-gametest": ["com.extractmaps.bigfatmod.test.TechnologyClientTest"]
   }

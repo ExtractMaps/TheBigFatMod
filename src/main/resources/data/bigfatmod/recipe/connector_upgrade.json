@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "D D",
+    " Q ",
+    "D D"
+  ],
+  "key": {
+    "D": "bigfatmod:dense_matter",
+    "Q": "bigfatmod:quantum_chip"
+  },
+  "result": {
+    "id": "bigfatmod:connector_upgrade"
+  }
+}

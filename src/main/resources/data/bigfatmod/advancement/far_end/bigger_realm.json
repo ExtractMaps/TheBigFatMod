@@ -1,0 +1,28 @@
+{
+  "parent": "bigfatmod:far_end/quantum_ring",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:realm_expansion_33"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.far_end.bigger_realm.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.far_end.bigger_realm.description",
+      "extra": [
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.bigfatmod.far_end.bigger_realm.tip",
+          "color": "gold"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "bigfatmod:nexite_pearl",
+    "bigfatmod:receiver_core",
+    "#c:ingots/iron"
+  ],
+  "result": {
+    "id": "bigfatmod:wireless_receiver"
+  }
+}

@@ -2,6 +2,8 @@ package com.extractmaps.bigfatmod.network;
 
 import com.extractmaps.bigfatmod.card.Configurable;
 import com.extractmaps.bigfatmod.card.SettingsCardItem;
+import com.extractmaps.bigfatmod.far.BeaconBlockEntity;
+import com.extractmaps.bigfatmod.terminal.WirelessTerminalItem;
 import java.util.function.BiFunction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -73,6 +75,12 @@ public class NetworkBlock extends BaseEntityBlock implements NetworkPart {
 		if (stack.getItem() instanceof SettingsCardItem && level.getBlockEntity(pos) instanceof Configurable device) {
 			if (!level.isClientSide()) {
 				SettingsCardItem.use(stack, level.getBlockEntity(pos), player);
+			}
+
+			return InteractionResult.SUCCESS;
+		} else if (stack.getItem() instanceof WirelessTerminalItem && level.getBlockEntity(pos) instanceof BeaconBlockEntity beacon) {
+			if (!level.isClientSide()) {
+				beacon.link(stack, player);
 			}
 
 			return InteractionResult.SUCCESS;

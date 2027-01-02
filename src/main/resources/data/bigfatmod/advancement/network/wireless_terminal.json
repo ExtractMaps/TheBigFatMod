@@ -1,0 +1,28 @@
+{
+  "parent": "bigfatmod:network/crafting_terminal",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:wireless_crafting_terminal"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.network.wireless_terminal.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.network.wireless_terminal.description",
+      "extra": [
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.bigfatmod.network.wireless_terminal.tip",
+          "color": "gold"
+        }
+      ]
+    }
+  }
+}

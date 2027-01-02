@@ -1,0 +1,29 @@
+{
+  "parent": "bigfatmod:far_end/quantum_gate",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:starforge"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.far_end.starforge.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.far_end.starforge.description",
+      "extra": [
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.bigfatmod.far_end.starforge.tip",
+          "color": "gold"
+        }
+      ]
+    },
+    "frame": "goal"
+  }
+}

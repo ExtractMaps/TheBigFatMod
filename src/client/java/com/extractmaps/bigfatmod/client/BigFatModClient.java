@@ -1,5 +1,9 @@
 package com.extractmaps.bigfatmod.client;
 
+import com.extractmaps.bigfatmod.far.FarMenu;
+import com.extractmaps.bigfatmod.far.FarKind;
+import com.extractmaps.bigfatmod.client.far.StarRenderer;
+import com.extractmaps.bigfatmod.client.far.FarScreen;
 import com.extractmaps.bigfatmod.client.FluidBlockRenderer.Room;
 import com.extractmaps.bigfatmod.client.network.CellWorkbenchScreen;
 import com.extractmaps.bigfatmod.client.network.DriveBayScreen;
@@ -92,6 +96,16 @@ public class BigFatModClient implements ClientModInitializer {
 		registerScreen(ModMenus.FABRICATOR, FabricatorScreen::new);
 		registerScreen(ModMenus.MAINFRAME, MainframeScreen::new);
 		registerScreen(ModMenus.MACHINE_TERMINAL, MachineTerminalScreen::new);
+		for (FarKind kind : FarKind.values()) {
+			registerScreen(kind.menu(), FarScreen::new);
+		}
+
+		register(ModBlockEntities.STARFORGE, StarRenderer::new);
+		ClientPlayNetworking.registerGlobalReceiver(FarMenu.Lines.TYPE, (lines, context) -> {
+			if (context.player().containerMenu instanceof FarMenu menu && menu.containerId == lines.menu()) {
+				menu.receive(lines);
+			}
+		});
 		register(ModBlockEntities.FABRICATOR, FabricatorRenderer::new);
 		register(ModBlockEntities.MAINFRAME, MonitorRenderer::new);
 		ClientPlayNetworking.registerGlobalReceiver(Orders.Craftable.TYPE, (update, context) -> {

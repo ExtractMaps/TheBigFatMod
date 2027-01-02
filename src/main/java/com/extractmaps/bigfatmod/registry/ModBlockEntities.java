@@ -1,5 +1,13 @@
 package com.extractmaps.bigfatmod.registry;
 
+import com.extractmaps.bigfatmod.realm.RealmConsoleBlockEntity;
+import com.extractmaps.bigfatmod.far.ConnectorBlockEntity;
+import com.extractmaps.bigfatmod.far.StarforgeBlockEntity;
+import com.extractmaps.bigfatmod.far.GateBlockEntity;
+import com.extractmaps.bigfatmod.far.SpaceFolderBlockEntity;
+import com.extractmaps.bigfatmod.far.ChunkAnchorBlockEntity;
+import com.extractmaps.bigfatmod.far.BeaconBlockEntity;
+import com.extractmaps.bigfatmod.far.WormholeBlockEntity;
 import com.extractmaps.bigfatmod.BigFatMod;
 import com.extractmaps.bigfatmod.fluid.PumpBlockEntity;
 import com.extractmaps.bigfatmod.fluid.TankBlockEntity;
@@ -103,10 +111,20 @@ public final class ModBlockEntities {
 	);
 	public static final BlockEntityType<MachineTerminalBlockEntity> MACHINE_TERMINAL = register("machine_terminal", MachineTerminalBlockEntity::new, ModBlocks.MACHINE_TERMINAL);
 
+	public static final BlockEntityType<WormholeBlockEntity> WORMHOLE_LINK = register("wormhole_link", WormholeBlockEntity::new, ModBlocks.WORMHOLE_LINK);
+	public static final BlockEntityType<BeaconBlockEntity> WIRELESS_BEACON = register("wireless_beacon", BeaconBlockEntity::new, ModBlocks.WIRELESS_BEACON);
+	public static final BlockEntityType<ChunkAnchorBlockEntity> CHUNK_ANCHOR = register("chunk_anchor", ChunkAnchorBlockEntity::new, ModBlocks.CHUNK_ANCHOR);
+	public static final BlockEntityType<SpaceFolderBlockEntity> SPACE_PORT = register("space_port", SpaceFolderBlockEntity::new, ModBlocks.SPACE_PORT);
+	public static final BlockEntityType<GateBlockEntity> QUANTUM_GATE = register("quantum_gate", GateBlockEntity::new, ModBlocks.QUANTUM_GATE);
+	public static final BlockEntityType<StarforgeBlockEntity> STARFORGE = register("starforge", StarforgeBlockEntity::new, ModBlocks.STARFORGE);
+	public static final BlockEntityType<ConnectorBlockEntity> QUANTUM_CONNECTOR = register("quantum_connector", ConnectorBlockEntity::new, ModBlocks.QUANTUM_CONNECTOR);
+	public static final BlockEntityType<RealmConsoleBlockEntity> REALM_CONSOLE = register("realm_console", RealmConsoleBlockEntity::new, ModBlocks.REALM_CONSOLE);
+
 	private ModBlockEntities() {
 	}
 
 	public static void init() {
+		WormholeBlockEntity.registerStorages();
 		ItemStorage.SIDED.registerForBlockEntity(InterfaceBlockEntity::items, INTERFACE);
 		FluidStorage.SIDED.registerForBlockEntity(InterfaceBlockEntity::fluids, INTERFACE);
 		ItemStorage.SIDED.registerForBlockEntity(DispatcherBlockEntity::items, DISPATCHER);

@@ -1,0 +1,35 @@
+{
+  "parent": "bigfatmod:far_end/wormhole_link",
+  "criteria": {
+    "chunk_anchor": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "bigfatmod:chunk_anchor"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bigfatmod:chunk_anchor"
+    },
+    "title": {
+      "translate": "advancements.bigfatmod.far_end.chunk_anchor.title"
+    },
+    "description": {
+      "translate": "advancements.bigfatmod.far_end.chunk_anchor.description",
+      "extra": [
+        {
+          "text": "\n"
+        },
+        {
+          "translate": "advancements.bigfatmod.far_end.chunk_anchor.tip",
+          "color": "gold"
+        }
+      ]
+    }
+  }
+}

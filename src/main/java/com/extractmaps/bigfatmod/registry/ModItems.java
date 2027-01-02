@@ -1,5 +1,12 @@
 package com.extractmaps.bigfatmod.registry;
 
+import net.minecraft.world.item.Rarity;
+import com.extractmaps.bigfatmod.terminal.WirelessTerminalItem;
+import com.extractmaps.bigfatmod.terminal.TerminalKind;
+import com.extractmaps.bigfatmod.realm.QuantumRingItem;
+import com.extractmaps.bigfatmod.far.ConnectorItem;
+import com.extractmaps.bigfatmod.far.RealmExpansionItem;
+import com.extractmaps.bigfatmod.far.SpaceCellItem;
 import com.extractmaps.bigfatmod.BigFatMod;
 import com.extractmaps.bigfatmod.card.Card;
 import com.extractmaps.bigfatmod.card.CardItem;
@@ -197,6 +204,44 @@ public final class ModItems {
 	public static final Item TERMINAL_FILTER_CARD = register("terminal_filter_card", Item::new, new Item.Properties().stacksTo(1));
 	public static final Item SETTINGS_CARD = register("settings_card", SettingsCardItem::new, new Item.Properties().stacksTo(1));
 
+	public static final Item WORMHOLE_LINK = block("wormhole_link", ModBlocks.WORMHOLE_LINK);
+	public static final Item WIRELESS_RECEIVER = item("wireless_receiver");
+	public static final Item WIRELESS_BOOSTER = item("wireless_booster");
+	public static final Item WIRELESS_BEACON = block("wireless_beacon", ModBlocks.WIRELESS_BEACON);
+	public static final Item WIRELESS_NEXUS_TERMINAL = wireless("wireless_nexus_terminal", TerminalKind.TERMINAL);
+	public static final Item WIRELESS_CRAFTING_TERMINAL = wireless("wireless_crafting_terminal", TerminalKind.CRAFTING);
+	public static final Item WIRELESS_BLUEPRINT_TERMINAL = wireless("wireless_blueprint_terminal", TerminalKind.BLUEPRINT);
+	public static final Item WIRELESS_MACHINE_TERMINAL = wireless("wireless_machine_terminal", null);
+	public static final Item SPACE_PORT = block("space_port", ModBlocks.SPACE_PORT);
+	public static final Item SPACE_PYLON = block("space_pylon", ModBlocks.SPACE_PYLON);
+	/** By the longest side of a room that fits. */
+	public static final Map<Integer, Item> SPACE_CELLS = new LinkedHashMap<>();
+
+	static {
+		for (int size : List.of(4, 16, 32)) {
+			SPACE_CELLS.put(size, register("space_cell_" + size, p -> new SpaceCellItem(size, p), new Item.Properties().stacksTo(1)));
+		}
+	}
+
+	public static final Item CHUNK_ANCHOR = block("chunk_anchor", ModBlocks.CHUNK_ANCHOR);
+	public static final Item QUANTUM_GATE = block("quantum_gate", ModBlocks.QUANTUM_GATE);
+	public static final Item QUANTUM_RING = register("quantum_ring", QuantumRingItem::new, new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
+	/** By how wide they make a realm. */
+	public static final Map<Integer, Item> REALM_EXPANSIONS = new LinkedHashMap<>();
+
+	static {
+		for (int size : List.of(17, 33, 65)) {
+			REALM_EXPANSIONS.put(size, register("realm_expansion_" + size, p -> new RealmExpansionItem(size, p), new Item.Properties().stacksTo(1).rarity(Rarity.RARE)));
+		}
+	}
+
+	public static final Item QUANTUM_CONNECTOR = register(
+		"quantum_connector", p -> new ConnectorItem(ModBlocks.QUANTUM_CONNECTOR, p), new Item.Properties().useBlockDescriptionPrefix().stacksTo(2).rarity(Rarity.EPIC)
+	);
+	public static final Item CONNECTOR_UPGRADE = item("connector_upgrade");
+	public static final Item STARFORGE = block("starforge", ModBlocks.STARFORGE);
+	public static final Item STAR_RING = block("star_ring", ModBlocks.STAR_RING);
+
 	static {
 		ModBlocks.COLORED_CABLES.forEach((color, cable) -> block(color.getName() + "_network_cable", cable));
 	}
@@ -218,6 +263,10 @@ public final class ModItems {
 
 	public static List<Item> all() {
 		return Collections.unmodifiableList(ALL);
+	}
+
+	private static Item wireless(String name, @Nullable TerminalKind kind) {
+		return register(name, p -> new WirelessTerminalItem(kind, p), new Item.Properties().stacksTo(1));
 	}
 
 	private static Item item(String name) {

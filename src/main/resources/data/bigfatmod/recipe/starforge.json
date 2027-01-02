@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "QPQ",
+    "RHR",
+    "QGQ"
+  ],
+  "key": {
+    "Q": "bigfatmod:quantum_chip",
+    "P": "bigfatmod:nexite_pearl",
+    "R": "bigfatmod:star_ring",
+    "H": "bigfatmod:machine_hull",
+    "G": "bigfatmod:resonance_generator"
+  },
+  "result": {
+    "id": "bigfatmod:starforge"
+  }
+}

@@ -1,5 +1,6 @@
 package com.extractmaps.bigfatmod.network;
 
+import com.extractmaps.bigfatmod.far.WormholeBlockEntity;
 import com.extractmaps.bigfatmod.crafting.Crafting;
 import com.extractmaps.bigfatmod.crafting.MainframeBlockEntity;
 import com.extractmaps.bigfatmod.progression.Steps;
@@ -27,6 +28,8 @@ public final class Network {
 	public static final int MAX_CORE_SIZE = 7;
 	private static final int DEVICE_CHANNELS = 8;
 	private static final int CORE_BLOCK_POWER_USE = 3;
+	/** How much power a gate moves at once, twice a second. */
+	private static final long MAX_SHARED_POWER = 20_000;
 	private static final int SLOW_INTERVAL = 10;
 	/** After a power cut it waits for this many ticks of power, or it would flicker. */
 	private static final int TICKS_TO_RESTART = 20;
@@ -48,6 +51,7 @@ public final class Network {
 	private long powerIn;
 	private final Crafting crafting = new Crafting(this);
 	private @Nullable NetworkStock stock;
+	private @Nullable NetworkStock ownStock;
 	private boolean closed;
 
 	private Network(ServerLevel level, Map<BlockPos, @Nullable BlockPos> parts, Set<Long> chunks) {
@@ -89,12 +93,19 @@ public final class Network {
 			BlockPos pos = open.poll();
 			BlockState state = level.getBlockState(pos);
 			chunks.add(ChunkPos.pack(pos));
-			for (Direction side : Direction.values()) {
+			for (Direction way : Direction.values()) {
+				Direction side = way;
 				if (!goesThrough(state, side)) {
 					continue;
 				}
 
 				BlockPos next = pos.relative(side);
+				WormholeBlockEntity end = level.isLoaded(next) ? WormholeBlockEntity.channelsThrough(level, next, side) : null;
+				if (end != null) {
+					chunks.add(ChunkPos.pack(end.getBlockPos()));
+					side = end.exitSide();
+					next = end.exit();
+				}
 				if (!level.isLoaded(next)) {
 					// Searched again once that chunk is there.
 					chunks.add(ChunkPos.pack(next));
@@ -289,14 +300,44 @@ public final class Network {
 		return this.stock;
 	}
 
+	/** The same without what other networks share with this one. */
+	public NetworkStock ownStock() {
+		if (this.ownStock == null) {
+			this.ownStock = new NetworkStock(
+				this.devices.stream().filter(device -> device.isOnline() && !device.sharesOtherNetwork()).flatMap(device -> device.cells().stream()).toList()
+			);
+		}
+		return this.ownStock;
+	}
+
+	/** Takes power from another network, for a gate between the two. */
+	public void sharePower(Network other) {
+		long difference = other.storedPower() - this.storedPower();
+		long amount = Math.min(Math.min(difference / 2, MAX_SHARED_POWER), this.powerCapacity() - this.storedPower());
+		if (amount > 0 && other.usePower(amount)) {
+			for (PowerInletBlockEntity inlet : this.inlets) {
+				amount -= inlet.insert(amount);
+			}
+		}
+	}
+
 	public Crafting crafting() {
 		return this.crafting;
 	}
 
-	void cellsChanged() {
+	/** Only what another network shares with this one is different now. */
+	public void sharedCellsChanged() {
 		if (this.stock != null) {
 			this.stock.close();
 			this.stock = null;
+		}
+	}
+
+	void cellsChanged() {
+		this.sharedCellsChanged();
+		if (this.ownStock != null) {
+			this.ownStock.close();
+			this.ownStock = null;
 		}
 	}
 
@@ -321,7 +362,7 @@ public final class Network {
 		return places;
 	}
 
-	Set<Long> chunks() {
+	public Set<Long> chunks() {
 		return this.chunks;
 	}
 

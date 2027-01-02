@@ -241,7 +241,7 @@ public class CableBlock extends Block implements EntityBlock {
 			return (this.color == null || other.color == null || this.color == other.color) && !isAnchored(level, next, back);
 		}
 
-		return this.kind != Kind.LINK && state.getBlock() instanceof NetworkPart part && part.joinsNetwork(state, back)
+		return this.kind != Kind.LINK && state.getBlock() instanceof NetworkPart part && (part.joinsNetwork(state, back) || state.getBlock() instanceof com.extractmaps.bigfatmod.far.WormholeBlock && state.getValue(PanelBlock.FACING) == back)
 			|| state.is(PowerReach.CONDUCTS)
 			|| level.getBlockEntity(next) instanceof PowerHolder;
 	}

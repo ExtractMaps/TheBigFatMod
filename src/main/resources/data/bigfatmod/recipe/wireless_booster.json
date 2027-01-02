@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "DND",
+    "III"
+  ],
+  "key": {
+    "D": "#c:dusts/novium",
+    "N": "bigfatmod:nexite_crystal",
+    "I": "#c:ingots/iron"
+  },
+  "result": {
+    "id": "bigfatmod:wireless_booster",
+    "count": 2
+  }
+}

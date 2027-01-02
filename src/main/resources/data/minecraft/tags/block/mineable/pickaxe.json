@@ -93,6 +93,15 @@
     "bigfatmod:mainframe_memory_64k",
     "bigfatmod:mainframe_memory_256k",
     "bigfatmod:mainframe_processor",
-    "bigfatmod:mainframe_monitor"
+    "bigfatmod:mainframe_monitor",
+    "bigfatmod:wormhole_link",
+    "bigfatmod:wireless_beacon",
+    "bigfatmod:chunk_anchor",
+    "bigfatmod:quantum_gate",
+    "bigfatmod:space_port",
+    "bigfatmod:starforge",
+    "bigfatmod:quantum_connector",
+    "bigfatmod:space_pylon",
+    "bigfatmod:star_ring"
   ]
 }

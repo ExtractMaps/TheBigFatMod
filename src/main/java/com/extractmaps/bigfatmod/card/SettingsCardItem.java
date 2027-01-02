@@ -63,7 +63,7 @@ public class SettingsCardItem extends Item {
 			player.sendOverlayMessage(Component.translatable("message.bigfatmod.settings_card.other", Component.translatable(settings.name)));
 		} else {
 			device.readSettings(TagValueInput.create(ProblemReporter.DISCARDING, registries, settings.values));
-			player.sendOverlayMessage(Component.translatable("message.bigfatmod.settings_card.pasted"));
+			player.sendOverlayMessage(device.pastedText());
 		}
 	}
 
