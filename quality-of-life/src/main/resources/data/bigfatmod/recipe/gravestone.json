@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " S ",
+    "SSS",
+    "CCC"
+  ],
+  "key": {
+    "S": "minecraft:stone",
+    "C": "minecraft:cobblestone"
+  },
+  "result": {
+    "id": "bigfatmod:gravestone"
+  }
+}

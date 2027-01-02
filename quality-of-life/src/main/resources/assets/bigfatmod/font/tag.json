@@ -1,0 +1,23 @@
+{
+  "providers": [
+    {
+      "type": "space",
+      "advances": {
+        "\u200c": -1
+      }
+    },
+    {
+      "type": "bitmap",
+      "file": "bigfatmod:font/tag.png",
+      "height": 9,
+      "ascent": 7,
+      "chars": [
+        "ABCDEFGHIJKLMNOPQRSTUVWXYZ -0123456789\ue000\ue001"
+      ]
+    },
+    {
+      "type": "reference",
+      "id": "minecraft:default"
+    }
+  ]
+}

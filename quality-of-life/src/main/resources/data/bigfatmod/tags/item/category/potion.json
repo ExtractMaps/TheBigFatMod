@@ -1,0 +1,9 @@
+{
+  "values": [
+    "minecraft:potion",
+    "minecraft:splash_potion",
+    "minecraft:lingering_potion",
+    "minecraft:ominous_bottle",
+    "minecraft:experience_bottle"
+  ]
+}

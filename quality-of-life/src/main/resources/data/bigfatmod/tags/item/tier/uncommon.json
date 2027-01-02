@@ -1,0 +1,87 @@
+{
+  "values": [
+    {
+      "id": "#c:ingots/bronze",
+      "required": false
+    },
+    {
+      "id": "#c:plates/bronze",
+      "required": false
+    },
+    {
+      "id": "#c:gears/bronze",
+      "required": false
+    },
+    {
+      "id": "bigfatmod:bronze_blend",
+      "required": false
+    },
+    {
+      "id": "bigfatmod:hand_crank",
+      "required": false
+    },
+    {
+      "id": "bigfatmod:water_wheel",
+      "required": false
+    },
+    {
+      "id": "bigfatmod:gearbox",
+      "required": false
+    },
+    {
+      "id": "bigfatmod:millstone",
+      "required": false
+    },
+    {
+      "id": "bigfatmod:timber_frame",
+      "required": false
+    },
+    {
+      "id": "bigfatmod:shaft",
+      "required": false
+    },
+    {
+      "id": "bigfatmod:forge_hammer",
+      "required": false
+    },
+    "minecraft:golden_axe",
+    "minecraft:golden_boots",
+    "minecraft:golden_chestplate",
+    "minecraft:golden_helmet",
+    "minecraft:golden_hoe",
+    "minecraft:golden_horse_armor",
+    "minecraft:golden_leggings",
+    "minecraft:golden_nautilus_armor",
+    "minecraft:golden_pickaxe",
+    "minecraft:golden_shovel",
+    "minecraft:golden_spear",
+    "minecraft:golden_sword",
+    "minecraft:iron_axe",
+    "minecraft:iron_boots",
+    "minecraft:iron_chestplate",
+    "minecraft:iron_helmet",
+    "minecraft:iron_hoe",
+    "minecraft:iron_horse_armor",
+    "minecraft:iron_leggings",
+    "minecraft:iron_nautilus_armor",
+    "minecraft:iron_pickaxe",
+    "minecraft:iron_shovel",
+    "minecraft:iron_spear",
+    "minecraft:iron_sword",
+    "minecraft:gold_ingot",
+    "minecraft:gold_block",
+    "minecraft:ender_pearl",
+    "minecraft:blaze_rod",
+    "minecraft:spyglass",
+    "minecraft:saddle",
+    "minecraft:name_tag",
+    "minecraft:crossbow",
+    "minecraft:shield",
+    "bigfatmod:copper_ring",
+    "bigfatmod:gold_ring",
+    "bigfatmod:bronze_ring",
+    "bigfatmod:climbing_belt",
+    "bigfatmod:builders_belt",
+    "bigfatmod:backpack"
+  ]
+}

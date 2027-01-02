@@ -1,0 +1,94 @@
+plugins {
+	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+}
+
+version = "${project.mod_version}+${project.minecraft_version}"
+group = project.maven_group
+
+base {
+	archivesName = 'thebigfatmod-quality-of-life'
+}
+
+repositories {
+	maven {
+		name = 'shedaniel'
+		url = 'https://maven.shedaniel.me/'
+		content { includeGroupAndSubgroups 'me.shedaniel' }
+	}
+	maven {
+		name = 'Architectury'
+		url = 'https://maven.architectury.dev/'
+		content { includeGroup 'dev.architectury' }
+	}
+}
+
+loom {
+	splitEnvironmentSourceSets()
+	mods {
+		bigfatmod_qol {
+			sourceSet sourceSets.main
+			sourceSet sourceSets.client
+		}
+	}
+}
+
+// The few lines of Mod Menu's interface that we use, so that building needs nothing of it. They don't go into the jar.
+sourceSets {
+	stubs
+	client {
+		compileClasspath += sourceSets.stubs.output
+	}
+}
+
+fabricApi {
+	configureTests {
+		createSourceSet = true
+		modId = 'bigfatmod_qol-test'
+		enableGameTests = true
+		enableClientGameTests = true
+		eula = true
+	}
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+	clientCompileOnly "me.shedaniel:RoughlyEnoughItems-fabric:${project.rei_version}"
+	clientCompileOnly "dev.architectury:architectury-fabric:${project.architectury_version}"
+	clientCompileOnly "me.shedaniel.cloth:basic-math:${project.basic_math_version}"
+	// "-PwithRei" tests the mod the way players with Roughly Enough Items have it.
+	if (project.hasProperty('withRei')) {
+		localRuntime "me.shedaniel:RoughlyEnoughItems-fabric:${project.rei_version}"
+		localRuntime "dev.architectury:architectury-fabric:${project.architectury_version}"
+	}
+	// "-Ptechnology=<path to its jar>" runs the game and the tests together with the technology mod.
+	if (project.hasProperty('technology')) {
+		localRuntime files(project.property('technology'))
+	}
+	// "-PmodMenu=<path to its jar>" does the same with Mod Menu, which puts our settings in its list of mods.
+	if (project.hasProperty('modMenu')) {
+		localRuntime files(project.property('modMenu').split(','))
+	}
+}
+
+sourceSets.stubs.compileClasspath = files(configurations.named('clientCompileClasspath'))
+
+processResources {
+	def props = [version: project.version, minecraft: project.minecraft_version, loader: project.loader_version]
+	inputs.properties props
+	filesMatching('fabric.mod.json') {
+		expand props
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 25
+}
+
+java {
+	withSourcesJar()
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
+}

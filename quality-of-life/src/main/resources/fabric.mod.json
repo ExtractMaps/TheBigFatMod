@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "bigfatmod_qol",
+  "version": "${version}",
+  "name": "The Big Fat Mod: Quality of Life",
+  "description": "Animated tooltips, a minimap and world map, a look-at panel, parts of the screen you can move, inventory sorting, zoom, freecam, trinkets, backpacks, gravestones, waystones, tree and vein mining and more. Works on its own and with the rest of The Big Fat Mod.",
+  "authors": [
+    "Callum"
+  ],
+  "contact": {
+    "sources": "https://github.com/ExtractMaps/TheBigFatMod"
+  },
+  "license": "All-Rights-Reserved",
+  "icon": "assets/bigfatmod_qol/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.extractmaps.bigfatmod.qol.QualityOfLifeMod"
+    ],
+    "client": [
+      "com.extractmaps.bigfatmod.qol.client.QualityOfLifeClient"
+    ],
+    "modmenu": [
+      "com.extractmaps.bigfatmod.qol.client.ModMenuEntry"
+    ],
+    "rei_client": [
+      "com.extractmaps.bigfatmod.qol.client.rei.ReiPlugin"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=${loader}",
+    "minecraft": "~${minecraft}",
+    "java": ">=25",
+    "fabric-api": "*"
+  },
+  "suggests": {
+    "modmenu": "*"
+  },
+  "mixins": [
+    "bigfatmod_qol.mixins.json",
+    {
+      "config": "bigfatmod_qol.client.mixins.json",
+      "environment": "client"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "values": [
+    "#minecraft:boats",
+    "#minecraft:chest_boats",
+    "#minecraft:rails",
+    "minecraft:chest_minecart",
+    "minecraft:command_block_minecart",
+    "minecraft:furnace_minecart",
+    "minecraft:hopper_minecart",
+    "minecraft:minecart",
+    "minecraft:tnt_minecart",
+    "minecraft:firework_rocket",
+    "bigfatmod:waystone"
+  ]
+}

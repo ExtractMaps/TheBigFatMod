@@ -1,0 +1,25 @@
+{
+  "values": [
+    "#minecraft:banners",
+    "#minecraft:candles",
+    "#minecraft:signs",
+    "#minecraft:hanging_signs",
+    "#minecraft:lanterns",
+    "#minecraft:copper_golem_statues",
+    "#minecraft:wool_carpets",
+    "#minecraft:decorated_pot_sherds",
+    "minecraft:painting",
+    "minecraft:item_frame",
+    "minecraft:glow_item_frame",
+    "minecraft:flower_pot",
+    "minecraft:decorated_pot",
+    "minecraft:torch",
+    "minecraft:soul_torch",
+    "minecraft:copper_torch",
+    "minecraft:campfire",
+    "minecraft:soul_campfire",
+    "minecraft:bell",
+    "minecraft:end_rod",
+    "bigfatmod:gravestone"
+  ]
+}

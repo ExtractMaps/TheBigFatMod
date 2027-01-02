@@ -1,0 +1,32 @@
+{
+  "values": [
+    {
+      "id": "bigfatmod:hand_crank",
+      "required": false
+    },
+    {
+      "id": "bigfatmod:water_wheel",
+      "required": false
+    },
+    {
+      "id": "bigfatmod:gearbox",
+      "required": false
+    },
+    {
+      "id": "bigfatmod:millstone",
+      "required": false
+    },
+    {
+      "id": "bigfatmod:shaft",
+      "required": false
+    },
+    {
+      "id": "bigfatmod:bronze_gear",
+      "required": false
+    },
+    {
+      "id": "bigfatmod:timber_frame",
+      "required": false
+    }
+  ]
+}

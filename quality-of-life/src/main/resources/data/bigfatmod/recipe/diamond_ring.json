@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "D",
+    "R"
+  ],
+  "key": {
+    "D": "minecraft:diamond",
+    "R": "bigfatmod:gold_ring"
+  },
+  "result": {
+    "id": "bigfatmod:diamond_ring"
+  }
+}
